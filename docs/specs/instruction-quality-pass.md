@@ -1,5 +1,5 @@
 ---
-status: frozen
+status: shipped
 frozen: 2026-12-13
 date: 2026-12-13
 classification: feature
