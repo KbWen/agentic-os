@@ -251,3 +251,10 @@ source_sha: 3b2929d
 - [DECISION] The per-tier phase table lives in the validators only; the deleted tool held the one other copy, and it had drifted.
 - [DECISION] The design rule is stated once on the always-loaded surface, worded as naming an artifact, because the 2026-11-07 comparison found output-shaped lines are followed on plain entry and process rules are not. This supersedes the 2026-11-07 "accept ungoverned plain-entry quick-wins" outcome for UI work only (owner decision in chat, 2026-11-12).
 - [TRADEOFF] An adopter with no design process gets one extra exchange per new screen; in return the same request no longer has two outcomes depending on phrasing.
+
+### [governance][2026-12-13][claude/trusting-visvesvaraya-395c29]
+source_spec: docs/specs/instruction-quality-pass.md
+source_sha: ab2ace1
+- [DECISION] Consistency fixes ship on the contradiction alone; behaviour-claim changes (F14, N1/N2, N7) need a paired trial first.
+- [CONSTRAINT] A workflow floor pinned by a test because ADR-005 preserves custom skill bodies stays in the workflow.
+- [TRADEOFF] F5 gives the fresh reviewer the user's request text: a little more context in exchange for catching constraints lost in spec translation; implementation rationale stays excluded.

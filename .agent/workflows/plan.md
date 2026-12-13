@@ -101,7 +101,7 @@ If the plan depends on a repo-external library, external API, package manager ch
 Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading) for all skills listing `/plan` in their phases. Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then apply planning-specific constraints from those skills when shaping steps, verification, and rollback.
 
 **Plan structure (always applies during /plan):**
-- Required fields: Goals & Non-goals, Blast Radius (files/modules), Step-by-step (2–5 minute granularity), Verification commands + expected results, Risks & Rollback plans.
+- Required fields: Goals & Non-goals, Blast Radius (files/modules), Step-by-step, Verification commands + expected results, Risks & Rollback plans.
 - Keep every step independently verifiable and revertible. Small reversible steps before larger ones. No scope crossing without confirmation.
 
 **IF `database-design` is active:**
@@ -127,7 +127,7 @@ Steps:
 Risk+Rollback: <1-line risk> / <1-line rollback>
 AC Coverage: AC-1→step-N, AC-2→step-M, ...
 Non-goals: <comma list or "none">
-Confidence: <N>% — <rationale if <90%, else "high">
+Confidence: <N>% — <assumption if ≤90%, else "high">
 ⚡ ACX
 ```
 

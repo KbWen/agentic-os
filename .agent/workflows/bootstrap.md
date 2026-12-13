@@ -25,7 +25,7 @@ Before loading any context, walk the decision table below top-to-bottom — **fi
 | modifies `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/rules/*`, or `.agent/config.yaml` | minimum `quick-win` — continue to Step 1; read `engineering_guardrails.md §13` (Deletion-First / ADD-Gate) before editing |
 | modifies `.agentcortex/templates/*` or `.agentcortex/bin/validate.*` | minimum `quick-win` — continue to Step 1 |
 | modifies any file with `status: frozen` frontmatter | minimum `quick-win` — continue to Step 1 |
-| modifies <3 files (PR-scope, NOT per-logical-change) AND is non-semantic (typo, docs, non-functional config) AND scope is unambiguous AND target paths do NOT match any ADR's `applies_to:` glob | **tiny-fix** — skip Steps 1–6, inline plan + execute + evidence (Work Log skipped per §5). **Misclassification checkpoint**: if during the inline edit the change proves semantic, crosses a module boundary, or exceeds 3 files — STOP immediately, escalate to `quick-win`, create a Work Log, and re-enter from §1. |
+| modifies <3 files (PR-scope, NOT per-logical-change) AND is non-semantic (typo, docs, non-functional config) AND scope is unambiguous AND target paths do NOT match any ADR's `applies_to:` glob | **tiny-fix** — skip Steps 1–6, inline plan + execute + evidence (Work Log skipped per §5). **Misclassification checkpoint**: if during the inline edit the change proves semantic, crosses a module boundary, or reaches 3 files — STOP immediately, escalate to `quick-win`, create a Work Log, and re-enter from §1. |
 | scope is unclear or multi-module | continue to Step 1 for full context loading |
 
 **TOKEN LEAK BLOCK**: If the task is ultimately classified as `tiny-fix` or `quick-win`, reading `engineering_guardrails.md` at any point is a structural Token Leak violation. Rely purely on AGENTS.md §Core Directives and bypass full guardrails. Rationale: loading SSoT + specs + archives for a typo fix wastes ~2,500 tokens (P6). **Sole exemption**: a quick-win that edits governance paths (the rows above) MAY do a heading-scoped read of `§13 Governance Change Norms` ONLY — the norm would otherwise be unreadable on the most common governance-edit flow.
@@ -99,7 +99,7 @@ Tool exit codes:
 
 1. READ `.agentcortex/context/current_state.md` (SSoT).
    - **Legacy Detection**: If `.agentcortex/context/current_state.md` is missing but `docs/context.md` or an `agent/` directory exists, AI MUST notify the user: "⚠️ Legacy Agentic OS structure detected. Recommend running the Migration Path from `.agentcortex/docs/guides/migration.md`."
-   - **Cross-Branch Awareness**: Check "Branch List" for recently closed branches.
+   - **Cross-Branch Awareness**: Check `## Ship History` for recently shipped branches.
    - If current task overlaps with a recently merged branch's module, check the archive index for lightweight retrieval: prefer `.agentcortex/context/archive/INDEX.jsonl` (structured, deterministic query) if it exists; fall back to `.agentcortex/context/archive/INDEX.md` otherwise. Only open a specific archived log if its module/pattern entry matches your current task's target files. Do NOT scan all archive files.
    - If bootstrap must repair or refresh SSoT metadata (for example, stale Spec Index recovery), the write MUST go through `.agentcortex/tools/guard_context_write.py`.
    - **Staleness Check**: After reading SSoT, check `Last Verified` field. If today's date minus `Last Verified` > 14 days, output advisory: `"⚠️ SSoT last verified <N> days ago. Consider running /govern-docs to refresh."` Do NOT block — advisory only.
@@ -246,6 +246,7 @@ Then ensure the active Work Log contains these runtime sections (write `none` wh
 
 ```markdown
 ## Task Description
+- User request (verbatim): "<the user's words, including every constraint they stated>"
 - [normalized task summary]
 
 ## Phase Sequence
@@ -353,7 +354,7 @@ Write the result to Work Log `## Recommended Skills` (provenance tags as per §3
    |---|---|---|---|
    | `verification-before-completion` | implement, test, ship | Any phase completion claim | tiny-fix |
    | `systematic-debugging` | implement, review, test | Bug, error, or unexpected behavior encountered | Never |
-   | `red-team-adversarial` | review, test | /review: hotfix→Lite, feature→Full, arch→Full+Beast | tiny-fix, quick-win |
+   | `red-team-adversarial` | review, test | Mode per the skill's §When to Use matrix (hotfix Lite; feature/arch Full in /review; arch adds Beast in /test) | tiny-fix, quick-win |
    | `karpathy-principles` | plan, implement, review | All non-trivial coding tasks (behavioral baseline) | tiny-fix |
 
    **Scope-Detected Skills (activate when task touches that domain):**

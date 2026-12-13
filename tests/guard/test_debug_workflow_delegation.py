@@ -46,7 +46,8 @@ class TestDebugWorkflowDelegation(unittest.TestCase):
 
     def test_test_reverse_edge_unchanged(self) -> None:
         text = self.read(".agent/workflows/test.md")
-        self.assertIn("if tests are still red after debugging, go back to `/implement`", text)
+        self.assertIn("if tests are still red after debugging, or the fix changed product code", text)
+        self.assertIn("even with a green rerun, go back to `/implement`", text)
         self.assertIn("**`/review` MUST run again**", text)
 
     def test_skill_owns_four_phases(self) -> None:

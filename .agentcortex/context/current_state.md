@@ -12,9 +12,9 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-11-27T23:24:15+08:00
+- **Last Updated**: 2026-12-13T06:46:46Z
 - **Last Verified**: 2026-10-29
-- **Update Sequence**: 229
+- **Update Sequence**: 230
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -59,6 +59,7 @@
   - docs/specs/ui-design-on-any-entry.md — UI Design on Any Entry (one AGENTS.md line: name the design artifact before editing production UI; measured, raises the rate without guaranteeing it), [Shipped 2026-11-13]
   - docs/specs/kb-seam-declared-reading.md — KB-Seam Declared Reading (a labeled reading plan at the head of the KB entrypoint picks pages/sections, order, count and stop; framework keeps whether/when and the safety floor; caps are defaults; `plan=declared|default` recorded; T2 eval case), [Shipped 2026-11-13] (ADR-009 amendment)
   - docs/specs/guardrails-stack-neutral-wording.md — Guardrails Stack-Neutral Wording (§1.2 conversions, §5.2 declared error contract incl. documented exceptions, §5.2a sink named by property; Gate FAIL kept; directive count 84→83), [Shipped 2026-11-27] (backlog #227)
+  - docs/specs/instruction-quality-pass.md — Instruction Quality Pass (Codex audit F1–F15 verified, 17 wording fixes across workflows/rules/adapters/skills; user's verbatim request reaches spec + fresh reviewer, measured by a paired trial; tagged stash + apply-by-SHA; quick-win evidence from a run), [Shipped 2026-12-13]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -116,6 +117,11 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-trusting-visvesvaraya-395c29-2026-12-13
+- Feature shipped: **instruction quality pass over every AI-facing surface.** A Codex audit's 15 findings were re-verified (5 confirmed, 8 partial, 1 mostly refuted, 1 unmeasured) plus 6 new ones; 17 ACs fixed contradictions and literal-reading traps: a green product fix in `/test` now goes back through `/implement` + `/review`; review PASS needs a cited user ack on `[NEEDS_HUMAN]`; stash is tagged and restored by SHA; quick-win evidence comes from a run; handoff refs scoped to feature/arch; doc-lookup decides by tools present. The Work Log keeps the user's request verbatim and the fresh reviewer compares ACs against it (paired trial, Haiku: dropped constraint caught 0/3 → 3/3, false gaps 0/4). Rejected after checking prior measurements: wording-only conditional reads, pinned skill floors.
+- Review: fresh reviewer NOT READY (`/test` `git diff --stat` would see the implement diff and loop; 3 lows), all fixed; re-review PASS. The full suite then caught the lifecycle aggregate at 356,276 (> 355k): additions paid by deleting rationale prose and the stale Claude-only `/ultrareview` section (now a platform-neutral rule), aggregate 352,759 → 352,510; delta re-review PASS.
+- Tests: full suite 1160 pass, 4 fails diagnosed and fixed (index regen, token payback, 2 local timing); affected suites recorded 760 pass / 0 fail; validate.ps1 + validate.sh no new FAIL. Backlog: 8 rows merged or closed, #248 added (raw intake lifetime). SSoT 229->230; Ship History rotated at cap 10.
+
 ### Ship-chore-release-v1.8.40-2026-11-27
 - Release contents: **v1.8.40** packages #228 (stale token figures removed from CLAUDE.md and the docs; the CLAUDE.md pin now forbids them), #227 (stack-neutral §1.2/§5.2/§5.2a, directive count 84→83) and the `record_test_run.py` template-placeholder fix.
 - Evidence: version-consistency 2 passed; `.agentcortex/tests` 244 + `tests` incl. slow 920 passed, 2 skipped; plain 1.8.39 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream validate fail=0. SSoT 228->229; Ship History rotated at cap 10.
@@ -157,11 +163,6 @@
 - Feature shipped: **workflow route fixes from the W0 dedup inventory.** Copied method text in implement/test/review/ship/bootstrap and the CLI workflows is trimmed where a canonical skill or section holds it, while every caller floor a quick-win run needs stays self-contained (ADR-005 preserves customized skills on upgrade): debugging floors carry `Patch Attempt [N]: <result>` and 2-Strike STOP inline; TDD and doc-lookup point to their skills. Correctness: database-design now allows the §12.3 forward-only strategy; the compaction guide matches the handoff §6 protected set; read notes list mandatory sections; bootstrap phase column gains `plan` for database-design/auth-security. 13 unmerged parent-feature commits and the rejected entry-path candidate are excluded. Net -46 lines of instruction text; a 2026-11-07 plain-entry comparison showed no attributable cost or quality effect (agents read no workflows on plain entry). Owner chose to merge in chat 2026-11-07.
 - Review: independent reviewer NOT READY (shipped-spec trace, undefined MFR/§8.1, unpinned caveat, private IDs in docstrings) → fixed; re-review PASS.
 - Tests: full CI-equivalent 1116 passed, 2 skipped; new guard tests mutation-checked; validate.sh fail=0. SSoT 220->221; Ship History rotated at cap 10.
-
-### Ship-docs-sim-cost-backlog-compression-2026-10-31
-- Feature shipped: **simulation costs corrected and the backlog compressed (#232, #189).** Costs that summed `total_cost_usd` across resumed-session events are recomputed from the last event per session: #239 pilot 53× -> 25×, `/bootstrap` entry 7× -> 5.5×, Round 3 $9.58 vs $2.08; each report states the correction. `_product-backlog.md` 96,962 -> 43,276 bytes: 74 rows shortened with `[more]` links to the originals, kept verbatim in the archive; the false "~200 tokens" figure removed from 4 sites. Owner chose both in chat 2026-10-31.
-- Review: fresh reviewer compared 74/74 rows: 0 inverted facts, 9 lost conditions plus 1 unsupported claim, all fixed; fixes checked by script, not re-reviewed.
-- Tests: row check FAILS none; not-slow 881 passed, 1 failed on gitignored `scratch/` files outside this change; validate.sh = validate.ps1 `fail=0`; lifecycle 354,881. Draft PR, merge awaits CI. SSoT 219->220; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 

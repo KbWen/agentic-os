@@ -45,12 +45,7 @@ You may skip the doc fetch ONLY when:
 
 #### Platform Awareness
 
-Not all platforms support WebFetch/WebSearch:
-- **Claude Code**: Full support — use WebFetch and WebSearch as described
-- **Codex CLI / sandbox environments**: No web access — use training knowledge but MUST add caveat: `// TODO: verify against official docs — AI training data used`
-- **Antigravity / custom runtimes**: Check platform capabilities at session start. If web tools are available, use them. If not, apply Codex fallback behavior.
-
-The AI MUST self-detect platform capabilities at `/implement` entry. Do NOT attempt WebFetch if the tool is unavailable — fail gracefully, not noisily.
+Decide by the tools this session actually has, not by the product name: if a web fetch/search tool is present and permitted, use it as described; if it is absent, denied or fails, use training knowledge and add the caveat `// TODO: verify against official docs — AI training data used`, record what was and was not checked, and follow Failure Handling. Check at the first lookup in any phase.
 
 ## Doc URL Registry
 

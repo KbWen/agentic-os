@@ -16,11 +16,10 @@ Read `Classification:` from the active Work Log. With no Work Log (tiny-fix fast
 Apply the test depth matrix from `.agent/workflows/test-classify.md` to determine:
 - How many tests are needed (scope)
 - What evidence format to use (rigor)
-- Whether adversarial testing is required (Red Team)
 
 ## Step 2: Generate Test Skeleton
 
-Before writing any test code, generate a test blueprint per `.agent/workflows/test-skeleton.md`:
+Where `test-classify.md` requires a skeleton, generate it per `.agent/workflows/test-skeleton.md` before writing test code. Reuse test names and the AC map already written (plan skeleton, TDD tests) and add only the missing cases:
 - At least 1 test per Acceptance Criterion in the spec
 - At least 1 regression test per Risk identified in the plan
 - Name tests descriptively so failures are self-documenting
@@ -63,12 +62,12 @@ Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry 
 - [ ] NOT NULL constraints enforced
 
 **IF `frontend-patterns` is active — add these mandatory test cases:**
-- [ ] Components render all 4 states (loading, error, empty, success)
-- [ ] Form submission disabled during request (no double-submit)
+- [ ] Data-dependent components render all 4 states (loading, error, empty, success)
+- [ ] Forms that submit: submission disabled during request (no double-submit)
 
 **IF `systematic-debugging` is active (test failures encountered):**
 - PAUSE test writing; apply the skill's Four-Phase Process: MFR (Minimal Reproducible Failure: exact failure message, inputs, stack trace) before any fix, falsifiable hypotheses tested ONE variable at a time, minimal fix, then re-run all tests to confirm no regression. Log each failed patch in the Work Log as `Patch Attempt [N]: <result>`; 2-Strike ESC (`engineering_guardrails.md` §8.1): 2 failures → STOP, defer to user.
-- Resume test implementation only after root cause is resolved with evidence.
+- Resume test implementation only after root cause is resolved with evidence. A fix that itself edits a path outside test files, fixtures and test config is a product change (judge by the fix's own files, not the working-tree diff): take Step 5's reverse edge.
 
 Write test code to the project's test directory (e.g., `tests/`, `__tests__/`, or project convention). Follow naming conventions from `.agentcortex/docs/TESTING_PROTOCOL.md` if it exists; otherwise use reasonable defaults.
 
@@ -118,7 +117,7 @@ No evidence = no completion. This is non-negotiable.
 - State transition (classification-aware):
   - `feature` / `architecture-change`: next is `/handoff` (MANDATORY — do NOT route to `/ship` directly; the ship gate Entry Condition requires a completed handoff receipt).
   - `quick-win` / `hotfix`: next is `/ship` directly.
-  - Reverse edge only: if tests are still red after debugging, go back to `/implement` (record in Drift Log). After implement completes, **`/review` MUST run again** before returning to `/test` — a test-triggered implement loop resets the REVIEWED state, so the prior review receipt is stale. Do not skip re-review.
+  - Reverse edge only: if tests are still red after debugging, or the fix changed product code (Step 3) even with a green rerun, go back to `/implement` (record in Drift Log). After implement completes, **`/review` MUST run again** before returning to `/test` — a test-triggered implement loop resets the REVIEWED state, so the prior review receipt is stale. Do not skip re-review.
 
 **Gate Receipt**: After evidence is persisted, append to Work Log `## Gate Evidence`:
 ```

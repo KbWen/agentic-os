@@ -34,7 +34,7 @@ missing: []
   - Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
-- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing handoff references or missing evidence still require `verdict: fail`.
+- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
 - If classification is `feature` or `architecture-change`:
   - If the user explicitly requested shipping, proceed directly after gate pass.
   - Only ask for an extra confirmation if ship entry was inferred rather than explicitly requested, or if a separate high-impact choice appears inside `/ship` (for example, concurrent-state merge risk or knowledge-consolidation diff preview).
@@ -242,7 +242,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
       <copy each [DECISION] / [TRADEOFF] / [CONSTRAINT] entry verbatim>
       ```
-   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview to the user before writing. Require user confirmation before proceeding (consistent with existing `/ship` confirmation gate).
+   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview to the user before writing. Require user confirmation before proceeding.
    d. Append the entry block to `docs/architecture/<primary_domain>.log.md` (L2, append-only — NEVER modify or delete existing entries).
    e. For each `secondary_domain` in the spec's `secondary_domains` list: append a cross-reference pointer only to that domain's L2 — no content duplication:
       ```markdown
