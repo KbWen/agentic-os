@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.8.41] - 2026-12-13
+
+**Workflow instructions read one way, and the reviewer checks the user's own request.** An audit of every AI-facing surface was re-verified finding by finding; the confirmed contradictions and literal-reading traps are fixed, and the one behaviour change that claims a quality gain was tested first.
+
+- `/test`: a debugging fix that edits anything outside test files, fixtures and test config goes back through `/implement` and `/review`, even when the rerun is green. It is judged by the files the fix touched, not the whole working-tree diff. Before, a green product fix could reach ship unreviewed.
+- `/review`: a `⚠️ PARTIAL` row without `[NEEDS_HUMAN]` blocks (a gap note is not a tag), and the tag cites the user's acknowledgment. Step 0 compares the ACs with the user's request, which the Work Log template now keeps verbatim; `/spec` checks each stated constraint is an AC or a Non-goal. In a paired trial (Claude Haiku), a constraint dropped from the spec was caught 0/3 times before and 3/3 after, with 0/4 false gaps on controls.
+- Stash: tagged with `-u`, its SHA recorded, restored with `git stash apply <sha>`, never a bare `pop`. The stash stack is shared by every worktree and session.
+- quick-win evidence is a before/after observed in a run, or the named reason no runner exercises the change.
+- Handoff references are required for `feature`/`architecture-change` only; doc-lookup decides by the tools present in the session; bootstrap, adapter, plan, spec-intake and ship wording fixed.
+- `review.md` is shorter: rationale sentences, a duplicate check and the Claude-only `/ultrareview` section are gone (an external review result now has one platform-neutral rule). A whole lifecycle reads slightly less than in 1.8.40 (352,759 → 352,510 estimated tokens).
+
+**Downstream delta:**
+- Core files updated on deploy: `.agent/workflows/` (bootstrap, handoff, implement, plan, review, ship, spec, spec-intake, test, test-classify); `.agent/rules/` (engineering_guardrails, state_machine, repo-gotchas); `.claude/commands/` (bootstrap, ship, spec-intake); `trigger-compact-index.json`; version banners. Scaffold: `AGENTS.md`, `.agentcortex/templates/worklog.md`, and the `doc-lookup` and `frontend-patterns` skills (a customized copy is kept and the new one arrives as a sidecar).
+- No validator line is added or removed and no gate is added. A test-phase fix that touches product code now takes the existing reverse edge to `/implement`.
+
 ## [1.8.40] - 2026-11-27
 
 **Rules read the same in any language, and the docs stop quoting token figures that had gone stale.**

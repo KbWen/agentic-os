@@ -12,9 +12,9 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-13T06:46:46Z
+- **Last Updated**: 2026-12-13T07:44:40Z
 - **Last Verified**: 2026-10-29
-- **Update Sequence**: 230
+- **Update Sequence**: 231
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -117,6 +117,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-chore-release-v1.8.41-2026-12-13
+- Release contents: **v1.8.41** packages the instruction quality pass (#493): `/test` product-code fixes go back through `/implement` + `/review`; `[NEEDS_HUMAN]` needs a cited user ack; the reviewer compares ACs with the user's verbatim request; tagged stash restored by SHA; quick-win evidence from a run; review.md shorter.
+- Evidence: version-consistency 2 passed; release-touched suites + both validators; plain 1.8.40 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream `validate.sh` fail=0. CI runs the full suite on the PR. SSoT 230->231.
+
 ### Ship-claude-trusting-visvesvaraya-395c29-2026-12-13
 - Feature shipped: **instruction quality pass over every AI-facing surface.** A Codex audit's 15 findings were re-verified (5 confirmed, 8 partial, 1 mostly refuted, 1 unmeasured) plus 6 new ones; 17 ACs fixed contradictions and literal-reading traps: a green product fix in `/test` now goes back through `/implement` + `/review`; review PASS needs a cited user ack on `[NEEDS_HUMAN]`; stash is tagged and restored by SHA; quick-win evidence comes from a run; handoff refs scoped to feature/arch; doc-lookup decides by tools present. The Work Log keeps the user's request verbatim and the fresh reviewer compares ACs against it (paired trial, Haiku: dropped constraint caught 0/3 → 3/3, false gaps 0/4). Rejected after checking prior measurements: wording-only conditional reads, pinned skill floors.
 - Review: fresh reviewer NOT READY (`/test` `git diff --stat` would see the implement diff and loop; 3 lows), all fixed; re-review PASS. The full suite then caught the lifecycle aggregate at 356,276 (> 355k): additions paid by deleting rationale prose and the stale Claude-only `/ultrareview` section (now a platform-neutral rule), aggregate 352,759 → 352,510; delta re-review PASS.
@@ -158,11 +162,6 @@
 - Feature shipped: **staged workflow candidates closed with measured dispositions (#225, #226, #231).** Codex's staging (3 frozen specs, eval packets, screening tests, delete-bias comparator fix) replayed onto main. A Haiku matched comparison (207 calls, USD 4.28, injected-section upper bound) and owner decisions in chat 2026-11-07: red-team Lite "1-2 findings max" replaced by reporting every distinct fix-point finding (true 7->9, false 3->1); ADR-001 Decision 3 amended (reuse loaded context, no re-read for caching); bootstrap read scopes, §9.2 follow-up, skill-count line and doc-lookup wording retained at baseline with reopen triggers. Report: `docs/reviews/2026-11-07-workflow-candidate-comparison.md`.
 - Review: independent reviewer NOT READY (stale §9.2 eval reference failing a required test, ship-state written before ship, evidence wording) -> fixed; re-review PASS.
 - Tests: full CI-equivalent 1179 passed (2 failures fixed / mid-run race), rerun 263 passed; validate.sh = validate.ps1 fail=0. SSoT 221->222; Spec Index +3 with 3 folded; Ship History rotated at cap 10.
-
-### Ship-claude-workflow-route-fixes-2026-11-07
-- Feature shipped: **workflow route fixes from the W0 dedup inventory.** Copied method text in implement/test/review/ship/bootstrap and the CLI workflows is trimmed where a canonical skill or section holds it, while every caller floor a quick-win run needs stays self-contained (ADR-005 preserves customized skills on upgrade): debugging floors carry `Patch Attempt [N]: <result>` and 2-Strike STOP inline; TDD and doc-lookup point to their skills. Correctness: database-design now allows the §12.3 forward-only strategy; the compaction guide matches the handoff §6 protected set; read notes list mandatory sections; bootstrap phase column gains `plan` for database-design/auth-security. 13 unmerged parent-feature commits and the rejected entry-path candidate are excluded. Net -46 lines of instruction text; a 2026-11-07 plain-entry comparison showed no attributable cost or quality effect (agents read no workflows on plain entry). Owner chose to merge in chat 2026-11-07.
-- Review: independent reviewer NOT READY (shipped-spec trace, undefined MFR/§8.1, unpinned caveat, private IDs in docstrings) → fixed; re-review PASS.
-- Tests: full CI-equivalent 1116 passed, 2 skipped; new guard tests mutation-checked; validate.sh fail=0. SSoT 220->221; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 
