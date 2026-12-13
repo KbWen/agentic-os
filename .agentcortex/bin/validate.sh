@@ -2248,23 +2248,23 @@ else
   record_result WARN "optional guard hook sample is not present; guarded-write checks remain advisory only"
 fi
 
-# Work Log Phase Summary audit — pure bash, no Python hooks.
+# Work Log Phase Summary audit — pure bash/awk, no Python hooks.
 # Sentinel (⚡ ACX) and PreCompact enforcement is model self-attestation per
 # AGENTS.md. Audit happens here at validate-time on archived Work Logs:
 # every archived non-tiny-fix Work Log MUST have a non-empty `## Phase
 # Summary` section (replaces the runtime PreCompact hook intent).
+#
+# These audits and M8 below read the whole archive, so each is ONE process for
+# all files: a process per file made this the bulk of the run time on Windows.
+# Paths go in on stdin (no command-line length limit). awk prints the violating
+# paths and bash formats them; the output is captured by $(...) so that a failing
+# awk stops the run instead of reading as "no violations".
+# Blank characters are listed, not [[:space:]]: old mawk has no POSIX classes and
+# would match nothing without saying so.
 ARCHIVE_DIR="$ROOT/.agentcortex/context/archive"
 phase_summary_violations=0
 phase_summary_violation_list=""
 if [[ -d "$ARCHIVE_DIR" ]]; then
-  while IFS= read -r -d '' wl; do
-    classification="$(grep -m1 -E '^- \*?\*?Classification\*?\*?:' "$wl" 2>/dev/null | sed -E 's/.*Classification[^:]*:[[:space:]]*`?//; s/`.*//; s/[[:space:]]*$//')" || true
-    [[ "$classification" == "tiny-fix" ]] && continue
-    summary_body="$(awk '/^## Phase Summary/{found=1; next} found && /^## /{exit} found{print}' "$wl" 2>/dev/null | tr -d '[:space:]')"
-    if [[ -z "$summary_body" || "$summary_body" == "none" ]]; then
-      phase_summary_violations=$((phase_summary_violations + 1))
-      phase_summary_violation_list="${phase_summary_violation_list}  empty Phase Summary: ${wl#$ROOT/}\n"
-    fi
   # Exclude ship-history-*.md (case-insensitive `-iname` for parity with the PS
   # `-notlike` filter): compacted ship-history archives are not Work Logs and
   # carry no `## Phase Summary` contract (#171).
@@ -2272,7 +2272,43 @@ if [[ -d "$ARCHIVE_DIR" ]]; then
   # archive is not a Work Log and has no '## Phase Summary' contract (#141).
   # Archive root only (-maxdepth 1): archive/work/ holds /handoff §6 compaction
   # fragments, which are not Work Logs either (#186).
-  done < <(find "$ARCHIVE_DIR" -maxdepth 1 -name '*.md' -not -name '.gitkeep*' -not -iname 'ship-history-*' -not -iname 'global-lessons-archive*' -print0 2>/dev/null || true)
+  _acx_audit_out="$({ find "$ARCHIVE_DIR" -maxdepth 1 -name '*.md' -not -name '.gitkeep*' -not -iname 'ship-history-*' -not -iname 'global-lessons-archive*' 2>/dev/null || true; } | LC_ALL=C awk '
+    BEGIN {
+      nul = sprintf("%c", 0)
+      while ((getline path) > 0) {
+        cls = ""; have_cls = 0; found = 0; body_done = 0; body = ""
+        while ((getline line < path) > 0) {
+          sub(/\r$/, "", line)
+          # Classification: first matching line, key case-sensitive.
+          if (!have_cls && line ~ /^- \*?\*?Classification\*?\*?:/) {
+            have_cls = 1
+            cls = line
+            sub(/.*Classification[^:]*:[ \t\n\v\f\r]*`?/, "", cls)
+            sub(/`.*/, "", cls)
+            sub(/[ \t\n\v\f\r]*$/, "", cls)
+            if (length(nul) == 1) gsub(nul, "", cls)
+          }
+          # Body: from the first "## Phase Summary" to the next "## " heading.
+          if (body_done) continue
+          if (line ~ /^## Phase Summary/) { found = 1; continue }
+          if (!found) continue
+          if (line ~ /^## /) { body_done = 1; continue }
+          # Only "" and "none" matter, so stop collecting past four characters.
+          if (length(body) < 5) {
+            gsub(/[ \t\n\v\f\r]+/, "", line)
+            if (length(nul) == 1) gsub(nul, "", line)
+            body = body line
+          }
+        }
+        close(path)
+        if (cls != "tiny-fix" && (body == "" || body == "none")) print path
+      }
+    }')"
+  while IFS= read -r wl; do
+    [[ -n "$wl" ]] || continue
+    phase_summary_violations=$((phase_summary_violations + 1))
+    phase_summary_violation_list="${phase_summary_violation_list}  empty Phase Summary: ${wl#$ROOT/}\n"
+  done <<< "$_acx_audit_out"
 fi
 if [[ "$phase_summary_violations" -gt 0 ]]; then
   record_result WARN "archived Work Logs with empty Phase Summary: ${phase_summary_violations}"
@@ -2281,26 +2317,42 @@ else
   record_result PASS "archived Work Logs have non-empty Phase Summary (or none archived yet)"
 fi
 
-# M7: Gate completeness audit for archived Work Logs (bash-only, WARN — historical records).
+# M7: Gate completeness audit for archived Work Logs (bash/awk, WARN — historical records).
 # Checks that ship receipts are preceded by minimum required gates. WARN not FAIL
 # because archives are immutable historical records; violations indicate past governance gaps.
 archive_gate_violations=0
 archive_gate_violation_list=""
 if [[ -d "$ARCHIVE_DIR" ]]; then
-  while IFS= read -r -d '' wl; do
-    wl_content="$(cat "$wl" 2>/dev/null)"
-    [[ -z "$wl_content" ]] && continue
-    arc_class="$(<<< "$wl_content" grep -m1 -E '^- \*?\*?[Cc]lassification\*?\*?:' | sed -E 's/.*[Cc]lassification[^:]*:[[:space:]]*`?//; s/`.*//; s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')" || true
-    [[ "$arc_class" == "tiny-fix" ]] && continue
-    if <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*ship[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
-      arc_has_plan=$(<<< "$wl_content" grep -ciE 'Gate:[[:space:]]*plan[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS') || true
-      arc_has_impl=$(<<< "$wl_content" grep -ciE 'Gate:[[:space:]]*implement[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS') || true
-      if [[ "$arc_has_plan" -eq 0 ]] || [[ "$arc_has_impl" -eq 0 ]]; then
-        archive_gate_violations=$((archive_gate_violations + 1))
-        archive_gate_violation_list="${archive_gate_violation_list}  archived gate bypass: ${wl#$ROOT/}\n"
-      fi
-    fi
-  done < <(find "$ARCHIVE_DIR" -name '*.md' -not -name '.gitkeep*' -print0 2>/dev/null || true)
+  _acx_audit_out="$({ find "$ARCHIVE_DIR" -name '*.md' -not -name '.gitkeep*' 2>/dev/null || true; } | LC_ALL=C awk '
+    BEGIN {
+      nul = sprintf("%c", 0)
+      while ((getline path) > 0) {
+        cls = ""; have_cls = 0; ship = 0; plan = 0; impl = 0
+        while ((getline line < path) > 0) {
+          if (length(nul) == 1) gsub(nul, "", line)
+          sub(/\r$/, "", line)
+          if (!have_cls && line ~ /^- \*?\*?[Cc]lassification\*?\*?:/) {
+            have_cls = 1
+            cls = line
+            sub(/.*[Cc]lassification[^:]*:[ \t\n\v\f\r]*`?/, "", cls)
+            sub(/`.*/, "", cls)
+            sub(/[ \t\n\v\f\r]*$/, "", cls)
+            cls = tolower(cls)
+          }
+          low = tolower(line)
+          if (low ~ /gate:[ \t\n\v\f\r]*ship[ \t\n\v\f\r]*\|[^|]*verdict:[ \t\n\v\f\r]*pass/) ship = 1
+          if (low ~ /gate:[ \t\n\v\f\r]*plan[ \t\n\v\f\r]*\|[^|]*verdict:[ \t\n\v\f\r]*pass/) plan = 1
+          if (low ~ /gate:[ \t\n\v\f\r]*implement[ \t\n\v\f\r]*\|[^|]*verdict:[ \t\n\v\f\r]*pass/) impl = 1
+        }
+        close(path)
+        if (cls != "tiny-fix" && ship && (!plan || !impl)) print path
+      }
+    }')"
+  while IFS= read -r wl; do
+    [[ -n "$wl" ]] || continue
+    archive_gate_violations=$((archive_gate_violations + 1))
+    archive_gate_violation_list="${archive_gate_violation_list}  archived gate bypass: ${wl#$ROOT/}\n"
+  done <<< "$_acx_audit_out"
 fi
 if [[ "$archive_gate_violations" -gt 0 ]]; then
   record_result WARN "archived Work Logs with ship receipt but missing plan/implement gates (historical governance gap): ${archive_gate_violations}"
@@ -2314,21 +2366,30 @@ fi
 archive_gate_schema_violations=0
 archive_gate_schema_violation_list=""
 if [[ -d "$ARCHIVE_DIR" ]]; then
-  while IFS= read -r -d '' wl; do
-    wl_name="$(basename "$wl")"
-    while IFS= read -r receipt_line; do
-      if ! printf '%s' "$receipt_line" | grep -qiE '[Vv]erdict[[:space:]]*:'; then
-        archive_gate_schema_violations=$((archive_gate_schema_violations + 1))
-        archive_gate_schema_violation_list="${archive_gate_schema_violation_list}  malformed gate receipt (missing Verdict:) in ${wl_name}\n"
-        break
-      fi
-      if ! printf '%s' "$receipt_line" | grep -qiE '[Cc]lassification[[:space:]]*:'; then
-        archive_gate_schema_violations=$((archive_gate_schema_violations + 1))
-        archive_gate_schema_violation_list="${archive_gate_schema_violation_list}  malformed gate receipt (missing Classification:) in ${wl_name}\n"
-        break
-      fi
-    done < <(grep -iE '^\-[[:space:]]+[Gg]ate[[:space:]]*:' "$wl" 2>/dev/null || true)
-  done < <(find "$ARCHIVE_DIR" -name '*.md' -not -name '.gitkeep*' -print0 2>/dev/null || true)
+  _acx_audit_out="$({ find "$ARCHIVE_DIR" -name '*.md' -not -name '.gitkeep*' 2>/dev/null || true; } | LC_ALL=C awk '
+    BEGIN {
+      nul = sprintf("%c", 0)
+      while ((getline path) > 0) {
+        bad = ""
+        while ((getline line < path) > 0) {
+          sub(/\r$/, "", line)
+          low = tolower(line)
+          if (low !~ /^-[ \t\n\v\f\r]+gate[ \t\n\v\f\r]*:/) continue
+          if (length(nul) == 1) gsub(nul, "", low)
+          if (low !~ /verdict[ \t\n\v\f\r]*:/) bad = "Verdict"
+          else if (low !~ /classification[ \t\n\v\f\r]*:/) bad = "Classification"
+          if (bad != "") break
+        }
+        close(path)
+        if (bad != "") print bad ":" path
+      }
+    }')"
+  while IFS= read -r row; do
+    [[ -n "$row" ]] || continue
+    wl="${row#*:}"
+    archive_gate_schema_violations=$((archive_gate_schema_violations + 1))
+    archive_gate_schema_violation_list="${archive_gate_schema_violation_list}  malformed gate receipt (missing ${row%%:*}:) in ${wl##*/}\n"
+  done <<< "$_acx_audit_out"
 fi
 if [[ "$archive_gate_schema_violations" -gt 0 ]]; then
   record_result WARN "archived Work Log gate receipts missing required fields (Verdict/Classification): ${archive_gate_schema_violations}"
@@ -2349,46 +2410,54 @@ elif [[ ! -d "$ARCHIVE_DIR" ]]; then
 elif [[ -n "$PYTHON_BIN" ]] && [[ -d "$ARCHIVE_DIR" ]]; then
   archive_broken_links=0
   archive_broken_link_list=""
-  while IFS= read -r -d '' arch_file; do
-    # Python via single-quoted heredoc -> variable (verbatim; no bash metachar parsing)
-    _acx_brokenlink_py=$(cat <<'PYEOF'
-import re, sys
+  # Python via single-quoted heredoc -> variable (verbatim; no bash metachar parsing)
+  _acx_brokenlink_py=$(cat <<'PYEOF'
+import os, re, sys
 from pathlib import Path
-f = Path(sys.argv[1])
-try:
-    text = f.read_text(encoding='utf-8', errors='replace')
-except Exception:
-    print(0)
-    sys.exit(0)
+# stdin: the archive directory as bash writes it, then one file per line as find
+# prints it. argv[1] is that same directory as this interpreter receives it: Git
+# Bash rewrites arguments into Windows paths, but not stdin, so rebuild each path.
+prefix, *names = os.fsdecode(sys.stdin.buffer.read()).split('\n')
+# One block per file: the platform line end inside a block, a bare newline after
+# it. $(...) drops the final line end of each block, so none keeps a stray CR.
+sys.stdout.reconfigure(newline='\n')
 # Match [label](target) where target is not http/https and not anchor-only
 link_re = re.compile(r'\[(?:[^\]]*)\]\(([^)]+)\)')
 count = 0
-for m in link_re.finditer(text):
-    tgt = m.group(1).strip()
-    # Skip external URLs and pure anchors
-    if tgt.startswith(('http://', 'https://')) or tgt.startswith('#'):
+for name in filter(None, names):
+    f = Path(sys.argv[1] + name[len(prefix):])
+    try:
+        text = f.read_text(encoding='utf-8', errors='replace')
+    except Exception:
         continue
-    # Strip inline anchor from path
-    path_part = tgt.split('#')[0]
-    if not path_part:
-        continue
-    resolved = (f.parent / path_part).resolve()
-    if not resolved.exists():
-        print(f'  broken relative link in {str(f)}: {tgt}')
-        count += 1
+    found = []
+    for m in link_re.finditer(text):
+        tgt = m.group(1).strip()
+        # Skip external URLs and pure anchors
+        if tgt.startswith(('http://', 'https://')) or tgt.startswith('#'):
+            continue
+        # Strip inline anchor from path
+        path_part = tgt.split('#')[0]
+        if not path_part:
+            continue
+        resolved = (f.parent / path_part).resolve()
+        if not resolved.exists():
+            found.append(f'  broken relative link in {str(f)}: {tgt}')
+    if found:
+        count += len(found)
+        sys.stdout.write(os.linesep.join(found) + '\n')
 # Print count as last line so caller reads from stdout (exit-code wraps at 256)
 print(count)
 PYEOF
 )
-    broken_output="$("$PYTHON_BIN" -c "$_acx_brokenlink_py" "$arch_file" 2>/dev/null)"
-    file_count=$(printf '%s\n' "$broken_output" | tail -1)
-    file_count=${file_count:-0}
-    if [[ "$file_count" =~ ^[0-9]+$ ]] && [[ "$file_count" -gt 0 ]]; then
-      archive_broken_links=$((archive_broken_links + file_count))
-      diagnostic=$(printf '%s\n' "$broken_output" | head -n -1)
-      [[ -n "$diagnostic" ]] && archive_broken_link_list="${archive_broken_link_list}${diagnostic}\n"
-    fi
-  done < <(find "$ARCHIVE_DIR" -maxdepth 2 -name '*.md' -not -name '.gitkeep*' -print0 2>/dev/null)
+  broken_output="$({ printf '%s\n' "$ARCHIVE_DIR"; find "$ARCHIVE_DIR" -maxdepth 2 -name '*.md' -not -name '.gitkeep*' 2>/dev/null || true; } | "$PYTHON_BIN" -c "$_acx_brokenlink_py" "$ARCHIVE_DIR" 2>/dev/null)"
+  file_count=$(printf '%s\n' "$broken_output" | tail -1)
+  file_count=${file_count:-0}
+  if [[ "$file_count" =~ ^[0-9]+$ ]] && [[ "$file_count" -gt 0 ]]; then
+    archive_broken_links=$file_count
+    diagnostic=$(printf '%s\n' "$broken_output" | head -n -1)
+    [[ -n "$diagnostic" ]] && archive_broken_link_list="${diagnostic}\n"
+  fi
   if [[ "$archive_broken_links" -gt 0 ]]; then
     record_result WARN "archived markdown files contain broken relative links (depth mismatch — strip or fix links when archiving from current_state.md): ${archive_broken_links}"
     printf '%b' "$archive_broken_link_list"

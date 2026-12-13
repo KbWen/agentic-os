@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+**`validate.sh` stays fast as archived Work Logs pile up.** The four audits that read `.agentcortex/context/archive/` started several processes per file (and the link check one Python per file), which on Windows was most of the run. Each audit is now one process for all files. On this repository (269 archived markdown files) those four audits took about 342 s of a 387 s run; they now take about 5 s.
+
+**Downstream delta:** `.agentcortex/bin/validate.sh` only; `validate.ps1` is unchanged. Same result lines, same output; the one difference: a folder or unreadable file named `*.md` in the archive used to stop the whole run, and now does not. No action needed.
+
 ## [1.8.41] - 2026-12-13
 
 **Workflow instructions read one way, and the reviewer checks the user's own request.** An audit of every AI-facing surface was re-verified finding by finding; the confirmed contradictions and literal-reading traps are fixed, and the one behaviour change that claims a quality gain was tested first.

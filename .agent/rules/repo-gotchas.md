@@ -279,6 +279,10 @@ consumes this surface, and was refuted by a Codex reviewer reading its own skill
 rule above cuts both ways - name the host, and the evidence for that host, before claiming a
 surface is or is not consumed.
 
+## 17. Run the local full suite with `--dist worksteal`
+
+`python -m pytest tests/ci/ tests/guard/ .agentcortex/tests/ -n 8 --dist worksteal` — the default `--dist load` leaves workers idle; `worksteal` was about 25% faster (replay of measured test times). CI shards with pytest-split instead.
+
 ## Adding to this file
 
 An entry earns its place when it cost a real session and is specific to this repo. If the
