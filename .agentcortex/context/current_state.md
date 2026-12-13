@@ -12,9 +12,9 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-13T07:44:40Z
+- **Last Updated**: 2026-12-13T13:47:59Z
 - **Last Verified**: 2026-10-29
-- **Update Sequence**: 231
+- **Update Sequence**: 232
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -117,6 +117,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-perf-validate-archive-batch-2026-12-13
+- Shipped: **`validate.sh` runs each of its four archive audits as one process.** Per-file grep/sed/awk/python starts were about 342 s of a 387 s run here (269 archived md); the four audits now take about 5 s. Output unchanged; `validate.ps1` untouched; `repo-gotchas` #17 records `--dist worksteal` for the local full run.
+- Tests: stdout diff 0 lines on the repo and a planted tree; old/new differential on malformed and random trees, 0 diffs; mutations 21/21 red; full suite 1168 passed, 2 skipped; both validators fail=0. macOS/BSD awk not run. SSoT 231->232; Ship History rotated at cap 10.
+
 ### Ship-chore-release-v1.8.41-2026-12-13
 - Release contents: **v1.8.41** packages the instruction quality pass (#493): `/test` product-code fixes go back through `/implement` + `/review`; `[NEEDS_HUMAN]` needs a cited user ack; the reviewer compares ACs with the user's verbatim request; tagged stash restored by SHA; quick-win evidence from a run; review.md shorter.
 - Evidence: version-consistency 2 passed; release-touched suites + both validators; plain 1.8.40 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream `validate.sh` fail=0. CI runs the full suite on the PR. SSoT 230->231.
@@ -157,11 +161,6 @@
 ### Ship-chore-release-v1.8.37-2026-11-07
 - Release contents: **v1.8.37** packages the workflow route fixes (#484: deduplicated workflow text with self-contained quick-win floors; database-design forward-only, compaction protected set, read notes, bootstrap phase column), the staged-candidate closeout (#485: red-team Lite reports every distinct finding; ADR-001 D3 context reuse; #226/#231 candidates retained at baseline) and the simulation-cost correction (#481).
 - Evidence: version-consistency test 2 passed; real 1.8.36 -> candidate upgrade 209 updated / 0 new / 0 removed, project files byte-identical, customized AGENTS.md kept with sidecar, downstream validator fail=0. SSoT 222->223; Ship History rotated at cap 10.
-
-### Ship-claude-codex-candidates-closeout-2026-11-07
-- Feature shipped: **staged workflow candidates closed with measured dispositions (#225, #226, #231).** Codex's staging (3 frozen specs, eval packets, screening tests, delete-bias comparator fix) replayed onto main. A Haiku matched comparison (207 calls, USD 4.28, injected-section upper bound) and owner decisions in chat 2026-11-07: red-team Lite "1-2 findings max" replaced by reporting every distinct fix-point finding (true 7->9, false 3->1); ADR-001 Decision 3 amended (reuse loaded context, no re-read for caching); bootstrap read scopes, §9.2 follow-up, skill-count line and doc-lookup wording retained at baseline with reopen triggers. Report: `docs/reviews/2026-11-07-workflow-candidate-comparison.md`.
-- Review: independent reviewer NOT READY (stale §9.2 eval reference failing a required test, ship-state written before ship, evidence wording) -> fixed; re-review PASS.
-- Tests: full CI-equivalent 1179 passed (2 failures fixed / mid-run race), rerun 263 passed; validate.sh = validate.ps1 fail=0. SSoT 221->222; Spec Index +3 with 3 folded; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 
