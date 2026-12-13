@@ -73,7 +73,7 @@ class LifecycleContractTests(unittest.TestCase):
         self.assertIn("code evidence alone leaves the row `✗ UNPROVEN`", review_text)
         self.assertIn("hits the boundary", review_text)
         self.assertIn("of any severity that contradicts a `✅ PROVEN` row reverts it to `✗ UNPROVEN`", review_text)
-        self.assertIn("`✗ UNPROVEN` or `⚠️ PARTIAL` row makes the receipt `NOT READY`", review_text)
+        self.assertIn("`✗ UNPROVEN` or `⚠️ PARTIAL` row without `[NEEDS_HUMAN]` makes the receipt `NOT READY`", review_text)
         # The invariant rule must govern BOTH evidence lists, so it sits above the first one.
         self.assertLess(review_text.index("code evidence alone"),
                         review_text.index("### For feature / architecture-change (Spec-Based)"))

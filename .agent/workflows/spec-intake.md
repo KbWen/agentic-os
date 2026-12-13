@@ -269,7 +269,7 @@ After Quality Assessment but **before** §5 Confirm & Freeze:
 
 ## 5. Confirm & Freeze
 
-After user confirms (any affirmative response):
+After the user approves the spec (an answer to one open item resolves only that item; keep the other tags until answered):
 
 1. Remove all `[INFERRED]` / `[NEEDS-CONFIRMATION]` tags (incorporate answers)
 2. Set `status: frozen` in frontmatter
@@ -354,12 +354,12 @@ Shows remaining Pending and Deferred features with dependency status:
     ↓
 User selects → AI runs Step 3 (feature spec generation)
     ↓
-Normal flow: spec → freeze → bootstrap → plan → implement → ship
+Normal flow: spec → freeze → bootstrap → the classification's required phases → ship
     ↓
 /ship updates _product-backlog.md: feature status → Shipped
 ```
 
-**Token savings**: No re-read of `_raw-intake.md` or full product spec. Backlog table is the only input. Each subsequent feature costs LESS context than the first because:
+**Token savings**: The backlog table selects the feature; Step 3 then builds its spec from that feature's raw section and dependency contracts, or from Step 3's Fallback when `_raw-intake.md` is gone (label inferences). No full re-read of the product spec. Each subsequent feature costs LESS context than the first because:
 - Shipped feature specs are frozen reference → skip unless explicitly needed
 - Backlog narrows → fewer rows to evaluate
 - Lessons from prior features accumulate in Work Log / Global Lessons

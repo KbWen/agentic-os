@@ -212,8 +212,10 @@ Stash only your own change and re-run in place instead, then compare the result 
 rather than the totals:
 
 ```bash
-git stash push -- path/to/changed-file && bash .agentcortex/bin/validate.sh > after.txt
+git stash push -m "acx-delta-<ISO-time>" -- path/to/changed-file && bash .agentcortex/bin/validate.sh > after.txt
 ```
+
+The stash stack is shared by every worktree and session, so restore by SHA, never a bare `pop`: find yours with `git stash list --format='%H %gs'`, then `git stash apply <sha>` and drop that entry (re-find its `stash@{n}` by the tag). No `-u` or Drift Log entry is needed here: only the named tracked file is stashed, and it is restored in the same sequence.
 
 An identical result-line set proves a zero delta far better than an identical count does.
 

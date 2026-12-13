@@ -75,7 +75,7 @@ During /implement:
 - [ ] No business logic in components (extract to hooks or services)
 - [ ] No hardcoded strings (use constants or i18n keys)
 - [ ] Accessible: semantic HTML, aria labels on interactive elements, keyboard navigation
-- [ ] Responsive: works on mobile viewport (unless spec explicitly excludes mobile)
+- [ ] Responsive: works on mobile viewport with the primary action reachable at that width (unless spec explicitly excludes mobile)
 - [ ] No direct API calls in components (use service layer)
 
 During /review:

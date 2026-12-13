@@ -145,7 +145,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "8c2821ce"
+      "content_hash": "7964adb0"
     },
     {
       "id": "test-driven-development",
@@ -309,7 +309,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "f52af629"
+      "content_hash": "2d807628"
     },
     {
       "id": "auth-security",
@@ -364,7 +364,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "2be5eb09"
+      "content_hash": "69211970"
     },
     {
       "id": "dispatching-parallel-agents",

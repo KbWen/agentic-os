@@ -303,7 +303,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | Category | Mandatory Gates | Min Evidence Required |
 | --- | --- | --- |
 | **tiny-fix** | classify → plan (inline) → execute | diff summary + 1-line verification |
-| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior statement |
+| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |
 | **feature** | bootstrap → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | test output + verifiable demo steps |
 | **architecture-change** | bootstrap → ADR (advisory, no gate receipt) → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | migration plan + rollback verification |
 | **hotfix** | bootstrap → research (advisory, no gate receipt) → plan → implement → review → test → ship | root cause + fix verification + retro |
@@ -352,7 +352,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 
 > See also: `AGENTS.md` §Delivery Gates.
 
-- The ship phase MUST verify handoff references in single-line format: `ship:[doc=<path>][code=<path>][log=<path>]`
+- For `feature` / `architecture-change`, the ship phase MUST verify handoff references in single-line format: `ship:[doc=<path>][code=<path>][log=<path>]`
 - If any field is missing, AI MUST reject shipping and list the missing field(s).
 
 ### 10.6 Completion Guard (Anti-Silent-Exit)

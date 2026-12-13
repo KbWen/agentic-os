@@ -34,6 +34,7 @@ Checkpoints:
 - AC MUST be objectively verifiable.
 - MUST check for conflicting legacy specs.
 - Non-goals MUST prevent scope creep.
+- Each constraint in the Work Log's `User request (verbatim)` is an AC or a Non-goal; ask about one that fits neither.
 - MUST NOT modify any existing spec with `status: frozen` frontmatter (Ref: §4.2 Spec Freezing).
 - For `feature` / `architecture-change`: `primary_domain` frontmatter field MUST be set before freezing.
 - For `feature` / `architecture-change`: `## Domain Decisions` section MUST be present with at least one tagged entry before freezing.
