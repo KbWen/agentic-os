@@ -223,6 +223,8 @@ fixes that would have silently disabled live checks.
 
 ## Amendment (2026-12-22, record-only): two `AGENTS.md` directives retired
 
+Owner approved in chat on 2026-12-22 (PR #496).
+
 This ADR's `review_trigger` fires because two directives left `AGENTS.md`. Decision 2's other
 dispositions stand; the enumeration stays a dated snapshot.
 
