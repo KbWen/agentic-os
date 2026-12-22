@@ -36,7 +36,7 @@ Order: step 1, §1a, step 2. New log: 7, §2, §2a. **Resumed log**: §2a lock b
    - **No active log**: first look for owner-prefixed `<owner>-<worklog-key>.md` and resume one matching your owner; else create. Only archived logs (`.agentcortex/context/archive/<key>-<YYYYMMDD>.md`) -> create a follow-up, report it, log `"Recovered: prior log archived under .agentcortex/context/archive/ (root; named <prior-key>-<YYYYMMDD>.md) — session: <date>"` in `## Drift Log`.
    - **Log exists**:
     - Same `Owner` and `Branch`, any `Session` -> RESUME this log: read any `## Resume`, say "Resuming".
-    - Next command by `Current Phase`: `plan`/`implement`/`review` -> that phase or the next legal one; `test` (feature/architecture-change) -> `/handoff`; `handoff` -> `/ship` only, do NOT re-bootstrap; `ship` -> `/ship`, check `## Gate Evidence`.
+    - Next command by `Current Phase`: `bootstrap`/`plan`/`implement`/`review` -> that phase or the next legal one; `test` (feature/architecture-change) -> `/handoff`; `handoff` -> `/ship` only, do NOT re-bootstrap; `ship` -> `/ship`, check `## Gate Evidence`.
     - Different `Owner` -> note it, do NOT prompt: the §2a lock verdict is the only concurrency check. If it lets you proceed, write `<owner>-<worklog-key>.md`, not their log.
     - No metadata -> warn: legacy log, verify ownership.
     - No `## Drift Log` / `## Evidence` -> append them, record `"Migrated from legacy format"`, no gate fail.

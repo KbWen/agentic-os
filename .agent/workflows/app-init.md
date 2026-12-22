@@ -11,7 +11,7 @@ tasks:
 
 ## 0. Detection (Called from /bootstrap)
 
-This workflow is triggered when `/bootstrap` Step 1 detects:
+This workflow is triggered when `/bootstrap` §0a finds:
 - `docs/adr/` contains NO project-specific ADR
 - AND the task is NOT a `tiny-fix`
 
