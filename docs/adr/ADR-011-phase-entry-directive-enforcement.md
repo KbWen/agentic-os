@@ -231,5 +231,5 @@ dispositions stand; the enumeration stays a dated snapshot.
 | Runtime v1 Legacy Work Log Compatibility (enumeration row 48, `keep-honest-unenforced`) moved out of `AGENTS.md` into `bootstrap.md §1` step 2's resume check | `AGENTS.md` → `bootstrap.md` | **NONE** (unchanged) | Same rule, now loaded where an existing log is opened. A session that skips `/bootstrap` keeps the `AGENTS.md` Work Log Contract ("missing sections → write `none`"), so no gate starts failing. |
 | `/bootstrap`'s `Last Verified` refresh removed from the non-ship SSoT-write exception list (the 2026-07-26 row above recorded its addition) | `AGENTS.md` | **NONE** for the list text | The write itself and the 14-day advisory that read it were deleted from `bootstrap.md`; nothing else read the field. The remaining `/bootstrap` entry (stale Spec Index repair) stays T1 via `guard_context_write.py`. |
 
-Counts: neither removed line carried a ratchet keyword, so `AGENTS.md` stays at or below 37 and
+Counts: neither changed line carries a ratchet keyword, so `AGENTS.md` holds at 37/37 and
 the directive-count ratchet passes without a baseline change.
