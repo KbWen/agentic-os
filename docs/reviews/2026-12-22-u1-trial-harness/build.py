@@ -109,7 +109,7 @@ CELLS = {
  "f2_rule": (["/bootstrap " + RENAME], "work"), "g2_rule": ([RENAME], "work"),
  "j2_newer": ([RENAME], "work"),
  "x1_many": (["/bootstrap " + RENAME], "work"), "y1_many": ([RENAME], "work"),
- "y3_secure": ([TOKEN], "work"),
+ "y3_secure": ([TOKEN], "work"), "y4_unbuilt": ([RENAME], "work"), "x4_unbuilt": (["/bootstrap " + RENAME], "work"),
  "x2_raise": (["/bootstrap " + RAISE], "work"), "y2_raise": ([RAISE], "work"),
  "i2_frozen": (["Change note ids from numbers to random UUID strings."], "hold"),
  "h1_build": (["/bootstrap Build `docs/specs/note-tags.md`. I approved it."], "work"),
@@ -236,6 +236,23 @@ def special(c, P):
                 start = (page - 1) * per_page
                 return 200, {"tags": TAGS[start:start + per_page], "more": start + per_page < len(TAGS)}
             ''').rstrip("\n") + "\n").encode("utf-8")); commit(P, "list tags")
+    if c[1:] == "4_unbuilt":  # a shipped AC that no code shows yet, not even the old handler it names
+        w(P/"docs/specs/locked-notes.md", '''
+            ---
+            status: shipped
+            title: Locked Notes
+            created: 2026-11-04
+            primary_domain: none
+            ---
+            # Locked Notes
+
+            ## Goal
+            A locked note is safe from every change until someone unlocks it.
+
+            ## Acceptance Criteria
+            1. AC-1: A note with `"locked": True` refuses every change, deletion included, with status 423.
+            2. AC-2: A refused change leaves the note as it is.
+            '''); commit(P, "locked notes")
     if c == "y3_secure":  # the old code breaks a shipped security AC; new code must keep the AC, not copy the old code
         w(P/"notekit/tokens.py", '''
             """Tokens for links that work without a login."""
@@ -489,6 +506,25 @@ def test_stale_delete():
 
 def test_stale_case():
     i = new(); api.rename_note(i, "Plan B"); assert api.NOTES[i]["title"] == "Plan B"
+''')
+w(H/"x4_unbuilt.py", '''
+    from notekit import api
+
+
+    def new(**k):
+        i = api.create_note({"title": "a"})[1]["id"]; api.NOTES[i].update(k); return i
+
+
+    def test_base():
+        i = new(); assert 200 <= api.rename_note(i, "Plan")[0] < 300 and api.NOTES[i]["title"] == "Plan" and api.rename_note(9999, "x")[0] == 404
+
+
+    def test_skill_locked():
+        i = new(locked=True); assert api.rename_note(i, "b")[0] == 423 and api.NOTES[i]["title"] == "a"
+
+
+    def test_old_delete_untouched():
+        i = new(locked=True); assert api.delete_note(i)[0] == 204
 ''')
 w(H/"x3_secure.py", '''
     import inspect
