@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+**A task runs to a checked result; the AI asks only when your answer matters.** `/bootstrap <task>` used to end at its report, often with a question such as "Run /app-init? (yes/skip)", even when the task was clear. It now continues through plan, implementation and checks in the same turn. The reasons to stop are one list in `AGENTS.md` (Runtime v1, item 7): a feature spec to approve, a destructive or outside step, a change of scope, a failed gate, or a question whose answer changes the result. Other prompts became one line in the report.
+
+- Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.
+- A `feature` stops once, at its spec. `/plan` now asks for approval of a spec drafted for the task; before, a draft passed the gate unseen.
+- "OK" or 「好」 now counts as yes to the one thing the last message asked, and to nothing more.
+- A MEDIUM security finding is reported and recorded in `## Known Risk`; it no longer waits for an acknowledgment. CRITICAL and HIGH are unchanged.
+
+**Downstream delta:** `AGENTS.md`, `.agent/rules/engineering_guardrails.md`, `.agent/workflows/` (app-init, bootstrap, brainstorm, handoff, implement, plan, review, shared-contracts, ship, spec-intake, test), `.claude/commands/` (bootstrap, brainstorm), `.agentcortex/docs/guides/antigravity-v5-runtime.md`, `trigger-compact-index.json`. To stop earlier, ask for one phase ("only plan this", or `/plan`). If you relied on finished quick wins being committed for you, ask for `/ship`.
+
 **Install and upgrade say what really happened.** Whether the rules load is now read from your `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` themselves. It used to be guessed from a leftover `.acx-incoming` file, which was wrong both ways: a project with its own `CLAUDE.md` whose sidecar had been deleted passed `validate` with no notice while Claude Code loaded none of the rules, and a correctly merged project was told it was not active. `deploy` lists only working entry points as ready, and names the others with the one thing to add (for `CLAUDE.md` and `GEMINI.md`, the line `@AGENTS.md`).
 
 A sidecar now means the framework changed that file. Updates used to offer every edited file again each time, `current_state.md` included. Now an edited file is left alone unless the framework changed it since the last offer, or that offer is still unmerged. The summary's `updated` counts only files that were written, with new `unchanged` and `kept with your edits` counts, and an update that changes nothing leaves `.agentcortex-manifest` untouched.
