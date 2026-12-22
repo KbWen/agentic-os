@@ -46,7 +46,7 @@ MUST reply in the user's input language — detect it from their latest message 
 > - `/retro`: may append/archive `## Global Lessons` entries via `append_lesson.py`.
 > - `/app-init`: writes Project Name and ADR Index entry directly (guard has no section-targeting).
 > - `/adr`: writes new ADR entry to ADR Index directly (same reason); MUST log in Work Log `## Drift Log`.
-> - `/bootstrap`: refreshes the `Last Verified` date, and under §SSoT Recovery Exception may repair a stale Spec Index — both via `guard_context_write.py`, no other field.
+> - `/bootstrap`: under §SSoT Recovery Exception may repair a stale Spec Index via `guard_context_write.py`, no other field.
 > All of the above MUST be logged in Work Log `## Drift Log`. Do NOT generalize to `/implement`, `/review`, or any other workflow.
 
 ## Multi-Person / Multi-Session Collaboration
@@ -85,7 +85,6 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 7. **When an extra confirmation is still allowed**: Only if phase entry was inferred, or a separate high-impact choice appears inside the phase.
 8. **Plan artifact rule**: `/plan` outputs the gate block then plan content. A `feature`/`architecture-change` plan MUST include `docs/specs/<feature>.md`.
 9. **Sentinel Check**: Every response MUST end with `⚡ ACX`. Framework-wide runtime integrity marker — all models must include it. All phase output templates MUST include it as the final line. The sentinel is part of the template, not optional prose. The response body before the sentinel MUST be in the user's input language (see `## Chat Language Policy`).
-10. **Legacy Work Log Compatibility**: Pre-Runtime-v4 logs missing Drift/Evidence sections → append missing sections silently, record `"Migrated from legacy format"` in Drift Log. Do NOT fail gates.
 
 ### Skill Activation Triggers
 

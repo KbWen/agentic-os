@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**`/bootstrap` no longer writes to the shared state file on every run.** Each bootstrap used to stamp `Last Verified` in `current_state.md` and warn when it was older than 14 days. The stamp recorded a read, not a verification, and it was not kept up in practice (this repository's value was about six weeks behind `Last Updated`). The write, the warning and the template field are gone; `/bootstrap`'s only remaining SSoT write is stale Spec Index repair. Two smaller cleanups ride along: the legacy Work Log migration note moved from always-loaded `AGENTS.md` to the `/bootstrap` resume step that meets such logs, and `routing.md` now names `engineering_guardrails.md §10.3` as the canonical tiny-fix exclusion list, matching `state_machine.md` and `AGENTS.md`.
+
+**Downstream delta:** `AGENTS.md`, `.agent/workflows/bootstrap.md`, `.agent/workflows/routing.md`, `.agentcortex/templates/current_state.md`. An existing `Last Verified` line in your `current_state.md` is now unused; delete it whenever convenient. No action needed.
+
 **`validate.sh` stays fast as archived Work Logs pile up.** The four audits that read `.agentcortex/context/archive/` started several processes per file (and the link check one Python per file), which on Windows was most of the run. Each audit is now one process for all files. On this repository (269 archived markdown files) those four audits took about 342 s of a 387 s run; they now take about 5 s.
 
 **Downstream delta:** `.agentcortex/bin/validate.sh` only; `validate.ps1` is unchanged. Same result lines, same output; the one difference: a folder or unreadable file named `*.md` in the archive used to stop the whole run, and now does not. No action needed.
