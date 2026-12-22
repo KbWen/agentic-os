@@ -111,7 +111,7 @@ This is an advisory check in this batch — missing trace produces a warning, no
 
 Before evaluating entry conditions, apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading). Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then enforce:
 
-**IF `verification-before-completion` is active (MANDATORY for non-tiny-fix):**
+**Always (non-tiny-fix; 5-Gate contract, not a skill):**
 Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)). If ANY gate fails → `verdict: fail`. Do NOT proceed to Entry Conditions.
 Phase-specific: Evidence = specific commands, outputs, versions; Communication Gate = include constraints that remain.
 

@@ -351,7 +351,6 @@ Write the result to Work Log `## Recommended Skills` (provenance tags as per §3
 
    | Skill | Phases | Condition | Skip when |
    |---|---|---|---|
-   | `verification-before-completion` | implement, test, ship | Any phase completion claim | tiny-fix |
    | `systematic-debugging` | implement, review, test | Bug, error, or unexpected behavior encountered | Never |
    | `red-team-adversarial` | review, test | Mode per the skill's §When to Use matrix (hotfix Lite; feature/arch Full in /review; arch adds Beast in /test) | tiny-fix, quick-win |
    | `karpathy-principles` | plan, implement, review | All non-trivial coding tasks (behavioral baseline) | tiny-fix |

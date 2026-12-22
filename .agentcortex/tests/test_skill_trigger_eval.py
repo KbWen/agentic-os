@@ -110,7 +110,7 @@ def test_gap_counts_match_the_external_anchor() -> None:
 
 
 def test_every_skill_with_patterns_has_a_near_miss_negative() -> None:
-    """AC-2. verification-before-completion is the single exclusion (empty patterns)."""
+    """AC-2. Every skill with intent patterns has a near-miss negative (none is excluded since verification-before-completion retired 2026-12-22)."""
     with REGISTRY.open(encoding="utf-8") as handle:
         registry = yaml.safe_load(handle)
     with_patterns = {

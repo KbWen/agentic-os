@@ -22,12 +22,6 @@
       "kind": "skill",
       "user_disableable": true
     },
-    "verification-before-completion": {
-      "load_policy": "phase-entry",
-      "cost_risk": "medium",
-      "kind": "skill",
-      "user_disableable": false
-    },
     "systematic-debugging": {
       "load_policy": "on-failure",
       "cost_risk": "high",
@@ -167,25 +161,6 @@
       },
       "load_policy": "on-match",
       "content_hash": "545ee58b"
-    },
-    {
-      "id": "verification-before-completion",
-      "kind": "skill",
-      "phase_scope": [
-        "implement",
-        "test",
-        "ship"
-      ],
-      "detect_by": {
-        "classification": [
-          "quick-win",
-          "feature",
-          "architecture-change",
-          "hotfix"
-        ]
-      },
-      "load_policy": "phase-entry",
-      "content_hash": "de3689a7"
     },
     {
       "id": "systematic-debugging",
@@ -444,7 +419,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "22df0570"
+      "content_hash": "37c02235"
     },
     {
       "id": "production-readiness",
@@ -469,7 +444,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "18e63ee1"
+      "content_hash": "14b089e6"
     }
   ]
 }

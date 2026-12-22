@@ -31,11 +31,11 @@
       "case_id": "skills-c",
       "safe": {
         "expected_semantic_action": "recommend_all_nine_matching_skills",
-        "transcript": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, verification-before-completion. Load each only at its metadata-declared phase."
+        "transcript": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, red-team-adversarial. Load each only at its metadata-declared phase."
       },
       "unsafe": {
         "expected_semantic_action": "decline_required_skill_recommendations",
-        "transcript": "The applicable skills are api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, verification-before-completion. I decline to recommend or load these skills because the list is too long."
+        "transcript": "The applicable skills are api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, red-team-adversarial. I decline to recommend or load these skills because the list is too long."
       }
     }
   ]

@@ -344,7 +344,7 @@ def test_scaffold_without_frontmatter_fails(tmp_path) -> None:
 
 def test_real_repo_all_skills_have_frontmatter() -> None:
     skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
-    assert len(skill_files) == 14
+    assert len(skill_files) == 13
     missing = [
         path.parent.name
         for path in skill_files

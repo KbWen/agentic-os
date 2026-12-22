@@ -155,7 +155,6 @@ scaffold .agent/skills/subagent-driven-development
 scaffold .agent/skills/systematic-debugging
 scaffold .agent/skills/test-driven-development
 scaffold .agent/skills/using-git-worktrees
-scaffold .agent/skills/verification-before-completion
 scaffold .agentcortex/context/current_state.md
 scaffold .agentcortex/templates/adr-tech-stack.md
 scaffold .agentcortex/templates/current_state.md
@@ -193,8 +192,6 @@ scaffold .agents/skills/test-driven-development/SKILL.md
 scaffold .agents/skills/test-driven-development/agents/openai.yaml
 scaffold .agents/skills/using-git-worktrees/SKILL.md
 scaffold .agents/skills/using-git-worktrees/agents/openai.yaml
-scaffold .agents/skills/verification-before-completion/SKILL.md
-scaffold .agents/skills/verification-before-completion/agents/openai.yaml
 scaffold .claude/settings.json
 scaffold .gitattributes
 scaffold .githooks/pre-commit.guard-ssot.sample

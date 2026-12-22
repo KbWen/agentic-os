@@ -31,14 +31,14 @@ Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔
 
 ## 階段 Shim（Skill 注入）
 
-`.claude/agents/acx-*.md` 是輕量的 custom subagent shim，利用 Claude Code 原生的 `skills:` frontmatter，在 spawn 出來的 subagent 啟動時注入 agentic-os 的 skills。它們存在的唯一目的是解決 context 傳遞缺口：subagent 不會從 parent session 繼承 skills。
+`.claude/agents/acx-*.md` 是輕量的 custom subagent shim，利用 Claude Code 原生的 `skills:` frontmatter，在 spawn 出來的 subagent 啟動時注入 agentic-os 的 skills。skill 清單針對的是 context 傳遞缺口：subagent 不會從 parent session 繼承 skills。沒有 skill 的 shim 是具名的階段執行者，對應 `.codex/agents/acx-*.toml`。5-Gate 完成前檢查不是 skill，它隨 `.agent/workflows/shared-contracts.md` 在每個階段進入時載入。
 
 | Shim | 階段 | 注入的 Skill | Model |
 |---|---|---|---|
-| `acx-implementer.md` | /implement | verification-before-completion | inherit |
+| `acx-implementer.md` | /implement | — | inherit |
 | `acx-reviewer.md` | /review | red-team-adversarial | inherit |
-| `acx-tester.md` | /test | verification-before-completion, test-driven-development | inherit |
-| `acx-handoff.md` | /handoff | verification-before-completion | inherit |
+| `acx-tester.md` | /test | test-driven-development | inherit |
+| `acx-handoff.md` | /handoff | — | inherit |
 | `acx-shipper.md` | /ship | production-readiness | inherit |
 
 **模型**：每個 shim 都用 `model: inherit`，subagent 跟著 session 的模型跑，使用者選的模型（和它的成本）會帶進被委派的階段。過去固定的模型會把 haiku 使用者悄悄升級，而 `acx-reviewer` 固定 Opus，在 2026-10-20 的生命週期模擬裡占了治理組約 $20 中的 $6（backlog #236）；除非有量測過的理由，不要再固定模型。

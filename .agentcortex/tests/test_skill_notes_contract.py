@@ -206,7 +206,7 @@ class HandoffCompactionContractTests(unittest.TestCase):
 - Checklist: Re-run the focused suite after adding any missing regression coverage.
 - Constraint: Test completion is invalid if critical paths still rely on narrative confidence instead of passing output.
 
-### verification-before-completion
+### custom-verification-checks
 - First Loaded Phase: implement
 - Applies To: implement, test, ship
 

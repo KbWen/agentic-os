@@ -101,7 +101,7 @@ Skip adversarial testing entirely for `tiny-fix` and `quick-win` classifications
 
 ## Step 4b: Verification Before Completion (Auto-Enforced)
 
-IF `verification-before-completion` is active, before claiming tests are done:
+Before claiming tests are done (always; a contract, not a skill):
 Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)).
 Phase-specific criteria: Scope = confirm test coverage matches planned scope (no untested AC); Evidence = paste truncated test output (pass/fail counts, command used) per Gate 3; Communication = state "Test phase complete. [N] tests pass, [M] AC covered."
 

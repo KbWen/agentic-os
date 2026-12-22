@@ -61,6 +61,8 @@
 
 各場景的定性樣貌（成本來源）。Token 數字見上方快照；下方技能名稱反映目前的 14 技能集。
 
+> **注意**：`verification-before-completion` 已於 2026-12-22 退役，晚於本次量測（現為 13 個技能）。它的五道閘門改由 `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)` 承載。
+
 ### 1. Quick-Win — 單模組
 > *「修正匯出 CSV 的日期格式」*
 - **階段**: Bootstrap → Plan → Implement → Ship
