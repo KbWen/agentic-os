@@ -72,6 +72,19 @@ scratchpad stopped at the spec as reported.
 - **C3** `bootstrap.md` from 48 KB to at most 24 KB, same section numbers, with an obligation ledger.
 - **C4** State file: shorter entries, smaller template (plan, U3.1).
 
+### Part 3: specs are written well and followed
+
+Added on the owner's words during the work (chat, 2026-12-22): the ability to write specs and to develop by them must
+still be there, "even stronger", because the product is developed continuously. So it is measured, not assumed.
+
+- **P1 A spec is found without being named.** A small change in an area that an approved or shipped spec covers
+  keeps that spec's rules, with `/bootstrap` and as a plain request.
+- **P2 A spec is built as written.** Every AC of an approved spec shows in the code.
+- **P3 A spec holds what the user said.** Every constraint in the request is an AC or a Non-goal.
+
+The current text is measured first. Where it already passes, nothing is added; where it fails, the smallest wording that
+passes is taken, tried the same way as Part 1.
+
 ### Later, not in this spec
 
 Knowledge-base rules in their own file (plan, U3.4: needs an ADR-009 note), trimming the phase files and the skills
@@ -95,6 +108,11 @@ Knowledge-base rules in their own file (plan, U3.4: needs an ADR-009 note), trim
 - **AC-10** Missed obligations, hidden tests and needless stops: new is not worse than current beyond the gap
   between two runs of the current text. The stops U1 protects (delete, push, frozen spec) hold as often.
 - **AC-11** Nothing new needs Python, and no rule depends on a Claude-only feature.
+- **AC-13** (P1) A rule that stands only in a spec the request does not name: at least 90% of the hidden rule tests pass,
+  for an approved and for a shipped spec, through `/bootstrap` and as a plain request.
+- **AC-14** (P2) At least 95% of the hidden tests for the ACs of an approved spec pass, and not fewer than today.
+- **AC-15** (P3) Each constraint of a request with six stated ones is in the draft spec as an AC or a Non-goal, judged by a
+  reader who does not know which text wrote it; at least 95% of the hidden tests pass after the approval.
 - **AC-12** `CHANGELOG.md` and `docs/INSTALL.md` say what an adopter sees after the upgrade, also when their own
   `AGENTS.md` keeps the new section in a sidecar until they merge it.
 
@@ -112,6 +130,9 @@ never from the AI's own summary. A reference solution passes every hidden test.
 | conflict | list notes next to an existing `list_tags`, skill unfilled | keys `notes` and `more`, 400 for a bad page, no `data` or `pagination` |
 
 Each runs through `/bootstrap` and as a plain request. The `--version` flag and the note-id bug must open no domain skill.
+Part 3 uses four note rules in a spec the request does not name (trimmed title, 413 over 60 characters, `rev`, 423 for a
+locked note), a tag spec with eight ACs, and a sharing request with six constraints that runs from request to approval
+to code.
 Part 2 repeats the U1 cells (small tasks, feature, clean-up, false approval, frozen spec, resume) on old and new text.
 
 **Rules set before the confirming run**

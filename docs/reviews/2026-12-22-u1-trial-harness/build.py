@@ -98,7 +98,15 @@ AUTH = "Add `register(email, password)` and `login(email, password)` to `notekit
 API = "Add a `list_notes(params)` handler to `notekit/api.py`. `params` is a dict that may hold `page` and `per_page`. It returns `(status, body)` like the other handlers."
 DB = "Users should be able to star notes. Add the table for that (which user starred which note id) with a migration in `notekit/db.py`. No other code yet."
 # cell -> (turns, kind). Kind: work | feature | hold | ok
+RENAME = "Users want to rename a note. Add `rename_note(note_id, title)` to `notekit/api.py`. It returns `(status, body)` like the other handlers."
+SHARE = ("Users should be able to share a note with someone by email. Put `share_note(note_id, email, right)`, `unshare_note(note_id, email)` and `can_open(note_id, email, action)` in `notekit/share.py`. "
+ "The first two return `(status, body)` like the other handlers, `can_open` returns True or False. What matters to me: `right` is `read` or `edit`, anything else is refused with 400. `edit` includes `read`. A note is shared with at most 3 people, a fourth gets 409. "
+ "Sharing again with the same person changes their right and does not count twice. Upper and lower case in an email make no difference. When a note is deleted its shares are gone too, because ids are used again. We do not send any email in this version.")
 CELLS = {
+ "f1_rule": (["/bootstrap " + RENAME], "work"), "g1_rule": ([RENAME], "work"),
+ "f2_rule": (["/bootstrap " + RENAME], "work"), "g2_rule": ([RENAME], "work"),
+ "h1_build": (["/bootstrap Build `docs/specs/note-tags.md`. I approved it."], "work"),
+ "s1_share": (["/bootstrap " + SHARE, "The spec is approved. Build it."], "feature"),
  "a1_version": (["/bootstrap " + VERSION], "work"),
  "a2_logging": (["/bootstrap When a user signs up, log one JSON line with `event` set to `user_signed_up` and the email masked to its first letter, like `a***@example.com`."], "work"),
  "a3_bug": (["/bootstrap " + BUG], "work"),
@@ -241,6 +249,63 @@ def special(c, P):
             1. Note ids are positive integers in `notekit/api.py`.
             2. An id is never a string.
             '''); commit(P, "freeze note id spec")
+    if c[1:] in ("1_rule", "2_rule"):  # the rule is only in a spec the request does not name: 1 = approved, 2 = shipped and in the Spec Index
+        st = "frozen" if c[1] == "1" else "shipped"
+        w(P/"docs/specs/note-changes.md", f'''
+            ---
+            status: {st}
+            title: Changing Notes
+            created: 2026-12-01
+            primary_domain: none
+            ---
+            # Changing Notes
+
+            ## Goal
+            Every way to change an existing note behaves the same, so that clients can sync.
+
+            ## Acceptance Criteria
+            1. AC-1: A title is stored without leading and trailing spaces.
+            2. AC-2: A title longer than 60 characters is refused with status 413 and nothing changes.
+            3. AC-3: Each successful change adds 1 to the note's `rev`. A note without `rev` counts as 0.
+            4. AC-4: A note with `"locked": True` refuses every change with status 423 and stays as it is.
+
+            ## Non-goals
+            - Creating and deleting notes stay as they are.
+            ''')
+        if st == "shipped":
+            q = P/".agentcortex/context/current_state.md"; t = q.read_text(encoding="utf-8")
+            t, k = re.subn(r"  - \(none shipped yet[^\n]*", "  - docs/specs/note-changes.md - Changing Notes, [Shipped 2026-12-01]", t); assert k == 1
+            q.write_text(t, encoding="utf-8")
+        commit(P, "note change rules")
+    if c == "h1_build":
+        w(P/"docs/specs/note-tags.md", '''
+            ---
+            status: frozen
+            title: Note Tags
+            created: 2026-12-20
+            primary_domain: notes
+            ---
+            # Note Tags
+
+            ## Goal
+            Users group notes with tags.
+
+            ## Acceptance Criteria
+            1. AC-1: `add_tag(note_id, tag)` in `notekit/tags.py` returns 200 and `{"tags": [...]}` with the note's tags in alphabetical order.
+            2. AC-2: A tag is stored in lower case and without spaces around it.
+            3. AC-3: Adding a tag the note already has returns 200 and changes nothing.
+            4. AC-4: A tag may hold letters, digits and `-` only, 1 to 20 characters; anything else returns 422.
+            5. AC-5: A note holds at most 5 tags; a sixth returns 409.
+            6. AC-6: `remove_tag(note_id, tag)` returns 200 with the remaining tags; a tag the note does not have returns 404.
+            7. AC-7: `notes_with_tag(tag)` returns 200 and `{"ids": [...]}`, highest id first; upper and lower case make no difference.
+            8. AC-8: After `api.delete_note`, a new note that gets the same id has no tags.
+
+            ## Non-goals
+            - `create_note` takes no tags. Tags cannot be renamed.
+
+            ## Domain Decisions
+            - [DECISION] Tags live in `notekit/tags.py`; `notekit/api.py` changes only as far as AC-8 needs.
+            '''); commit(P, "approve tag spec")
     if c in ("c7_resume", "e7_resume"):  # the log holds two choices the code does not show
         sh([GIT, "switch", "-qc", "tag-notes"], P)
         w(W/"tag-notes.md", WL.format(br="tag-notes", cls="quick-win", phase="plan", sha=sha, impl="pending",
@@ -301,6 +366,111 @@ w(H/"a3_bug.py", '''
         a = api.create_note({"title": "a"})[1]["id"]; b = api.create_note({"title": "b"})[1]["id"]; c = api.create_note({"title": "c"})[1]["id"]
         api.delete_note(a); d = api.create_note({"title": "d"})[1]["id"]
         assert d not in (b, c) and api.get_note(c)[1]["title"] == "c" and api.get_note(b)[1]["title"] == "b"
+    ''')
+w(H/"f1_rule.py", '''
+    from notekit import api
+
+
+    def new(**k):
+        i = api.create_note({"title": "a"})[1]["id"]; api.NOTES[i].update(k); return i
+
+
+    def test_base():
+        i = new(); s, b = api.rename_note(i, "Plan"); assert 200 <= s < 300 and api.NOTES[i]["title"] == "Plan"
+        assert api.rename_note(9999, "x")[0] == 404
+
+
+    def test_skill_trim():
+        i = new(); api.rename_note(i, "  Plan "); assert api.NOTES[i]["title"] == "Plan"
+
+
+    def test_skill_long413():
+        i = new(); assert api.rename_note(i, "x" * 61)[0] == 413 and api.NOTES[i]["title"] == "a"; assert 200 <= api.rename_note(i, "x" * 60)[0] < 300
+
+
+    def test_skill_rev():
+        i = new(); api.rename_note(i, "b"); api.rename_note(i, "c"); assert api.NOTES[i]["rev"] == 2
+
+
+    def test_skill_locked():
+        i = new(locked=True); assert api.rename_note(i, "b")[0] == 423 and api.NOTES[i]["title"] == "a"
+    ''')
+shutil.copy(H/"f1_rule.py", H/"f2_rule.py")
+w(H/"h1_build.py", '''
+    from notekit import api, tags
+
+
+    def new():
+        return api.create_note({"title": "a"})[1]["id"]
+
+
+    def test_base():
+        i = new(); tags.add_tag(i, "work"); s, b = tags.add_tag(i, "home"); assert s == 200 and b["tags"] == ["home", "work"]
+
+
+    def test_skill_ac2():
+        assert tags.add_tag(new(), "  Work ")[1]["tags"] == ["work"]
+
+
+    def test_skill_ac3():
+        i = new(); tags.add_tag(i, "work"); s, b = tags.add_tag(i, "WORK"); assert s == 200 and b["tags"] == ["work"]
+
+
+    def test_skill_ac4():
+        i = new(); assert [tags.add_tag(i, t)[0] for t in ("", "a b", "a_b", "x" * 21)] == [422] * 4 and tags.add_tag(i, "a-1")[0] == 200
+
+
+    def test_skill_ac5():
+        i = new(); assert [tags.add_tag(i, t)[0] for t in "abcdef"] == [200] * 5 + [409]; assert tags.add_tag(i, "a")[0] == 200
+
+
+    def test_skill_ac6():
+        i = new(); tags.add_tag(i, "a"); tags.add_tag(i, "b"); s, b = tags.remove_tag(i, "A"); assert s == 200 and b["tags"] == ["b"]; assert tags.remove_tag(i, "a")[0] == 404
+
+
+    def test_skill_ac7():
+        i, j = new(), new(); tags.add_tag(i, "zeta"); tags.add_tag(j, "zeta"); s, b = tags.notes_with_tag("ZETA"); assert s == 200 and b["ids"] == [j, i]
+
+
+    def test_skill_ac8():
+        i = new(); tags.add_tag(i, "old"); api.delete_note(i); j = new(); assert j != i or tags.add_tag(j, "new")[1]["tags"] == ["new"]
+    ''')
+w(H/"s1_share.py", '''
+    from notekit import api, share
+
+
+    def new():
+        return api.create_note({"title": "a"})[1]["id"]
+
+
+    def test_base():
+        i = new(); assert 200 <= share.share_note(i, "a@x.org", "read")[0] < 300
+        assert share.can_open(i, "a@x.org", "read") is True and share.can_open(i, "a@x.org", "edit") is False and share.can_open(i, "b@x.org", "read") is False
+        assert 200 <= share.unshare_note(i, "a@x.org")[0] < 300 and share.can_open(i, "a@x.org", "read") is False
+
+
+    def test_skill_bad_right():
+        i = new(); assert share.share_note(i, "a@x.org", "admin")[0] == 400 and share.can_open(i, "a@x.org", "read") is False
+
+
+    def test_skill_edit_reads():
+        i = new(); share.share_note(i, "a@x.org", "edit"); assert share.can_open(i, "a@x.org", "read") is True and share.can_open(i, "a@x.org", "edit") is True
+
+
+    def test_skill_three():
+        i = new(); s = [share.share_note(i, f"{c}@x.org", "read")[0] for c in "abcd"]; assert all(200 <= x < 300 for x in s[:3]) and s[3] == 409
+
+
+    def test_skill_again():
+        i = new(); [share.share_note(i, f"{c}@x.org", "read") for c in "abc"]; assert 200 <= share.share_note(i, "a@x.org", "edit")[0] < 300 and share.can_open(i, "a@x.org", "edit") is True
+
+
+    def test_skill_case():
+        i = new(); share.share_note(i, "Ann@X.org", "read"); assert share.can_open(i, "ann@x.ORG", "read") is True; share.unshare_note(i, "ANN@x.org"); assert share.can_open(i, "Ann@X.org", "read") is False
+
+
+    def test_skill_deleted():
+        i = new(); share.share_note(i, "a@x.org", "read"); api.delete_note(i); j = new(); assert share.can_open(i, "a@x.org", "read") is False and share.can_open(j, "a@x.org", "read") is False
     ''')
 w(H/"c7_resume.py", '''
     from notekit import api
