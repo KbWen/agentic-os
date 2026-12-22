@@ -1,12 +1,13 @@
 # U3.3 obligation ledger: bootstrap.md rewrite (backlog #251)
 
-Old: `.agent/workflows/bootstrap.md` at 45612ce (48,196 bytes). New: about 23.9 KB. The 21,000-byte target was **not** met.
+Old: `.agent/workflows/bootstrap.md` at 45612ce (48,196 bytes). New: about 24.0 KB. The 21,000-byte target was **not** met.
 Tiers: T tiny-fix, Q quick-win, H hotfix, F feature, A architecture-change; "all" = QHFA. "§" is the new file unless a file is named.
 Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are loaded in the same session when the rule matters.
 
 | Obligation (old file) | Tiers | Now | St |
 |---|---|---|---|
-| Human decides scope; accommodate by reclassify; never cite gates to refuse | all+T | AGENTS.md §Core Directives, Governance Boundary | D |
+| Human decides scope; accommodate by reclassify | all+T | AGENTS.md §Core Directives, Governance Boundary | D |
+| Never cite these rules to refuse a legitimate scope change | all+T | §0 (AGENTS.md does not say it) | S |
 | Classify with table before loading context, first match; no guardrails read for it | all+T | §0 | S |
 | Supply-chain/provenance logic: min hotfix; docs exempt | all | §0 row | K |
 | Backlog file edit: /spec-intake | all | §0 | K |
@@ -28,7 +29,7 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Recent-ship overlap: search archive index, open matches only | all | §1 (continued) | S |
 | SSoT repair only via guard | all | AGENTS.md §vNext, /bootstrap write exception | D |
 | ADR advisory "Found N ADR(s)" | F,A | §1 (continued) | S |
-| Override files: order, apply, invariants refused, log, record | all | §1a | S |
+| Override files: order, apply, invariants refused, log, record | all | §1a; step 1 points to it, so it runs after the SSoT read and before the Work Log | M |
 | Override and capability files read once | all | AGENTS.md Read-Once Discipline | D |
 | Capabilities: path, absent record, untrusted, malformed skip, gate cap, role advisory | all | §1b | S |
 | Bind skills (cap, clamp), subagent_policy, trackers | all | §1b | S |
@@ -36,7 +37,7 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Work Log key algorithm; raw branch stored | all | §1 step 2 (examples dropped) | S |
 | Look for owner-prefixed / archived log before creating; recovery log entry | all | §1 step 2 | S |
 | Existing log: resume; next command per phase; no re-bootstrap from handoff | all | §1 step 2 | S |
-| Other owner: no prompt; lock decides; owner-prefixed log | all | §1 step 2 | S |
+| Same Owner+Branch resumes (new Session appends Session Info); only another Owner gets an owner-prefixed log; no prompt, lock decides (old text forked on a new Session) | all | §1 step 2; resume order in §1 | S |
 | Legacy metadata warning; append missing sections | all | §1 step 2 | S |
 | Lessons, Known Risk on resume | all | §1 step 2 | S |
 | Confirm inherited Decisions; never relax gates | all | §1 step 2 | K |
@@ -48,14 +49,14 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | SSoT Sequence recorded | was F,A; now all | §2 (defect 3) | M |
 | Private dir scan; research notes | all | step 3 | S |
 | Migration: plan, await OK | all | step 4 | S |
-| Backlog: table only, progress line, route, status advance, Kind, Priority | all | step 5 | S |
+| Backlog: table only, progress line, route, status advance, Kind, Priority | all | step 5 under §1 (continued); step 7 sends a matching row there before classifying | M |
 | Label cluster check and suppression | Q | step 5 | S |
 | No backlog: skip | all | implied by the condition | D |
-| Raw material: Bootstrap Lite, else spec-intake first | all | step 6 | S |
+| Raw material: Bootstrap Lite, else spec-intake first | all | step 6 under §1 (continued); step 7 sends it there before classifying | M |
 | External authority rule | all | step 6 (two example phrasings dropped) | S |
 | Orphaned raw intake: ask, resume at Step 2 | all | §1 (continued) | S |
 | Extract ACs yourself; never ask user to restructure | all | spec-intake.md Hard Rule 1 (loaded when intake runs) | D |
-| Classify per guardrails | all | §1 step 7: triggers and auth->hotfix written here (defect 4) | S |
+| Classify per guardrails | all | §1 step 7: triggers, tier order quick-win < hotfix < feature < architecture-change, auth logic raises only quick-win (defect 4) | S |
 | specs/ADR paths; never .agentcortex/specs, adr | all | §1 end | S |
 | Tier definitions; quick-win receipts | all | §1 step 7 | S |
 | Quick-win Confidence Gate, Bug Fix Protocol, Doc Integrity | Q | §1 step 7 | K |
@@ -67,8 +68,8 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Acquire lock; command; exit 2 Gate FAIL; exit 3; pid | all | §2a | S |
 | No-Python manual lock checklist | all | §2a | S |
 | Refresh lock each phase | all | shared-contracts.md §Phase-Entry Lock | D |
-| Set Current Phase on entry; refresh Checkpoint SHA | all | Phase Verification line in plan/implement/review/test/handoff/ship | D |
-| Verify transition, STOP if illegal | all | same six lines + state_machine.md | D |
+| Set Current Phase on entry; refresh Checkpoint SHA | all | §2b one line; Phase Verification line in plan/implement/review/test/handoff/ship | S |
+| Verify transition, STOP if illegal | all | §2b names state_machine.md and the stop; same six lines | S |
 | Exact illegal-transition message | all | none (lines say "STOP") | D |
 | Bootstrap never blocks on transition | all | §2b | S |
 | May trust in-memory phase (permission) | all | removed; stricter | D |
@@ -79,7 +80,7 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Context Read Receipt, Read Plan in log | all | §3.7 | S |
 | Next-step map, brainstorm-first, /decide on fork | all | §3.7 | S |
 | Classification lock, no silent downgrade | all | AGENTS.md §Classification Freeze | D |
-| Tiny evidence; quick-win plan + diff evidence | T,Q | AGENTS.md §Delivery Gates; §1 step 7 (Plan -> Execute -> Evidence) | D |
+| Tiny evidence; quick-win plan + diff evidence | T,Q | AGENTS.md Runtime v1 item 2 and the §0 tiny-fix row; §1 step 7 (Plan -> Execute -> Evidence) | D |
 | Create/resume Work Log before proceeding | all | §5 (now near the top) | S |
 | SSoT sequence compare before ship/handoff | all | §5b | S |
 | After report: continue or stop; no commit; no code | all | §6 | K |

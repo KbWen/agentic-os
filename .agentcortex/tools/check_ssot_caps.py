@@ -196,7 +196,7 @@ def main() -> int:
         )
 
     # Over-fold guard. The archive section holds OVERFLOW only: collapsing more
-    # than the overflow hollows out the live index that `bootstrap.md §2a` and
+    # than the overflow hollows out the live index that `bootstrap.md §1 step 2a` and
     # the `context-budget.md` scoped readers rely on to find relevant specs, and
     # it silences this very cap (count_spec_index reads the live block only, so a
     # fully-folded index reports 0/cap and can never WARN again). ship.md says
