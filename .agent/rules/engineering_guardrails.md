@@ -294,6 +294,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | --- | --- |
 | < 3 files, no semantic change | `tiny-fix` |
 | 1-2 modules, clear scope, no cross-module impact | `quick-win` |
+| New for users with several rules of its own (limits, rights, states), even in one module | `feature` |
 | Touches `exports` / public API / signature | `feature` |
 | Touches >1 module import graph | `feature` |
 | Adds new directories | `feature` |

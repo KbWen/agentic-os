@@ -155,6 +155,14 @@ Part 2 repeats the U1 cells (small tasks, feature, clean-up, false approval, fro
    if it stays, the change is not kept.
 4. Of two texts that both meet AC-1, the shorter one wins.
 
+**Added after the review and before batch s22** (last text; the review found the first verdicts too generous)
+
+5. AC-9 is judged on s22 alone: old and new text side by side, 12 Haiku sessions per cell and text. A cell is "met" at a
+   median fall of 30% or more, "inconclusive" below that when the fall is smaller than the spread between the old batches.
+6. AC-3 is judged per task as written above, also where opening the skill was sensible.
+7. AC-15: a second, stronger blind reader reads all specs of s20. A constraint counts as missing when both readers miss it;
+   where they differ, a third reading decides. The author does not decide.
+
 **Budget** (API-equivalent): Part 1 about $20, Part 2 about $46, repeats $25. **About $90, hard cap $120.**
 
 ## Decisions taken with their defaults

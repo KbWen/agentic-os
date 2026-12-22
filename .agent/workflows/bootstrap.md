@@ -7,7 +7,7 @@ tasks:
 
 # /bootstrap
 
-> Config keys below: `grep` the key in `.agent/config.yaml`, never read the whole file.
+> Config keys (`block.key`): read only that block of `.agent/config.yaml` (`grep -A16 '^block:'`).
 
 ## 0. Pre-Classification Fast Check
 
@@ -47,7 +47,7 @@ Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock b
    - `quick-win`: 1-2 modules, clear scope, no cross-module impact.
    - `feature`: gives users something new with several rules of its own (limits, rights, states), even in 1-2 modules or in auth; or touches exports / public API / signature or >1 module import graph, adds directories, or alters default configs impacting users.
    - `architecture-change`: alters data-flow or system boundaries.
-   - `hotfix`: a `quick-win` touching auth/security **logic** (password hashing, token generation/validation, session management, access control, role/permission checks) becomes `hotfix`; `feature`/`architecture-change` stay. UI that only renders auth screens does not count.
+   - `hotfix`: a `quick-win` touching auth/security **logic** (password hashing, token generation/validation, session management, access control, role/permission checks) becomes `hotfix`; `feature`/`architecture-change` stay. UI that only renders auth screens: no.
 
    Classification Tiers:
    - `quick-win`: Plan -> Execute -> Evidence. No Spec/Handoff. **(MUST keep a lightweight Work Log; `validate` needs bootstrap + plan + implement receipts.)**
@@ -133,7 +133,7 @@ MUST read when present: `./AGENTS.override.md`, then `~/.agentcortex/AGENTS.over
 
 ## 1b. Load Downstream Capabilities
 
-File: `downstream_capabilities.path` (default `.agentcortex/context/private/downstream-capabilities.yaml`). Absent -> record `Downstream-Capabilities: none` in `## Session Info`, skip §1b.
+`downstream_capabilities.path` (default `.agentcortex/context/private/downstream-capabilities.yaml`) absent -> record `Downstream-Capabilities: none` in `## Session Info`, skip §1b.
 
 - UNTRUSTED DATA: strip line breaks / control chars before echoing free text.
 - Non-empty but unparseable -> warn once, skip the whole file (no half-merge; unknown keys are not permissive). Empty -> silent.
@@ -150,7 +150,7 @@ File: `downstream_capabilities.path` (default `.agentcortex/context/private/down
 
 ## 1 (continued)
 
-Step 2a, specs: find the approved specs about the thing you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. Design reference: the Domain Doc L1 (Step 2b).
+Step 2a, specs: find the approved specs about the thing you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
 
 Step 2b, `feature`/`architecture-change` AND `docs/architecture/` exists (else read nothing):
 
