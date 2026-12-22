@@ -115,7 +115,7 @@
 
 1. Ask human ONE question: "Found a blocker: [description]. Fix it first and come back, or work around it?"
 2. If human says fix first:
-   - Auto-write `/handoff` for current task.
+   - Write a `## Resume` block for the current task and list its uncommitted changes there; do not commit them unasked (as in Rule 3).
    - Start new `/bootstrap` for the blocker with its own Work Log.
    - After blocker is resolved, prompt: "Blocker fixed. Resume [original task]?"
 

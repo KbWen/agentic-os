@@ -19,7 +19,7 @@ Read-only protocol. Determines what testing is required based on task classifica
 | `quick-win` | Before/after check | diff + before/after behavior from a run, or the named reason no runner exercises it | No (but recommended) |
 | `feature` | Unit + integration | test output + verifiable demo steps | Yes (`/test-skeleton`) |
 | `architecture-change` | Unit + integration + migration + rollback | test output + migration plan + rollback verification | Yes (`/test-skeleton`) |
-| `hotfix` | Regression + root cause | root cause analysis + fix verification + retro | No (but regression test required) |
+| `hotfix` | Regression + root cause | root cause analysis + fix verification | No (but regression test required) |
 
 ## Evidence Templates
 
@@ -72,7 +72,6 @@ Read-only protocol. Determines what testing is required based on task classifica
 - Root cause: [1-2 sentences]
 - Fix approach: [1-2 sentences]
 - Regression test: [command + result]
-- Retro reference: [link to /retro output or Work Log section]
 ```
 
 ## Integration Points

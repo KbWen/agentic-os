@@ -56,6 +56,12 @@ def problems(texts: dict) -> list:
         found.append("a finished task does not end before handoff and ship")
     if "## 6. Ship (only when the user asks)" not in texts[".agent/workflows/hotfix.md"]:
         found.append("hotfix ships unasked")
+    if "End after step 5: report the fix" not in texts[".agent/workflows/hotfix.md"] or "never hand-write a receipt" not in texts[".agent/workflows/hotfix.md"]:
+        found.append("hotfix does not end at the checked fix, or lost its receipt rule")
+    if "or `git status --porcelain` lists changes of this task" not in texts[".agent/workflows/handoff.md"]:
+        found.append("handoff can leave uncommitted work behind")
+    if "a draft waits for the user's approval" not in texts[".agent/rules/state_machine.md"]:
+        found.append("state machine plans from an unapproved draft")
     if "`missing: [unfreeze approval]`, and ask" not in texts[".agent/workflows/plan.md"]:
         found.append("plan gate does not ask before a frozen spec changes")
     if "with `status: frozen`; a `draft` goes through the approval step above first" not in texts[".agent/workflows/plan.md"]:
@@ -93,6 +99,10 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/hotfix.md", "## 6. Ship (only when the user asks)", "## 6. Ship"),
     (".agent/workflows/hotfix.md", "AI drives steps 1-5 in one go", "AI drives this end-to-end"),
+    (".agent/workflows/hotfix.md", "End after step 5: report the fix", "Run `/ship` now: report the fix"),
+    (".agent/workflows/hotfix.md", " (never hand-write a receipt)", ""),
+    (".agent/workflows/handoff.md", ", or `git status --porcelain` lists changes of this task", ""),
+    (".agent/rules/state_machine.md", ": a draft waits for the user's approval", ""),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "Run /app-init to establish project conventions? (yes/skip)"),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "Run /adr to record this architectural decision before /spec? (yes/skip)"),
     (".claude/commands/spec-intake.md", "continue to `/bootstrap` in the same turn", "it asks once before bootstrap"),

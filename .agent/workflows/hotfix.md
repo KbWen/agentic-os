@@ -18,7 +18,7 @@ AI drives steps 1-5 in one go and ends with the checked fix. The goal is speed w
 
 Start with `/research` to map what is known vs unknown. Then apply the `systematic-debugging` skill (Observe → Hypothesize → Verify → Fix) to converge on root cause.
 
-**Autonomous decision**: If root cause cannot be isolated after one investigation cycle (read code, check logs, form hypothesis, test it), escalate the classification to `feature` — the problem is bigger than a hotfix. Record this decision via `/decide`.
+**Escalation**: If root cause cannot be isolated after one investigation cycle (read code, check logs, form hypothesis, test it), stop and propose reclassifying to `feature` (`AGENTS.md` Runtime v1 item 7c) — the problem is bigger than a hotfix. Record the outcome via `/decide`.
 
 ## 2. Plan Minimal Fix
 
@@ -27,7 +27,7 @@ Run `/plan` with these constraints:
 - Rollback: must be trivially reversible (revert commit, toggle flag)
 - Blast radius: document every caller/consumer of changed code
 
-**Autonomous decision**: If the fix requires changing >3 files or modifying a public API, escalate to `feature`. Hotfixes are surgical.
+**Escalation**: If the fix requires changing >3 files or modifying a public API, stop and propose `feature` the same way. Hotfixes are surgical.
 
 ## 3. Implement
 
