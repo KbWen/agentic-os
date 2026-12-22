@@ -21,7 +21,7 @@
 - **Active Backlog**: (none yet)
 - **Spec Index** (project specs at `docs/specs/`):
   - (none shipped yet — use `/spec-intake` or `/spec` to create new specs)
-  - Approved specs that are not shipped are not listed here. Before changing behaviour, find them: `grep -l "^status: frozen" docs/specs/*.md`
+  - Approved specs that are not shipped are not listed here. Before changing behaviour, find them: `grep -rl "^status: frozen" docs/specs`
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
