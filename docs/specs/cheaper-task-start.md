@@ -171,11 +171,48 @@ The owner asked to continue after this draft and to settle questions by roundtab
 - **Works on Claude, not on Codex or Gemini**, which are not measured. AC-11 keeps the shared text complete.
 - Rollback: Part 1 and Part 2 are separate commits; revert either. No data or format changes.
 
+## Results (2026-12-22)
+
+Haiku 5.5 unless named. "Rules" are hidden tests, summed over the sessions of the cell.
+
+**Part 1, built text:** Haiku 5.5 280 of 288 (two of 72 sessions opened no file), Sonnet 5.5 120 of 120; today's text on
+Sonnet 5.5 0 of 36. Unfilled skill next to an existing list style: 96 of 96. Version flag and bug: no domain skill opened.
+
+**Part 2, old against new `bootstrap.md`, five or six sessions per cell and text:** hidden tests, own tests and stops are
+equal in every cell. No session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts
+and its decision in 20 of 20.
+
+| Small `/bootstrap` task | Governance KB read before the first edit, median: old, new | Seconds: old, new |
+|---|---|---|
+| version flag | 57, 36 | 53, 32 |
+| JSON log line | 65, 31 | 43, 41 |
+| note-id bug | 34, 35 (the old file was read only in part) | 33, 39 |
+
+**Part 3, rules that stand only in a spec the request does not name:**
+
+| Text | Approved: `/bootstrap`, plain | Shipped: `/bootstrap`, plain |
+|---|---|---|
+| Old | 5 of 24, 4 of 24 | 4 of 24, 16 of 24 |
+| Shorter `bootstrap.md` only | 9 of 24, 7 of 24 | 21 of 24, 20 of 24 |
+| One more bullet: "Any change of behaviour: the spec that covers it" (two positions) | not run, 20 of 28 | 24 of 24, 32 of 36 |
+| Spec step first, then the files | - , 32 of 32 | - , 28 of 28; but the database task fell to 34 of 48 |
+| **Files first, then the spec step** | see below, 24 of 24 | - , 24 of 24; domain tasks 92 of 92 |
+
+A newer spec that replaces a rule of an older one was followed in 12 of 12. Today's Sonnet 5.5 met 2 of 8 on the approved
+spec as a plain request, 8 of 8 elsewhere. Building an approved spec of eight ACs: 35 of 35 with either text.
+The sharing request got its spec before any code in 3 of 5 sessions with the old text (Sonnet 5.5: 1 of 2) and in 5 of 5
+with the new; each new spec held all six constraints and no AC that a test could not check.
+
+Thrown away: two early batches in a scratchpad folder, where `AGENTS.md` was never loaded.
+
 ## Domain Decisions
 
 - [DECISION] `AGENTS.md` names the four domain files; what the project chose stands at the head of each.
 - [DECISION] Success is a followed rule, not an opened file.
 - [TRADEOFF] About 900 more bytes in every session, and one 5 KB read on a domain task with an unfilled skill.
+- [DECISION] The ACs of a shipped spec hold until a newer spec, the Domain Doc L1 or the user says otherwise. This replaces
+  the earlier rule that forbade opening `[Shipped]` specs; an anti-bloat rule that hid promised behaviour.
+- [CONSTRAINT] In `AGENTS.md` the files come first and the spec step second; the other order crowds the files out.
 - [CONSTRAINT] No skill is shortened or removed before a trial shows that skills are read.
 - [CONSTRAINT] A trial fixture lies outside any scratchpad folder, and the run checks that `AGENTS.md` is loaded.
 

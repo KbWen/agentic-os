@@ -2,12 +2,23 @@
 
 ## [Unreleased]
 
-**Your project rules are now followed.** Rules you gave `/app-init`, or wrote into the four domain skills (auth-security, api-design, database-design, frontend-patterns), are now followed with and without `/bootstrap`. `AGENTS.md` names the four files and says to open the one that fits before writing that kind of code; before, sessions never opened them. In our trial (Haiku 5.5, three tasks, 30 runs each) 4 of 120 rule checks passed before and 120 of 120 after. Each of the four skills now has a `## Project rules` section, which `/app-init` fills with what you said and you can extend by hand, one line each. Skills you have not filled in change nothing: existing code style wins over their defaults.
+**Your project rules are now followed.** Rules you gave `/app-init`, or wrote into the four domain skills (auth-security, api-design, database-design, frontend-patterns), are now followed with and without `/bootstrap`. `AGENTS.md` names the four files and says to open the one that fits before writing that kind of code; before, sessions almost never opened them. In our trial on three tasks 4 of 120 rule checks passed before (Haiku 5.5) and 400 of 408 after (Haiku 5.5 and Sonnet 5.5; 184 of 184 with `/bootstrap`). Each of the four skills now has a `## Project rules` section, which `/app-init` fills with what you said and you can extend by hand, one line each. Skills you have not filled in change nothing: existing code style wins over their defaults.
 
 **Downstream delta:**
 - Updated on deploy: `AGENTS.md`, `.agent/workflows/` (app-init, bootstrap, shared-contracts), the four domain skills with their `.agent/skills/` stubs and `agents/openai.yaml`, `trigger-registry.yaml`, `trigger-compact-index.json`. `api-design`, `database-design` and `frontend-patterns` are now listed for every classification.
 - If you edited your `AGENTS.md`, the new section arrives in `AGENTS.md.acx-incoming` and works only after you merge it.
 - A skill you already filled in is not touched; its rules under `## Conventions` still count.
+
+**Specs are found and kept without being named.** A small change in an area that a spec covers used to ignore it: asked to add a rename function, sessions met 5 of 24 rules of an approved spec with `/bootstrap` and 4 of 24 without (Haiku 5.5), because nothing told them to look and `bootstrap` even forbade opening a `[Shipped]` spec. `AGENTS.md` now asks for two steps before the first edit, however small: open the file for the kind of code, then list the approved and shipped specs and keep the ACs of the ones that fit. In the trial 60 of 60 rule checks passed, also where a newer spec replaced a rule of an older one.
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md` (same section as above), `.agent/workflows/` (bootstrap, spec-intake), `.agent/rules/engineering_guardrails.md` §4.2, `.agentcortex/templates/docs-readme.md`.
+- **Changed rule:** a shipped spec was "historical reference only". Now its ACs hold until a newer spec, the Domain Doc or you say otherwise; only its design text is history. If a shipped spec in your project no longer describes what you want, set `status: cancelled` or write the newer one.
+- A spec is found by its frontmatter (`status: frozen` or `status: shipped`) and chosen by its file name, so give specs names that say what they cover.
+
+**`/bootstrap` reads half as much.** `bootstrap.md` went from 48 KB to 24 KB with the same section numbers; every rule of the old file is listed with what became of it in `docs/reviews/2026-12-22-u3-obligation-ledger.md`. Along the way: a new conversation of the same owner resumes the Work Log (the old text could be read as "another session owns it"), tiers have an order when several match, and a quick-win that touches auth logic is a `hotfix` while a feature stays a feature.
+
+**Downstream delta:** `.agent/workflows/` (bootstrap, app-init: one pointer), `.agent/rules/repo-gotchas.md`, `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/bin/validate.*` and `.agentcortex/tools/check_ssot_caps.py` (comments), `.agentcortex/metadata/lifecycle-baseline.json`. Quoted warnings that nothing reads are gone; if a script of yours greps the chat for them, check it.
 
 **Fewer contradicting instructions, and a smaller state file.** Where two files said different things, one now wins: `/plan` no longer offers `[P]` parallel steps (`/implement` runs one step at a time), UI mismatch severity is set by `/review`, `/handoff` keeps the Resume block out of chat, and `/decide` asks when an earlier decision conflicts with the request, the code or a rule. Claude is told to run `validate` after framework changes and at `/ship`, not after ordinary product changes. New Ship History entries are two short lines and new index lines carry no description, and `validate` adds an advisory note when `current_state.md` passes 20 KB.
 

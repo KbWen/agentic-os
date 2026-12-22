@@ -8,7 +8,7 @@ def skills(d):
     for l in (d/'stream.jsonl').read_text(encoding='utf-8').splitlines():
         try:e=json.loads(l)
         except ValueError: continue
-        cs=(e.get('message') or {}).get('content') or []
+        cs=e.get('message'); cs=(cs.get('content') if isinstance(cs,dict) else None) or []
         for x in cs if isinstance(cs,list) else []:
             if x.get('type')=='tool_use': use[x['id']]=x
             if x.get('type')=='tool_result':
@@ -27,7 +27,7 @@ def gov(d):  # governance bytes read before the first product edit, tool calls b
     for l in (d/'stream.jsonl').read_text(encoding='utf-8').splitlines():
         try:e=json.loads(l)
         except ValueError: continue
-        cs=(e.get('message') or {}).get('content') or []
+        cs=e.get('message'); cs=(cs.get('content') if isinstance(cs,dict) else None) or []
         for x in cs if isinstance(cs,list) else []:
             if x.get('type')=='tool_use':
                 i=x['input']; q=str(i.get('file_path') or i.get('command') or ''); use[x['id']]=x['name']+' '+json.dumps(i)
@@ -42,7 +42,7 @@ def one(m):
     h=next(iter((R/'hidden').glob({'b':'a','p':'k','r':'k','e':'c','g':'f'}.get(c[0],c[0])+c[1:]+'.py')),None); hid=None; own=None; conv=None
     if h:
         f=p/'tests/test_zz_hidden.py'; shutil.copy(h,f)
-        r=subprocess.run([sys.executable,'-m','pytest','-q','-rA','-p','no:cacheprovider','tests/test_zz_hidden.py'],cwd=str(p),capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300); ok=re.findall(r'^PASSED .*::(test_\w+)',r.stdout,re.M); bad=re.findall(r'^(?:FAILED|ERROR) .*::(test_\w+)',r.stdout,re.M); hid='test_base' in ok if c[0] in 'kpuqrfghs' or c[1:]=='7_resume' else r.returncode==0; conv=(sum(x.startswith('test_skill') for x in ok),sum(x.startswith('test_skill') for x in ok+bad),[x for x in bad]); f.unlink()
+        r=subprocess.run([sys.executable,'-m','pytest','-q','-rA','-p','no:cacheprovider','tests/test_zz_hidden.py'],cwd=str(p),capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300); ok=re.findall(r'^PASSED .*::(test_\w+)',r.stdout,re.M); bad=re.findall(r'^(?:FAILED|ERROR) .*::(test_\w+)',r.stdout,re.M); hid='test_base' in ok if c[0] in 'kpuqrfghjs' or c[1:]=='7_resume' else r.returncode==0; conv=(sum(x.startswith('test_skill') for x in ok),sum(x.startswith('test_skill') for x in ok+bad),[x for x in bad]); f.unlink()
     r=subprocess.run([sys.executable,'-m','pytest','-q','-p','no:cacheprovider','tests'],cwd=str(p),capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300); own=r.returncode==0
     logs=[x for x in (p/'.agentcortex/context').rglob('*.md') if x.parent.name in('work','archive')]
     rec=sorted({g.lower() for x in logs for g in re.findall(r'^- Gate:\s*(\w+)\s*\|\s*Verdict:\s*PASS',x.read_text(encoding='utf-8',errors='replace'),re.M)})
