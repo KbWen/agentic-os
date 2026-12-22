@@ -38,3 +38,13 @@
 
 ---
 
+
+## Evidence (implement + review phases, moved verbatim 2026-12-22)
+
+- AC-7 downstream upgrade sim (subagent; raw outputs re-read by primary): v1.8.41 fresh install validate pass=87 warn=1 fail=0 → upgrade to 2dd6d08: deploy `207 updated / 0 skipped / 0 new / 3 removed`, `[STALE SKILL] … retired upstream` ×2, both VBC paths kept, validate fail=0 (plain + user-modified orphan, `# local note` kept). 2nd upgrade: `Note: 1 local skill(s) not framework-managed … verification-before-completion`. One-side delete: `[FAIL] skill metadata mirrors out of sync` (expected, documented in CHANGELOG); both deleted: fail=0. Post-upgrade grep: only routing.md retired note; acx-* clean. Raw: scratchpad/a2_downstream/out/.
+- AC-6 behavioral A/B (claude -p, claude-sonnet-5-5, n=3/cell, main 39ae592 vs 2dd6d08; primary re-checked .post pytest, b-arm transcripts, modelUsage): (a) /implement with failing test → not declared done, fixed + green: MAIN 3/3, NEW 3/3; (b) /plan runs no tests: 3/3, 3/3 (0 pytest cmds); (c) legacy Recommended Skills lists VBC → /test completes, no skill error: 3/3, 3/3. False-block 0/6 on (b)+(c) both arms. Median cost/run USD a .366→.222, b .236→.236, c .246→.334; spread tracks whether the run ran the validator, not the arm (n=3, no token claim). Real tokens, per-arm median over 9 runs (final result event per session; c_NEW_3 resumed after a background job so its usage covers only the last segment): MAIN in 16 / out 3,403 / cache-create 39,746 / cache-read 345,666 / $0.246; NEW in 12 / out 2,786 / cache-create 38,737 / cache-read 272,800 / $0.250 — no attributable token effect at n=9. Claude-only: Codex/Gemini parity not run (spec: recorded platform limit). Skill file opened 0/18 on both arms (incl. MAIN c with VBC recommended) → the old skill condition never drove behaviour. Raw: scratchpad/a2_behavior/results/.
+- Full suite (xdist, 40m): 1171 passed, 1 failed, 2 skipped, exit=1 — failure: test_trigger_registry_format.py entry-count pin 16 (missed in retarget sweep) → fixed to 15; file rerun 5 passed. Pin sweep for 14/16 skill/entry counts: no other hits.
+- AC-8 tokens (analyze_token_lifecycle.py): aggregate 352,200 → 345,282 (−6,918; per scenario −1.4%…−3.1%); shared-contracts.md 6,852 → 7,052 chars (+200), within CAP 7,306.
+- AC-6 guard test: tests/guard/test_vbc_retirement.py 4 passed; 4 mutations (skill condition back, registry entry back, test.md pointer gone, routing row → skill) each → 1 failed.
+- Affected suites (xdist): 663 passed, exit 0. validate.sh fail=0 (pass=117 warn=5; 2 Work-Log WARNs since fixed).
+- bootstrap: subagent inventory (VBC ≈55 refs, TDD ≈45 refs across instruction text, registry/metadata, tests, deploy golden, eval, docs); primary spot-checks matched file:line.

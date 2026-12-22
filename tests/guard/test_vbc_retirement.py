@@ -18,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RETIRED = "verification-before-completion"
 SECTION = "## Verification Before Completion (5-Gate Sequence)"
 POINTER = "§Verification Before Completion"
+OPENER = (
+    "When completion is claimed in `/implement`, `/test` or `/ship` for any non-`tiny-fix` task "
+    "(not `/plan`, `/review`, `/handoff`), execute these gates IN ORDER before proceeding:"
+)
 
 
 def _read(rel: str) -> str:
@@ -52,7 +56,10 @@ def test_five_gate_scope_is_an_explicit_phase_list() -> None:
     exclusion = re.search(r"\(not ([^)]*)\)", opener)
     assert exclusion, "opener must carry an explicit (not ...) exclusion clause"
     assert re.findall(r"`(/[a-z]+)`", exclusion.group(1)) == ["/plan", "/review", "/handoff"], opener
-    assert in_scope == ["/implement", "/test", "/ship"] and len(phases) == 6, f"extra phases named: {phases}"
+    assert len(phases) == 6, f"extra phases named: {phases}"
+    # Pin the whole sentence: any qualifier ("except quick-win", "or any phase",
+    # "only when the user asks") changes the scope and must be a deliberate edit.
+    assert opener == OPENER, f"5-Gate opener changed:\n{opener}"
 
 
 def test_phase_workflows_point_to_the_contract_unconditionally() -> None:
