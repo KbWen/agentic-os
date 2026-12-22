@@ -96,6 +96,11 @@ def _validate(target: Path) -> list[subprocess.CompletedProcess]:
     return runs
 
 
+def _why(out: str) -> str:
+    """What a failed run is about; the tail alone can hide the FAIL line."""
+    return "\n".join([line for line in out.splitlines() if "[FAIL]" in line] + [out[-1500:]])
+
+
 def _note(out: str) -> list[str]:
     """The notice and its indented lines, as printed."""
     lines = out.splitlines()
@@ -198,8 +203,8 @@ def test_unmerged_claude_md_is_named_even_without_a_sidecar(tmp_path: Path) -> N
     (target / "CLAUDE.md.acx-incoming").unlink()
     runs = _validate(target)
     for run in runs:
-        assert run.returncode == 0, run.stdout[-1500:]
-        assert any("CLAUDE.md" in line and "@AGENTS.md" in line for line in _note(run.stdout)), run.stdout[-1500:]
+        assert run.returncode == 0, _why(run.stdout)
+        assert any("CLAUDE.md" in line and "@AGENTS.md" in line for line in _note(run.stdout)), _why(run.stdout)
         assert not any("GEMINI.md" in line or "FAILs above" in line for line in _note(run.stdout))
     assert len({tuple(_note(run.stdout)) for run in runs}) == 1
 
@@ -236,7 +241,7 @@ def test_own_agents_md_blocks_ready_and_the_hint_leads_to_a_clean_run(tmp_path: 
     for name in ("CLAUDE.md", "GEMINI.md"):
         (target / name).write_text(mine + "\n@AGENTS.md\n", encoding="utf-8")
     for run in _validate(target):
-        assert run.returncode == 0 and _note(run.stdout) == [], run.stdout[-1500:]
+        assert run.returncode == 0 and _note(run.stdout) == [], _why(run.stdout)
     again = _deploy(target)
     assert NOTICE not in again, "a leftover sidecar does not make merged files inactive"
     assert all(n in _ready(again) for n in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"))
@@ -256,10 +261,10 @@ def test_the_rename_hint_works_when_the_sidecar_is_gone(tmp_path: Path) -> None:
     (target / "AGENTS.md").rename(target / "mine.md")
     out = _deploy(target)
     assert NOTICE not in out and "AGENTS.md" in _ready(out)
-    with (target / "AGENTS.md").open("a", encoding="utf-8") as fh:
+    with (target / "AGENTS.md").open("a", encoding="utf-8", newline="\n") as fh:
         fh.write("\n" + (target / "mine.md").read_text(encoding="utf-8"))
     for run in _validate(target):
-        assert run.returncode == 0 and _note(run.stdout) == [], run.stdout[-1500:]
+        assert run.returncode == 0 and _note(run.stdout) == [], _why(run.stdout)
 
 
 @pytest.mark.slow
@@ -297,6 +302,7 @@ def test_an_edit_the_framework_did_not_touch_is_left_alone(installed: Path, perf
         manifest = installed / ".agentcortex-manifest"
         manifest.write_bytes(manifest.read_bytes().replace(b"\n", b"\r\n"))
     before = {p: (installed / p).read_bytes() for p in (SSOT, ".agentcortex-manifest")}
+    status = _run([git, "status", "--porcelain"], installed).stdout
     out = _deploy(installed, ACX_FORCE_PERFILE=perfile)
     counts = _summary(out)
     assert _sidecars(installed) == [] and "[SKIP]" not in out and MERGE_BLOCK not in out
@@ -304,7 +310,7 @@ def test_an_edit_the_framework_did_not_touch_is_left_alone(installed: Path, perf
     assert counts["unchanged"] > 100
     assert f"Kept with your edits: {SSOT}" in out, "in another clone this is the only trace of the edit"
     assert {p: (installed / p).read_bytes() for p in before} == before
-    assert _run([git, "status", "--porcelain"], installed).stdout == ""
+    assert _run([git, "status", "--porcelain"], installed).stdout == status
 
 
 @pytest.mark.slow
