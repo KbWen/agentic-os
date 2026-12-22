@@ -664,7 +664,7 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         text = self._read_workflow("test")
         self.assertIn("auth-security", text)
 
-    def test_ship_mentions_verification_before_completion(self) -> None:
+    def test_ship_points_to_five_gate_contract(self) -> None:
         text = self._read_workflow("ship")
         self.assertIn("§Verification Before Completion (5-Gate Sequence)", text)
 

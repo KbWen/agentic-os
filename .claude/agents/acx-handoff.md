@@ -6,4 +6,4 @@ model: inherit
 
 Execute `.agent/workflows/handoff.md` verbatim. All gates, evidence, output format, and compression receipts are defined there.
 
-Named phase executor (mirrors `.codex/agents/acx-*.toml`) — DO NOT add logic here.
+Named phase executor — DO NOT add logic here.

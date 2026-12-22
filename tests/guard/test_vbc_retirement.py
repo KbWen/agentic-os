@@ -31,11 +31,20 @@ def _five_gate_section() -> str:
     return text[start:end]
 
 
+def _skill_ids() -> set[str]:
+    registry = yaml.safe_load(_read(".agentcortex/metadata/trigger-registry.yaml"))
+    return {e["id"] for e in registry["entries"] if e.get("kind") == "skill"} | {RETIRED}
+
+
 def test_five_gate_scope_is_an_explicit_phase_list() -> None:
     section = _five_gate_section()
     opener = section.split("\n\n")[1]
     assert RETIRED not in section, "5-Gate must not be conditioned on a skill"
-    assert "is active" not in opener
+    assert not re.search(r"\bis (active|loaded|enabled)\b|\bskill\b", opener, re.I), (
+        "5-Gate opener must not be conditioned on any skill: " + opener
+    )
+    named = [s for s in _skill_ids() if s in opener]
+    assert not named, f"5-Gate opener names skill(s) {named}"
     phases = re.findall(r"`(/[a-z]+)`", opener)
     in_scope = phases[: phases.index("/plan")] if "/plan" in phases else phases
     assert in_scope == ["/implement", "/test", "/ship"], opener
@@ -48,6 +57,12 @@ def test_phase_workflows_point_to_the_contract_unconditionally() -> None:
         text = _read(f".agent/workflows/{wf}.md")
         assert POINTER in text, f"{wf}.md lost its 5-Gate pointer"
         assert f"`{RETIRED}` is active" not in text, f"{wf}.md still gates the 5-Gate on the retired skill"
+        lines = text.splitlines()
+        idx = next(i for i, line in enumerate(lines) if POINTER in line)
+        block = "\n".join(lines[max(0, idx - 2) : idx + 1])
+        assert not re.search(r"(^|\*\*)\s*IF\b|\bis (active|loaded)\b", block), (
+            f"{wf}.md re-conditions the 5-Gate hook:\n{block}"
+        )
 
 
 def test_user_trigger_phrases_route_to_the_contract() -> None:

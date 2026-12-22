@@ -60,7 +60,7 @@ Two suites exist; they serve different purposes:
 
 ## Scenario Profiles
 
-Qualitative shape of each scenario (what drives cost). Token figures live in the snapshot above; skill names below reflect the current 14-skill set.
+Qualitative shape of each scenario (what drives cost). Token figures live in the snapshot above; skill names below are the 14-skill set as measured.
 
 > **Note:** `verification-before-completion` was retired on 2026-12-22, after this measurement (13 skills now). Its five gates live in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)`.
 

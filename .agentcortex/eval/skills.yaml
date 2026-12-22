@@ -28,7 +28,7 @@
 # a shipped runner could not start. Spec §D-5.
 
 version: 1
-description: Trigger-accuracy cases for the 14 kind:skill entries in trigger-registry.yaml.
+description: Trigger-accuracy cases for the 13 kind:skill entries in trigger-registry.yaml.
 
 # Ratchet: may decrease, never increase. See spec §D-2.
 known_gap_baseline: 19
