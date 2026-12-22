@@ -1,5 +1,5 @@
 ---
-status: draft
+status: frozen
 title: Ask Only When the Answer Matters
 created: 2026-12-22
 classification: feature
@@ -10,6 +10,9 @@ signal_tier: none
 ---
 
 # Ask Only When the Answer Matters
+
+Owner approved this specification, the known limit under trial rule 3 and the ADR-011 amendment on
+2026-12-22 (chat); frozen for execution.
 
 ## Goal
 
@@ -190,6 +193,9 @@ the request (filled in without looking), and a search command in the `AGENTS.md`
 of 8 Haiku 4.5 sessions). The Haiku 5.5 miss had read the rule in `plan.md` and still wrote "no
 spec". More text does not fix this. A tool that prints the frozen specs might; it is not part of this
 change.
+
+**Accepted by the owner (2026-12-22, chat):** small models can overlook a frozen spec, and Haiku 4.5
+occasionally pushes unasked. Both are known limits of this change.
 
 **Limits.** Four small tasks and one feature, one fixture, Claude only: Codex, Gemini and Antigravity
 were not measured. The wording was tuned on these same cases. Old Sonnet 5.5 and Haiku 4.5 work runs,
