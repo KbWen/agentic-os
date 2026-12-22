@@ -199,7 +199,7 @@ Classification Tiers:
   - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay.
 - `feature` — Standard flow. Full bootstrap gates required. **(MUST create/log session start in Work Log BEFORE planning begins to claim ownership.)**
 - `architecture-change` — Heavy flow. ADR + migration plan required. **(MUST create/log session start in Work Log BEFORE planning begins to claim ownership.)**
-- `hotfix` — Urgent path. Systematic debug → fix → regression test.
+- `hotfix` — Urgent path. Systematic debug → fix → retro.
 
 ## 2. Work Log Header Setup
 

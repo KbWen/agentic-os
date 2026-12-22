@@ -307,7 +307,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |
 | **feature** | bootstrap → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | test output + verifiable demo steps |
 | **architecture-change** | bootstrap → ADR (advisory, no gate receipt) → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | migration plan + rollback verification |
-| **hotfix** | bootstrap → research (advisory, no gate receipt) → plan → implement → review → test → ship | root cause + fix verification |
+| **hotfix** | bootstrap → research (advisory, no gate receipt) → plan → implement → review → test → ship | root cause + fix verification + retro |
 
 AI self-enforces the phase order above. Users may invoke phases via slash commands (as shortcuts) or natural language.
 
