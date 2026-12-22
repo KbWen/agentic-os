@@ -1639,7 +1639,7 @@ none
 
 # --- F10: canonical Work Log key normalization ------------------------------
 #
-# bootstrap.md:123-131 canonical algorithm: (1) chars outside [a-zA-Z0-9._-]
+# bootstrap.md §1 step 2 canonical algorithm: (1) chars outside [a-zA-Z0-9._-]
 # -> '-', (2) collapse '-' runs, (3) strip leading/trailing '-'/'.',
 # (4) lowercase, (5) truncate to 100 chars. Branch "Feat/Add##Auth-" exercises
 # steps 1 (slash + double-hash -> dashes), 2 (collapse), 3 (trailing-dash

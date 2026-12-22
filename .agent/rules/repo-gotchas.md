@@ -251,7 +251,7 @@ facts still matter if you meet one on an older branch:
 Skill activation is decided by the AI reading **`routing.md §3`** (the phrase table) and the
 table embedded in **`bootstrap.md §3.6`** (semantic conditions, no phrases). The third surface,
 `trigger-registry.yaml` `detect_by.intent_patterns`, is read by **nothing at runtime**:
-`bootstrap.md:363` states outright that bootstrap does not depend on the registry;
+`bootstrap.md §3.6` states outright not to read the registry at bootstrap;
 `resolve_runtime_contract.py` — the only CLI reaching `values_match` with a caller-supplied
 list — has zero callers in `.agent/`, `.github/` or `validate.sh`; and
 `validate_trigger_metadata.py`'s parity check passes `manual_skills: []`.

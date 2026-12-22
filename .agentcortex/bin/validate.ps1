@@ -1332,7 +1332,7 @@ if (Test-Path -Path $worklogDir -PathType Container) {
             }
             if ($LASTEXITCODE -eq 0 -and $curBranch -and $curBranch -ne 'HEAD') {
                 # F10 (2026-07-11 receipt-integrity audit): apply the canonical
-                # Work Log key normalization (bootstrap.md:123-131) in full —
+                # Work Log key normalization (bootstrap.md §1 step 2) in full —
                 # (1) chars outside [a-zA-Z0-9._-] -> '-', (2) collapse '-'
                 # runs, (3) strip leading/trailing '-'/'.', (4) lowercase,
                 # (5) truncate to 100 chars. Previously this only replaced '/'

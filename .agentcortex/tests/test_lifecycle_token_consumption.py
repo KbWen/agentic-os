@@ -424,8 +424,8 @@ class TestTokenBudgetBounds(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.results = {r["id"]: r for r in json.loads(result.stdout)["results"]}
 
-    def test_quick_win_current_total_under_30k(self) -> None:
-        """Quick-win should not exceed 30k tokens total.
+    def test_quick_win_current_total_under_ceiling(self) -> None:
+        """Quick-win should not exceed its ratcheted ceiling.
 
         Threshold history: 26k → 28k (Design-First gate chain + document-state-growth
         governance); 28k → 29k (ADR-007/008: the present-only downstream-capability
@@ -434,9 +434,10 @@ class TestTokenBudgetBounds(unittest.TestCase):
         §1b + the §3.6 kb-consult row + config caps — trimmed lean, detail in ADR/spec).
         Like the prior additions, these are no-ops for quick-win tasks (capability-by-
         presence: absent file = zero reads) but count toward governance file size.
+        #251 bootstrap rewrite: 30000 -> 23465 (28,726 -> 22,191, same 1,274 margin).
         """
         qw = self.results["quick-win-single-module"]
-        self.assertLess(qw["current_total_tokens"], 30000)
+        self.assertLess(qw["current_total_tokens"], 23465)
 
     def test_feature_current_total_under_80k(self) -> None:
         """Even the heaviest feature scenario should stay under 80k tokens."""
@@ -496,11 +497,11 @@ class TestTokenBudgetBounds(unittest.TestCase):
             f"aggregate codex savings too small: {delta_total}",
         )
 
-    def test_aggregate_current_total_stays_under_355k(self) -> None:
+    def test_aggregate_current_total_stays_under_ceiling(self) -> None:
         current_total = sum(result["current_total_tokens"] for result in self.results.values())
         self.assertLess(
             current_total,
-            346_000,  # 350k→352k (ADR-009 seam) →353k: KB-seam hardening wave →354k: accelerator-consumption follow-up (+182 tok; §3.6 kb-consult row: token-budget + applicability-filtering clauses; minimally bumped per tight-ratchet discipline) →355k: dev-flow-hardening Batch 2 gate-honesty enforcement (AC-3 ship-receipt FAIL + AC-4 Diff Base SHA + AC-6 current-branch resume/test-gate FAIL; +730 net after doc-prose trim; per-scenario ~1%, under the 10% drift guard; owner-approved minimal bump) →346k: verification-before-completion retired into shared-contracts (352,200→345,282), ratcheted down
+            313_200,  # #251 bootstrap rewrite (345,390 -> 312,590, same 610 margin), was 346_000; history: 350k→352k (ADR-009 seam) →353k: KB-seam hardening wave →354k: accelerator-consumption follow-up (+182 tok; §3.6 kb-consult row: token-budget + applicability-filtering clauses; minimally bumped per tight-ratchet discipline) →355k: dev-flow-hardening Batch 2 gate-honesty enforcement (AC-3 ship-receipt FAIL + AC-4 Diff Base SHA + AC-6 current-branch resume/test-gate FAIL; +730 net after doc-prose trim; per-scenario ~1%, under the 10% drift guard; owner-approved minimal bump) →346k: verification-before-completion retired into shared-contracts (352,200→345,282), ratcheted down
             f"aggregate lifecycle current total is unexpectedly high: {current_total}",
         )
 

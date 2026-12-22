@@ -878,7 +878,7 @@ check_contains_literal \
   "ship workflow checklist includes archive step" \
   "ship workflow checklist missing archive step"
 
-# Phase verification contract: gated workflows must reference bootstrap §2a
+# Phase verification contract: gated workflows must reference bootstrap §2b
 phase_verify_files=(
   "$WORKFLOWS_DIR/plan.md"
   "$WORKFLOWS_DIR/implement.md"
@@ -1233,7 +1233,7 @@ if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --git-dir >/dev/nu
     || _cur_branch="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)" || true
   if [[ -n "$_cur_branch" && "$_cur_branch" != "HEAD" ]]; then
     # F10 (2026-07-11 receipt-integrity audit): apply the canonical Work Log
-    # key normalization (bootstrap.md:123-131) in full — (1) chars outside
+    # key normalization (bootstrap.md §1 step 2) in full — (1) chars outside
     # [a-zA-Z0-9._-] -> '-', (2) collapse '-' runs, (3) strip leading/trailing
     # '-'/'.', (4) lowercase, (5) truncate to 100 chars. Previously this only
     # replaced '/' with '-' and stayed case-sensitive, so an uppercase or
