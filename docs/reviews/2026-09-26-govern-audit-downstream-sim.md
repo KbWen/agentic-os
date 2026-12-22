@@ -330,6 +330,8 @@ routing_actions:
     owner: "fix/gate-evidence-tooling"
 ```
 
+Backlog #201 was folded into #193 on 2026-12-22; the first action stays `pending` until #193 ships.
+
 Probe hygiene: all deployments, agent sessions and reproductions ran in a
 scratch directory outside the repository; nothing from them was committed.
 Evidence (logs, transcripts, work logs, scripts) is kept there for the session.

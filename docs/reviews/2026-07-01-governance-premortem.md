@@ -143,4 +143,4 @@ routing_actions:
     owner: "codex-session"
 ```
 
-The four `rejected` actions were closed on 2026-12-22 with backlog #103: no incident since this review. The archived row names the signal that reopens each.
+The four `rejected` actions were closed on 2026-12-22 with backlog #103: no incident since this review. The archived row names a reopen signal for each.

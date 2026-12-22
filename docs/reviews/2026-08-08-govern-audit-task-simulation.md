@@ -245,7 +245,7 @@ routing_actions:
     owner: "unassigned"
 ```
 
-Statuses set 2026-12-22: #158 and #159 shipped in PR #388, #163 in PR #395.
+Statuses set 2026-12-22: #158 and #159 shipped in PR #388, #163 in PR #395. They landed in the workflows and tests, with no L2 entry of their own.
 
 Probe hygiene: all sim/refuter writes stayed in disposable agent worktrees;
 the primary's probe worktree (fabricated log + tampered SSoT) was removed
