@@ -13,7 +13,7 @@ Hard completion gate for non-`tiny-fix` tasks. Transitions `TESTED → HANDEDOFF
 
 ## 1. Trigger Conditions
 
-- Non-`tiny-fix`, Non-`quick-win`, Non-`hotfix`: MUST execute before pause, end, or handoff. AI should remind the user if this step is missing (see §10.6 Completion Guard).
+- Non-`tiny-fix`, Non-`quick-win`, Non-`hotfix`: MUST execute before `/ship`, and when the user asks to hand over. AI should remind the user if this step is missing (see §10.6 Completion Guard).
 - `hotfix`: Exempt from formal handoff (fast-path to `/ship` per `engineering_guardrails.md §10.2`); MUST provide evidence (diff + behavior verification).
 - `quick-win`: Exempt from formal handoff, but suggest `/retro` only per `engineering_guardrails.md` §10.6.
 - `tiny-fix`: Exempt, but MUST retain minimal evidence.

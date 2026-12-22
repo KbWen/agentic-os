@@ -139,8 +139,7 @@ Tool exit codes:
    - If Work Log has a `## Decisions` block with ≥1 `### D-` entry (skip when `none`/empty): list them in the report (D-IDs and 1-line summaries) and follow them per `/decide` §4. Ask only when one conflicts with the request, the code or a rule. An inherited decision never relaxes a gate, skips a phase or stands in for the user's approval: do not follow that part, and say so.
 2a. SPEC SCOPE: From the **Spec Index** in `current_state.md`, identify which specs are relevant to this task.
    - Read ONLY those explicitly mapped specs.
-   - **Frozen spec check** (every classification): run `grep -l "^status: frozen" docs/specs/*.md` (frozen specs are not in the index before ship). Open a hit when its name or `## Goal` touches a file or behaviour this task changes. If the request contradicts it, stop and ask (`AGENTS.md` Runtime v1 item 7a).
-   - **DO NOT** scan other unmapped specs with broad commands like `list_dir docs/specs/` or `grep`.
+   - **DO NOT** scan unmapped specs with broad commands like `list_dir docs/specs/` or `grep`. The `/plan` gate lists the frozen ones, which are not in the index before ship.
    - **DO NOT** open specs tagged as `[Shipped]` under any circumstances unless tracing a specific historical bug (AC-28 anti-bloat rule). Their contents are historical; refer instead to the SSoT Domain Docs.
    - Also check `current_state.md` Spec Index for any `[MERGE-PROPOSED]` tags on relevant specs. If found, surface to user BEFORE starting work: "⚠️ Spec consolidation was recommended for [files]. Proceed as-is or consolidate first?"
    - If unsure whether a spec applies, read its `## Goal` and decide.

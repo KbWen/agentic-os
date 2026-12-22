@@ -255,7 +255,7 @@ Inputs such as "OK", "Sure", "Got it", "好", "收到", "沒問題":
 
 - The last message asked one thing or proposed one step → it is accepted; do exactly that.
 - Several options are open → ask which one.
-- Nothing is pending → confirm receipt; no state transition or execution.
+- Nothing is pending → confirm receipt; no state transition or execution. A closing "Next: `/ship`" line is information, not a proposal.
 
 An acknowledgment MUST NOT cover more than the message it answers. For a destructive command, that message must have stated the blast radius and rollback plan.
 

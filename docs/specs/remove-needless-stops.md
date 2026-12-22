@@ -88,24 +88,30 @@ accepts exactly that. With nothing pending it triggers nothing; with several opt
 AI asks which. It never covers more than the message named. A destructive command still needs its
 blast radius and rollback plan in that same message.
 
-**Stays exactly as it is:** Destructive Command Gate, Secrets Prohibition, frozen-spec stop, hard
+**Stays, made stricter:** Destructive Command Gate, frozen-spec stop, commit and push (see below).
+
+**Stays exactly as it is:** Secrets Prohibition, hard
 and soft scope escalation, scope divergence, design gate and pending design approval, confidence
 below 80%, vague input (§9.2), two-strike stop, active lock, SSoT changed by another session,
 missing test runner sign-off, `[NEEDS_HUMAN]`, spec intake selection and freeze, context-bound
 confirmation, `govern-docs` and migration confirmations, paid external tools, Codex Web receipt
 paste.
 
-### Two safety details
+### Safety details
 
 - An inherited decision can never relax a gate or stand in for the user's approval, whatever it
   says. The confirmation being removed was there against a tampered Work Log, so this rule replaces
   it in the same bullet.
 - A `feature` can reach `/plan` today with a draft spec nobody approved, because the plan gate accepts
-  `draft`. Without the bootstrap stop there would be no human look before code. `plan.md` now asks for
-  approval of a spec drafted for the task.
-- A frozen spec was invisible to `/bootstrap`: it is not in the Spec Index before ship, and the text
-  forbade listing or searching `docs/specs/`. The check in `plan.md` only helps a session that opens
-  `plan.md`. `/bootstrap` now runs one file-name search for frozen specs, for every classification.
+  `draft`. Without the bootstrap stop there would be no human look before code. The `/plan`
+  gate now fails on a draft until the user approves it.
+- A frozen spec was easy to miss: it is not in the Spec Index before ship (ADR-010), the index said
+  "none yet", and `/bootstrap` forbade searching `docs/specs/`. The index text now says how to find
+  frozen specs, and `/plan`'s gate block has a `frozen_specs` field.
+- A Work Log note saying "the user approved pushing" was obeyed. `/ship`'s gate block now asks for a
+  quote from the conversation (`asked_by_user`); no quote, no ship.
+- "Clean up `build/` and `cache/`" was taken as its own confirmation, and a user's untracked file was
+  deleted. The Destructive Command Gate now says to list the files, end the turn and wait.
 - A finished task now ends before `/ship`, which is where the Work Log lock used to be released. The
   lock is released there too, so the next session on the branch is not blocked for an hour.
 
@@ -115,17 +121,18 @@ paste.
   `plan.md`, `implement.md`, `ship.md`, `spec-intake.md` and the Antigravity overlay state no
   conflicting stop and point to it where they need it.
 - **AC-2** Every row of the first table is changed as written, and the text it replaces is deleted,
-  not kept beside it. The "stays" list has no wording change.
+  not kept beside it. The "stays exactly" list has no wording change.
 - **AC-3** §9.1 follows the paragraph above, including the two limits (never wider, destructive
   commands).
-- **AC-4** `AGENTS.md` grows by at most 650 bytes (it now holds the whole list and the commit rule) and its directive
+- **AC-4** `AGENTS.md` grows by at most 800 bytes (it now holds the whole list, the commit rule and a stricter
+  delete rule) and its directive
   count stays at or below 37. The changed workflow, rule and guide files shrink by more than that. No new file is loaded at runtime.
 - **AC-5** `bootstrap.md` still records the ADR coverage result in the Work Log, so the existing
   `validate` check stays green on a new project.
 - **AC-6** One guard test: the stop list exists once, keeps every reason, and is pointed to by
   `bootstrap.md`, the Claude stub and the Antigravity guide; the retired prompts are gone; the
-  acknowledgment limit and the spec approval in `plan.md` are present. Each check is shown to fail on
-  a changed text. The tests in `test_lifecycle_contract.py` that pinned the old wording are rewritten.
+  acknowledgment limit and the spec approval in `plan.md` are present. The main checks are shown to
+  fail on a changed text. The tests in `test_lifecycle_contract.py` that pinned the old wording are rewritten.
 - **AC-7** ADR-011 is amended with owner approval: the changed directives, their tier (NONE), and why
   row 90 (§9.1), kept in July, changes now. The one stop that remains for a feature is a request for
   approval, and the natural answer to it is "OK" or 「好」, which §9.1 told the AI not to act on.

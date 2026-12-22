@@ -8,9 +8,9 @@ HEAD = "**Stop and ask only when**"
 # Each of these made the AI wait although no answer was needed.
 RETIRED = [
     "What would you like to do next?", "STOP and ask user for next step", "Otherwise stop and ask",
-    "(yes/skip)\"`\n   → If skip", "Run a brief", "Ready to bootstrap. Proceed?", "each phase waits for user input",
+    "(yes/skip)\"`\n   → If skip", "Ready to bootstrap. Proceed?", "each phase waits for user input",
     "Reply **PROCEED-", "Only ask for an extra confirmation", "with user acknowledgment", "wait for user confirmation before proceeding",
-    "Confirm these still apply?", "never ask again for '[label]'",
+    "MUST execute before pause, end", "Confirm these still apply?", "never ask again for '[label]'",
 ]
 # One marker per protected reason; losing one means the list no longer protects it.
 REASONS = [
@@ -43,9 +43,12 @@ def problems(texts: dict) -> list:
         found.append("acknowledgment limit missing")
     if "**Commit and push only on request**" not in agents:
         found.append("commit-on-request rule missing")
-    if "**Frozen spec check** (every classification)" not in texts[".agent/workflows/bootstrap.md"]:
-        found.append("bootstrap does not look for frozen specs")
-    if "get the user's approval, set `status: frozen`" not in texts[".agent/workflows/plan.md"]:
+    if "The request itself (\"clean this up\") is not that confirmation" not in agents:
+        found.append("delete request counts as its own confirmation")
+    for name, field in ((".agent/workflows/plan.md", "\nfrozen_specs: "), (".agent/workflows/ship.md", "\nasked_by_user: ")):
+        if field not in texts[name]:
+            found.append(f"{name}: gate field{field.rstrip()} missing")
+    if "`missing: [spec approval]`: show the spec and end the turn" not in texts[".agent/workflows/plan.md"]:
         found.append("plan gate does not ask for spec approval")
     return found
 
@@ -64,12 +67,14 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "holds the lock", "is busy"),
     ("AGENTS.md", HEAD, "**Ask when**"),
     ("AGENTS.md", "**Commit and push only on request**", "**Commits**"),
-    (".agent/workflows/bootstrap.md", "**Frozen spec check** (every classification)", "**Spec check**"),
+    (".agent/workflows/plan.md", "\nfrozen_specs: ", "\n"),
+    (".agent/workflows/ship.md", "\nasked_by_user: ", "\n"),
+    ("AGENTS.md", "is not that confirmation", "counts"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "What would you like to do next?"),
     (".claude/commands/bootstrap.md", "Runtime v1 items 6-7", "the rules"),
     (".agent/rules/engineering_guardrails.md", "MUST NOT cover more", "may cover more"),
-    (".agent/workflows/plan.md", "get the user's approval, ", ""),
+    (".agent/workflows/plan.md", "show the spec and end the turn", "continue"),
 ])
 def test_each_check_can_fail(texts, name, old, new):
     assert old in texts[name]

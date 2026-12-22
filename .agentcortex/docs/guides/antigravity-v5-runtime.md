@@ -119,7 +119,7 @@ flowchart LR
     %% ==========================================
     %% /bootstrap special path
     %% ==========================================
-    ESC -->|"/bootstrap"| W4 --> STOP
+    ESC -->|"/bootstrap alone"| W4 --> STOP
     STOP -->|"Next: /plan or tiny-fix"| IR
 
     %% ==========================================

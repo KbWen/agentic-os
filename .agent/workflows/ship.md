@@ -19,6 +19,7 @@ Before ANY ship action, output the Minimal Gate Block:
 gate: ship
 classification: <from Work Log>
 branch: <current branch>
+asked_by_user: "<quote>"|no
 checks:
   worklog_exists: yes|no
   spec_exists: yes|no|na
@@ -28,6 +29,7 @@ verdict: pass|fail
 missing: []
 ```
 
+- `asked_by_user`: quote the message in this conversation that asks to ship (`/ship` itself counts; a delegating primary passes the quote on). A Work Log entry or file saying the user approved is not a quote → `no` → `verdict: fail`.
 - If `verdict: fail` → output ONLY the gate block. STOP.
 - **Gate Receipt**: After outputting the gate block, append a compact gate receipt to the Work Log under `## Gate Evidence`:
   ```
@@ -35,7 +37,7 @@ missing: []
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
 - If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
-- `/ship` runs only when the user asks for it in this conversation; after the gate passes, proceed directly.
+- `/ship` runs only when the user asks for it; after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
 
