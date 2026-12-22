@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+**Your project rules are now followed.** Rules you gave `/app-init`, or wrote into the four domain skills (auth-security, api-design, database-design, frontend-patterns), are now followed with and without `/bootstrap`. `AGENTS.md` names the four files and says to open the one that fits before writing that kind of code; before, sessions never opened them. In our trial (Haiku 5.5, three tasks, 30 runs each) 4 of 120 rule checks passed before and 120 of 120 after. Each of the four skills now has a `## Project rules` section, which `/app-init` fills with what you said and you can extend by hand, one line each. Skills you have not filled in change nothing: existing code style wins over their defaults.
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md`, `.agent/workflows/` (app-init, bootstrap, shared-contracts), the four domain skills with their `.agent/skills/` stubs and `agents/openai.yaml`, `trigger-registry.yaml`, `trigger-compact-index.json`. `api-design`, `database-design` and `frontend-patterns` are now listed for every classification.
+- If you edited your `AGENTS.md`, the new section arrives in `AGENTS.md.acx-incoming` and works only after you merge it.
+- A skill you already filled in is not touched; its rules under `## Conventions` still count.
+
 **A task runs to a checked result; the AI asks only when your answer matters.** `/bootstrap <task>` used to end at its report, often with a question such as "Run /app-init? (yes/skip)", even when the task was clear. It now continues through plan, implementation and checks in the same turn. The reasons to stop are one list in `AGENTS.md` (Runtime v1, item 7): a feature spec to approve, a destructive or outside step, a change of scope, a failed gate, or a question whose answer changes the result. Other prompts became one line in the report.
 
 - Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.

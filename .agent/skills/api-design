@@ -14,6 +14,6 @@ runtime_anchor: ["AGENTS.md#Skill Activation Triggers", ".agent/workflows/bootst
 
 Full instructions: `.agents/skills/api-design/SKILL.md`.
 
-- **Trigger**: Auto — when task touches API endpoints (feature/architecture-change/hotfix)
+- **Trigger**: Auto — when task touches API endpoints (all classifications)
 - **Runtime anchor**: bootstrap recommends it, then `/implement`, `/review`, and `/test` apply API-specific rules only when endpoint work is in scope
 - **Token note**: Read cost is low; cost rises from endpoint checklists, response-shape review, and extra API test cases

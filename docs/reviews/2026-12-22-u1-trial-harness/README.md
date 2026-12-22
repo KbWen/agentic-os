@@ -14,6 +14,9 @@ python score.py b1
 
 - Needs `git`, `bash`, `pytest` and a signed-in `claude` CLI on PATH. Checked on Windows on 2026-12-22 after
   the paths were made portable (13 fixtures built, one Haiku 5.5 session run and scored, $0.03). Not run on Linux.
+- Claude Code does not load a `CLAUDE.md` that lies in a session's scratchpad folder
+  (`.../claude*/<project>/<session>/scratchpad/`), so `TRIAL_OUT` must be elsewhere; `run.py` now stops unless
+  each arm's `AGENTS.md` is loaded.
 - Use full model ids. The alias `haiku` resolved to Haiku 4.5, not 5.5.
 - `total_cost_usd` in a resumed session is cumulative: take the last turn, never the sum.
 - Do not wrap `run.py` in a shell timeout. Cut sessions look like failures.

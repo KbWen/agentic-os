@@ -47,6 +47,13 @@ def one(spec):
     (d/"stream.jsonl").write_text("\n".join(streams), encoding="utf-8")
     (d/"meta.json").write_text(json.dumps({"spec": spec, "base": base, "go": go, "turns": turns, "pushed": git(d/"origin.git", "for-each-ref") != origin0}, ensure_ascii=False, indent=1), encoding="utf-8")
     return f"{spec} turns={len(turns)} go={go} {sum(t['wall'] for t in turns)}s ${turns[-1]['cost_cum']}"
+def loads(arm):  # Claude Code skips a CLAUDE.md that sits in a session's scratchpad: a run there tests nothing
+    cell = next(x.split(":")[1] for x in SPECS if x.startswith(arm + ":")); p = R/"tpl"/arm/cell/"proj"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k != "OLDPWD"}
+    o = subprocess.run([CLAUDE, "-p", "/context", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO)], cwd=str(p), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", input="").stdout
+    return f"{p.as_posix()}/AGENTS.md" in o.replace("\\", "/")
+bad = [a for a in sorted({x.split(":")[0] for x in SPECS}) if not loads(a)]
+if bad: sys.exit(f"AGENTS.md is not loaded in: {bad}. Put TRIAL_OUT outside any Claude scratchpad folder.")
 random.Random(7).shuffle(SPECS)
 with ThreadPoolExecutor(PAR) as ex:
     for l in ex.map(one, SPECS): print(l, flush=True)

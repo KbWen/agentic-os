@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "0cefbb21"
+      "content_hash": "23687763"
     },
     {
       "id": "test-driven-development",
@@ -224,6 +224,8 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
           "architecture-change",
           "hotfix"
@@ -236,7 +238,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "d1f9e506"
+      "content_hash": "c9280e9c"
     },
     {
       "id": "database-design",
@@ -249,6 +251,8 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
           "architecture-change",
           "hotfix"
@@ -261,7 +265,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "29a900be"
+      "content_hash": "37c7a10a"
     },
     {
       "id": "frontend-patterns",
@@ -273,8 +277,11 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
-          "architecture-change"
+          "architecture-change",
+          "hotfix"
         ],
         "scope_signals": [
           "ui component",
@@ -284,7 +291,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "2d807628"
+      "content_hash": "39a839e3"
     },
     {
       "id": "auth-security",
@@ -313,7 +320,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "86f2a11d"
+      "content_hash": "7b5c04bc"
     },
     {
       "id": "doc-lookup",

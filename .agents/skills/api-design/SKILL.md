@@ -7,15 +7,19 @@ description: Design or review REST/GraphQL APIs when endpoints or contracts chan
 
 # API Design
 
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over everything below. Until then the existing code wins over the defaults below.
+
 ## When to Apply
 
-- **Classification**: feature, architecture-change, hotfix (if touching API endpoints)
+- **Classification**: ALL classifications that touch API endpoints
 - **Phase**: /implement (design & build), /review (compliance check), /test (contract verification)
 - **Trigger**: Task involves creating, modifying, or deprecating API endpoints
 
 ## Conventions
 
-> **Customize after /app-init**: Replace these generic conventions with your project's ADR decisions.
+> Defaults for what `## Project rules` and the existing code leave open.
 
 ### Endpoint Naming
 - Use nouns for resources, not verbs: `GET /users` not `GET /getUsers`
@@ -100,14 +104,6 @@ During /review:
 - [ ] Idempotency for PUT/DELETE
 - [ ] Error messages don't leak internal details (stack traces, SQL, paths)
 - [ ] CORS configured per ADR policy
-
-## Heading-Scoped Read Note
-
-For phase-entry loading, read only:
-- `When to Apply`
-- `Checklist`
-
-Load `Conventions`, `Anti-Patterns`, and `References` on full read or cache miss only.
 
 ## Anti-Patterns
 

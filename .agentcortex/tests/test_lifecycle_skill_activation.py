@@ -30,9 +30,9 @@ MANDATORY_SKILLS = {
 
 SCOPE_DETECTED_SKILLS = {
     "test-driven-development": {"phases": ["implement", "test"], "classifications": ["feature", "architecture-change"]},
-    "api-design": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix"]},
-    "database-design": {"phases": ["plan", "implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix"]},
-    "frontend-patterns": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change"]},
+    "api-design": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "database-design": {"phases": ["plan", "implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "frontend-patterns": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
     "auth-security": {"phases": ["plan", "implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
 }
 

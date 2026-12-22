@@ -14,6 +14,6 @@ runtime_anchor: ["AGENTS.md#Skill Activation Triggers", ".agent/workflows/bootst
 
 Full instructions: `.agents/skills/frontend-patterns/SKILL.md`.
 
-- **Trigger**: Auto — when task touches UI components or pages (feature/architecture-change)
+- **Trigger**: Auto — when task touches UI components or pages (all classifications)
 - **Runtime anchor**: bootstrap recommends it, then `/implement`, `/review`, and `/test` enforce UI state and component-shape checks
 - **Token note**: Read cost is low; cost rises from four-state UI coverage, review checklist depth, and extra component tests

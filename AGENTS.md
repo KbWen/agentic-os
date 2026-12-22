@@ -90,6 +90,15 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 
 **Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order.
 
+## Project Rules
+
+This project's own rules for these areas are in the files below. You cannot guess them, and they are binding on every code change, with or without `/bootstrap`. Open the file before you write that kind of code:
+
+- Login, password, token, session or role code: `.agents/skills/auth-security/SKILL.md` (password, token and lockout rules)
+- API endpoints and handlers: `.agents/skills/api-design/SKILL.md` (list shape, page size, status codes, order)
+- Tables and migrations: `.agents/skills/database-design/SKILL.md` (names, required columns, delete rule, undo step)
+- UI components, pages and client state: `.agents/skills/frontend-patterns/SKILL.md` (structure, styling, state, error states)
+
 ## Skill Safety & Precedence (Antigravity)
 
 1. **Skill Integration Rule**: Skills extend instructions; they MUST NOT bypass the Intent Router, Gate Engine or Evidence requirements.

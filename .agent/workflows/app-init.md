@@ -81,6 +81,8 @@ Based on the tech stack, generate project-specific skill files. These are **scaf
 
 **How to generate**: Use the scaffold minimum structure defined in §5 below as the base. Customize the `## Conventions` section based on the user's specific framework choices from Step 1. Reference the corresponding full SKILL.md at `.agents/skills/<skill-name>/SKILL.md` — if it already contains generic scaffold content (marked with `<!-- This is a SCAFFOLD skill -->`), update its `## Conventions` section with the project-specific decisions. If the SKILL.md doesn't exist yet, create it following the §5 structure.
 
+**Project rules**: write every rule the user stated in Step 1 that a coder could not guess into `## Project rules` of its skill, one checkable line each, at most ten per skill, and replace the "None yet" paragraph with `This project chose these. They are binding and win over everything below.` Write nothing the user did not say; framework defaults stay in `## Conventions`. If a skill already holds project decisions inside `## Conventions` (older layout), leave them there and say so in the output summary; no migration.
+
 **`doc-lookup` special handling**:
 - **Always generated** — as long as ANY tech stack choice is made (not all `[TBD]`).
 - **Existing skill detection**: If `.agents/skills/doc-lookup/SKILL.md` already exists AND is NOT a scaffold (no `<!-- This is a SCAFFOLD skill -->` comment), ask user: `"📚 Existing doc-lookup skill detected. Keep current / Overwrite with framework defaults / Merge?"`. This respects downstream projects that may have already created their own doc-lookup skill.
@@ -178,6 +180,10 @@ description: <What the skill does and the task context that should activate it.>
 <!-- Framework: [user's choice] | Generated: [date] -->
 
 # <Skill Name>
+
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over everything below. Until then the existing code wins over the defaults below.
 
 ## When to Apply
 [Classification triggers — which task types activate this skill]

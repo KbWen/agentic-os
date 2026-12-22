@@ -7,15 +7,19 @@ description: Design schemas and migrations when persistent data structures chang
 
 # Database Design
 
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over everything below. Until then the existing code wins over the defaults below.
+
 ## When to Apply
 
-- **Classification**: feature (if new tables/columns), architecture-change (schema redesign), hotfix (data-related bug)
+- **Classification**: ALL classifications that touch tables, schema, migrations, or data access
 - **Phase**: /plan (schema design), /implement (migration creation), /review (schema review), /test (data integrity)
 - **Trigger**: Task involves creating tables, modifying schema, writing migrations, or changing data access patterns
 
 ## Conventions
 
-> **Customize after /app-init**: Replace these generic conventions with your project's ADR and ORM-specific patterns.
+> Defaults for what `## Project rules` and the existing code leave open.
 
 ### Table Design
 - Every table MUST have: `id` (primary key), `created_at`, `updated_at`
@@ -80,14 +84,6 @@ During /review:
 - [ ] No schema changes without migration file
 - [ ] Backward compatibility: old code can still function until deployed together
 - [ ] Sensitive data columns identified (for encryption/hashing per security guardrails)
-
-## Heading-Scoped Read Note
-
-For phase-entry loading, read only:
-- `When to Apply`
-- `Checklist`
-
-Load `Conventions`, `Anti-Patterns`, and `References` on full read or cache miss only.
 
 ## Anti-Patterns
 

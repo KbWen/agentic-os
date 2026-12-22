@@ -12,7 +12,7 @@ agentcortex:
   cost_risk: medium
   runtime_anchor: ["AGENTS.md#Skill Activation Triggers", ".agent/workflows/bootstrap.md#3.6", ".agent/workflows/implement.md#Skill Execution Overrides", ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)", ".agent/workflows/test.md#Step 3"]
   detect_by:
-    classification: ["feature", "architecture-change"]
+    classification: ["tiny-fix", "quick-win", "feature", "architecture-change", "hotfix"]
     intent_patterns: ["前端模式", "component patterns", "UI conventions"]
     scope_signals: ["ui component", "page", "client state", "form handling"]
     failure_signals: []
