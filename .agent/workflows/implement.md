@@ -20,10 +20,10 @@ description: Workflow for implement
 - Gate: implement | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
 ```
 
-**Next phase (classification-aware)**:
-- `feature` / `architecture-change`: proceed to `/review`, then `/test`, then `/handoff`, then `/ship`.
-- `quick-win`: MAY go straight to `/ship` with inline evidence (review/test optional per `engineering_guardrails.md §10.4`).
-- `hotfix`: MUST proceed to `/review` then `/test` then `/ship` (handoff exempt).
+**Next phase (classification-aware)** — `/handoff` and `/ship` only when the user asks (`AGENTS.md` Runtime v1 item 6):
+- `feature` / `architecture-change`: proceed to `/review`, then `/test`.
+- `quick-win`: MAY end here with inline evidence (review/test optional per `engineering_guardrails.md §10.4`).
+- `hotfix`: MUST proceed to `/review` then `/test`.
 
 ## Direct Execution Rule
 

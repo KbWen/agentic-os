@@ -402,12 +402,12 @@ These items are the AI's working notes. They live in the Work Log sections liste
   - Work Log → [status: existing|created|resumed]
   - Spec Scope → [list of determined-relevant spec files, or "none"]
 - **Read Plan** (→ Work Log `## Task Description` or header): Classification, Guardrails Mode (Full|Quick|Lite), Files to read (with sections), Files explicitly skipped (with reason), Estimated governance reads.
-- **Next Step Recommendation** — the chat block's `Next:` field uses this map:
+- **Next Step Recommendation** — the chat block's `Next:` field uses this map. `/handoff` and `/ship` come only when the user asks:
   - `tiny-fix` → proceed directly with inline plan
-  - `quick-win` → `/plan` (then `/implement` → `/ship`)
+  - `quick-win` → `/plan` (then `/implement`)
   - `feature` → if no frozen spec: **`/brainstorm` first** (skip = log in Drift Log), then `/spec` → `/plan`; if frozen spec exists: `/spec` or `/plan`. Record full phase chain in Work Log `## Task Description` for reference: `[/brainstorm →] /spec → /plan → /implement → /review → /test → /handoff → /ship` (brackets = conditional on no frozen spec). `Next:` shows only the single immediate next command.
   - `architecture-change` → **`/brainstorm` first** (skip = log in Drift Log) → `/spec` (ADR required) → `/plan`. **Full chain**: same as `feature` above.
-  - `hotfix` → `/research` (recommended for systematic debugging, not a required gate) → `/plan` → `/implement` → `/review` → `/test` → `/ship` (handoff exempt; see `engineering_guardrails.md §10.2`)
+  - `hotfix` → `/research` (recommended for systematic debugging, not a required gate) → `/plan` → `/implement` → `/review` → `/test` (handoff exempt; see `engineering_guardrails.md §10.2`)
   - *(Any classification)* Design fork detected (two viable approaches, OR/Either in task description) → suggest `/decide` before committing to a direction
 
 ## 4. Hard Checkpoints
@@ -433,4 +433,5 @@ This is advisory — it warns but does not hard-block. The user may proceed afte
 ## 6. After the Report
 
 - Continue to the next phase in the same turn, per `AGENTS.md` Runtime v1 items 6-7. `/bootstrap` alone, or a request only to classify, ends after the report.
+- When the task is done and checked, stop: no commit, `/handoff` or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
 - Regardless of flow-through, NO code changes are allowed inside bootstrap itself. Code belongs in `/implement`.

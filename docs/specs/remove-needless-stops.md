@@ -68,6 +68,7 @@ What one task looks like after the change:
 | `ship.md` Knowledge Nudge; guardrails §10.6 for `quick-win` and `hotfix` | a question at every ship | one closing suggestion, only when there is something to record |
 | guardrails §10.6 for `feature` | "Want me to proceed with them now?" | the closing message names `/handoff` as the next step |
 | `plan.md`, `implement.md`, `ship.md` entry rules; "after plan is approved" | ask when phase entry was only inferred | same turn; the plan needs no separate approval |
+| "Next" lines in `bootstrap.md`, `implement.md`, `test.md` | the chain runs on to `/ship` | the chain ends at the checked result; `/handoff` and `/ship` wait for the user |
 | `/brainstorm` inside a larger request | waits for a choice | the recommendation goes into the spec, with the alternatives, and is decided there |
 | `ship.md` domain-log diff preview | waits for confirmation | shown, no wait, when the entry is word for word from the approved spec; otherwise asked (owner decision, chat 2026-12-22) |
 | `review.md` MEDIUM security finding | needs acknowledgment | reported and written to `## Known Risk`, as `security_guardrails.md` §2 already says (owner decision, chat 2026-12-22) |
