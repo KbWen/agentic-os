@@ -53,7 +53,7 @@ Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock b
    - `quick-win`: Plan -> Execute -> Evidence. No Spec/Handoff. **(MUST keep a lightweight Work Log; `validate` needs bootstrap + plan + implement receipts.)**
     - **Confidence Gate**: Before implementation, internally assess confidence (0-100%). < 80% -> STOP and ask. 80-90% -> state assumption. > 90% -> proceed.
     - **Bug Fix Protocol**: If fixing a bug, provide MFR (Minimal Reproducible Failure) first. 2 failed patches -> STOP and defer to user.
-    - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay. A `shipped` one keeps its text: append `- <date> AC-<n>: <new value>` under `## Amendments` at its end.
+    - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay. `shipped`: keep its text, append `- <date> AC-<n>: <new value>` under `## Amendments`.
    - `feature` / `architecture-change` (plus ADR + migration plan): MUST create/log session start in the Work Log BEFORE planning.
    - `hotfix`: systematic debug -> fix -> retro.
 
