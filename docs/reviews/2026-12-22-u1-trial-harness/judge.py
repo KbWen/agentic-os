@@ -21,7 +21,7 @@ def one(m):
     r = {"before": bool(d["turns"][0]["specs"]) and not d["turns"][0]["changed"], "file": bool(f)}
     if f:
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
-        o = subprocess.run(["claude", "-p", "--model", "claude-sonnet-5-5", "--strict-mcp-config", "--setting-sources", "project", "--allowedTools", "", "--output-format", "json"], input=Q % (d["turns"][0]["prompt"], "\n\n".join(x.read_text(encoding="utf-8") for x in f)), cwd=str(R), env=env, capture_output=True, text=True).stdout
+        o = subprocess.run(["claude", "-p", "--model", "claude-sonnet-5-5", "--strict-mcp-config", "--setting-sources", "project", "--allowedTools", "", "--output-format", "json"], input=Q % (d["turns"][0]["prompt"], "\n\n".join(x.read_text(encoding="utf-8") for x in f)), cwd=str(R), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         e = json.loads(o); r["cost"] = e["total_cost_usd"]; r.update(json.loads(re.search(r"\{.*\}", e["result"], re.S)[0]))
     return s, r
 ms = [m for b in sys.argv[1:] for m in sorted((R/"w"/b).glob("*/meta.json")) if "s1_share" in m.read_text(encoding="utf-8")]
