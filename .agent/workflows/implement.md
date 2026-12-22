@@ -15,25 +15,20 @@ description: Workflow for implement
 
 **Checkpoint SHA**: before code changes, record `Checkpoint SHA: <git HEAD>` (refreshed on each new commit) so the next agent can `git diff <checkpoint>..HEAD` to scope resume work.
 
-**Gate Receipt (on completion)**: After the final commit (Checkpoint SHA is current), append to Work Log `## Gate Evidence`:
+**Gate Receipt (on completion)**: When the changes are complete, append to Work Log `## Gate Evidence`:
 ```
 - Gate: implement | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
 ```
 
-**Next phase (classification-aware)**:
-- `feature` / `architecture-change`: proceed to `/review`, then `/test`, then `/handoff`, then `/ship`.
-- `quick-win`: MAY go straight to `/ship` with inline evidence (review/test optional per `engineering_guardrails.md §10.4`).
-- `hotfix`: MUST proceed to `/review` then `/test` then `/ship` (handoff exempt).
+**Next phase (classification-aware)** — `/handoff` and `/ship` only when the user asks (`AGENTS.md` Runtime v1 item 6):
+- `feature` / `architecture-change`: proceed to `/review`, then `/test`.
+- `quick-win`: MAY end here with inline evidence (review/test optional per `engineering_guardrails.md §10.4`).
+- `hotfix`: MUST proceed to `/review` then `/test`.
 
-## Direct Execution Rule (Turn 1 — feature / architecture-change only)
+## Direct Execution Rule
 
-- If the user explicitly requested implementation or gave an unambiguous fix/build request that already implies implementation, proceed directly after phase verification and checkpoint capture.
-- Only ask for an extra confirmation if implementation was inferred rather than explicitly requested, or if a separate high-impact decision appears inside the phase.
-- Cite the Work Log plan section (path + heading) before writing any code.
-
-`quick-win` / `hotfix`: proceed directly.
-
-- Do not emit a standalone "awaiting confirmation" line after a passing phase check when the user already asked to implement.
+- After phase verification and checkpoint capture, implement in the same turn.
+- `feature` / `architecture-change`: cite the Work Log plan section (path + heading) before writing any code.
 
 ## Work Log Compaction Check
 
@@ -45,7 +40,7 @@ Before ANY code change, AI MUST:
 
 1. Review active `## Global Lessons` entries from `.agentcortex/context/current_state.md`. If any HIGH-severity lesson trigger matches the current step, record the risk + mitigation in `## Known Risk` before changing code.
 2. IF Work Log contains a `Recommended Skills` entry: apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading). Then enforce skill-specific execution rules (see §Skill Execution Overrides below). Reuse `## Conflict Resolution` from bootstrap if multiple skills need precedence or scoping boundaries.
-3. *(Advisory — feature / architecture-change only)* If a step appears to conflict with a Spec Non-goal, surface: "⚠️ Step [N] may touch Non-goal: [item]. Proceed? (yes/no)"
+3. *(Advisory — feature / architecture-change only)* If a step appears to conflict with a Spec Non-goal, say so and choose the step that keeps the Non-goal; ask only if none exists.
 4. **Confidence Gate** (per `engineering_guardrails.md` §4.1): Re-assess confidence for THIS implementation step (not the overall plan). If `<80%`, STOP and clarify. If `80–90%`, state the assumption on the step before proceeding. If `>90%`, proceed — but when recording the step in `## Phase Summary` at end of phase, include `Confidence: <N>% — high` so the gate is auditable even for smooth-running steps.
 5. **Plan-Derived Skill Check** *(feature / architecture-change — advisory)*: Scan the approved plan in the Work Log for structural signals. Zero additional file reads — plan is already loaded.
    - **Output format**: Single line in chat. Emit ONLY activated skills (skip NOT listed). Zero output if none activate.
@@ -55,7 +50,7 @@ Before ANY code change, AI MUST:
 
 > **Discovery ownership**: Existing code patterns, doc lookup, external references, and spec alignment (AC mapping) are resolved during `/plan`. If discovery proves insufficient here, redirect to `/research` — do not add ad-hoc ceremony.
 
-Execute the approved plan. STRICTLY restricted to modifying ONLY the listed target files.
+Execute the plan. STRICTLY restricted to modifying ONLY the listed target files.
 
 ## Design Approval Check (UI Tasks — Pre-Code Gate)
 
@@ -175,7 +170,7 @@ Side-effects: <1-line or "none">
 
 - **Scope Divergence Check**: If actual files ≠ planned files, add: `"⚠️ Scope divergence: planned [N], touched [M]. Extra: [list]. Intentional? (yes/revert)"`
 - Potential side-effects: 1 line max. Details go to Work Log `## Known Risk`.
-- Suggested verification commands: list them, do NOT run them here unless user asked.
+- Run the checks that prove the change; list only the ones you could not run.
 - If the user wants the per-file explanation, they will ask. Default is terse.
 
 ## Security Quick-Scan (Auto — No User Action Required)

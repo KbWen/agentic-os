@@ -2,8 +2,7 @@
 # Copy this file to: .agentcortex/context/private/user-preferences.yaml
 # This file is gitignored and personal to your environment.
 #
-# Docs: AGENTS.md §Skill Safety & Precedence item 8
-# Bootstrap merge: .agent/workflows/bootstrap.md §3.6a
+# Docs and merge rules: .agent/workflows/bootstrap.md §3.6a
 
 skill_preferences:
   # Skills to always include in Recommended Skills (on top of auto-detected).

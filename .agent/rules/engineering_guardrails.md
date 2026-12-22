@@ -99,7 +99,7 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 
 ### 4.2 Spec Freezing (SSoT Protection)
 
-- Whenever a Spec is approved or the task transitions to implementation, the Spec MUST be marked as **FROZEN** (e.g., via YAML frontmatter `status: frozen`).
+- When the user approves a Spec, it MUST be marked as **FROZEN** (e.g., via YAML frontmatter `status: frozen`).
 - **Shipped Status**: After `/ship` delivers a spec's feature, `/ship` sets `status: shipped` on the spec frontmatter. Shipped specs are **historical reference only** — they document past decisions. For current system design, read the corresponding Domain Doc L1 (`docs/architecture/<domain>.md`) instead, when present — `docs/architecture/` is created on demand by `/app-init` (capability-by-presence; absent on a fresh project until the first domain doc is written). Shipped specs MUST NOT be cited as authoritative current design.
 - AI agents MUST NOT modify, review, or suggest refactoring for any document marked as `FROZEN` during normal tasks.
 - **Exception (AI-Initiated Unfreeze)**: If the AI discovers that a FROZEN spec must be changed (due to a bug or requirement change), the AI MUST:
@@ -249,14 +249,15 @@ External CLI tools (e.g., `ask-openrouter`, `codex`, `claude`) are **OPTIONAL ac
 
 User input in any form (natural language, keywords, or slash commands) triggers the same workflow gates. AI determines the current phase and enforces prerequisites automatically. Slash commands are optional shortcuts, not required triggers.
 
-### 9.1 Acknowledgment-only Inputs (No Action)
+### 9.1 Acknowledgments
 
-The following inputs MUST NOT trigger any state transition or execution:
+Inputs such as "OK", "Sure", "Got it", "好", "收到", "沒問題":
 
-- EN: "OK", "Sure", "Got it", "Alright", "Fine"
-- ZH: "好", "收到", "嗯", "了解", "沒問題"
+- The last message asked one thing or proposed one step → it is accepted; do exactly that.
+- Several options are open → ask which one.
+- Nothing is pending → confirm receipt; no state transition or execution. A closing "Next: `/ship`" line is information, not a proposal.
 
-Correct behavior: Confirm receipt, optionally ask what the next step should be.
+An acknowledgment MUST NOT cover more than the message it answers. For a destructive command, that message must have stated the blast radius and rollback plan.
 
 ### 9.2 Vague Inputs (Must Clarify)
 
@@ -363,11 +364,9 @@ When AI detects a task is nearing completion (e.g., user says "done", "完成了
 2. Has the handoff phase been executed? (Check: does `## Resume` hold more than `none`? The template ships the heading, so presence alone proves nothing.)
 3. Has the retro phase been executed? (Check: does `## Lessons` hold more than `none`?)
 
-**For `feature` / `architecture-change`**: If handoff or retro is missing, AI MUST remind: "📋 Before closing: handoff and retro haven't run yet. Want me to proceed with them now?"
+**For `feature` / `architecture-change`**: name `/handoff` (required before `/ship`) as the next step.
 
-**For `hotfix`**: No formal handoff required (exempt per state_machine.md). AI SHOULD ask: "Hotfix done. Run a brief `/retro` to capture the root-cause lesson? (yes/skip)"
-
-**For `quick-win`**: AI SHOULD ask: "Quick task done. Run a brief retro to capture lessons? (yes/skip)"
+**All of these tiers**: suggest `/retro` in one closing line only when the task produced a repeatable lesson. Do not ask and wait.
 
 **For `tiny-fix`**: Skip entirely.
 
