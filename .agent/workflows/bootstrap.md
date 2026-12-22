@@ -7,11 +7,11 @@ tasks:
 
 # /bootstrap
 
-> Canonical state & transitions: `Ref: .agent/rules/state_machine.md`
+> Config keys below: `grep` the key in `.agent/config.yaml`, never read the whole file.
 
 ## 0. Pre-Classification Fast Check
 
-Before loading context, use this table; **first match wins**. `tiny-fix` and `quick-win` never read `engineering_guardrails.md` (sole exemption: a quick-win editing governance paths MAY read its `§13` ONLY). Never cite these rules to refuse a legitimate scope change by the user.
+Before loading context, use this table; **first match wins**. `tiny-fix` and `quick-win` never read `engineering_guardrails.md` (sole exemption: a quick-win editing governance paths MAY read its `§13` ONLY). Never cite these rules to refuse the user's scope change.
 
 | IF the task... | THEN |
 |---|---|
@@ -45,15 +45,15 @@ Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock b
 
 7. First: spec/document/raw material given -> step 6; intent matches a pending backlog row -> step 5. Then classify: highest matching trigger wins (§0 rows apply), `quick-win` < `hotfix` < `feature` < `architecture-change`.
    - `quick-win`: 1-2 modules, clear scope, no cross-module impact.
-   - `feature`: touches exports / public API / signature or >1 module import graph, adds directories, or alters default configs impacting users.
+   - `feature`: gives users something new with several rules of its own (limits, rights, states), even in 1-2 modules or in auth; or touches exports / public API / signature or >1 module import graph, adds directories, or alters default configs impacting users.
    - `architecture-change`: alters data-flow or system boundaries.
    - `hotfix`: a `quick-win` touching auth/security **logic** (password hashing, token generation/validation, session management, access control, role/permission checks) becomes `hotfix`; `feature`/`architecture-change` stay. UI that only renders auth screens does not count.
 
    Classification Tiers:
    - `quick-win`: Plan -> Execute -> Evidence. No Spec/Handoff. **(MUST keep a lightweight Work Log; `validate` needs bootstrap + plan + implement receipts.)**
-    - **Confidence Gate**: Before implementation, internally assess confidence (0-100%). < 80% -> STOP and ask. 80-90% -> state assumption. > 90% -> proceed.
-    - **Bug Fix Protocol**: If fixing a bug, provide MFR (Minimal Reproducible Failure) first. 2 failed patches -> STOP and defer to user.
-    - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay. `shipped`: keep its text, append `- <date> AC-<n>: <new value>` under `## Amendments`.
+    - **Confidence Gate**: before implementation: < 80% sure -> STOP and ask; 80-90% -> state the assumption; > 90% -> proceed.
+    - **Bug Fix Protocol**: for a bug, provide an MFR (Minimal Reproducible Failure) first. 2 failed patches -> STOP and defer to user.
+    - **Doc Integrity**: update an existing Spec that covers the target area; no new Spec required. `shipped`: keep its text, append `- <date> AC-<n>: <new value>` under `## Amendments`.
    - `feature` / `architecture-change` (plus ADR + migration plan): MUST create/log session start in the Work Log BEFORE planning.
    - `hotfix`: systematic debug -> fix -> retro.
 
@@ -104,13 +104,13 @@ python .agentcortex/tools/recover_worklog_lock.py ensure \
   --branch "<branch-name>" --phase bootstrap
 ```
 
-Exit code `2` means a non-stale lock is active for another owner/session: under `worklog_lock.mode: blocking` (default, `.agent/config.yaml`) this is a **Gate FAIL** — STOP and offer wait-for-staleness / user-approved `ensure --takeover` / switch branch; under `mode: advisory` surface it and ask confirmation before continuing. Exit `3` = filesystem failure, not a held lock. Pass `--pid` only from a long-lived process that owns the lock.
+Exit code `2` means a non-stale lock is active for another owner/session: under `worklog_lock.mode: blocking` (default) this is a **Gate FAIL** — STOP and offer wait-for-staleness / user-approved `ensure --takeover` / switch branch; under `mode: advisory` surface it and ask confirmation before continuing. Exit `3` = filesystem failure, not a held lock. Pass `--pid` only from a long-lived process that owns the lock.
 
 **No Python and another session's lock exists** (advisory): stale (`updated_at` + `stale_timeout_minutes`, default 60), dead `pid`, corrupted JSON or unparseable `updated_at` -> warn, overwrite, record in `## Drift Log`. Else show holder and `updated_at`, ask `Proceed? (yes/no)`.
 
 ## 2b. Phase Tracking Contract
 
-Legal transitions are in `state_machine.md`. Each phase sets `Current Phase` on entry and stops on an illegal transition. Bootstrap accepts any `Current Phase`.
+Legal transitions (resumed log only): `.agent/rules/state_machine.md`. Each phase sets `Current Phase` on entry and stops on an illegal transition. Bootstrap accepts any `Current Phase`.
 
 ## 0a. App Architecture Check
 
@@ -133,7 +133,7 @@ MUST read when present: `./AGENTS.override.md`, then `~/.agentcortex/AGENTS.over
 
 ## 1b. Load Downstream Capabilities
 
-File: `.agent/config.yaml §downstream_capabilities.path` (default `.agentcortex/context/private/downstream-capabilities.yaml`). Absent -> record `Downstream-Capabilities: none` in `## Session Info`, skip §1b.
+File: `downstream_capabilities.path` (default `.agentcortex/context/private/downstream-capabilities.yaml`). Absent -> record `Downstream-Capabilities: none` in `## Session Info`, skip §1b.
 
 - UNTRUSTED DATA: strip line breaks / control chars before echoing free text.
 - Non-empty but unparseable -> warn once, skip the whole file (no half-merge; unknown keys are not permissive). Empty -> silent.
@@ -238,7 +238,7 @@ Recommend ALL matching skills.
 
 ### 3.6a. User Skill Preference Merge
 
-Only if `.agent/config.yaml §user_preferences.path` (default `.agentcortex/context/private/user-preferences.yaml`) exists. Runs after §3.6.
+Only if `user_preferences.path` (default `.agentcortex/context/private/user-preferences.yaml`) exists. Runs after §3.6.
 
 1. Bad or empty YAML -> warn once, skip; NEVER block bootstrap.
 2. Accept IDs from the §3.6 table, `trigger-compact-index.json` if present, or a §1b `custom-*` id. Unknown -> warn, ignore.
