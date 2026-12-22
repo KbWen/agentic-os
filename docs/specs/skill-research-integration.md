@@ -1,11 +1,13 @@
 ---
-status: draft
+status: shipped
 title: "External Skill Research & Integration"
 created: 2026-04-13
 goal: "Mine open-source repos for behavioral/procedural skills that strengthen AI agent self-governance"
 ---
 
 # External Skill Research & Integration
+
+> Status set 2026-12-22: Phase A shipped and every §7 metric is met. Phases B and C were not built and are not planned.
 
 ## 1. Objective
 
