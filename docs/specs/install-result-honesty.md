@@ -1,5 +1,5 @@
 ---
-status: frozen
+status: shipped
 title: Install and Upgrade Results Say What Really Happened
 created: 2026-12-22
 classification: feature

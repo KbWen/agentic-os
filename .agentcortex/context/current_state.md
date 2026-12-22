@@ -12,14 +12,14 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-22T08:08:13Z
-- **Update Sequence**: 235
+- **Last Updated**: 2026-12-22T09:23:41Z
+- **Update Sequence**: 236
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
   - docs/adr/ADR-003-hash-chained-audit-log.md — ADR-003: Hash-Chained Tamper-Evident Audit Log (INDEX.jsonl), accepted 2026-04-25 (amended 2026-05-29: tail-truncation witness + migrate fail-closed)
   - docs/adr/ADR-004-override-layer-activation.md — ADR-004: Override Layer Activation (lazy per-fork/per-user governance override), accepted 2026-06-03 · applies_to: AGENTS.md, bootstrap.md, doc-governance.md, platform entries
-  - docs/adr/ADR-005-downstream-file-preservation-tiering.md — ADR-005: Downstream File-Preservation Tiering (skills→sidecar, framework-authoritative→force-update, custom/* namespace), accepted 2026-06-03 (amended 2026-10-05: core files are backed up to `.acx-local` before replacement, incl. first install; a first install stops on a failed backup or an existing `.acx-local`) · applies_to: deploy.sh, deploy.ps1, tests/deploy
+  - docs/adr/ADR-005-downstream-file-preservation-tiering.md — ADR-005: Downstream File-Preservation Tiering (skills→sidecar, framework-authoritative→force-update, custom/* namespace), accepted 2026-06-03 (amended 2026-12-22: a sidecar means the framework changed the file since its last offer; amended 2026-10-05: core files are backed up to `.acx-local` before replacement, incl. first install; a first install stops on a failed backup or an existing `.acx-local`) · applies_to: deploy.sh, deploy.ps1, tests/deploy
   - docs/adr/ADR-006-validator-python-core-strangler.md — ADR-006: Validator Python-Core Strangler (new checks = Python tools behind run_python_check; justified-native escape hatch; bidirectional ratchet), accepted 2026-06-10 · applies_to: validate.sh, validate.ps1, tools/*.py
   - docs/adr/ADR-007-downstream-capability-declaration-seam.md — ADR-007: Downstream Capability Declaration Seam (present-only opt-in gate-capped downstream-capabilities.yaml: custom-skill registration + subagent_policy DECLARATION + advisory trackers; the same-owner lock short-circuit is DEFERRED, a Non-goal — recover_worklog_lock.py untouched), accepted 2026-06-14 · applies_to: bootstrap.md, config.yaml, routing.md
   - docs/adr/ADR-008-portable-safety-floor.md — ADR-008: Portable Safety Floor (fence AGENTS.md safety invariants + COMMITTED-generated AGENTS.safety.md nucleus + freshness check for non-shim harnesses + no-python shell/PS credential floor; NOT a deploy-time slice), accepted 2026-06-14 · applies_to: AGENTS.md, deploy.sh, deploy.ps1, pre-commit.guard-ssot.sample, scan_credentials.py
@@ -28,7 +28,6 @@
   - docs/adr/ADR-011-phase-entry-directive-enforcement.md — ADR-011: Phase-Entry Surfaces Carry Only Enforcement-Backed Directives (end §13 grandfathering on the 4 phase-entry surfaces; NONE-tier resolves to delete-observability-only/merge/add-enforcement/keep-honest-unenforced; cap-at-today directive-count ratchet test = durable drift instrument; sentinel KEEP/KEEP), accepted 2026-07-19 · applies_to: AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md, 2026-07-19-phase-entry-directive-enumeration.md
 - **Active Backlog**: `docs/specs/_product-backlog.md` (canonical — row counts live there, not here: a hand-carried figure went stale within three days and was caught only by external audit, 2026-08-13; Kind/Labels/Priority columns active 2026-05-06)
 - **Spec Index** (shipped specs at `docs/specs/`; drafts/research tracked in `_product-backlog.md`):
-  - docs/specs/governance-eval-harness.md — Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10] (backlog #45, issue #151)
   - docs/specs/deletion-first-add-gate.md — Deletion-First Norm + ADD-Gate Signal Tiering, [Shipped 2026-06-10] (backlog #65, issue #166)
   - docs/specs/validator-strangler-policy.md — Validator Python-Core Strangler Policy, [Shipped 2026-06-11] (ADR-006)
   - docs/specs/downstream-adaptability-optimization.md — Downstream Adaptability Optimization (capability declaration seam + portable safety floor), [Shipped 2026-06-14, PR #238] (ADR-007 + ADR-008)
@@ -58,6 +57,7 @@
   - docs/specs/guardrails-stack-neutral-wording.md — Guardrails Stack-Neutral Wording (§1.2 conversions, §5.2 declared error contract incl. documented exceptions, §5.2a sink named by property; Gate FAIL kept; directive count 84→83), [Shipped 2026-11-27] (backlog #227)
   - docs/specs/instruction-quality-pass.md — Instruction Quality Pass (Codex audit F1–F15 verified, 17 wording fixes across workflows/rules/adapters/skills; user's verbatim request reaches spec + fresh reviewer, measured by a paired trial; tagged stash + apply-by-SHA; quick-win evidence from a run), [Shipped 2026-12-13]
   - docs/specs/retire-verification-before-completion.md — Retire verification-before-completion (5-Gate stated once in shared-contracts with an explicit phase list; skill package, registry entry and skill preloads removed; trigger phrases kept), [Shipped 2026-12-22] [Updated: 2026-12-22: AC-7 one-side-delete wording matched to observed behaviour]
+  - docs/specs/install-result-honesty.md — Install and Upgrade Results Say What Really Happened (whether the rules load is read from the entry files; sidecars only when the framework changed a file; `updated` counts writes; notice, never FAIL), [Shipped 2026-12-22]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -115,6 +115,11 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-u2-install-result-honesty-2026-12-22
+- Feature shipped: **install, upgrade and `validate` say what really happened.** Whether the rules load is read from `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, not guessed from a leftover sidecar: a project whose own `CLAUDE.md` never imported the rules used to pass silently. An edited file gets a sidecar only when the framework changed it or the last offer is unmerged; kept files are named; an update that changes nothing leaves the manifest untouched. ADR-005 amended.
+- Review: independent reviewer (Fable 5.2, 4 real deploys) READY with one design gap (an offer lives in a gitignored file) and five small findings; fixed except one documented limit. Own test run caught an endless loop on blank lines before review.
+- Tests: 15 new cases (bash batch and per-file, pwsh 7, PowerShell 5.1); real upgrade from v1.8.41; full suite on the ship commit recorded in the PR; validate.sh/ps1 fail=0. SSoT 235 -> 236; Ship History rotated at cap 10.
+
 ### Ship-claude-a3-backlog-cleanup-2026-12-22
 - Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
 - Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
@@ -156,13 +161,9 @@
 - Review: independent reviewer (Sonnet subagent): AC-1..5 PASS, 0 blocking; adopted the no-declared-contract fix, rejected a §1.2 per-direction precision change (already barred by "Implicit magic behavior is PROHIBITED").
 - Tests: recorded run on final tree 245 passed, 2 skipped (11 guardrails-reading files); pre-fix tree .agentcortex/tests 244 + tests not-slow 715 passed; ratchet mutation-checked. Local commit only, stacked on #228. SSoT 226->227; Spec Index +1, 2 folded; Ship History rotated at cap 10.
 
-### Ship-claude-backlog-lightweight-review-43fb40-2026-11-27
-- Feature shipped: **hand-carried token figures removed (#228).** Docs claimed the guardrails file was "14KB / ~3,500 tokens" (now ~32KB) and the quickstart cost table understated quick-win by half. Copied figures are deleted rather than refreshed in CLAUDE.md (one shorter line, loaded every conversation), context-budget, both quickstarts, LIFECYCLE_BENCHMARK en/zh-TW, both READMEs and reference.md. Deployed docs cite no analyzer path because `analyze_token_lifecycle.py` is source-only. The CLAUDE.md pin flipped from requiring the figures to forbidding any `N tokens` figure (mutation-checked).
-- Review: independent reviewer (Sonnet subagent): 0 blocking; 3 nits, 2 fixed (`.test_durations` key, narrow regex), 1 kept (`~27K` matches the benchmark's dated snapshot).
-- Tests: .agentcortex/tests 244 passed; tests not-slow 715 passed; slow subset 11 passed, 1 skipped; validate.sh fail=0. Local commit only. SSoT 225->226; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
+  - docs/specs/governance-eval-harness.md — Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10] (backlog #45, issue #151)
   - docs/specs/skill-research-integration.md — External Skill Research & Integration (Phase A only), [Shipped 2026-04-14] [Updated: 2026-12-22: status corrected from draft]
   - docs/specs/worklog-lock-blocking.md — Hard Work Log Lock (advisory → blocking), [Shipped 2026-06-10] (backlog #17, issue #147)
   - docs/specs/worklog-lock-auto-recovery.md — Work Log Lock Auto-Recovery, [Shipped 2026-06-08] (issue #188)
