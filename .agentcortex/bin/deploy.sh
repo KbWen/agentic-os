@@ -1238,7 +1238,7 @@ if [ -d "$REPO_ROOT/.claude/commands" ]; then
     done
 fi
 
-# --- Deploy: .claude/agents (core — acx-* sub-agent shims for native skill injection) ---
+# --- Deploy: .claude/agents (core — acx-* named phase-executor sub-agent shims) ---
 if [ -d "$REPO_ROOT/.claude/agents" ]; then
     mkdir -p "$TARGET/.claude/agents"
     for f in "$REPO_ROOT"/.claude/agents/*.md; do

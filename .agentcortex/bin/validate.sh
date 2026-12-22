@@ -3064,10 +3064,13 @@ else
   record_result SKIP "docs/specs/ status frontmatter -- no governed specs present (meta/_* and .gitkeep.md excluded)"
 fi
 
-# ACX phase shim skill-existence check: for each .claude/agents/acx-*.md,
-# verify that any skill name listed under skills: which maps to a .agent/skills/
-# stub file actually has a SKILL.md body in .agents/skills/. Claude Code
-# built-in skills (no corresponding stub file) are silently skipped.
+# ACX phase shim skill-resolution check: for each .claude/agents/acx-*.md,
+# any skill name listed under skills: that is an agentic-os skill (has a
+# .agent/skills/ stub file) must exist at .claude/skills/<name>/SKILL.md --
+# the only project path Claude Code resolves skills: from. The framework's own
+# bodies live in .agents/skills/, which Claude Code does not read, so a preload
+# without the .claude/skills/ copy injects nothing (runtime-verified 2026-12-22,
+# backlog #249). Names without a stub (user or plugin skills) are skipped.
 AGENTS_DIR="$ROOT/.claude/agents"
 if [[ -d "$AGENTS_DIR" ]]; then
   shim_skill_errors=0
@@ -3088,8 +3091,8 @@ if [[ -d "$AGENTS_DIR" ]]; then
           skill_name="${BASH_REMATCH[1]%$'\r'}"
           skill_dir="$ROOT/.agent/skills/$skill_name"
           if [[ -f "$skill_dir" ]]; then
-            if [[ ! -f "$ROOT/.agents/skills/$skill_name/SKILL.md" ]]; then
-              printf '  shim skill missing SKILL.md: %s (referenced in %s)\n' "$skill_name" "$(basename "$shim")"
+            if [[ ! -f "$ROOT/.claude/skills/$skill_name/SKILL.md" ]]; then
+              printf '  shim skill not resolvable by Claude Code: %s (referenced in %s; no .claude/skills/%s/SKILL.md)\n' "$skill_name" "$(basename "$shim")" "$skill_name"
               shim_skill_errors=$((shim_skill_errors + 1))
             fi
           fi
@@ -3103,7 +3106,7 @@ if [[ -d "$AGENTS_DIR" ]]; then
   if [[ "$shim_count" -eq 0 ]]; then
     record_result SKIP "acx phase shim skill check -- no acx-*.md shims found in .claude/agents/"
   elif [[ "$shim_skill_errors" -gt 0 ]]; then
-    record_result FAIL "acx phase shim skill references are broken: ${shim_skill_errors} missing SKILL.md"
+    record_result FAIL "acx phase shim skill references are broken: ${shim_skill_errors} not resolvable from .claude/skills/"
   else
     record_result PASS "acx phase shim skill references are all valid (${shim_count} shims checked)"
   fi

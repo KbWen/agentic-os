@@ -29,23 +29,23 @@ Handoff timing is governed by the cross-platform SSoT — `AGENTS.md §Context P
 - `.claude/commands/handoff.md`
 - `.claude/commands/ship.md`
 
-## Phase Shims (Skill Injection)
+## Phase Shims
 
-`.claude/agents/acx-*.md` are thin custom subagent shims that use Claude Code's native `skills:` frontmatter, intended to inject agentic-os skills into spawned subagents at startup (a 2026-12-22 runtime check saw no skill body delivered; a fix is open). The skill lists target the context-propagation gap: subagents do not inherit skills from the parent session. A shim with no skills is a named phase executor, mirroring `.codex/agents/acx-*.toml`. The 5-Gate completion check is not a skill; it is loaded at every phase entry with `.agent/workflows/shared-contracts.md`.
+`.claude/agents/acx-*.md` are thin custom subagent shims. Each is a named phase executor that runs one `.agent/workflows/<phase>.md`, mirroring `.codex/agents/acx-*.toml`. They declare no `skills:` preload. Claude Code resolves a `skills:` name only from `.claude/skills/<name>/SKILL.md`, the user's `~/.claude/skills/` or a plugin, and agentic-os ships its skills under `.agents/skills/`. A 2026-12-22 runtime check confirmed that the earlier `skills:` lists delivered no skill body, so they were removed (backlog #249). A delegated subagent is directed to load skills the way the main session is: at phase entry, from the Work Log's `Recommended Skills`, per `.agent/workflows/shared-contracts.md §Phase-Entry Skill Loading`. That is an instruction the agent follows, not an injection. The 5-Gate completion check is not a skill; it is loaded at every phase entry with `shared-contracts.md`.
 
-| Shim | Phase | Skills injected | Model |
-|---|---|---|---|
-| `acx-implementer.md` | /implement | — | inherit |
-| `acx-reviewer.md` | /review | red-team-adversarial | inherit |
-| `acx-tester.md` | /test | test-driven-development | inherit |
-| `acx-handoff.md` | /handoff | — | inherit |
-| `acx-shipper.md` | /ship | production-readiness | inherit |
+| Shim | Phase | Model |
+|---|---|---|
+| `acx-implementer.md` | /implement | inherit |
+| `acx-reviewer.md` | /review | inherit |
+| `acx-tester.md` | /test | inherit |
+| `acx-handoff.md` | /handoff | inherit |
+| `acx-shipper.md` | /ship | inherit |
 
 **Model**: every shim uses `model: inherit`, so a subagent runs on the session's model and the user's model choice (and its cost) carries into delegated phases. A pinned model silently upgraded haiku users, and `acx-reviewer`'s Opus pin cost about $6 of the governed arm's $20 in the 2026-10-20 lifecycle pilot (backlog #236); pin one only with a measured reason.
 
 **Design rule**: shim bodies are ≤5 lines pointing to the canonical workflow file. All logic lives in `.agent/workflows/`. If phase rules change, update the workflow — not the shim.
 
-**Validation**: `validate.sh` and `validate.ps1` verify that all skill names in shim frontmatter that map to `.agent/skills/<name>/` have a corresponding `SKILL.md` body.
+**Validation**: `validate.sh` and `validate.ps1` FAIL when a shim's `skills:` names an agentic-os skill (one with a `.agent/skills/<name>` stub) that has no `.claude/skills/<name>/SKILL.md`, because Claude Code would load nothing for it. Other names (your own or plugin skills) are not checked.
 
 ## Usage
 
