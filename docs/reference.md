@@ -50,7 +50,7 @@ Skills auto-activate based on task classification and workflow phase:
 | Git Worktrees | parallel branches | Worktree isolation workflows |
 | Doc Lookup | documentation needed | Documentation retrieval strategy |
 
-The 5-gate completion check (Scope → Quality → Evidence → Risk → Communication) is not a skill: it lives in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)` and applies whenever completion is claimed in `/implement`, `/test` or `/ship`.
+The 5-gate completion check (Scope → Quality → Evidence → Risk → Communication) is not a skill: it lives in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)` and applies whenever completion is claimed in `/implement`, `/test` or `/ship` for any non-`tiny-fix` task.
 
 ## Commands
 

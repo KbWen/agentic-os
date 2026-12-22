@@ -42,7 +42,7 @@ cases:
   # ---------------------------------------------------------------------
   # Positives — one per skill. Natural sentences that DO carry the trigger phrase
   # verbatim, because that is what `values_match`'s token-subset test requires:
-  # strip the phrase and all 14 stop matching. So these prove "say the words and
+  # strip the phrase and all 13 stop matching. So these prove "say the words and
   # it works" — NOT intent-first discovery. The DEFECT-3 block below is where the
   # actual commitment ("users should not have to memorise skill names") is measured.
   # ---------------------------------------------------------------------

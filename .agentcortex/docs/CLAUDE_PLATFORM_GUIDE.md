@@ -31,7 +31,7 @@ Handoff timing is governed by the cross-platform SSoT — `AGENTS.md §Context P
 
 ## Phase Shims (Skill Injection)
 
-`.claude/agents/acx-*.md` are thin custom subagent shims that use Claude Code's native `skills:` frontmatter to inject agentic-os skills into spawned subagents at startup. The skill lists target the context-propagation gap: subagents do not inherit skills from the parent session. A shim with no skills is a named phase executor, mirroring `.codex/agents/acx-*.toml`. The 5-Gate completion check is not a skill; it is loaded at every phase entry with `.agent/workflows/shared-contracts.md`.
+`.claude/agents/acx-*.md` are thin custom subagent shims that use Claude Code's native `skills:` frontmatter, intended to inject agentic-os skills into spawned subagents at startup (a 2026-12-22 runtime check saw no skill body delivered; a fix is open). The skill lists target the context-propagation gap: subagents do not inherit skills from the parent session. A shim with no skills is a named phase executor, mirroring `.codex/agents/acx-*.toml`. The 5-Gate completion check is not a skill; it is loaded at every phase entry with `.agent/workflows/shared-contracts.md`.
 
 | Shim | Phase | Skills injected | Model |
 |---|---|---|---|

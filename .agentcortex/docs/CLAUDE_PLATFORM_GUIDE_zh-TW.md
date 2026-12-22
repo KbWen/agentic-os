@@ -31,7 +31,7 @@ Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔
 
 ## 階段 Shim（Skill 注入）
 
-`.claude/agents/acx-*.md` 是輕量的 custom subagent shim，利用 Claude Code 原生的 `skills:` frontmatter，在 spawn 出來的 subagent 啟動時注入 agentic-os 的 skills。skill 清單針對的是 context 傳遞缺口：subagent 不會從 parent session 繼承 skills。沒有 skill 的 shim 是具名的階段執行者，對應 `.codex/agents/acx-*.toml`。5-Gate 完成前檢查不是 skill，它隨 `.agent/workflows/shared-contracts.md` 在每個階段進入時載入。
+`.claude/agents/acx-*.md` 是輕量的 custom subagent shim，利用 Claude Code 原生的 `skills:` frontmatter，原意是在 spawn 出來的 subagent 啟動時注入 agentic-os 的 skills（2026-12-22 的實際執行檢查未見 skill 本體送達，修正進行中）。skill 清單針對的是 context 傳遞缺口：subagent 不會從 parent session 繼承 skills。沒有 skill 的 shim 是具名的階段執行者，對應 `.codex/agents/acx-*.toml`。5-Gate 完成前檢查不是 skill，它隨 `.agent/workflows/shared-contracts.md` 在每個階段進入時載入。
 
 | Shim | 階段 | 注入的 Skill | Model |
 |---|---|---|---|

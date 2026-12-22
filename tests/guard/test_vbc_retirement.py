@@ -48,8 +48,11 @@ def test_five_gate_scope_is_an_explicit_phase_list() -> None:
     phases = re.findall(r"`(/[a-z]+)`", opener)
     in_scope = phases[: phases.index("/plan")] if "/plan" in phases else phases
     assert in_scope == ["/implement", "/test", "/ship"], opener
-    for excluded in ("/plan", "/review", "/handoff"):
-        assert f"`{excluded}`" in opener, f"opener must exclude {excluded} explicitly"
+    assert "for any non-`tiny-fix` task" in opener, "tiny-fix exemption must stay explicit"
+    exclusion = re.search(r"\(not ([^)]*)\)", opener)
+    assert exclusion, "opener must carry an explicit (not ...) exclusion clause"
+    assert re.findall(r"`(/[a-z]+)`", exclusion.group(1)) == ["/plan", "/review", "/handoff"], opener
+    assert in_scope == ["/implement", "/test", "/ship"] and len(phases) == 6, f"extra phases named: {phases}"
 
 
 def test_phase_workflows_point_to_the_contract_unconditionally() -> None:
