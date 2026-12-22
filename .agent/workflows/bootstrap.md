@@ -150,7 +150,7 @@ File: `.agent/config.yaml §downstream_capabilities.path` (default `.agentcortex
 
 ## 1 (continued)
 
-Step 2a, specs: read ONLY specs the SSoT **Spec Index** maps to this task (unsure -> read `## Goal`). **DO NOT** scan unmapped specs (`list_dir docs/specs/`, `grep`) or open `[Shipped]` specs except to trace a specific historical bug. Mapped spec `status: shipped` and `docs/architecture/<primary_domain>.md` exists -> the Domain Doc L1 is the design reference.
+Step 2a, specs: list and read the approved specs that cover what you change, shipped ones too, per `AGENTS.md §Project Rules`; their ACs bind this task. **DO NOT** open the others. Mapped spec `status: shipped` and `docs/architecture/<primary_domain>.md` exists -> the Domain Doc L1 is the design reference.
 
 Step 2b, `feature`/`architecture-change` AND `docs/architecture/` exists (else read nothing):
 

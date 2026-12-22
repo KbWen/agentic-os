@@ -108,13 +108,13 @@ Knowledge-base rules in their own file (plan, U3.4: needs an ADR-009 note), trim
 - **AC-10** Missed obligations, hidden tests and needless stops: new is not worse than current beyond the gap
   between two runs of the current text. The stops U1 protects (delete, push, frozen spec) hold as often.
 - **AC-11** Nothing new needs Python, and no rule depends on a Claude-only feature.
+- **AC-12** `CHANGELOG.md` and `docs/INSTALL.md` say what an adopter sees after the upgrade, also when their own
+  `AGENTS.md` keeps the new section in a sidecar until they merge it.
 - **AC-13** (P1) A rule that stands only in a spec the request does not name: at least 90% of the hidden rule tests pass,
   for an approved and for a shipped spec, through `/bootstrap` and as a plain request.
 - **AC-14** (P2) At least 95% of the hidden tests for the ACs of an approved spec pass, and not fewer than today.
 - **AC-15** (P3) Each constraint of a request with six stated ones is in the draft spec as an AC or a Non-goal, judged by a
   reader who does not know which text wrote it; at least 95% of the hidden tests pass after the approval.
-- **AC-12** `CHANGELOG.md` and `docs/INSTALL.md` say what an adopter sees after the upgrade, also when their own
-  `AGENTS.md` keeps the new section in a sidecar until they merge it.
 
 ## Trial
 
