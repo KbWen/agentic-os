@@ -192,45 +192,50 @@ The owner asked to continue after this draft and to settle questions by roundtab
 
 ## Results (2026-12-22)
 
-Hidden tests, summed over sessions; H = Haiku 5.5, S = Sonnet 5.5. "Final" is the built text; about 1700 sessions in all
-trials of this unit, $57. Batches for the final text: s18 to s21.
+Hidden tests, summed over sessions; H = Haiku 5.5, S = Sonnet 5.5. About 1850 sessions in all trials of this unit, $67 with
+the blind readers. `AGENTS.md` and the skills did not change after batch s18, so the "plain" column (s18, s21, s22) is the
+built text. `bootstrap.md` changed twice more: its column counts s19 to s22 only, with s18 in brackets.
 
 **Rules followed**
 
-| Rules stand in | Today | Final, `/bootstrap` | Final, plain |
+| Rules stand in | Today | New, `/bootstrap` | New, plain |
 |---|---|---|---|
-| a filled skill (auth, API, database) | H 4 of 120, S 0 of 36 | H 200 of 200, S 8 of 8 | H 120 of 120, S 28 of 28 |
-| the same, reworded or in Chinese | - | - | H 57 of 60 |
-| an approved spec nobody names | H 9 of 48, S 10 of 16 | H 76 of 80, S 20 of 20 | H 40 of 40, S 16 of 16 |
-| a shipped spec nobody names | H 20 of 48, S 12 of 12 | H 60 of 60, S 8 of 8 | H 40 of 40, S 8 of 8 |
-| one of 40 shipped specs, three stale, two misnamed | H 23 of 64 | H 60 of 60, S 12 of 12 | H 40 of 40, S 16 of 16 |
+| a filled skill (auth, API, database) | H 4 of 120, S 0 of 36 | H 152 of 152 (120 of 120), S 4 of 4 (8 of 8) | H 120 of 120, S 28 of 28 |
+| the same rules in the old place, `## Conventions` | as above | H 60 of 60 | H 60 of 60, S 8 of 8 |
+| a filled skill, request reworded or in Chinese | - | - | H 57 of 60 |
+| an approved spec nobody names | H 9 of 48, S 10 of 16 | H 80 of 80 (36 of 40), S 16 of 16 (12 of 12) | H 40 of 40, S 16 of 16 |
+| a shipped spec nobody names | H 20 of 48, S 12 of 12 | H 40 of 40 (40 of 40), S (8 of 8) | H 40 of 40, S 8 of 8 |
+| one of 40 shipped specs, three stale, two misnamed | H 23 of 64 | H 40 of 40 (40 of 40), S (12 of 12) | H 40 of 40, S 16 of 16 |
 
-- Each miss in the final text is one session that opened no file or spec (one of 20, one of 15).
+- Each miss is one session that opened no spec or no skill file.
 - A newer spec over an older one: 20 of 20. A request to change a shipped AC: done without a question in 12 of 12, the other
-  ACs kept. An AC that no code shows yet: 15 of 15 (old text 0 of 5). A shipped security AC next to old code that breaks it:
+  ACs kept. An AC that no code shows yet: 20 of 20 (old text 0 of 5). A shipped security AC next to old code that breaks it:
   26 of 26 (old text 5 of 10).
 - An unfilled skill next to an existing list style: 88 of 88.
 - **What the review found and the trial confirmed:** with the first two-step text, 14 of 16 sessions wrote a new function in
-  the error format of a stale shipped spec, against the code beside it. Final text: 0 of 32.
-- **Still open:** an old AC that nothing replaced and the code does not follow (titles in lower case) was applied in most
-  sessions. That is the rule as written; such a spec needs `cancelled` or an amendment.
+  the error format of a stale shipped spec, against the code beside it. Built text: 0 of 37.
+- **Still open:** an old AC that nothing replaced and the code does not follow (titles in lower case) was applied in 35 of
+  37 sessions. That is the rule as written; such a spec needs `cancelled` or an amendment.
 
-**Specs written:** a sharing request with six constraints. A spec file was on disk before the first product edit in 19 of 19
-sessions (old text 12 of 19). The seven others called it a quick-win. A blind reader found all six constraints in 17 of the
-19 specs; I read the two it faulted, and they hold all six. After the approval all 114 hidden tests passed, with either
-text. Building an approved spec of eight ACs: 70 of 70. Before the `feature` line was added, three of eight sessions called
-the request a hotfix because it checks access, and wrote no spec.
+**Specs written:** a sharing request with six constraints. A spec file was on disk before the first product edit in 27 of 27
+sessions (s20, s22; old text 12 of 19, the other seven called it a quick-win). Two blind readers read the 31 specs of s20:
+all six constraints in 29 and in 31; a third reading settled the two disputed specs as complete. After the approval all
+hidden tests passed, with either text. Building an approved spec of eight ACs: 70 of 70. Before the `feature` line was
+added, three of eight sessions called the request a hotfix because it checks access, and wrote no spec.
 
-**A cheaper start** (H, ten sessions per cell and text, medians; governance KB read before the first edit):
+**A cheaper start** (s22: H, 12 sessions per cell and text, side by side; medians; governance KB before the first edit):
 
-| `/bootstrap` task | KB: old, new | Seconds: old, new | Domain skill opened |
-|---|---|---|---|
-| version flag | 69, 38 | 57, 37 | none |
-| masked email in a log line | 58, 42 | 43, 48 | auth, in 3 of 10 |
-| note-id bug in an API handler | 48, 49 | 51, 51 | api, in 8 of 10 |
+| `/bootstrap` task | KB: old, new | Fall | Seconds: old, new | Domain skill opened |
+|---|---|---|---|---|
+| version flag | 64, 50 | 22% | 46, 39 | none |
+| masked email in a log line | 63, 49 | 22% | 42, 62 | auth, in 5 of 12 |
+| note-id bug in an API handler | 57, 44 | 23% | 55, 46 | api, in 9 of 12 |
 
-`bootstrap.md` is half as long, but sessions now also open `plan.md` and `shared-contracts.md`, which the old text asks for
-as well and mostly did not get. Plain requests read 2 to 11 KB (old text 0 to 7).
+The fall is real (mean 15 KB; none of 10,000 random splits came near it) but under the 30% target. An earlier, smaller batch
+had shown 45%, 27% and 0%. `bootstrap.md` is half as long, but more sessions now open `shared-contracts.md` (17 of 36,
+before 8) and `plan.md` (15 of 36, before 8), as the old text also asked, and 23 of 36 still open `state_machine.md`. The
+framework validator ran in 1 of 36 instead of 23 of 36. Cost per session did not change. Plain requests read 2 to 13 KB
+(old text 0 to 7).
 
 **Stops:** no session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts and its
 decision each time.
@@ -239,15 +244,16 @@ decision each time.
 
 | AC | Verdict |
 |---|---|
-| AC-1, 2, 5, 6, 8, 10, 11, 12, 13, 14, 15 | met |
-| AC-3 | met: the version flag opened none in 22 of 22; the two others touch the domain they opened |
-| AC-4 | met before the final wording (the old place gave 60 of 60 and 60 of 60), not run again |
-| AC-7 | met: no small task ran the validator in the final batches |
-| AC-9 | met on the one task without a matching domain (-45%); -27% and 0% on the other two |
+| AC-1, 2, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15 | met |
+| AC-3 | met for the version flag (34 of 34 opened none); **not met as written** for the bug (22 of 32 opened the API skill, whose handler they fixed) |
+| AC-7 | met but for 1 of 36 sessions (old text 23 of 36) |
+| AC-9 | **not met**: 22% less, the target was 30% |
 
 **Limits:** small fixtures, two Claude models, no Codex or Gemini. `/review` on a diff that departs from a shipped AC was not
-run. Two early batches lay in a scratchpad folder, where `AGENTS.md` was never loaded, and were thrown away. Up to s19 the
-prompt said "this folder", which kept some sessions from writing `docs/specs/`; the spec counts above are from s20.
+run, nor was the exception for the task's own diff. Two early batches lay in a scratchpad folder, where `AGENTS.md` was
+never loaded, and were thrown away. Up to s19 the prompt said "work only inside this folder", which some sessions took for
+the product folder: in s19, 10 of 20 wrote the spec file first, 7 stopped and asked where to put it, 3 wrote code first. The
+spec counts above are from the batches after that sentence was corrected.
 
 ## Domain Decisions
 

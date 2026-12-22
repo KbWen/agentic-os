@@ -41,4 +41,4 @@ python score.py b1
 - `first.py <batch>` counts the `s1` sessions that had a spec file on disk before the first product edit. Up to batch s19 the
   prompt ended with "Work only inside this folder", which small models read as the product folder, so some did not dare to
   write `docs/specs/`; it now says "this repository". Compare `s1` cells only within one wording.
-- The judge is a model and errs: it called three complete specs incomplete. Read a spec it faults before you count it.
+- The judge is a model and errs. Use a second one (`TRIAL_JUDGE=<model>`) and a third where they differ; the author does not decide.

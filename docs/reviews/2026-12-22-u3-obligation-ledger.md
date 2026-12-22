@@ -41,7 +41,7 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Legacy metadata warning; append missing sections | all | §1 step 2 | S |
 | Lessons, Known Risk on resume | all | §1 step 2 | S |
 | Confirm inherited Decisions; never relax gates | all | §1 step 2 | K |
-| Spec scope: mapped only, no scans, L1 over shipped spec | all | §1 (continued) 2a | S |
+| Spec scope: mapped only, no scans, L1 over shipped spec | all | §1 (continued) 2a; every tier reads the L1 when an AC and the code disagree | S |
 | Do not open `[Shipped]` specs | all | **reversed** by Part 3 of the spec: their ACs hold (2a, guardrails §4.2) | D |
 | Surface [MERGE-PROPOSED] | all | dead: nothing writes the tag (plan U3.2 item 7) | D |
 | Unsure spec applies: read Goal | all | 2a | S |
@@ -57,7 +57,7 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | External authority rule | all | step 6 (two example phrasings dropped) | S |
 | Orphaned raw intake: ask, resume at Step 2 | all | §1 (continued) | S |
 | Extract ACs yourself; never ask user to restructure | all | spec-intake.md Hard Rule 1 (loaded when intake runs) | D |
-| Classify per guardrails | all | §1 step 7: triggers, tier order quick-win < hotfix < feature < architecture-change, auth logic raises only quick-win (defect 4); added after the trial: something new with several rules of its own is a `feature` | S |
+| Classify per guardrails | all | §1 step 7: triggers, tier order quick-win < hotfix < feature < architecture-change, auth logic raises only quick-win (defect 4); added after the trial, also in guardrails §10.1: something new with several rules of its own is a `feature` | S |
 | specs/ADR paths; never .agentcortex/specs, adr | all | §1 end | S |
 | Tier definitions; quick-win receipts | all | §1 step 7 | S |
 | Quick-win Confidence Gate, Bug Fix Protocol, Doc Integrity | Q | §1 step 7, shorter; a shipped spec gets an `## Amendments` line | S |
