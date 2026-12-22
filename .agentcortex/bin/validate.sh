@@ -3219,13 +3219,81 @@ else
 fi
 
 echo ""
-# Brownfield: an unmerged entry-file sidecar is why the AGENTS.md checks above fail.
-_entry_pending=""
-for _f in AGENTS.md CLAUDE.md GEMINI.md; do
-  [[ -f "$ROOT/$_f.acx-incoming" ]] && _entry_pending="$_entry_pending $_f"
-done
-if [[ -n "$_entry_pending" ]]; then
-  echo "NOTE: governance is not active:${_entry_pending} still hold your own version and the framework's is in <file>.acx-incoming. Merge each sidecar into its file, then re-run; AGENTS.md-related FAILs above come from this."
+# --- Do the entry files load the framework's rules? (same code in deploy.sh and validate.sh) ---
+# Prints rules (names the routing index), import (pulls in AGENTS.md) or none. An @import
+# inside a code span or fenced block is text, not an import:
+# https://code.claude.com/docs/en/memory. validate.ps1 Get-EntryState is the twin.
+_acx_entry_state() {
+    if grep -qF '.agent/workflows/routing.md' "$1"; then
+        echo rules
+        return 0
+    fi
+    LC_ALL=C awk '
+        function run(s, c,   k) { k = 0; while (c != "" && substr(s, k + 1, 1) == c) k++; return k }
+        function closing(s, n,   p, k) {
+            p = 1
+            while (p <= length(s)) {
+                if (substr(s, p, 1) != "`") { p++; continue }
+                k = run(substr(s, p), "`")
+                if (k == n) return p
+                p += k
+            }
+            return 0
+        }
+        {
+            line = $0
+            sub(/\r$/, "", line)
+            if (NR == 1) sub(/^\357\273\277/, "", line)
+            body = line
+            sub(/^[ \t]+/, "", body)
+            c = substr(body, 1, 1)
+            n = run(body, c)
+            rest = substr(body, n + 1)
+            if (fence != "") {
+                if (c == fence && n >= width && rest ~ /^[ \t]*$/) fence = ""
+                next
+            }
+            if (n >= 3 && (c == "~" || (c == "`" && index(rest, "`") == 0))) { fence = c; width = n; next }
+            text = ""
+            while ((i = index(line, "`")) > 0) {
+                text = text substr(line, 1, i - 1)
+                line = substr(line, i)
+                n = run(line, "`")
+                rest = substr(line, n + 1)
+                j = closing(rest, n)
+                text = text "`"
+                line = j ? substr(rest, j + n) : rest
+            }
+            if ((" " text line " ") ~ /[ \t]@(\.\/)?AGENTS\.md[ \t]/) { found = 1; exit }
+        }
+        END { print (found ? "import" : "none") }
+    ' "$1"
+}
+
+# _acx_entry_notice <project root>: one line per entry file that loads none of the rules.
+_acx_entry_notice() {
+    local root="$1" pair name
+    if [ -f "$root/AGENTS.md" ] && [ "$(_acx_entry_state "$root/AGENTS.md")" != rules ]; then
+        if [ -f "$root/AGENTS.md.acx-incoming" ]; then
+            echo "  AGENTS.md (every tool): merge AGENTS.md.acx-incoming into it. Copy the ACX:SAFETY-FLOOR block word for word."
+        else
+            echo "  AGENTS.md (every tool): rename your file, re-run deploy, then add your text to the new AGENTS.md. Keep its ACX:SAFETY-FLOOR block word for word."
+        fi
+    fi
+    for pair in "CLAUDE.md (Claude Code)" "GEMINI.md (Gemini)"; do
+        name="${pair%% *}"
+        if [ -f "$root/$name" ] && [ "$(_acx_entry_state "$root/$name")" = none ]; then
+            echo "  $pair: Add this line to it: @AGENTS.md"
+        fi
+    done
+}
+_entry_notice="$(_acx_entry_notice "$ROOT")"
+if [[ -n "$_entry_notice" ]]; then
+  echo "NOTE: governance is not active yet. These files are your own version and load none of the rules:"
+  printf '%s\n' "$_entry_notice"
+  if [[ "$_entry_notice" == "  AGENTS.md"* ]]; then
+    echo "  The AGENTS.md FAILs above come from this."
+  fi
 fi
 printf 'Summary: pass=%s warn=%s fail=%s skip=%s\n' "$PASS_COUNT" "$WARN_COUNT" "$FAIL_COUNT" "$SKIP_COUNT"
 if [[ "$FAIL_COUNT" -gt 0 ]]; then
