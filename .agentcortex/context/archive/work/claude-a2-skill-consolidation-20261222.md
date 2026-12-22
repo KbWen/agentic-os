@@ -48,3 +48,17 @@
 - AC-6 guard test: tests/guard/test_vbc_retirement.py 4 passed; 4 mutations (skill condition back, registry entry back, test.md pointer gone, routing row → skill) each → 1 failed.
 - Affected suites (xdist): 663 passed, exit 0. validate.sh fail=0 (pass=117 warn=5; 2 Work-Log WARNs since fixed).
 - bootstrap: subagent inventory (VBC ≈55 refs, TDD ≈45 refs across instruction text, registry/metadata, tests, deploy golden, eval, docs); primary spot-checks matched file:line.
+
+## Phase Summary — plan step list (moved verbatim 2026-12-22)
+  0. Baseline: analyze_token_lifecycle.py aggregate + shared-contracts chars on 39ae592 — verify: numbers recorded.
+  1. shared-contracts 5-Gate: explicit phase list (implement/test/ship, non-tiny-fix), Gate 2 + Gate 5 parentheticals, fail-stays-in-progress; per-line VBC disposition table in Work Log — verify: test_shared_contracts_size_ratchet + test_directive_count_ratchet green, no cap bump.
+  2. Hooks: implement/test/ship guards removed (criteria kept), methodology.md:6, karpathy:141 + production-readiness:77 pointers — verify: git grep.
+  3. Tables: bootstrap §3.6 row removed; routing §3 row → 5-Gate (phrases kept); §3a 13 + retired note; conflict matrix row 17 removed — verify: classification/routing guard tests.
+  4. Retire package + metadata: delete .agent/skills + .agents/skills VBC; registry, compact index (regen), provenance, lifecycle-scenarios, config protected_skills, validate_trigger_metadata sets, user-preferences template, acx-{implementer,handoff,tester} frontmatter + truthful wording, deploy golden — verify: compact --check, validate_trigger_metadata, check_skill_provenance.
+  5. Tests/evals: retarget listed tests (+test_skill_notes_contract:209); skills.yaml case removed; context-m7 skills-c + context-screen-challenges swap to red-team-adversarial; new guard test (phase list, no skill condition, routing phrases) + 3 mutations — verify: targeted pytest + mutations red.
+  6. Docs: README x2, reference.md, CLAUDE_PLATFORM_GUIDE x2, quickstart x2, LIFECYCLE_BENCHMARK x2 (retirement note, measured list kept), backlog #187 row note, CHANGELOG [Unreleased] + Downstream delta; skill-ecosystem.md review_trigger review — verify: git grep deny-list clean.
+  7. Token after: aggregate + shared-contracts net chars — verify: aggregate < baseline, per-scenario drift test green.
+  8. Behavioral before/after (claude -p, Sonnet, 3 runs x 3 scenarios x 2 arms) + real tokens from final result event per session — verify: block/false-block rates + median tokens recorded.
+  9. Downstream upgrade sim latest release -> branch (+2nd upgrade, one-side delete, modified orphan) — verify: messages + downstream validate fail=0.
+  10. Full suite + validate.sh/ps1 — verify: 0 failed, fail=0.
+  Risk: hidden pin on the VBC ID or the '14' count breaks CI / Rollback: single PR, git revert. Confidence: 88% — assumes the nested claude -p harness runs in this env (memory method). ⚡ ACX

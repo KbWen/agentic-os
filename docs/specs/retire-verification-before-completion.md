@@ -1,5 +1,5 @@
 ---
-status: frozen
+status: shipped
 frozen: 2026-12-22
 date: 2026-12-22
 classification: feature
@@ -86,9 +86,9 @@ A runtime check on 2026-12-22 found that the Claude `acx-*` subagents' `skills:`
 - **AC-7 Downstream upgrade.**
   - `deploy_manifest_golden.txt` is updated.
   - A real upgrade from the latest release to the branch reports both VBC paths as removed/stale, deletes nothing, and leaves downstream `validate.sh` at `fail=0`.
-  - The CHANGELOG `Downstream delta` tells adopters to delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/` **together**. Deleting only one fails validation.
-  - It also says the stale warning is shown on the first upgrade only, and that until both paths are deleted, Codex and Gemini CLI (both natively scan `.agents/skills/`) may still load the orphan body.
-  - The upgrade test also covers: a second consecutive upgrade, a one-side-only deletion (expected validate FAIL, as documented), and a user-modified orphan (kept, not overwritten).
+  - The CHANGELOG `Downstream delta` tells adopters to delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/` **together**. Deleting only the `.agents/skills/…` folder fails validation; deleting only the `.agent/skills/…` file passes it but leaves the body loadable.
+  - It also says the first upgrade names them `[STALE SKILL]` and later upgrades list them only as a local skill, and that until both paths are deleted, Codex and Gemini CLI (both natively scan `.agents/skills/`) may still load the orphan body.
+  - The upgrade test also covers: a second consecutive upgrade, a one-side-only deletion (`.agents/` side: expected validate FAIL; stub side: passes, body remains — as documented), and a user-modified orphan (kept, not overwritten).
 - **AC-8 Token budget.**
   - The lifecycle aggregate decreases, with before and after recorded. This is a simulated cost; real runs may already reuse the skill via Skill Notes caching.
   - The net char change of `shared-contracts.md` is recorded separately, because it loads in all six phases.

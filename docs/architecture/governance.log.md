@@ -258,3 +258,6 @@ source_sha: ab2ace1
 - [DECISION] Consistency fixes ship on the contradiction alone; behaviour-claim changes (F14, N1/N2, N7) need a paired trial first.
 - [CONSTRAINT] A workflow floor pinned by a test because ADR-005 preserves custom skill bodies stays in the workflow.
 - [TRADEOFF] F5 gives the fresh reviewer the user's request text: a little more context in exchange for catching constraints lost in spec translation; implementation rationale stays excluded.
+
+### [governance][2026-12-22][claude/a2-skill-consolidation]
+cross-ref: See [skill-ecosystem][2026-12-22][claude/a2-skill-consolidation] in docs/architecture/skill-ecosystem.log.md

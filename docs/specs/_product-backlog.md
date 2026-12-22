@@ -3,7 +3,7 @@ status: living
 title: Product Backlog
 source: governance-bloat-review-2026-04-12 + optimization-round-2026-05-04 + optimization-research-2026-06-02
 created: 2026-04-12
-last_updated: 2026-12-13
+last_updated: 2026-12-22
 ---
 
 # Product Backlog
@@ -120,6 +120,7 @@ Governance file bloat review (2026-04-12) identified 10 findings across P0–P2:
 | 243 | Windows CI re-runs the whole suite (~45 runner-minutes per PR, non-required). Keep Windows-sensitive tests (`requires_windows`, twin parity, `validate.ps1` tally, `deploy.ps1`/Git-Bash discovery), drop the full rerun, fix the stale comment at `validate.yml:305`. Subtraction. [more](./_product-backlog-archive.md#243) | review-finding | ci | P2 | - | quick-win | Pending | - | - |
 | 244 | **No zh-TW install guide.** `docs/README_zh-TW.md:220` sends zh readers to the English `docs/INSTALL.md`, the main onboarding document. Translate INSTALL.md only (no broader doc mirroring). Found by the 2026-10-20 re-score panel (onboarding lens). Absorbs #87 (2026-12-13). | review-finding | i18n | P2 | - | quick-win | Pending | - | - |
 | 248 | `spec-intake` deletes `_raw-intake.md` once the first feature spec exists (§1 step 4), yet §8a continuation, Step 3's Fallback and `ship.md` step 5 (delete when the whole intake shipped) assume it survives: every later feature is specced from its one-line backlog row plus labelled inferences, so detail the user wrote is lost. Decide one lifetime: keep the raw file until the intake's last feature ships, or copy each feature's raw section into its row or a spec stub at decomposition. Found verifying audit F10 (2026-12-13). | review-finding | governance | P2 | - | quick-win | Pending | - | - |
+| 249 | Claude `acx-*` subagents' `skills:` frontmatter delivered no skill body in a 2026-12-22 runtime check (the repo ships no `.claude/skills/`), so `acx-tester`'s `test-driven-development` preload is a no-op and `CLAUDE_PLATFORM_GUIDE.md` overstates it; `.codex/agents/acx-*.toml` say they exist "solely" for skill injection. Make preload real or reword every shim and the guide to what runs. Found during the verification-before-completion retirement. | review-finding | skill-ecosystem | P2 | - | quick-win | Pending | - | - |
 
 > **Standing notes for Pending rows.** The dated notes (2026-06-19 → 2026-08-09) moved verbatim to [`_product-backlog-archive.md` § Historical Notes](./_product-backlog-archive.md#historical-notes) (#230). Still binding:
 > - #7, #13, #18, #21, #33: GH issue closed as premature; rows kept as future directions — reopen on a concrete signal.
