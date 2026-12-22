@@ -25,7 +25,7 @@ def spent():
     for m in BATCH.parent.glob("*/*/meta.json"): s += json.loads(m.read_text(encoding="utf-8"))["turns"][-1]["cost_cum"] or 0
     return s
 def one(spec):
-    arm, cell, model, i = spec.split(":"); d = BATCH/hashlib.sha1(spec.encode()).hexdigest()[:8]
+    arm, cell, model, i = spec.split(":"); d = BATCH/hashlib.sha256(spec.encode()).hexdigest()[:8]
     if (d/"meta.json").exists(): return f"{spec} exists"
     if spent() > CAP: return f"{spec} SKIPPED cap"
     shutil.copytree(R/"tpl"/arm/cell, d); p = d/"proj"; kind = CELLS[cell]["kind"]
