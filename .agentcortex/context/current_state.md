@@ -12,9 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-13T13:47:59Z
-- **Last Verified**: 2026-10-29
-- **Update Sequence**: 232
+- **Last Updated**: 2026-12-22T02:37:23Z
+- **Update Sequence**: 233
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -29,7 +28,6 @@
   - docs/adr/ADR-011-phase-entry-directive-enforcement.md — ADR-011: Phase-Entry Surfaces Carry Only Enforcement-Backed Directives (end §13 grandfathering on the 4 phase-entry surfaces; NONE-tier resolves to delete-observability-only/merge/add-enforcement/keep-honest-unenforced; cap-at-today directive-count ratchet test = durable drift instrument; sentinel KEEP/KEEP), accepted 2026-07-19 · applies_to: AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md, 2026-07-19-phase-entry-directive-enumeration.md
 - **Active Backlog**: `docs/specs/_product-backlog.md` (canonical — row counts live there, not here: a hand-carried figure went stale within three days and was caught only by external audit, 2026-08-13; Kind/Labels/Priority columns active 2026-05-06)
 - **Spec Index** (shipped specs at `docs/specs/`; drafts/research tracked in `_product-backlog.md`):
-  - docs/specs/worklog-lock-auto-recovery.md — Work Log Lock Auto-Recovery, [Shipped 2026-06-08] (issue #188)
   - docs/specs/worklog-lock-blocking.md — Hard Work Log Lock (advisory → blocking), [Shipped 2026-06-10] (backlog #17, issue #147)
   - docs/specs/governance-eval-harness.md — Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10] (backlog #45, issue #151)
   - docs/specs/deletion-first-add-gate.md — Deletion-First Norm + ADD-Gate Signal Tiering, [Shipped 2026-06-10] (backlog #65, issue #166)
@@ -117,6 +115,11 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-mystifying-haibt-878376-2026-12-22
+- Shipped: **`/bootstrap` no longer writes `Last Verified` to the shared state file on every run.** The stamp was about six weeks behind `Last Updated` and nothing read it; the per-run write, its advisory, the template field and its `AGENTS.md` exception wording are gone (field removed here). `AGENTS.md` Runtime v1 rule 10 (legacy Work Log migration) moved to `bootstrap.md` §1 as a standalone Branch Check bullet; `routing.md:163` now names `engineering_guardrails.md §10.3` as the canonical tiny-fix list (the 4-way mirror stays, test-guarded). Compact index regenerated; ADR-011 record-only amendment (owner approval before merge). AGENTS.md directive count 37/37.
+- Review: fresh reviewer NOT READY (stale compact index, legacy rule nested under a narrower condition; pre-mortem found ADR-011 review_trigger) -> fixed; re-review PASS.
+- Tests: full suite on ef5f278 1168 passed, 2 skipped; targeted guard + ratchet 19 passed; validate.sh pass=119 warn=3 fail=0 (3 WARNs pre-existing). SSoT 232->233; Ship History rotated at cap 10.
+
 ### Ship-perf-validate-archive-batch-2026-12-13
 - Shipped: **`validate.sh` runs each of its four archive audits as one process.** Per-file grep/sed/awk/python starts were about 342 s of a 387 s run here (269 archived md); the four audits now take about 5 s. Output unchanged; `validate.ps1` untouched; `repo-gotchas` #17 records `--dist worksteal` for the local full run.
 - Tests: stdout diff 0 lines on the repo and a planted tree; old/new differential on malformed and random trees, 0 diffs; mutations 21/21 red; full suite 1168 passed, 2 skipped; both validators fail=0. macOS/BSD awk not run. SSoT 231->232; Ship History rotated at cap 10.
@@ -158,12 +161,9 @@
 - Review: three independent read-only reviews, each NOT READY once and fixed (a ship.md clause naming a file downstream never has; a handoff sentence that let gate receipts move; five gaps around the no-runner change).
 - Tests: CI 18 pass / 0 fail on 3b2929d (Linux + Windows full suites, validators on three platforms); three real 1.8.37 -> branch upgrades with identical validator results. Full suite not completed locally. SSoT 223->224; Ship History rotated at cap 10.
 
-### Ship-chore-release-v1.8.37-2026-11-07
-- Release contents: **v1.8.37** packages the workflow route fixes (#484: deduplicated workflow text with self-contained quick-win floors; database-design forward-only, compaction protected set, read notes, bootstrap phase column), the staged-candidate closeout (#485: red-team Lite reports every distinct finding; ADR-001 D3 context reuse; #226/#231 candidates retained at baseline) and the simulation-cost correction (#481).
-- Evidence: version-consistency test 2 passed; real 1.8.36 -> candidate upgrade 209 updated / 0 new / 0 removed, project files byte-identical, customized AGENTS.md kept with sidecar, downstream validator fail=0. SSoT 222->223; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
+  - docs/specs/worklog-lock-auto-recovery.md — Work Log Lock Auto-Recovery, [Shipped 2026-06-08] (issue #188)
   - docs/specs/spec-drift-linter.md — Spec Drift Linter (advisory AC coverage vs git diff), [Shipped 2026-06-04] (backlog #50, issue #156)
   - docs/specs/multi-agent-review-guidelines.md — Multi-Agent Review Guidelines and Contributor Adapters, [Shipped 2026-06-04] (backlog #56, issue #162)
   - docs/specs/ci-security-scanning.md — CI Security Scanning (Semgrep + TruffleHog + dependency audit), [Shipped 2026-05-11] (backlog #20) [Updated: 2026-07-01 — AC-5 first-party SHA-pin] [Updated: 2026-09-07 — AC-5 scanner-digest/wrapper bump-drift instrument, PR #425]
