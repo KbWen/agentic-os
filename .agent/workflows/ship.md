@@ -35,10 +35,7 @@ missing: []
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
 - If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
-- If classification is `feature` or `architecture-change`:
-  - If the user explicitly requested shipping, proceed directly after gate pass.
-  - Only ask for an extra confirmation if ship entry was inferred rather than explicitly requested, or if a separate high-impact choice appears inside `/ship` (for example, concurrent-state merge risk or knowledge-consolidation diff preview).
-- `quick-win` / `hotfix`: proceed directly after gate pass.
+- `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
 
@@ -78,9 +75,9 @@ Scan Work Log `## Phase Summary` + the plan block for `Confidence:`. If `<80%` w
 
 ## Quick-win / Hotfix Knowledge Nudge (advisory)
 
-**Scope**: `quick-win` / `hotfix` only. Infer `<affected module>`/`<domain>` from (a) Work Log Task Description keywords, then (b) top-level changed-file paths (`src/auth/*` → `auth`); if unclear, ask the user which domain (list existing `docs/architecture/*.log.md` names, or `new:<name>`) — never guess silently.
+**Scope**: `quick-win` / `hotfix` only. Infer `<affected module>`/`<domain>` from (a) Work Log Task Description keywords, then (b) top-level changed-file paths (`src/auth/*` → `auth`); if unclear, name no domain.
 
-After evidence is recorded, prompt once per ship (not re-prompted on retry): *"Did this fix change how `<affected module>` works in a non-obvious way? If yes, consider one timestamped line in `docs/architecture/<domain>.log.md` — no spec required."* On yes: append a minimal L2 entry (date, branch, 1-line decision/constraint); if the file is missing, create it only on explicit (yes/no) confirmation. On no: skip silently. Never a gate — it only surfaces the option.
+Only when the fix changed how the module works in a non-obvious way, close with one suggestion and do not wait: *"Worth one line in `docs/architecture/<domain>.log.md`: <the decision or constraint>?"* If the user agrees, append a minimal L2 entry (date, branch, 1-line decision/constraint), creating the file if missing. Never a gate.
 
 ## Observability Readiness Check (feature / architecture-change only)
 
@@ -216,7 +213,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
    - If Pending features remain, output: "Backlog: [N] features remaining. Next session can run `/spec-intake` §8a to continue."
    - Update `current_state.md` **Active Backlog** field to `docs/specs/_product-backlog.md` (if not already set). This is the only mechanism that persists backlog awareness across sessions via SSoT.
 5. **Raw Intake Cleanup**: If `docs/specs/_product-backlog.md` exists and ALL features from the current intake are `Shipped` or `Cancelled`, delete any remaining `docs/specs/_raw-intake*.md` files. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.
-6. Freeze Artifacts: Ensure all produced Specs have YAML frontmatter `status: frozen`. If missing, add it before commit.
+6. Freeze Artifacts: Ensure all produced Specs have YAML frontmatter `status: frozen`. If the field is missing, add it before commit; a `draft` needs the user's approval first, unless it was unfrozen under guardrails §4.2 and the user approved that change.
    - **Skip non-freezable statuses**: Documents with `status: living` (e.g., `_product-backlog.md`) or `status: raw` (e.g., `_raw-intake.md`) MUST NOT be frozen. These are tracking/temporary artifacts, not spec deliverables.
    - **Spec Freshness**: If implementation DIFFERS from any referenced spec's AC, MUST update the spec to match actual behavior before freezing. Append `[Updated: <date>]` to the corresponding Spec Index entry in `current_state.md`.
    - **Shipped Frontmatter** (AC-27): After freezing, set `status: shipped` on all referenced specs that are being completed in this branch. This signals to future `/bootstrap` sessions to prefer Domain Doc L1 over these specs as design authority.
@@ -242,7 +239,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
       <copy each [DECISION] / [TRADEOFF] / [CONSTRAINT] entry verbatim>
       ```
-   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview to the user before writing. Require user confirmation before proceeding.
+   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview before writing. No wait when every entry is word for word from the spec the user approved; otherwise require user confirmation.
    d. Append the entry block to `docs/architecture/<primary_domain>.log.md` (L2, append-only — NEVER modify or delete existing entries).
    e. For each `secondary_domain` in the spec's `secondary_domains` list: append a cross-reference pointer only to that domain's L2 — no content duplication:
       ```markdown
@@ -266,10 +263,10 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 ## Post-Ship Lifecycle Suggestions (Advisory)
 
 > **Output format**: Single line appended to ship chat block. Emit ONLY triggered items. **Never blocks.**
-> **Template**: `Next: /retro · /<other-workflow> (<trigger reason>) — skip all?`
+> **Template**: `Next: /retro · /<other-workflow> (<trigger reason>)`
 
 Trigger conditions (check silently; emit only matches):
-- Always → `/retro`
+- The task produced a repeatable lesson → `/retro`
 - Ship commit touches `docs/specs/` or `docs/architecture/` → `/sync-docs (docs changed)`
 - Ship commit touches `.agent/`, `AGENTS.md`, or `.agentcortex/` → `/govern-docs (governance changed)`
 

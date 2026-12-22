@@ -369,3 +369,18 @@ source_sha: f5a0280
 - [TRADEOFF] A user who relied on the returning sidecar as a reminder of their own edit loses it; the named kept list replaces it.
 - [CONSTRAINT] An entry file that does not load the rules is a notice, never a FAIL: a team may use one tool on purpose. A missing `CLAUDE.md` or `GEMINI.md` is not reported.
 - [CONSTRAINT] The check runs without Python and is one bash function in two scripts plus a PowerShell twin, held together by the same cases. Known limit: an import inside an HTML comment or an indented code block counts as an import.
+
+### [document-governance][2026-12-22][claude/u1-remove-needless-stops]
+source_spec: docs/specs/remove-needless-stops.md
+source_adr: docs/adr/ADR-011-phase-entry-directive-enforcement.md
+source_sha: a96c39c
+
+- [DECISION] `AGENTS.md` holds one list of reasons to stop; every other file points to it, because a
+  plain prompt reads no other file.
+- [DECISION] A request for a result authorises every phase up to, and not including, `/ship`.
+- [DECISION] `feature` and `architecture-change` stop once, at the spec.
+- [TRADEOFF] Advisory offers (`/app-init`, `/adr`, retro, domain log) become one-line notes; fewer
+  users will take them up.
+- [DECISION] A domain-log entry copied word for word from the approved spec needs no second approval.
+- [DECISION] A MEDIUM security finding is reported and recorded, and does not block.
+- [CONSTRAINT] An acknowledgment never covers more than the message it answers.

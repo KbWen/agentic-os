@@ -11,9 +11,6 @@ Run bootstrap §0 first. If it does not exit as tiny-fix, read `.agent/rules/sta
 Follow every step in `.agent/workflows/bootstrap.md` sequentially.
 The user's task description is: $ARGUMENTS
 
-- Per `AGENTS.md` §3/§6: if the user's message explicitly requested a downstream phase
-  (`/plan`, `/implement`, `/review`, `/test`, `/ship`, etc.) in the SAME message, proceed
-  directly into that phase after the gate passes — no extra confirmation pause.
-- Otherwise (phase entry only inferred, no explicit downstream request), output the
-  bootstrap report, then STOP and ask user for next step.
+- With a task: after the report, continue per `AGENTS.md` Runtime v1 items 6-7 in the same turn.
+- With no task: end after the report.
 - End response with ⚡ ACX.

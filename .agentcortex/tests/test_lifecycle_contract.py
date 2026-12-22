@@ -27,10 +27,10 @@ class LifecycleContractTests(unittest.TestCase):
             (ROOT / ".agent" / "workflows" / "shared-contracts.md").read_text(encoding="utf-8")
         )
 
-    def test_agents_supports_direct_phase_execution_on_explicit_intent(self) -> None:
-        """Explicit phase requests should execute in the same turn after gate pass."""
-        self.assertIn("Direct phase execution on explicit user intent", self.agents_text)
-        self.assertIn("no second confirmation pause", self.agents_text)
+    def test_agents_carries_a_request_through_without_a_pause(self) -> None:
+        """A passed gate leads to the next legal phase in the same turn."""
+        self.assertIn("**Carry the request through**", self.agents_text)
+        self.assertIn("**Stop and ask only when**", self.agents_text)
 
     def test_phase_output_compression_contract_is_canonical(self) -> None:
         """shared-contracts.md should define the shared compression contract used by phase workflows."""
@@ -40,21 +40,21 @@ class LifecycleContractTests(unittest.TestCase):
         self.assertIn("`/test` \u2192 commands + pass/fail + coverage delta", self.agents_text)
 
     def test_plan_workflow_does_not_require_extra_wait_after_explicit_request(self) -> None:
-        """Plan should proceed directly when the user explicitly asked for planning."""
+        """Plan output follows its gate in the same turn."""
         plan_text = (ROOT / ".agent" / "workflows" / "plan.md").read_text(encoding="utf-8")
-        self.assertIn("explicitly requested planning", plan_text)
+        self.assertIn("output the plan in the same turn", plan_text)
         self.assertNotIn("Awaiting your confirmation to proceed with planning.", plan_text)
 
     def test_implement_workflow_does_not_require_extra_wait_after_explicit_request(self) -> None:
-        """Implement should proceed directly when implementation was explicitly requested."""
+        """Implementation follows its phase check in the same turn."""
         implement_text = (ROOT / ".agent" / "workflows" / "implement.md").read_text(encoding="utf-8")
-        self.assertIn("explicitly requested implementation", implement_text)
+        self.assertIn("implement in the same turn", implement_text)
         self.assertNotIn("Awaiting your confirmation to proceed with implementation.", implement_text)
 
     def test_ship_workflow_does_not_require_extra_wait_after_explicit_request(self) -> None:
-        """Ship should proceed directly when shipping was explicitly requested."""
+        """Ship runs on request, then proceeds without a second question."""
         ship_text = (ROOT / ".agent" / "workflows" / "ship.md").read_text(encoding="utf-8")
-        self.assertIn("explicitly requested shipping", ship_text)
+        self.assertIn("runs only when the user asks for it", ship_text)
         self.assertNotIn("Awaiting your confirmation to proceed with shipping.", ship_text)
 
     def test_review_and_test_workflows_reference_output_compression(self) -> None:

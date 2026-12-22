@@ -15,9 +15,7 @@ This workflow is triggered when `/bootstrap` Step 1 detects:
 - `docs/adr/` contains NO project-specific ADR
 - AND the task is NOT a `tiny-fix`
 
-Bootstrap outputs: `"🏗️ New project detected — no architecture ADR found. Running /app-init to establish project conventions before proceeding."`
-
-If the user declines, record in Work Log: `"App-init skipped by user"` and proceed with normal bootstrap. The detection will trigger again on next non-tiny-fix bootstrap until an ADR is created.
+Bootstrap asks for this workflow only on an `architecture-change`; on other tiers it names `/app-init` in one report line and continues (`bootstrap.md` §0a).
 
 ---
 

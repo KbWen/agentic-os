@@ -21,8 +21,8 @@
 - Timestamp: [current time]
 ```
 
-1. Suggest a WIP commit: "Recommend committing current changes as WIP. Proceed?"
-2. Continue working — do NOT wait for user approval on the checkpoint write itself.
+1. Say in one line that the changes are not committed and that a WIP commit is available on request.
+2. Continue working — do NOT wait for an answer.
 
 **Rationale**: Humans forget to save. Sessions crash without warning. The AI is the safety net.
 
@@ -37,7 +37,7 @@
 1. Check for `## Resume` or `## Checkpoint` blocks (in that priority order).
 2. If found, announce: "Detected previous session state: **[State]**. Resuming from: [last checkpoint]. Modified files from previous session: [list]."
 3. Run `git status` to detect orphaned changes (uncommitted files from crashed session).
-4. If orphaned changes exist, report: "Found uncommitted changes from a previous session: [files]. These may be from a crash. Review before continuing? (yes/continue as-is)"
+4. If orphaned changes exist, read their diff and report: "Found uncommitted changes from a previous session: [files]." Keep them and continue from them; ask only if they contradict the Work Log or the request.
 5. Resume from the recorded state — do NOT restart from `INIT`.
 
 **If NO active Work Log exists but `git log` shows recent commits on the branch**:
@@ -60,7 +60,7 @@
 **AI MUST**:
 
 1. Immediately write `## Resume` block to Work Log (same format as `/handoff` output).
-2. Commit any uncommitted changes with message: `wip: auto-save before model switch`.
+2. List any uncommitted changes in the block, and offer to commit them as `wip: auto-save before model switch`. The next model in the same folder sees them either way; another machine or a fresh clone does not.
 3. Output a **single copyable line** for the human to paste into the next model:
 
 ```
@@ -115,7 +115,7 @@
 
 1. Ask human ONE question: "Found a blocker: [description]. Fix it first and come back, or work around it?"
 2. If human says fix first:
-   - Auto-write `/handoff` for current task.
+   - Write a `## Resume` block for the current task and list its uncommitted changes there; do not commit them unasked (as in Rule 3).
    - Start new `/bootstrap` for the blocker with its own Work Log.
    - After blocker is resolved, prompt: "Blocker fixed. Resume [original task]?"
 
@@ -144,7 +144,7 @@
 | Situation | Human Action | AI Action |
 | --- | --- | --- |
 | Session might crash | **Nothing** | Auto-writes `## Checkpoint` every 3+ implementation turns |
-| Switching models | **Copy-paste one line** | Auto-saves state, auto-commits WIP, generates the line |
+| Switching models | **Copy-paste one line** | Auto-saves state, offers a WIP commit, generates the line |
 | Session crashed | **Just start `/bootstrap`** | Auto-detects Work Log + orphaned git changes, auto-resumes |
 | Plan is wrong mid-implementation | **Nothing** (or just say "計畫有問題") | Auto-rolls back state, re-plans, logs justification |
 | Blocker discovered | **Answer one yes/no** | Manages task parking and switching automatically |

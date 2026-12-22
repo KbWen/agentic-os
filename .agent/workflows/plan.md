@@ -27,15 +27,13 @@ verdict: pass|fail
 missing: []
 ```
 
-- If `verdict: fail` → output ONLY the gate block with populated `missing` list. STOP.
+- If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
+- **Frozen specs**: search for them (e.g. `grep -l "^status: frozen" docs/specs/*.md`). Read the `## Goal` and ACs of any that covers a target file. One not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
+- `feature` / `architecture-change` with a spec still at `status: draft` → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
 - **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `plan` is legal. If illegal, STOP. Otherwise update `Current Phase: plan`.
-- If classification is `feature` or `architecture-change`:
-  - If the user explicitly requested planning or gave an unambiguous request that already implies this phase, proceed directly to plan output in the same turn.
-  - Only ask for an extra confirmation if phase entry was inferred rather than explicitly requested, or if planning surfaces a separate high-impact decision that needs human choice.
-- If classification is `quick-win` or `hotfix`:
-  - Proceed directly to plan output.
+- After the gate passes, output the plan in the same turn.
 
 ## Gate Receipt
 
@@ -50,14 +48,14 @@ If `verdict: fail`, the receipt records the failure and missing items. This make
 ## Pre-Conditions (Existing)
 
 - **Spec Gate**: If task classification is `feature` or `architecture-change`:
-  - MUST have a corresponding `docs/specs/<feature>.md` with `status: draft` or `status: frozen`.
+  - MUST have a corresponding `docs/specs/<feature>.md` with `status: frozen`; a `draft` goes through the approval step above first.
   - If no spec exists: STOP. Output: "⚠️ No specification found. Run `/spec` first."
 - `tiny-fix`, `quick-win`, and `hotfix` are EXEMPT from this gate.
 
 ## Pre-Plan Advisory Suggestions (Advisory — never blocks)
 
 > **Output format**: Single compact line. Emit ONLY when ≥1 condition triggers; emit NOTHING otherwise. Full reasoning goes to Drift Log, not chat.
-> **Template**: `Advisory: <item1> · <item2> · <item3> — reply skip/accept-<n>`
+> **Template**: `Advisory: <item1> · <item2> · <item3>`
 
 Trigger conditions (check silently; emit only matches):
 - Classification `feature` or `architecture-change` + no `/brainstorm` or `/research` phase in Work Log → `/brainstorm (no exploration)`
@@ -149,7 +147,7 @@ Rules:
 - MUST identify at least 1 Risk + viable Rollback.
 - List ONLY files being modified (Prevent scope creep).
 - MUST explicitly cite documentation (e.g., `Ref: docs/specs/auth.md`).
-- **Frozen Spec Pre-Check**: For each target file, check whether a corresponding `docs/specs/*.md` file exists on disk with `status: frozen` in its frontmatter (do NOT rely on a `[Frozen]` Spec Index tag — frozen specs are not yet indexed pre-ship under ADR-010). **Own-spec exemption**: the spec THIS plan implements is frozen by design (§4.2) — no unfreeze to implement it; editing that spec file itself routes via §Spec Feedback Loop. If a target file falls under a DIFFERENT frozen spec, warn immediately: "⚠️ [file] is governed by Frozen Spec [spec-name]. Unfreeze required before proceeding. Approve? (yes/no)"
+- Implementing this task's own frozen spec needs no unfreeze (§4.2); editing that spec file routes via §Spec Feedback Loop.
 
 ## Spec Feedback Loop
 
@@ -162,7 +160,7 @@ Rules:
 
 ## Work Log Update (Mandatory)
 
-After plan is approved, AI MUST append to the current Work Log:
+After the plan is written, AI MUST append to the current Work Log:
 
 ```markdown
 ## Known Risk
@@ -182,7 +180,7 @@ This block persists across sessions. On resume, /bootstrap reads it immediately.
 
 ## Phase Summary Update
 
-After plan is approved, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
+After the plan is written, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
 
 ```
 - plan: [1-line summary — key decisions, target files count] | Confidence: <N>% — <high | 1-line rationale>
@@ -192,4 +190,4 @@ After plan is approved, append one line to `## Phase Summary` in the Work Log. *
 
 - Upon passing gates, state transitions from `PLANNED` to `IMPLEMENTABLE`.
 - Automatically offer `/test-skeleton` in the same turn.
-- Do not emit an extra "gate passed, waiting" line when the user already asked for planning; output the gate block and plan back-to-back.
+- Output the gate block and the plan back-to-back, with no "gate passed, waiting" line.
