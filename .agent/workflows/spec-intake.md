@@ -277,7 +277,7 @@ After the user approves the spec (an answer to one open item resolves only that 
 4. Output confirmation:
    ```
    ✅ Spec frozen: docs/specs/<feature-name>.md
-   Ready to bootstrap. Proceed? (yes/no)
+   Continuing to /bootstrap.
    ```
 
 ---
@@ -331,7 +331,7 @@ After spec is frozen, run `/bootstrap` with these pre-filled values (skip re-der
 
 Bootstrap Step 2a (Spec Scope) MUST reference the frozen spec file. It does NOT re-generate the spec.
 
-**If user confirms proceeding**: output "Spec intake complete. Proceeding to bootstrap." then run `/bootstrap`. This is the ONE exception to the general rule that each phase waits for user input — spec-intake-to-bootstrap is a single continuous handoff because the user already confirmed the spec.
+Run `/bootstrap` in the same turn: approving the spec was the user's decision (`AGENTS.md` Runtime v1 item 7a).
 
 ---
 

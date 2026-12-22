@@ -15,7 +15,7 @@ description: Workflow for implement
 
 **Checkpoint SHA**: before code changes, record `Checkpoint SHA: <git HEAD>` (refreshed on each new commit) so the next agent can `git diff <checkpoint>..HEAD` to scope resume work.
 
-**Gate Receipt (on completion)**: After the final commit (Checkpoint SHA is current), append to Work Log `## Gate Evidence`:
+**Gate Receipt (on completion)**: When the changes are complete, append to Work Log `## Gate Evidence`:
 ```
 - Gate: implement | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
 ```
@@ -25,15 +25,10 @@ description: Workflow for implement
 - `quick-win`: MAY go straight to `/ship` with inline evidence (review/test optional per `engineering_guardrails.md §10.4`).
 - `hotfix`: MUST proceed to `/review` then `/test` then `/ship` (handoff exempt).
 
-## Direct Execution Rule (Turn 1 — feature / architecture-change only)
+## Direct Execution Rule
 
-- If the user explicitly requested implementation or gave an unambiguous fix/build request that already implies implementation, proceed directly after phase verification and checkpoint capture.
-- Only ask for an extra confirmation if implementation was inferred rather than explicitly requested, or if a separate high-impact decision appears inside the phase.
-- Cite the Work Log plan section (path + heading) before writing any code.
-
-`quick-win` / `hotfix`: proceed directly.
-
-- Do not emit a standalone "awaiting confirmation" line after a passing phase check when the user already asked to implement.
+- After phase verification and checkpoint capture, implement in the same turn.
+- `feature` / `architecture-change`: cite the Work Log plan section (path + heading) before writing any code.
 
 ## Work Log Compaction Check
 
@@ -55,7 +50,7 @@ Before ANY code change, AI MUST:
 
 > **Discovery ownership**: Existing code patterns, doc lookup, external references, and spec alignment (AC mapping) are resolved during `/plan`. If discovery proves insufficient here, redirect to `/research` — do not add ad-hoc ceremony.
 
-Execute the approved plan. STRICTLY restricted to modifying ONLY the listed target files.
+Execute the plan. STRICTLY restricted to modifying ONLY the listed target files.
 
 ## Design Approval Check (UI Tasks — Pre-Code Gate)
 

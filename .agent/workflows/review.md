@@ -136,7 +136,7 @@ Execute `.agent/rules/security_guardrails.md` §1–§4 against all changed file
 ### Security Verdict
 
 - Any **CRITICAL/HIGH** finding → Review verdict = **Not Ready**. MUST fix before proceeding.
-- **MEDIUM** findings → Flag in review output. Proceed allowed with user acknowledgment.
+- **MEDIUM** findings → Report in review output and record in Work Log `## Known Risk`; does not block.
 - **LOW** findings → Informational only.
 - Output findings using format defined in security_guardrails.md §5.
 

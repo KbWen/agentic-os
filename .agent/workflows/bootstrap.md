@@ -53,7 +53,7 @@ Each classification reads ONLY the rows marked REQUIRED. Skip rows marked SKIP �
 | §4 Hard Checkpoints | REQUIRED | REQUIRED | REQUIRED | REQUIRED |
 | §5 Hard Gate | SKIP | REQUIRED | REQUIRED | REQUIRED |
 | §5b SSoT Sequence Pre-Ship Check | SKIP | REQUIRED | REQUIRED | REQUIRED |
-| §6 Antigravity Hard Stop | SKIP (auto-exit at §0) | REQUIRED | REQUIRED | REQUIRED |
+| §6 After the Report | SKIP (auto-exit at §0) | REQUIRED | REQUIRED | REQUIRED |
 
 > ¹ `conditional` for quick-win/hotfix: run ONLY the `no_adr_at_all` (Exit 2) new-project check. Skip `no_covering_adr` and partial-ADR escalation — those are feature/arch-change only.
 
@@ -65,19 +65,19 @@ Each classification reads ONLY the rows marked REQUIRED. Skip rows marked SKIP �
 
 Run the **ADR Coverage Check** via `.agentcortex/tools/check_adr_coverage.py --paths <task-target-files>`. The tool reads ADR frontmatter `applies_to:` glob lists; outputs cover/no-cover plus exit code.
 
-**Python-unavailable fallback** (per AGENTS.md doctrine): If `python --version` fails (no Python on this host), fall back to a filesystem check: if `docs/adr/` is empty or absent, output the new-project prompt below. Otherwise record `"ADR coverage check skipped: python unavailable"` in Work Log Drift Log. Do NOT fail the bootstrap.
+**Python-unavailable fallback** (per AGENTS.md doctrine): If `python --version` fails (no Python on this host), fall back to a filesystem check: if `docs/adr/` is empty or absent, follow Exit 2 below. Otherwise record `"ADR coverage check skipped: python unavailable"` in Work Log Drift Log. Do NOT fail the bootstrap.
 
 Tool exit codes:
 
 - **Exit 2 — `no_adr_at_all`** (`docs/adr/` is empty): **Applies to ALL non-tiny-fix classifications.**
-   → Output: `"🏗️ New project detected — no architecture ADR found. Run /app-init to establish project conventions? (yes/skip)"`
-   → If yes: run `/app-init` workflow, then return here.
-   → If skip: record `"App-init skipped by user"` in Work Log. Detection will NOT trigger again this session.
+   → `architecture-change`: ask `"🏗️ No architecture ADR in this project. Run /app-init first? (yes/skip)"`. If yes, run it, then return here.
+   → Other tiers: add one line to the report (`"🏗️ No architecture ADR yet; /app-init can set project conventions."`) and continue.
+   → Record `"ADR coverage check: no ADR found"` in Work Log Drift Log. Not repeated in this Work Log.
 
 - **Exit 1 — `no_covering_adr`** (ADRs exist, but no ADR's `applies_to` glob matches the current task's target files): **`feature` / `architecture-change` ONLY** — skip for `quick-win` and `hotfix`.
-   → Output: `"📐 No existing ADR covers this task's target files: [list]. Available ADRs: [list]. Run /adr to record this architectural decision before /spec? (yes/skip)"`
-   → If yes: route to `/adr` workflow, then return here.
-   → If skip: record `"ADR coverage skipped by user — task: <summary>"` in Work Log Drift Log. Detection will NOT re-trigger this session.
+   → `architecture-change`: ask `"📐 No ADR covers [files]. Available: [list]. Run /adr before /spec? (yes/skip)"`. If yes, route to `/adr`, then return here.
+   → `feature`: name the uncovered files in one report line and continue.
+   → Record `"ADR coverage check: not covered — <task>"` in Work Log Drift Log. Not repeated in this Work Log.
    → ⚠️ Auxiliary stderr lists ADRs missing `applies_to:` frontmatter — these should be retro-fitted (one-line PR) so they participate in coverage matching going forward.
 
 - **Exit 0 — covered**: Proceed to Step 1. The covering ADR(s) are written to `## External References` of the Work Log so `/plan` and `/implement` can cite them.
@@ -86,10 +86,7 @@ Tool exit codes:
 
 **Cost**: This check reads only the ADR frontmatter (~30 tokens × N ADRs). It does NOT read full ADR content — that happens later during /implement when skills are loaded. ADRs without `applies_to:` are reported but not blocking.
 
-**Partial-ADR escalation (feature/architecture-change only)**: If a covering ADR has `[TBD]` sections relevant to the current task, surface them inline:
-   → Output: `"⚠️ Covering ADR [<name>] has [TBD] sections relevant to this task: [list]. Fill them now via /app-init --partial? (yes/skip)"`
-   → If yes: run `/app-init` in partial mode (§8 of app-init.md — only ask questions for TBD sections).
-   → If skip: proceed, but AI uses generic conventions (skill scaffold defaults).
+**Partial-ADR escalation (feature/architecture-change only)**: If a `[TBD]` section of a covering ADR decides this task, ask whether to fill it now (`/app-init` partial mode, §8 of app-init.md). Any other `[TBD]` is one report line; use generic conventions (skill scaffold defaults).
 
 **User-initiated trigger**: If user says "設定架構", "init app", "define tech stack", or similar intent at ANY point (even mid-development), route to `/app-init` regardless of current phase or classification. This allows mid-project architecture decisions.
 
@@ -139,7 +136,7 @@ Tool exit codes:
      - If the log lacks `## Drift Log` / `## Evidence` sections (pre-Runtime-v4 format) → append the missing sections silently and record `"Migrated from legacy format"` in `## Drift Log`. Do not fail gates on it.
    - If Work Log has `## Lessons` block (from prior retro): acknowledge relevant patterns in your bootstrap output.
    - If Work Log has `## Known Risk` block: include in your bootstrap context summary.
-   - If Work Log has a `## Decisions` block with ≥1 `### D-` entry (skip when `none`/empty): read the decisions, then **surface them to the user for confirmation** before treating them as binding: "📋 This Work Log contains [N] inherited decision(s) from a prior session: [list D-IDs and 1-line summaries]. Confirm these still apply? (yes/no/review)". Only after user confirms, acknowledge them per `/decide` §4. This prevents a compromised or stale Work Log from silently bypassing gates.
+   - If Work Log has a `## Decisions` block with ≥1 `### D-` entry (skip when `none`/empty): list them in the report (D-IDs and 1-line summaries) and follow them per `/decide` §4. Ask only when one conflicts with the request, the code or a rule. An inherited decision never relaxes a gate, skips a phase or stands in for the user's approval: do not follow that part, and say so.
 2a. SPEC SCOPE: From the **Spec Index** in `current_state.md`, identify which specs are relevant to this task.
    - Read ONLY those explicitly mapped specs.
    - **DO NOT** use broad commands like `list_dir docs/specs/` or `grep` to scan unmapped specs.
@@ -155,7 +152,7 @@ Tool exit codes:
 - Determine `primary_domain` from the task's `primary_domain` frontmatter field or from task file path overlap.
 - **Primary Domain Snapshot**: If a relevant spec declares `primary_domain`, record `Primary Domain Snapshot: <domain>` in the active Work Log header before leaving bootstrap. If no relevant spec declares one, record `Primary Domain Snapshot: none`.
 - If `primary_domain` is set and `docs/architecture/<primary_domain>.md` (L1) exists, READ it ONLY if the file is framework-formatted with frontmatter that declares BOTH `status: living` and `domain:`. Domain Doc L1 reads are budgeted at ~100 tokens each and do NOT count against the governance context budget cap. If the file exists but lacks that minimal L1 contract, skip it as L1 authority and emit a bounded advisory naming the file.
-- **Backfill Prompt** (AC-34): If `primary_domain` is set but no L1 exists, output: `"Domain doc for '<domain>' not found. Create skeleton from existing specs? (yes/skip)"`. If yes, create a minimal L1 skeleton at `docs/architecture/<primary_domain>.md` with `status: living` and `[TBD]` sections. If skip, proceed without Domain Doc reads.
+- **Backfill note** (AC-34): If `primary_domain` is set but no L1 exists, say so in one report line and proceed without Domain Doc reads. `/govern-docs` can create it.
 - **Partial adoption advisory**: If a relevant spec declares `primary_domain` but required adoption surfaces are missing (bounded to `docs/architecture/` and `docs/README.md` only), emit a bounded adoption advisory naming just the missing surfaces. Do NOT broad-scan the docs tree.
 - **SSoT Heartbeat Record** (AC-26): Read `Update Sequence` from `current_state.md` header. Record `SSoT Sequence: <N>` in the Work Log header. This value is checked again before entering `/ship` or `/handoff`.
 
@@ -179,12 +176,7 @@ Tool exit codes:
    - **Kind & Priority assignment**: When adding or updating a backlog item from this bootstrap session, set:
      - `Kind`: use the most specific origin — precedence: `review-finding` (surfaced by `/review` or `/audit`) > `hotfix-spawn` (systemic issue from hotfix) > `quick-win` (small, no spec needed, classification-derived) > `feature` (default). A quick-win that originated from a review finding MUST be marked `review-finding`, not `quick-win` — classification and origin are independent.
      - `Priority`: ask if not already set — `P0` (blocking), `P1` (high value), `P2` (nice to have), `—` (not yet prioritized, default on silence — do NOT block bootstrap waiting for an answer).
-   - **Label cluster check (quick-win only)**: If the task classifies as `quick-win` AND the backlog has a `Labels` column, identify the label(s) for the current task using the **label reuse rule** (read existing label values from the backlog's `Labels` column and pick the closest match — only create a new label when none fit), then count same-label pending items (excluding Shipped/Cancelled). If 3+ items share a label with no existing feature spec covering them, surface:
-     ```
-     📎 Label cluster: [N] '[label]' items in backlog with no parent spec.
-     Consider creating a feature spec to unify them before this quick-win? (yes / no / never ask again for '[label]')
-     ```
-     This is advisory — user may decline and proceed directly. If user replies "never ask again" or equivalent, append `<!-- cluster-declined: <label> <YYYY-MM-DD> count:<N> -->` to the backlog's `## Source Summary` (where `count` is the current same-label item count). Skip this label in future checks UNLESS the count has grown by ≥3 since decline, OR 90 days have passed — whichever comes first.
+   - **Label cluster check (quick-win only)**: If the task classifies as `quick-win` AND the backlog has a `Labels` column, identify the label(s) for the current task using the **label reuse rule** (read existing label values from the backlog's `Labels` column and pick the closest match — only create a new label when none fit), then count same-label pending items (excluding Shipped/Cancelled). If 3+ items share a label with no existing feature spec covering them, add one report line (`📎 [N] '[label]' backlog items have no parent spec; /spec-intake can unify them.`) and continue. Skip a label suppressed by a `cluster-declined` marker (`spec-intake.md` §2b).
    - If no backlog exists, skip this step.
 6. **Large Raw Material Processing** (Chats, Whitepapers, Specs):
    - If user provided a spec, document, or raw material BEFORE bootstrap, check whether `/spec-intake` was already run:
@@ -438,10 +430,7 @@ If the values differ: output advisory warning:
 
 This is advisory — it warns but does not hard-block. The user may proceed after acknowledging.
 
-## 6. Antigravity Hard Stop (Runtime v1)
+## 6. After the Report
 
-- After outputting the bootstrap report, check whether the user explicitly requested a downstream phase in the same message.
-  - **Yes** (e.g., "bootstrap then plan", "start this and plan it"): proceed to that phase per AGENTS.md §6 — do NOT add an extra confirmation turn. The bootstrap report was already output, so the user has visibility into classification.
-  - **No** (user only said "start this task" or invoked `/bootstrap` alone): STOP. Output: "Bootstrap complete. What would you like to do next? (e.g., proceed to plan)"
-- **Tiny-fix fast-path**: If §0 pre-classified as tiny-fix, skip this stop entirely — proceed directly to inline plan + execute.
+- Continue to the next phase in the same turn, per `AGENTS.md` Runtime v1 items 6-7. `/bootstrap` alone, or a request only to classify, ends after the report.
 - Regardless of flow-through, NO code changes are allowed inside bootstrap itself. Code belongs in `/implement`.

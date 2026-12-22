@@ -31,11 +31,7 @@ missing: []
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
 - **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `plan` is legal. If illegal, STOP. Otherwise update `Current Phase: plan`.
-- If classification is `feature` or `architecture-change`:
-  - If the user explicitly requested planning or gave an unambiguous request that already implies this phase, proceed directly to plan output in the same turn.
-  - Only ask for an extra confirmation if phase entry was inferred rather than explicitly requested, or if planning surfaces a separate high-impact decision that needs human choice.
-- If classification is `quick-win` or `hotfix`:
-  - Proceed directly to plan output.
+- After the gate passes, output the plan in the same turn.
 
 ## Gate Receipt
 
@@ -51,6 +47,7 @@ If `verdict: fail`, the receipt records the failure and missing items. This make
 
 - **Spec Gate**: If task classification is `feature` or `architecture-change`:
   - MUST have a corresponding `docs/specs/<feature>.md` with `status: draft` or `status: frozen`.
+  - A spec drafted for this task: show it, get the user's approval, set `status: frozen`, then plan.
   - If no spec exists: STOP. Output: "⚠️ No specification found. Run `/spec` first."
 - `tiny-fix`, `quick-win`, and `hotfix` are EXEMPT from this gate.
 
@@ -162,7 +159,7 @@ Rules:
 
 ## Work Log Update (Mandatory)
 
-After plan is approved, AI MUST append to the current Work Log:
+After the plan is written, AI MUST append to the current Work Log:
 
 ```markdown
 ## Known Risk
@@ -182,7 +179,7 @@ This block persists across sessions. On resume, /bootstrap reads it immediately.
 
 ## Phase Summary Update
 
-After plan is approved, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
+After the plan is written, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
 
 ```
 - plan: [1-line summary — key decisions, target files count] | Confidence: <N>% — <high | 1-line rationale>
