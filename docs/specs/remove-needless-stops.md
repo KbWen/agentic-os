@@ -44,7 +44,8 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 >    working tree (push, publish, global install); (c) scope or classification must grow after
 >    bootstrap; (d) a gate fails or another session holds the lock; (e) the answer changes the result
 >    and neither the request nor the repository gives it; (f) a workflow makes the step the user's
->    decision. Otherwise take the default, say so in one line, and continue.
+>    decision. Otherwise take the default, say so in one line, and continue. When you do stop, ask
+>    one question that names your default, so a plain "OK" settles it.
 
 Core Directives gains one line, because a task that now runs to its end reaches the point where a
 model likes to commit:
