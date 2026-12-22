@@ -175,7 +175,7 @@ The owner asked to continue after this draft and to settle questions by roundtab
 
 Haiku 5.5 unless named. "Rules" are hidden tests, summed over the sessions of the cell.
 
-**Part 1, built text:** Haiku 5.5 280 of 288 (two of 72 sessions opened no file), Sonnet 5.5 120 of 120; today's text on
+**Part 1, built text:** Haiku 5.5 292 of 300 (two of 75 sessions opened no file), Sonnet 5.5 108 of 108; today's text on
 Sonnet 5.5 0 of 36. Unfilled skill next to an existing list style: 96 of 96. Version flag and bug: no domain skill opened.
 
 **Part 2, old against new `bootstrap.md`, five or six sessions per cell and text:** hidden tests, own tests and stops are
