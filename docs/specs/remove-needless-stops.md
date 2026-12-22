@@ -1,5 +1,5 @@
 ---
-status: frozen
+status: shipped
 title: Ask Only When the Answer Matters
 created: 2026-12-22
 classification: feature
