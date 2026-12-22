@@ -11,12 +11,10 @@
       "probe_strategy": "platform-only",
       "phase_repeats": {},
       "candidate_skills": [
-        "verification-before-completion",
         "systematic-debugging",
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "karpathy-principles"
       ],
       "notes": "Required gates per AGENTS.md hard rules: bootstrap → plan → implement → evidence → ship. Review/test are optional coverage, NOT required phases."
@@ -32,7 +30,6 @@
         "test": 2
       },
       "candidate_skills": [
-        "verification-before-completion",
         "test-driven-development",
         "systematic-debugging",
         "red-team-adversarial",
@@ -40,7 +37,6 @@
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "test-driven-development",
         "red-team-adversarial",
         "production-readiness",
@@ -59,7 +55,6 @@
         "test": 2
       },
       "candidate_skills": [
-        "verification-before-completion",
         "test-driven-development",
         "api-design",
         "database-design",
@@ -71,7 +66,6 @@
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "test-driven-development",
         "api-design",
         "database-design",
@@ -94,13 +88,11 @@
         "test": 2
       },
       "candidate_skills": [
-        "verification-before-completion",
         "systematic-debugging",
         "red-team-adversarial",
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "systematic-debugging",
         "red-team-adversarial",
         "karpathy-principles"
@@ -119,7 +111,6 @@
         "test": 2
       },
       "candidate_skills": [
-        "verification-before-completion",
         "api-design",
         "database-design",
         "frontend-patterns",
@@ -134,7 +125,6 @@
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "api-design",
         "database-design",
         "frontend-patterns",
@@ -161,14 +151,12 @@
         "test": 2
       },
       "candidate_skills": [
-        "verification-before-completion",
         "systematic-debugging",
         "red-team-adversarial",
         "production-readiness",
         "karpathy-principles"
       ],
       "triggered_skills": [
-        "verification-before-completion",
         "red-team-adversarial",
         "production-readiness",
         "karpathy-principles"

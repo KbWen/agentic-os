@@ -28,7 +28,7 @@
 # a shipped runner could not start. Spec §D-5.
 
 version: 1
-description: Trigger-accuracy cases for the 14 kind:skill entries in trigger-registry.yaml.
+description: Trigger-accuracy cases for the 13 kind:skill entries in trigger-registry.yaml.
 
 # Ratchet: may decrease, never increase. See spec §D-2.
 known_gap_baseline: 19
@@ -42,7 +42,7 @@ cases:
   # ---------------------------------------------------------------------
   # Positives — one per skill. Natural sentences that DO carry the trigger phrase
   # verbatim, because that is what `values_match`'s token-subset test requires:
-  # strip the phrase and all 14 stop matching. So these prove "say the words and
+  # strip the phrase and all 13 stop matching. So these prove "say the words and
   # it works" — NOT intent-first discovery. The DEFECT-3 block below is where the
   # actual commitment ("users should not have to memorise skill names") is measured.
   # ---------------------------------------------------------------------
@@ -136,23 +136,6 @@ cases:
     classification: feature
     phase: review
     expect_pattern_match: true
-
-  # The 14th skill. `intent_patterns` is empty BY DESIGN — activation is
-  # phase_scope-driven and verified: `resolve_runtime_contract.py
-  # --classification feature --phase ship --platform claude` returns it with no
-  # prompt at all. It is reachable through free text only by naming the skill,
-  # because `values_match` prepends `entry["id"]`. Recorded rather than forced:
-  # a "near-miss paraphrase" is undefined for a skill with no phrases, so this
-  # entry takes the AC-2 exclusion path and carries no negative.
-  - id: verifybeforedone-pos-by-name
-    skill_id: verification-before-completion
-    prompt: "run the verification before completion checks"
-    classification: feature
-    phase: ship
-    expect_pattern_match: true
-    note: >-
-      Reachable by name only; intent-first discovery does not apply here.
-      Excluded from the near-miss requirement per AC-2.
 
   # ---------------------------------------------------------------------
   # Near-miss negatives — semantically adjacent, lexically disjoint from every

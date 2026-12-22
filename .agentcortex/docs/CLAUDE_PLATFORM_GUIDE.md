@@ -31,14 +31,14 @@ Handoff timing is governed by the cross-platform SSoT — `AGENTS.md §Context P
 
 ## Phase Shims (Skill Injection)
 
-`.claude/agents/acx-*.md` are thin custom subagent shims that use Claude Code's native `skills:` frontmatter to inject agentic-os skills into spawned subagents at startup. They exist solely to solve the context-propagation gap: subagents do not inherit skills from the parent session.
+`.claude/agents/acx-*.md` are thin custom subagent shims that use Claude Code's native `skills:` frontmatter, intended to inject agentic-os skills into spawned subagents at startup (a 2026-12-22 runtime check saw no skill body delivered; a fix is open). The skill lists target the context-propagation gap: subagents do not inherit skills from the parent session. A shim with no skills is a named phase executor, mirroring `.codex/agents/acx-*.toml`. The 5-Gate completion check is not a skill; it is loaded at every phase entry with `.agent/workflows/shared-contracts.md`.
 
 | Shim | Phase | Skills injected | Model |
 |---|---|---|---|
-| `acx-implementer.md` | /implement | verification-before-completion | inherit |
+| `acx-implementer.md` | /implement | — | inherit |
 | `acx-reviewer.md` | /review | red-team-adversarial | inherit |
-| `acx-tester.md` | /test | verification-before-completion, test-driven-development | inherit |
-| `acx-handoff.md` | /handoff | verification-before-completion | inherit |
+| `acx-tester.md` | /test | test-driven-development | inherit |
+| `acx-handoff.md` | /handoff | — | inherit |
 | `acx-shipper.md` | /ship | production-readiness | inherit |
 
 **Model**: every shim uses `model: inherit`, so a subagent runs on the session's model and the user's model choice (and its cost) carries into delegated phases. A pinned model silently upgraded haiku users, and `acx-reviewer`'s Opus pin cost about $6 of the governed arm's $20 in the 2026-10-20 lifecycle pilot (backlog #236); pin one only with a measured reason.

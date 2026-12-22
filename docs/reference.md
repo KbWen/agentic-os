@@ -47,9 +47,10 @@ Skills auto-activate based on task classification and workflow phase:
 | Subagent-Driven Development | multi-module tasks | Multi-agent coordination |
 | Karpathy Principles | all coding tasks | Behavioral guardrails against common LLM coding mistakes |
 | Production Readiness | feature, architecture-change | Pre-ship observability: error sinks, log strategy, rollback telemetry |
-| Verification Before Completion | /ship | 5-gate check: Scope → Quality → Evidence → Risk → Communication |
 | Git Worktrees | parallel branches | Worktree isolation workflows |
 | Doc Lookup | documentation needed | Documentation retrieval strategy |
+
+The 5-gate completion check (Scope → Quality → Evidence → Risk → Communication) is not a skill: it lives in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)` and applies whenever completion is claimed in `/implement`, `/test` or `/ship` for any non-`tiny-fix` task.
 
 ## Commands
 

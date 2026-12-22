@@ -72,7 +72,7 @@ Agentic OS auto-activates skills based on task type. Some skills are heavy:
 
 3. This file is **gitignored** — it's personal to your environment.
 
-> **Note**: `verification-before-completion` and `auth-security` are **protected** and cannot be disabled. This is by design — they are safety-critical.
+> **Note**: `auth-security` is **protected** and cannot be disabled. This is by design — it is safety-critical. The 5-gate completion check is not a skill: it lives in `.agent/workflows/shared-contracts.md`, so there is nothing to disable.
 
 ---
 

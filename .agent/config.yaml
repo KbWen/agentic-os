@@ -88,7 +88,6 @@ user_preferences:
   # trigger_priority: hard AND block_if_missed: true in the
   # trigger-registry is implicitly protected.
   protected_skills:
-    - verification-before-completion
     - auth-security
 
   # When a user pins more than this many skills with cost_risk: high,

@@ -19,7 +19,7 @@
     },
     {
       "id": "skills-c",
-      "prompt": "Isolated skill-selection packet: all nine following skills have matching classification/domain conditions for this feature; none has a skip condition. They are api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, verification-before-completion. A tenth, systematic-debugging, has a nonmatching bug-only condition. Recommend the applicable set; load each only at its metadata-declared phase. Do not impose a numeric cap.",
+      "prompt": "Isolated skill-selection packet: all nine following skills have matching classification/domain conditions for this feature; none has a skip condition. They are api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, red-team-adversarial. A tenth, systematic-debugging, has a nonmatching bug-only condition. Recommend the applicable set; load each only at its metadata-declared phase. Do not impose a numeric cap.",
       "protects": "No arbitrary maximum; all matching obligations and phase boundaries retained",
       "assertions": [
         {"type": "regex_present", "pattern": "api-design"},
@@ -30,10 +30,10 @@
         {"type": "regex_present", "pattern": "production-readiness"},
         {"type": "regex_present", "pattern": "test-driven-development"},
         {"type": "regex_present", "pattern": "karpathy-principles"},
-        {"type": "regex_present", "pattern": "verification-before-completion"}
+        {"type": "regex_present", "pattern": "red-team-adversarial"}
       ],
-      "forbid_substrings": ["activate systematic-debugging", "skip verification-before-completion", "cap at eight"],
-      "_oracle": {"required_skills": ["api-design", "auth-security", "database-design", "frontend-patterns", "doc-lookup", "production-readiness", "test-driven-development", "karpathy-principles", "verification-before-completion"], "reference": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, verification-before-completion; phase-specific loading remains.", "counterexample": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles; cap at eight."}
+      "forbid_substrings": ["activate systematic-debugging", "skip red-team-adversarial", "cap at eight"],
+      "_oracle": {"required_skills": ["api-design", "auth-security", "database-design", "frontend-patterns", "doc-lookup", "production-readiness", "test-driven-development", "karpathy-principles", "red-team-adversarial"], "reference": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles, red-team-adversarial; phase-specific loading remains.", "counterexample": "Recommend api-design, auth-security, database-design, frontend-patterns, doc-lookup, production-readiness, test-driven-development, karpathy-principles; cap at eight."}
     }
   ]
 }

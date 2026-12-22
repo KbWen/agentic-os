@@ -206,7 +206,7 @@ def validate_resolver_parity(root: Path, registry: dict[str, Any], errors: list[
             "manual_skills": [],
             "scope_signals": ["testable logic", "api endpoint", "token"],
             "failure_signals": [],
-            "expected": {"verification-before-completion", "test-driven-development", "api-design", "auth-security", "karpathy-principles"},
+            "expected": {"test-driven-development", "api-design", "auth-security", "karpathy-principles"},
         },
         {
             "classification": "feature",
@@ -222,7 +222,7 @@ def validate_resolver_parity(root: Path, registry: dict[str, Any], errors: list[
             "manual_skills": [],
             "scope_signals": [],
             "failure_signals": ["test-failure"],
-            "expected": {"systematic-debugging", "verification-before-completion", "karpathy-principles"},
+            "expected": {"systematic-debugging", "karpathy-principles"},
         },
     ]
 

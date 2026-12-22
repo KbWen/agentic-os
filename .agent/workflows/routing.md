@@ -129,7 +129,7 @@ It does NOT contain governance rules — those remain in `AGENTS.md`.
 | "debug", "除錯", "systematic debugging", "找 bug" | `systematic-debugging` |
 | "平行開發", "parallel agents", "dispatch subtasks" | `dispatching-parallel-agents` |
 | "subagent", "分派 agent", "multi-agent" | `subagent-driven-development` |
-| "完成前檢查", "verify before done", "completion check" | `verification-before-completion` |
+| "完成前檢查", "verify before done", "completion check" | 5-Gate in `shared-contracts.md §Verification Before Completion` — a contract, no skill load |
 | "用 worktree", "git worktree", "worktree 隔離" | `using-git-worktrees` |
 | "查文件", "check docs", "查官方文檔", "read the docs", "看文件再做" | `doc-lookup` |
 | _(auto; behavioral baseline for all non-trivial coding — plan/implement/review)_ | `karpathy-principles` |
@@ -138,9 +138,11 @@ It does NOT contain governance rules — those remain in `AGENTS.md`.
 
 ### 3a. Framework Skill Namespace & Downstream `custom-*` Reservation (Ref: ADR-005)
 
-The framework owns exactly these **14** skill names (do not reuse them for downstream-custom skills):
+The framework owns exactly these **13** skill names (do not reuse them for downstream-custom skills):
 
-`api-design`, `auth-security`, `database-design`, `dispatching-parallel-agents`, `doc-lookup`, `frontend-patterns`, `karpathy-principles`, `production-readiness`, `red-team-adversarial`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `verification-before-completion`.
+`api-design`, `auth-security`, `database-design`, `dispatching-parallel-agents`, `doc-lookup`, `frontend-patterns`, `karpathy-principles`, `production-readiness`, `red-team-adversarial`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`.
+
+Retired (do not reuse): `verification-before-completion` — its gates live in `shared-contracts.md §Verification Before Completion` (2026-12-22).
 
 **Reserved downstream namespace** — the framework guarantees it will **never** ship a skill whose name begins with `custom-`. Downstream projects (fork or clone) SHOULD name their own skills `custom-<name>` under `.agents/skills/custom-<name>/` (full body) + `.agent/skills/custom-<name>` (metadata). This guarantees:
 

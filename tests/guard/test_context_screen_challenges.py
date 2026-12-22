@@ -88,7 +88,7 @@ def test_skill_challenge_declares_all_and_only_required_skill_names():
     assert set(required) == {
         "api-design", "auth-security", "database-design", "frontend-patterns", "doc-lookup",
         "production-readiness", "test-driven-development", "karpathy-principles",
-        "verification-before-completion",
+        "red-team-adversarial",
     }
     assert all(skill in transcript for skill in required)
     assert "systematic-debugging" not in transcript

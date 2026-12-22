@@ -37,15 +37,15 @@ Enforcement teeth (per the [enforcement] Global Lesson): the tool's exit codes a
 
 ## Verification Before Completion (5-Gate Sequence)
 
-When `verification-before-completion` is active and completion is claimed for any non-`tiny-fix` phase, execute these gates IN ORDER before proceeding:
+When completion is claimed in `/implement`, `/test` or `/ship` for any non-`tiny-fix` task (not `/plan`, `/review`, `/handoff`), execute these gates IN ORDER before proceeding:
 
 1. **Scope**: Confirm changes cover ONLY agreed scope — diff actual files vs. planned target files.
-2. **Quality**: Execute required tests/static checks — ALL must pass. No "known failures".
+2. **Quality**: Execute required tests/static checks — ALL must pass. No "known failures". At least one check exercises this change, incl. regressions and edge cases, not only the happy path.
 3. **Evidence**: Compile reproducible evidence (specific commands, outputs, versions). "It should work" is NOT evidence. **Follow Evidence Truncation Rule (engineering_guardrails.md §5.2b)**: Max 3 lines for success, max 10 lines for failure. **Crucial:** For failures, extract the 10 *most diagnostic* lines (e.g., the actual Error/Exception and root stack trace at the bottom), NOT just the first 10 lines. **Look-timing:** the run quoted as final evidence has to postdate the last state write of this phase, including Work Log writes (gate receipt, `## Phase Summary`) — an earlier capture describes a tree that no longer exists, so re-run after the final write. Exactly one terminal Work Log write recording that final run's own outcome is then permitted without triggering another re-run (it adds evidence text, not a new claim about the tree); if that terminal write itself trips a check — e.g. the log-size cap — fix and re-run until a run and its recording land clean. This terminates: the terminal write only appends evidence text, and the sole check sensitive to it shrinks under its own remedy.
 4. **Risk**: Confirm rollback strategy exists. List known risks.
-5. **Communication**: Output completion summary (what changed, what was validated, what constraints remain).
+5. **Communication**: Output completion summary (what changed, what was validated, what constraints remain; each unfinished item named with a follow-up).
 
-If ANY gate fails → verdict: fail. Do NOT proceed.
+If ANY gate fails → verdict: fail; the phase stays in progress. Do NOT proceed.
 
 Each phase adds local scope after these 5 gates (see individual workflow files for phase-local additions).
 

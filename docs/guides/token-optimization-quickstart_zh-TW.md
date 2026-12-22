@@ -72,7 +72,7 @@ Agentic OS 會根據任務類型自動啟動技能。某些技能消耗較高：
 
 3. 此檔案已在 **.gitignore** 中 — 僅影響你個人的環境。
 
-> **注意**：`verification-before-completion` 和 `auth-security` 是**受保護的技能**，無法被停用。這是刻意設計——它們對安全至關重要。
+> **注意**：`auth-security` 是**受保護的技能**，無法被停用。這是刻意設計——它對安全至關重要。5 道閘門的完成前檢查不是技能，而是寫在 `.agent/workflows/shared-contracts.md`，所以沒有可停用的對象。
 
 ---
 

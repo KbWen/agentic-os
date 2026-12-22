@@ -131,7 +131,7 @@ Delegate to [doc-lookup](../../.agents/skills/doc-lookup/SKILL.md): Conventions,
 - Do NOT branch-switch inside the current worktree as a substitute for proper isolation
 - If no isolated worktree exists yet and parallel branch isolation is required, STOP and create/use the worktree first
 
-**IF `verification-before-completion` is active (when claiming /implement is done):**
+**Always, when claiming /implement is done, with or without Recommended Skills (5-Gate; a contract, not a skill):**
 - Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)).
 - Phase-specific criteria: Scope = diff actual files vs. planned target files; Evidence = paste terminal output.
 

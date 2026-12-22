@@ -79,8 +79,3 @@ skills:
     source: "-"
     license: MIT
     license-status: asserted
-  - skill: verification-before-completion
-    origin: first-party
-    source: "-"
-    license: MIT
-    license-status: asserted

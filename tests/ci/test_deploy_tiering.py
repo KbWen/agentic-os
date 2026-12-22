@@ -939,7 +939,7 @@ def test_deploy_ps1_entrypoint_resolves_real_bash() -> None:
             path.parents[1].name
             for path in (target / ".agents" / "skills").glob("*/agents/openai.yaml")
         }
-        assert len(canonical_ids) == 14
+        assert len(canonical_ids) == 13
         assert stub_ids == canonical_ids
         assert metadata_ids == canonical_ids
         assert all(path.read_bytes().startswith(b"---\n") for path in skill_files)

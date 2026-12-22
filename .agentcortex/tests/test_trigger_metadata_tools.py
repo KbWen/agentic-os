@@ -206,7 +206,7 @@ agentcortex:
     def test_validator_passes_on_repo_state(self) -> None:
         result = run_tool(".agentcortex/tools/validate_trigger_metadata.py", "--root", ".")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("16 entries, 6 lifecycle scenarios, and fresh compact index parity", result.stdout)
+        self.assertIn("15 entries, 6 lifecycle scenarios, and fresh compact index parity", result.stdout)
 
     def test_compact_index_check_passes_on_repo_state(self) -> None:
         result = run_tool(".agentcortex/tools/generate_compact_index.py", "--root", ".", "--check")
@@ -274,7 +274,7 @@ agentcortex:
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         ids = {entry["id"] for entry in payload["entries"]}
-        self.assertIn("verification-before-completion", ids)
+        self.assertIn("production-readiness", ids)
         self.assertNotIn("test-driven-development", ids)
 
     def test_lifecycle_analysis_reports_expected_scenarios(self) -> None:
@@ -455,7 +455,7 @@ agentcortex:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             set(json.loads(result.stdout)["activated_skills"]),
-            {"verification-before-completion", "karpathy-principles"},
+            {"karpathy-principles"},
         )
 
     def test_resolver_cli_near_neighbor_signal_does_not_activate_domain_skills(self) -> None:
@@ -475,7 +475,7 @@ agentcortex:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             set(json.loads(result.stdout)["activated_skills"]),
-            {"verification-before-completion", "karpathy-principles"},
+            {"karpathy-principles"},
         )
 
     def test_resolver_cli_isolates_each_scope_signal_across_platform_labels(self) -> None:
@@ -487,7 +487,7 @@ agentcortex:
             "ui component": "frontend-patterns",
             "testable logic": "test-driven-development",
         }
-        phase_entry = {"verification-before-completion", "karpathy-principles"}
+        phase_entry = {"karpathy-principles"}
         for platform in ("claude", "codex", "antigravity"):
             for signal, contextual_skill in cases.items():
                 with self.subTest(platform=platform, signal=signal):
@@ -528,7 +528,6 @@ agentcortex:
         self.assertEqual(
             set(json.loads(result.stdout)["activated_skills"]),
             {
-                "verification-before-completion",
                 "test-driven-development",
                 "api-design",
                 "database-design",

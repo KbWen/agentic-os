@@ -74,5 +74,5 @@ Load `What This Skill Does NOT Cover`, `Anti-Patterns`, and `Interaction with Ot
 ## Interaction with Other Skills
 
 - **systematic-debugging**: Complements — debugging finds bugs, production-readiness ensures they're visible when they happen again.
-- **verification-before-completion**: Works alongside — verification checks correctness, production-readiness checks observability.
+- **5-Gate (shared-contracts.md)**: Works alongside — the 5-Gate checks correctness, production-readiness checks observability.
 - **auth-security**: Security errors are especially critical to observe in production. §5.2a applies with elevated priority to auth error paths.
