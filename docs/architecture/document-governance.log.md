@@ -357,3 +357,15 @@ source_sha: 9dbd5ac
 - [TRADEOFF] Legacy final logs found under `archive/work/` are moved to the root (location is mutable, content is not) instead of being exempted in validator code.
 - [CONSTRAINT] A `log` already recorded for a different INDEX entry is rejected at append time by `append_chain_entry.py`, not by a validator scan, so the existing duplicate in history needs no grandfathering; an identical re-append is a no-op.
 - [CONSTRAINT] A check that cannot run reports SKIP or WARN, never PASS and never silence.
+
+### [document-governance][2026-12-22][claude/u2-install-result-honesty]
+source_spec: docs/specs/install-result-honesty.md
+source_adr: docs/adr/ADR-005-downstream-file-preservation-tiering.md
+source_sha: f5a0280
+
+- [DECISION] Whether governance is active is read from the entry file's content, never from a leftover sidecar; the sidecar was wrong in both directions.
+- [DECISION] The manifest baseline of a scaffold file is the framework version last offered, so a sidecar always means the framework changed that file. Rejected: never offering `current_state.md`, which would hide a real template change.
+- [DECISION] (2026-12-22, after review) Files kept with the user's edits are named in every update summary, because sidecars are gitignored and another clone has no other trace of an unmerged offer.
+- [TRADEOFF] A user who relied on the returning sidecar as a reminder of their own edit loses it; the named kept list replaces it.
+- [CONSTRAINT] An entry file that does not load the rules is a notice, never a FAIL: a team may use one tool on purpose. A missing `CLAUDE.md` or `GEMINI.md` is not reported.
+- [CONSTRAINT] The check runs without Python and is one bash function in two scripts plus a PowerShell twin, held together by the same cases. Known limit: an import inside an HTML comment or an indented code block counts as an import.

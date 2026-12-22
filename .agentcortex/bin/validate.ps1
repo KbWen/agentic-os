@@ -2942,10 +2942,53 @@ if ($stWarnCount -gt 0) {
 }
 
 Write-Output ''
-# Brownfield: an unmerged entry-file sidecar is why the AGENTS.md checks above fail.
-$entryPending = @('AGENTS.md', 'CLAUDE.md', 'GEMINI.md') | Where-Object { Test-Path -LiteralPath (Join-NormalPath $root "$_.acx-incoming") -PathType Leaf }
-if (@($entryPending).Count -gt 0) {
-    Write-Output "NOTE: governance is not active: $(@($entryPending) -join ' ') still hold your own version and the framework's is in <file>.acx-incoming. Merge each sidecar into its file, then re-run; AGENTS.md-related FAILs above come from this."
+# Do the entry files load the framework's rules? Twin of _acx_entry_state in validate.sh:
+# prints rules (names the routing index), import (pulls in AGENTS.md) or none.
+function Get-EntryState {
+    param([string]$Path)
+    # Always UTF-8, as the tools read it: ReadAllText would also decode UTF-16.
+    $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($Path)).TrimStart([char]0xFEFF)
+    if ($text.Contains('.agent/workflows/routing.md')) { return 'rules' }
+    $fence = ''
+    $width = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $m = [regex]::Match($line, '^[ \t]*(`{3,}|~{3,})(.*)$')
+        if ($m.Success) {
+            $run = $m.Groups[1].Value
+            $rest = $m.Groups[2].Value
+            if ($fence) {
+                if ($run[0] -eq $fence[0] -and $run.Length -ge $width -and $rest.Trim() -eq '') { $fence = '' }
+                continue
+            }
+            if ($run[0] -eq '~' -or -not $rest.Contains('`')) { $fence = "$($run[0])"; $width = $run.Length; continue }
+        }
+        if ($fence) { continue }
+        # Drop code spans: a backtick run up to the next run of the same length.
+        $line = [regex]::Replace($line, '(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)', '`')
+        if ($line -cmatch '(^|[ \t])@(\./)?AGENTS\.md([ \t]|$)') { return 'import' }
+    }
+    return 'none'
+}
+
+$entryNotice = @()
+$entryAgents = Join-NormalPath $root 'AGENTS.md'
+if ((Test-Path -LiteralPath $entryAgents -PathType Leaf) -and (Get-EntryState $entryAgents) -ne 'rules') {
+    if (Test-Path -LiteralPath "$entryAgents.acx-incoming" -PathType Leaf) {
+        $entryNotice += '  AGENTS.md (every tool): merge AGENTS.md.acx-incoming into it. Copy the ACX:SAFETY-FLOOR block word for word.'
+    } else {
+        $entryNotice += '  AGENTS.md (every tool): rename your file, re-run deploy, then add your text to the new AGENTS.md. Keep its ACX:SAFETY-FLOOR block word for word.'
+    }
+}
+foreach ($entryPair in @('CLAUDE.md (Claude Code)', 'GEMINI.md (Gemini)')) {
+    $entryFile = Join-NormalPath $root ($entryPair -split ' ')[0]
+    if ((Test-Path -LiteralPath $entryFile -PathType Leaf) -and (Get-EntryState $entryFile) -eq 'none') {
+        $entryNotice += "  ${entryPair}: Add this line to it: @AGENTS.md"
+    }
+}
+if ($entryNotice.Count -gt 0) {
+    Write-Output 'NOTE: governance is not active yet. These files are your own version and load none of the rules:'
+    $entryNotice | ForEach-Object { Write-Output $_ }
+    if ($entryNotice[0].StartsWith('  AGENTS.md')) { Write-Output '  The AGENTS.md FAILs above come from this.' }
 }
 Write-Output "Summary: pass=$($script:PassCount) warn=$($script:WarnCount) fail=$($script:FailCount) skip=$($script:SkipCount)"
 if ($script:FailCount -gt 0) {
