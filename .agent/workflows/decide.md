@@ -61,10 +61,8 @@ Rules:
 During `/bootstrap`, if a Work Log contains `## Decisions`:
 
 1. Read the Decisions section BEFORE planning.
-2. Do NOT re-evaluate settled decisions unless new evidence contradicts them.
+2. Do NOT re-evaluate settled decisions unless new evidence contradicts them. If one conflicts with the request, the code or a rule, ask.
 3. If new evidence arises, record a new decision that references and reverses the old one.
-
-This prevents the most common cross-session token waste: Agent B spending 500+ tokens re-deriving a conclusion Agent A already reached.
 
 ## 5. Promotion & Disposition
 

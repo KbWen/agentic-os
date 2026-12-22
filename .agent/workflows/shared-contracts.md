@@ -57,6 +57,6 @@ Phase chat outputs MUST be compact deltas — the Work Log is the persistent rec
   - `/implement` → files changed (list), tests run (1 line), checkpoint SHA. No code re-narration.
   - `/review` → burden-of-proof table + delta since implement. No re-printing the task description.
   - `/test` → commands + pass/fail + coverage delta. No re-printing the test skeleton.
-  - `/handoff` → pointer to archived Work Log + 3-line Resume block.
+  - `/handoff` → Layer 1 only (`handoff.md §3`).
   - `/ship` → final deltas + evidence refs + remaining constraints. No multi-paragraph prose.
 - **Output template is ceiling, not floor**: skip any field with value `none` / `n/a` / unchanged-from-prior-phase. No bonus explanations or self-summaries on top of the template. See `## Core Directives` Response Budget for the hard cap.

@@ -125,12 +125,12 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 1. **Design**: Create or update the visual specification in the DSoT tool. MUST produce a linkable artifact (URL or file path).
 2. **Export**: Extract implementation-ready specs (tokens, spacing, typography, component structure) from the DSoT.
 3. **1:1 Translate**: Implementation MUST faithfully reproduce the DSoT spec. Intentional deviations require explicit approval recorded in the Work Log with rationale.
-4. **Verify**: `/review` MUST compare implementation against DSoT. Visual mismatch = **HIGH** severity finding.
+4. **Verify**: `/review` MUST compare implementation against DSoT. Severity: `review.md §Design Compliance Check`.
 
 **Enforcement**:
 - `/plan` → Design Gate: plan MUST include a DSoT link for UI tasks. No link = plan incomplete.
 - `/implement` → Design Approval Check: UI rendering code blocked until DSoT design is confirmed. No design = no UI code.
-- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT. Structural deviation = **HIGH** severity.
+- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT.
 
 **No design artifact = No UI Implementation**: If a UI task lacks *any* design artifact, it MUST NOT proceed past `/plan`. Agent MUST stop: "⚠️ This task modifies UI but has no design link. Provide one first — a DSoT-tool URL **or** a committed Markdown/ASCII wireframe file (`docs/design/<screen>.md`)."
 

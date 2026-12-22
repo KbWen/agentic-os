@@ -2,7 +2,7 @@
 
 # Claude Integration Entry
 
-`AGENTS.md` is auto-injected above via `@import` — governance rules, gates, and state model are already in context. This file only adds Claude-specific dispatch. **Do NOT duplicate rules from AGENTS.md here.**
+`AGENTS.md` is already in context via `@import`. This file only adds Claude-specific dispatch. **Do NOT duplicate AGENTS.md rules here.**
 
 ## Startup (every conversation)
 
@@ -16,7 +16,7 @@
 5. If `.agentcortex/context/work/<worklog-key>.md` exists, read to resume. *(Skip for tiny-fix.)*
 6. If `.agentcortex/context/private/downstream-capabilities.yaml` declares `knowledge_sources:`, read that block; before planning or reviewing a change in a KB-routed domain, consult the declared KB per `AGENTS.md §vNext State Model`. A task outside the KB's routes needs no KB read. *(Skip for tiny-fix; absent file = nothing to read.)*
 
-Conditional loading skips what a smaller classification does not need. Full mechanics: `AGENTS.md §vNext State Model`.
+Full mechanics: `AGENTS.md §vNext State Model`.
 
 ## Slash Commands
 
@@ -28,4 +28,4 @@ Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md
 
 ## Validate
 
-Run `.agentcortex/bin/validate.sh` (bash) or `.agentcortex/bin/validate.ps1` (PowerShell).
+Run `.agentcortex/bin/validate.sh` or `.agentcortex/bin/validate.ps1` after changing framework files (`AGENTS.md`, `CLAUDE.md`, `.agent/`, `.agents/`, `.agentcortex/` outside `context/`) and at `/ship`; product-only changes do not need it.

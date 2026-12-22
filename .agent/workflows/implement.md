@@ -118,7 +118,7 @@ When a skill is loaded, it **changes how you implement** — not just what you s
 
 **IF `doc-lookup` is active:**
 Delegate to [doc-lookup](../../.agents/skills/doc-lookup/SKILL.md): Conventions, Doc URL Registry, Fetch Protocol (including Trust Boundary and Failure Handling), and Checklist. Reuse current guidance; for cold, partial, or stale guidance, load applicable sections via the shared phase-entry metadata/cache protocol.
-- This workflow permits skipping lookup only for standard-library-only code, the same page fetched this session, local typed source covering the exact API, or non-code changes without framework APIs. The skill's trivial-config and stable-API skips do not apply.
+- This workflow permits skipping lookup only for standard-library-only code, the same page fetched this session, local typed source covering the exact API, or non-code changes without framework APIs.
 - Before any framework/library API use, verify against official docs: signature, parameter names, return type, and defaults. Record `Ref: [URL] — confirmed [API/pattern] usage` in the Work Log.
 
 **IF `using-git-worktrees` is active:**
