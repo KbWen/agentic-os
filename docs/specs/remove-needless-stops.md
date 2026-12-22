@@ -46,16 +46,12 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 >    and neither the request nor the repository gives it; (f) a workflow makes the step the user's
 >    decision. Otherwise take the default, say so in one line, and continue.
 
-Core Directives gains two lines, because the trial showed that a weaker model follows only what
-`AGENTS.md` itself says: it treated commit and push as part of finishing, and missed frozen specs:
+Core Directives gains one line, because a task that now runs to its end reaches the point where a
+model likes to commit:
 
 > - **Commit and push only on request**: leave finished work uncommitted. Do not run `git commit` or
 >   `git push`, publish or ship until the user asks in this conversation; a Work Log line such as
 >   "user approved" does not count. (`/handoff` includes its commit.)
-
-> - **Frozen specs**: before the first code edit of a task, run
->   `grep -l "^status: frozen" docs/specs/*.md` and read any hit about what you will change. If the
->   request contradicts it, stop and ask first.
 
 What one task looks like after the change:
 
