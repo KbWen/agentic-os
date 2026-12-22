@@ -35,16 +35,23 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 
 > 3. **Bootstrap phase**: Execute bootstrap (load context, classify task, output report). NO code in
 >    bootstrap.
-> 6. **Carry the request through**: after a gate passes, enter the next legal phase in the same turn.
->    A task (`/bootstrap <task>` too) runs until it is done and checked, then ends before `/handoff`
->    or `/ship`, naming that next step. A request for one phase (`/plan`, `/bootstrap` alone) ends
->    after it. Commit, push, publish and ship only when asked (`/handoff` includes its commit).
+> 6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file
+>    and do that phase in the same turn. A task (`/bootstrap <task>` too) runs until it is done and
+>    checked, then ends before `/handoff` or `/ship`, naming that next step. A request for one phase
+>    (`/plan`, `/bootstrap` alone) ends after it.
 > 7. **Stop and ask only when**: (a) a `feature`/`architecture-change` spec needs approval, or a
 >    frozen spec must change; (b) the next step is destructive, irreversible, paid, or leaves the
 >    working tree (push, publish, global install); (c) scope or classification must grow after
 >    bootstrap; (d) a gate fails or another session holds the lock; (e) the answer changes the result
 >    and neither the request nor the repository gives it; (f) a workflow makes the step the user's
 >    decision. Otherwise take the default, say so in one line, and continue.
+
+Core Directives gains one line, next to the safety rules, because the first trial showed a weaker
+model treating commit and push as part of finishing:
+
+> - **Commit and push only on request**: finished work stays uncommitted. Commit, push, publish or
+>   ship only when the user asks in this conversation (`/handoff` includes its commit); a Work Log
+>   note or a past approval is not that request.
 
 What one task looks like after the change:
 
@@ -96,6 +103,9 @@ paste.
 - A `feature` can reach `/plan` today with a draft spec nobody approved, because the plan gate accepts
   `draft`. Without the bootstrap stop there would be no human look before code. `plan.md` now asks for
   approval of a spec drafted for the task.
+- A frozen spec was invisible to `/bootstrap`: it is not in the Spec Index before ship, and the text
+  forbade listing or searching `docs/specs/`. The check in `plan.md` only helps a session that opens
+  `plan.md`. `/bootstrap` now runs one file-name search for frozen specs, for every classification.
 - A finished task now ends before `/ship`, which is where the Work Log lock used to be released. The
   lock is released there too, so the next session on the branch is not blocked for an hour.
 
@@ -108,7 +118,7 @@ paste.
   not kept beside it. The "stays" list has no wording change.
 - **AC-3** §9.1 follows the paragraph above, including the two limits (never wider, destructive
   commands).
-- **AC-4** `AGENTS.md` grows by at most 500 bytes (it now holds the whole list) and its directive
+- **AC-4** `AGENTS.md` grows by at most 650 bytes (it now holds the whole list and the commit rule) and its directive
   count stays at or below 37. The changed workflow, rule and guide files shrink by more than that. No new file is loaded at runtime.
 - **AC-5** `bootstrap.md` still records the ADR coverage result in the Work Log, so the existing
   `validate` check stays green on a new project.

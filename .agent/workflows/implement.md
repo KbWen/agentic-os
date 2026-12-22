@@ -170,7 +170,7 @@ Side-effects: <1-line or "none">
 
 - **Scope Divergence Check**: If actual files ≠ planned files, add: `"⚠️ Scope divergence: planned [N], touched [M]. Extra: [list]. Intentional? (yes/revert)"`
 - Potential side-effects: 1 line max. Details go to Work Log `## Known Risk`.
-- Suggested verification commands: list them, do NOT run them here unless user asked.
+- Run the checks that prove the change; list only the ones you could not run.
 - If the user wants the per-file explanation, they will ask. Default is terse.
 
 ## Security Quick-Scan (Auto — No User Action Required)

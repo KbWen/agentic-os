@@ -41,6 +41,10 @@ def problems(texts: dict) -> list:
             found.append(f"{name}: no pointer to the stop list")
     if "MUST NOT cover more than the message it answers" not in texts[".agent/rules/engineering_guardrails.md"]:
         found.append("acknowledgment limit missing")
+    if "**Commit and push only on request**" not in agents:
+        found.append("commit-on-request rule missing")
+    if "**Frozen spec check** (every classification)" not in texts[".agent/workflows/bootstrap.md"]:
+        found.append("bootstrap does not look for frozen specs")
     if "get the user's approval, set `status: frozen`" not in texts[".agent/workflows/plan.md"]:
         found.append("plan gate does not ask for spec approval")
     return found
@@ -59,6 +63,8 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "destructive, irreversible", "large"),
     ("AGENTS.md", "holds the lock", "is busy"),
     ("AGENTS.md", HEAD, "**Ask when**"),
+    ("AGENTS.md", "**Commit and push only on request**", "**Commits**"),
+    (".agent/workflows/bootstrap.md", "**Frozen spec check** (every classification)", "**Spec check**"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "What would you like to do next?"),
     (".claude/commands/bootstrap.md", "Runtime v1 items 6-7", "the rules"),

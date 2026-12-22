@@ -35,7 +35,7 @@ missing: []
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
 - If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
-- `/ship` runs only when the user asks for it; after the gate passes, proceed directly.
+- `/ship` runs only when the user asks for it in this conversation; after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
 
