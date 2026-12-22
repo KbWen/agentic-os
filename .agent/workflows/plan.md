@@ -28,7 +28,7 @@ missing: []
 ```
 
 - If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
-- **Frozen specs**: search for them (e.g. `grep -rlE "^status: (frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs, except where a newer spec or the request says otherwise (no question). A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
+- **Frozen specs**: search for them (e.g. `grep -rlE "^status: (frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs; conflicts per `AGENTS.md §Project Rules`, no question. A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
 - `feature` / `architecture-change` with a spec still at `status: draft` → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.

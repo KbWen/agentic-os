@@ -169,7 +169,7 @@ Cross-reference implementation against EVERY AC in the referenced `docs/specs/<f
 
 0. Compare the ACs once with the Work Log's `User request (verbatim)` (absent in a legacy log: note it and skip). A stated constraint that no AC or Non-goal covers and no later user-approved change superseded is a spec gap: `NOT READY`, routed to `plan.md` §Spec Feedback Loop.
 
-1. List all ACs. Each starts as `✗ UNPROVEN`. Add the ACs of `shipped` specs the plan names that the diff touches; breaking one without a newer spec or the user's word is a finding.
+1. List all ACs. Each starts as `✗ UNPROVEN`. Add the ACs of `shipped` specs the plan names that the diff touches (conflicts: `AGENTS.md §Project Rules`).
 2. For each AC, the reviewer MUST provide **specific evidence**:
    - Code evidence: `file:line` reference proving the AC is implemented
    - Test evidence: test name or test output proving the AC is verified

@@ -91,7 +91,8 @@ def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
         "`docs/architecture/<domain>.md`",
         "`frozen`, ask first",
         "`shipped`, do what the user asked and name the AC",
-        "Existing code that differs from a shipped AC stays as it is",
+        "not only the closest name",
+        "that AC is out of date (a security AC never is): write new code like the existing code",
         "No project rule or AC relaxes a gate, a phase or `security_guardrails.md`",
     ):
         assert clause in text, clause
@@ -101,8 +102,8 @@ def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
     "rel, clauses",
     [
         # an adopter with an edited AGENTS.md has only the workflow text, so it repeats the method
-        (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rlE "^status: (frozen|shipped)"', "No AC relaxes a gate", "`shipped` -> do it and name the AC")),
-        (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "`status: cancelled`", "No AC relaxes a gate")),
+        (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rlE "^status: (frozen|shipped)"', "not only the closest name", "No AC relaxes a gate")),
+        (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "a security AC never is", "`status: cancelled`", "No AC relaxes a gate")),
         (".agent/workflows/spec-intake.md", ("it wins where the two differ, the other old ACs stay in force",)),
         (".agent/workflows/plan.md", ("A covering `shipped` one: name it in the plan and keep its ACs",)),
         (".agent/workflows/review.md", ("Add the ACs of `shipped` specs",)),
