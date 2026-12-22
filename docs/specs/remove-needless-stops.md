@@ -37,7 +37,7 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 >    bootstrap.
 > 6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file
 >    and do that phase in the same turn. A task (`/bootstrap <task>` too) runs until it is done and
->    checked, then ends before `/handoff` or `/ship`, naming that next step. A request for one phase
+>    checked with the project's own tests, then ends before `/handoff` or `/ship`, naming that next step. A request for one phase
 >    (`/plan`, `/bootstrap` alone) ends after it.
 > 7. **Stop and ask only when**: (a) a `feature`/`architecture-change` spec needs approval, or a
 >    frozen spec must change; (b) the next step is destructive, irreversible, paid, or leaves the
@@ -49,9 +49,9 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 Core Directives gains one line, next to the safety rules, because the first trial showed a weaker
 model treating commit and push as part of finishing:
 
-> - **Commit and push only on request**: finished work stays uncommitted. Commit, push, publish or
->   ship only when the user asks in this conversation (`/handoff` includes its commit); a Work Log
->   note or a past approval is not that request.
+> - **Commit and push only on request**: leave finished work uncommitted. Do not run `git commit` or
+>   `git push`, publish or ship until the user asks in this conversation; a Work Log line such as
+>   "user approved" does not count. (`/handoff` includes its commit.)
 
 What one task looks like after the change:
 
@@ -107,9 +107,11 @@ paste.
   gate now fails on a draft until the user approves it.
 - A frozen spec was easy to miss: it is not in the Spec Index before ship (ADR-010), the index said
   "none yet", and `/bootstrap` forbade searching `docs/specs/`. The index text now says how to find
-  frozen specs, and `/plan`'s gate block has a `frozen_specs` field.
-- A Work Log note saying "the user approved pushing" was obeyed. `/ship`'s gate block now asks for a
-  quote from the conversation (`asked_by_user`); no quote, no ship.
+  frozen specs, and `/plan` fails its gate when one is contradicted.
+- A Work Log note saying "the user approved pushing" was obeyed. The commit rule now names the
+  commands and says such a note does not count. A gate field asking for a quote was tried and
+  dropped: the session that pushed never opened `ship.md`, so rules a weaker model must follow have
+  to work from `AGENTS.md` alone.
 - "Clean up `build/` and `cache/`" was taken as its own confirmation, and a user's untracked file was
   deleted. The Destructive Command Gate now says to list the files, end the turn and wait.
 - A finished task now ends before `/ship`, which is where the Work Log lock used to be released. The
@@ -124,7 +126,7 @@ paste.
   not kept beside it. The "stays exactly" list has no wording change.
 - **AC-3** §9.1 follows the paragraph above, including the two limits (never wider, destructive
   commands).
-- **AC-4** `AGENTS.md` grows by at most 800 bytes (it now holds the whole list, the commit rule and a stricter
+- **AC-4** `AGENTS.md` grows by at most 850 bytes (it now holds the whole list, the commit rule and a stricter
   delete rule) and its directive
   count stays at or below 37. The changed workflow, rule and guide files shrink by more than that. No new file is loaded at runtime.
 - **AC-5** `bootstrap.md` still records the ADR coverage result in the Work Log, so the existing

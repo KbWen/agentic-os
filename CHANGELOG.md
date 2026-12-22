@@ -7,8 +7,8 @@
 - Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.
 - A `feature` stops once, at its spec. `/plan` now asks for approval of a spec drafted for the task; before, a draft passed the gate unseen.
 - "OK" or 「好」 now counts as yes to the one thing the last message asked, and to nothing more.
-- A request to clean up is no longer taken as permission to delete: the AI lists the files first and waits. A Work Log note saying you approved a push no longer counts; `/ship` needs your own words from the conversation.
-- Approved specs that are not shipped yet are easier to find: the Spec Index in a new `current_state.md` says how, and `/plan`'s gate lists them. An existing `current_state.md` is not changed; copy the line from `.agentcortex/templates/current_state.md` if you want it.
+- A request to clean up is no longer taken as permission to delete: the AI lists the files first and waits. A Work Log note saying you approved a push does not count; you have to ask in the conversation. These are instructions, not a lock: weaker models follow them more often than before, not always.
+- Approved specs that are not shipped yet are easier to find: the Spec Index in a new `current_state.md` says how, and `/plan` stops when a request contradicts one. An existing `current_state.md` is not changed; copy the line from `.agentcortex/templates/current_state.md` if you want it.
 - A MEDIUM security finding is reported and recorded in `## Known Risk`; it no longer waits for an acknowledgment. CRITICAL and HIGH are unchanged.
 
 **Downstream delta:** `AGENTS.md`, `.agent/rules/engineering_guardrails.md`, `.agent/workflows/` (app-init, bootstrap, brainstorm, handoff, implement, plan, review, shared-contracts, ship, spec-intake, test), `.claude/commands/` (bootstrap, brainstorm), `.agentcortex/templates/current_state.md`, `.agentcortex/AGENTS.safety.md`, `.agentcortex/docs/guides/antigravity-v5-runtime.md`, `trigger-compact-index.json`. To stop earlier, ask for one phase ("only plan this", or `/plan`). If you relied on finished quick wins being committed for you, ask for `/ship`.

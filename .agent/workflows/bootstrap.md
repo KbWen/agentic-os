@@ -433,5 +433,5 @@ This is advisory — it warns but does not hard-block. The user may proceed afte
 ## 6. After the Report
 
 - Read the next phase's workflow file and do that phase in the same turn, per `AGENTS.md` Runtime v1 items 6-7. `/bootstrap` alone, or a request only to classify, ends after the report.
-- When the task is done and checked, stop: no commit, `/handoff` or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
+- When the task is done and the project's tests pass, stop: no commit, `/handoff` or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
 - Regardless of flow-through, NO code changes are allowed inside bootstrap itself. Code belongs in `/implement`.

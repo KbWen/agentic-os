@@ -45,9 +45,10 @@ def problems(texts: dict) -> list:
         found.append("commit-on-request rule missing")
     if "The request itself (\"clean this up\") is not that confirmation" not in agents:
         found.append("delete request counts as its own confirmation")
-    for name, field in ((".agent/workflows/plan.md", "\nfrozen_specs: "), (".agent/workflows/ship.md", "\nasked_by_user: ")):
-        if field not in texts[name]:
-            found.append(f"{name}: gate field{field.rstrip()} missing")
+    if "first list the files it would remove" not in agents:
+        found.append("delete rule does not ask for the file list")
+    if "Do not run `git commit` or `git push`" not in agents:
+        found.append("commit rule does not name the commands")
     if "`missing: [spec approval]`: show the spec and end the turn" not in texts[".agent/workflows/plan.md"]:
         found.append("plan gate does not ask for spec approval")
     return found
@@ -67,8 +68,8 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "holds the lock", "is busy"),
     ("AGENTS.md", HEAD, "**Ask when**"),
     ("AGENTS.md", "**Commit and push only on request**", "**Commits**"),
-    (".agent/workflows/plan.md", "\nfrozen_specs: ", "\n"),
-    (".agent/workflows/ship.md", "\nasked_by_user: ", "\n"),
+    ("AGENTS.md", "first list the files it would remove", "name what would be lost"),
+    ("AGENTS.md", "`git commit` or `git push`", "those"),
     ("AGENTS.md", "is not that confirmation", "counts"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "What would you like to do next?"),
