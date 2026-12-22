@@ -233,17 +233,19 @@ what changed:
 routing_actions:
   - finding: "Verification look-timing: quoted evidence may predate the last Work Log write (backlog #158)"
     target_doc: "docs/architecture/document-governance.log.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "Quick-win Work-Log requirement unreachable at decision time; ship.md:64 understates FAIL-tier enforcement (backlog #159)"
     target_doc: "docs/architecture/document-governance.log.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "Lifecycle token instrument omits shared-contracts.md from PHASE_WORKFLOW_MAP (backlog #163)"
     target_doc: "docs/architecture/document-governance.log.md"
-    status: pending
+    status: merged
     owner: "unassigned"
 ```
+
+Statuses set 2026-12-22: #158 and #159 shipped in PR #388, #163 in PR #395.
 
 Probe hygiene: all sim/refuter writes stayed in disposable agent worktrees;
 the primary's probe worktree (fabricated log + tampered SSoT) was removed

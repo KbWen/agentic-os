@@ -127,18 +127,20 @@ routing_actions:
     owner: "codex-session"
   - finding: "Default/protected branch Work Logs need collision-resistant session keys or explicit resume confirmation."
     target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    status: rejected
     owner: "codex-session"
   - finding: "Reduced-assurance environments need explicit receipt labeling for ship/gate claims."
     target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    status: rejected
     owner: "codex-session"
   - finding: "Quick-win governance/deploy/trust-boundary changes need a ship-time risk reconciliation check."
     target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    status: rejected
     owner: "codex-session"
   - finding: "Validator WARN taxonomy should distinguish hygiene from governance-integrity debt."
     target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    status: rejected
     owner: "codex-session"
 ```
+
+The four `rejected` actions were closed on 2026-12-22 with backlog #103: no incident since this review. The archived row names the signal that reopens each.

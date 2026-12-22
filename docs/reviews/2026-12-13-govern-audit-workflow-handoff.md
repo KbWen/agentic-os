@@ -192,64 +192,73 @@ Main contains 89 Pending rows (6 P1, 37 P2, 46 P3). Numbers below are backlog ID
 routing_actions:
   - finding: "F1 Preserve review freshness across product fixes discovered during test"
     target_doc: "docs/specs/test-evidence-freshness.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F2 Cover third-file escalation in governance behavior evaluations"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F3 Cover Claude adapter prereads in bootstrap classification evaluations"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F4 Delegate adversarial mode selection to the skill matrix"
     target_doc: "docs/architecture/skill-ecosystem.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F5 Check user constraints lost during spec translation"
     target_doc: "docs/specs/multi-agent-review-guidelines.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F6 Distinguish pending human review from an acknowledged deferral"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F7 Match skill test cases to affected behavior"
     target_doc: "docs/architecture/skill-ecosystem.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F8 Evaluate task completion on the rendered UI"
     target_doc: "docs/architecture/skill-ecosystem.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F9 Reuse TDD evidence when deriving the test skeleton"
     target_doc: "docs/architecture/skill-ecosystem.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F10 Recover source constraints after backlog selection"
-    target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F11 Bind freeze and continuation to the actual user decision"
     target_doc: "docs/architecture/document-governance.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "F12 Align ship prerequisites on normal and recovered entries"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F13 Check confidence decision boundaries and the saved assumption"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F14 Compare brainstorming quality under constrained choices"
-    target_doc: "docs/specs/governance-eval-harness.md"
-    status: pending
+    target_doc: "docs/specs/_product-backlog.md"
+    status: merged
     owner: "unassigned"
   - finding: "F15 Select documentation lookup by session capabilities"
     target_doc: "docs/architecture/skill-ecosystem.md"
-    status: pending
+    status: merged
     owner: "unassigned"
 ```
+
+Status on 2026-12-22, checked against the current text (`docs/specs/instruction-quality-pass.md` holds the verdict per finding):
+
+- Done in PR #493: F1, F4, F5, F7, F9, F11, F15. F8 was mostly refuted; the one clause that held was added.
+- F2, F3, F6, F12, F13: the wording is fixed; the evaluation cases they asked for are candidates in backlog #143.
+- F10: the contradiction is fixed; the early deletion of the raw intake file behind it is backlog #248.
+- F14: unchanged, the paired trial is part of backlog #235.
+
+For every finding with a backlog number, `merged` means moved to the backlog row named here, not built.
 
 Routing targets identify related design owners. Preserve frozen records and use a successor spec for changed behavior.

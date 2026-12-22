@@ -221,18 +221,20 @@ bundle them into the Windows patch.
 routing_actions:
   - finding: "The Windows PowerShell deployment entry points must invoke Git Bash with a usable tool environment and lossless native-target path conversion."
     target_doc: "docs/architecture/tooling.log.md"
-    status: pending
+    status: merged
     owner: "claude-handoff"
   - finding: "Windows shell availability probes must reject unusable aliases and continue after process-start errors instead of aborting pytest collection."
     target_doc: "docs/architecture/testing.log.md"
-    status: pending
+    status: merged
     owner: "claude-handoff"
   - finding: "Claude user-local permission state must not remain ambiguously tracked as shared project configuration."
     target_doc: "docs/architecture/governance.log.md"
-    status: pending
+    status: merged
     owner: "claude-handoff"
   - finding: "SSoT summaries should not manually duplicate volatile backlog counts without a freshness check."
     target_doc: "docs/architecture/document-governance.log.md"
-    status: pending
+    status: merged
     owner: "claude-handoff"
 ```
+
+Statuses set 2026-12-22. The two Windows launcher findings shipped in PR #405 (L2 `tooling.log.md`, `testing.log.md`), local permission state in PR #408 (`governance.log.md`), the hand-carried backlog count in PR #406.
