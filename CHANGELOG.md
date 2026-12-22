@@ -9,6 +9,12 @@
 - If you edited your `AGENTS.md`, the new section arrives in `AGENTS.md.acx-incoming` and works only after you merge it.
 - A skill you already filled in is not touched; its rules under `## Conventions` still count.
 
+**Fewer contradicting instructions, and a smaller state file.** Where two files said different things, one now wins: `/plan` no longer offers `[P]` parallel steps (`/implement` runs one step at a time), UI mismatch severity is set by `/review`, `/handoff` keeps the Resume block out of chat, and `/decide` asks when an earlier decision conflicts with the request, the code or a rule. Claude is told to run `validate` after framework changes and at `/ship`, not after ordinary product changes. New Ship History entries are two short lines and new index lines carry no description, and `validate` adds an advisory note when `current_state.md` passes 20 KB.
+
+**Downstream delta:**
+- Updated on deploy: `CLAUDE.md`, `.agent/rules/` (engineering_guardrails, repo-gotchas), `.agent/workflows/` (decide, handoff, implement, plan, shared-contracts, ship), `.agents/skills/doc-lookup/SKILL.md` (the trivial-config and stable-API skips are gone), `.agentcortex/bin/validate.sh` (a comment), `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/tools/check_ssot_caps.py`, `.agentcortex/templates/current_state.md`, `trigger-compact-index.json`.
+- A new `current_state.md` no longer carries Core Guardrails, System Map or References. An existing one is not changed, and existing entries are not rewritten.
+
 **A task runs to a checked result; the AI asks only when your answer matters.** `/bootstrap <task>` used to end at its report, often with a question such as "Run /app-init? (yes/skip)", even when the task was clear. It now continues through plan, implementation and checks in the same turn. The reasons to stop are one list in `AGENTS.md` (Runtime v1, item 7): a feature spec to approve, a destructive or outside step, a change of scope, a failed gate, or a question whose answer changes the result. Other prompts became one line in the report.
 
 - Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.
@@ -789,7 +795,6 @@ Patch release: destructive-command incident response. A downstream field report 
 - **`deploy_brain.sh` cache origin verification**: the bootstrap path did `cache exists → git pull` without comparing the cache's origin URL to the configured source — a stale pre-migration cache pulled 457 commits of the WRONG repo on a live downstream. Now: normalized URL compare (env `ACX_SOURCE` > `--source` flag > manifest `source_repo:`; the `.ps1 -Source` path is now honored by the check), mismatch → warn + re-clone, and a partially-failed cache removal hard-fails instead of letting git fall through to the parent repo. +4 regression tests (mutation-verified).
 - `.gitattributes` scaffold pins `.agentcortex-manifest` and `.githooks/**` to LF (manifest hash-field parsing was one `\r` away from "every file appears undeployed" on Windows autocrlf checkouts).
 
-
 ## [1.5.1] - 2026-06-11
 
 Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 checks already passing — every v1.5.0 promise held).
@@ -801,7 +806,6 @@ Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 check
 
 **Validators**
 - `validate.sh` gate-receipt greps made case-insensitive to match the PowerShell mirror (eliminates a 2-count sh/ps1 parity drift); aggregated local-skill note deduped.
-
 
 ## [1.5.0] - 2026-06-11
 
@@ -825,7 +829,6 @@ Hardening release: a P1 governance sprint (locks, behavioral evals, anti-bloat n
 
 **Process**
 - New discipline applied throughout and recorded: expert attribution review after confirming a fix target and before modifying — it reclassified five suspected drifts as deliberate design, corrected a false performance rationale in ADR-006's history, and sent two delegated "success" claims back for owner-environment reproduction.
-
 
 ## [1.4.1] - 2026-06-08
 

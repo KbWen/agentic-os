@@ -181,12 +181,13 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 - **No-Python fallback** (all SSoT writes here incl. §8 heartbeat): direct write + Drift Log entry (AGENTS.md §Write Isolation).
 - **Spec Index Cap**: on the `check_ssot_caps.py` over-cap WARN, move the oldest `shipped` **index lines** into the single `## Spec Index Archive` section at the bottom of `current_state.md`, keeping cap-many inline (over-folding re-WARNs). Spec bodies stay in `docs/specs/` — moving one makes the entry a phantom and FAILs.
 - MUST add the completion record at the **top** of the `## Ship History` section — immediately after the `## Ship History` header, newest-first (the most recent ship is the first entry; older entries follow below): insert it right after the header in the copy and write it with the template above. **Do NOT use `--mode append`**: it is `O_APPEND` (writes at file-end), which drops the entry at the *bottom* — the oldest position — silently breaking newest-first ordering. **Note**: The Work Log `SSoT Sequence` header field is a bootstrap-time snapshot and is NOT incremented at ship — do not attempt to update it.
-- Use the format:
+- Index lines carry no description: `- <path> - <title>, [<status> <date>]` (Spec Index and ADR Index; an ADR line keeps its `· applies_to:`).
+- Use the format, at most two short lines under the heading:
 
   ```markdown
   ### Ship-<branch_name>-<YYYY-MM-DD>
-  - Feature shipped: [summary]
-  - Tests: Pass
+  - Shipped: [what a user gets]
+  - Ref: [PR, or the archived log path from step 3]
   ```
 
 - NEVER edit, reorder, or delete previous entries in the `## Ship History`.

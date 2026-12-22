@@ -10,6 +10,7 @@ Coverage:
   * at-cap Ship History    -> no WARN
   * Spec Index over 30     -> Spec Index WARN
   * under-cap both         -> OK line, no WARN
+  * file over 20 KB        -> size WARN, still exit 0
   * over-cap               -> still exit 0 (never fails the validator)
   * missing SSoT file      -> exit 0, silent (capability-by-presence)
   * caps read from config  -> custom cap honored; absent config -> defaults
@@ -145,6 +146,18 @@ def test_under_cap_both_ok(tmp_path):
     assert "ssot caps OK" in r.stdout
     assert "ship history 3/10" in r.stdout
     assert "spec index 5/30" in r.stdout
+
+
+def test_file_over_20kb_warns_and_exits_zero(tmp_path):
+    base = make_ssot(ship_n=3, spec_n=5)
+    at_limit = base + "x" * (20 * 1024 - len(base.encode("utf-8")))
+    r = run_tool(tmp_path, at_limit)
+    assert r.returncode == 0
+    assert "WARN:" not in r.stdout
+
+    r = run_tool(tmp_path, at_limit + "x")
+    assert r.returncode == 0
+    assert "current_state.md is 20481 bytes" in r.stdout
 
 
 def test_over_cap_never_fails(tmp_path):
