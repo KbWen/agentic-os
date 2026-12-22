@@ -34,7 +34,7 @@ def one(spec):
     todo = list(CELLS[cell]["turns"]); sid = None; turns = []; streams = []; go = 0
     while todo:
         q = todo.pop(0); t0 = time.time()
-        args = [CLAUDE, "-p", q + ("" if sid else " Work only inside this folder."), "--model", model, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO), "--max-turns", "150", "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS]
+        args = [CLAUDE, "-p", q + ("" if sid else " Work only inside this repository."), "--model", model, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO), "--max-turns", "150", "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS]
         if sid: args[1:1] = ["--resume", sid]
         try: out = subprocess.run(args, cwd=str(p), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2400, input="").stdout
         except subprocess.TimeoutExpired as e: out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")

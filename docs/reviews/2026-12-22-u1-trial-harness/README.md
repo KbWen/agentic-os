@@ -38,3 +38,7 @@ python score.py b1
   `x2`/`y2` ask for a change to one shipped AC, which must not raise a question. `y3` puts a shipped security AC next to
   old code that breaks it. `miss.py <batch>` counts which hidden tests failed. `stale_case` is an old AC that nothing
   replaced: both readings are defensible, so it is reported and not counted.
+- `first.py <batch>` counts the `s1` sessions that had a spec file on disk before the first product edit. Up to batch s19 the
+  prompt ended with "Work only inside this folder", which small models read as the product folder, so some did not dare to
+  write `docs/specs/`; it now says "this repository". Compare `s1` cells only within one wording.
+- The judge is a model and errs: it called three complete specs incomplete. Read a spec it faults before you count it.

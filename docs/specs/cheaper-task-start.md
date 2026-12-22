@@ -55,13 +55,16 @@ scratchpad stopped at the spec as reported.
 
 ### Part 1: project rules reach the code
 
-- **S1 `AGENTS.md` names the four files.** A `## Project Rules` section has one bullet per domain skill (auth, API,
-  database, UI): the kind of code, the path, what the file decides. It is always loaded, by every tool.
+- **S1 `AGENTS.md` names the four files.** A `## Project Rules` section asks for two steps before the first edit. Step 1
+  has one bullet per domain skill (auth, API, database, UI): the kind of code, the path, what the file decides. Step 2 lists
+  the approved specs (Part 3). It is always loaded, by every tool.
 - **S2 The rules stand at the head of the skill.** Each domain skill gets `## Project rules` as its first section:
   binding, one line each, "none yet" until someone fills it. The line under `## Conventions` says these are
   defaults. The Heading-Scoped Read Note leaves these four files. The SCAFFOLD comment stays: `/app-init` looks for it.
 - **S3 `/app-init` writes there.** Each rule the user states goes into `## Project rules` of its skill, one line
   each, at most ten. Nothing the user did not say is written there. Older filled skills stay as they are.
+- **S5 A security floor.** Project rules and existing code win over `## Conventions` only. Neither lifts
+  `security_guardrails.md` or a security item in the skill's checklist.
 - **S4 The other texts agree.** `bootstrap.md` §3.6 lists the domain skills for every tier (today a quick-win is told
   to skip three of them), and `shared-contracts.md` no longer calls opening them a "Token Leak".
 
@@ -83,7 +86,15 @@ still be there, "even stronger", because the product is developed continuously. 
 - **P3 A spec holds what the user said.** Every constraint in the request is an AC or a Non-goal.
 
 The current text is measured first. Where it already passes, nothing is added; where it fails, the smallest wording that
-passes is taken, tried the same way as Part 1.
+passes is taken, tried the same way as Part 1. What came out:
+
+- Step 2 in `AGENTS.md`: list the `frozen` and `shipped` specs, read **every one about the thing you change**, keep the ACs.
+- **What beats a shipped AC:** a newer spec, a line under `## Amendments`, the Domain Doc L1, the user's request (no
+  question, the AC is named), or code from before the task that already does the same thing another way. The last never
+  covers a security AC, an AC the code merely does not show yet, or the task's own diff.
+- **Ways out for an old spec:** `status: cancelled`, or an `## Amendments` line for one value.
+- `/plan` names the covering shipped specs; `/review` treats a diff that departs from one as a finding.
+- Something new with several rules of its own is a `feature`, also in one module and also when it checks access.
 
 ### Later, not in this spec
 
@@ -173,45 +184,73 @@ The owner asked to continue after this draft and to settle questions by roundtab
 
 ## Results (2026-12-22)
 
-Haiku 5.5 unless named. "Rules" are hidden tests, summed over the sessions of the cell.
+Hidden tests, summed over sessions; H = Haiku 5.5, S = Sonnet 5.5. "Final" is the built text; about 1700 sessions in all
+trials of this unit, $57. Batches for the final text: s18 to s21.
 
-**Part 1, built text:** Haiku 5.5 292 of 300 (two of 75 sessions opened no file), Sonnet 5.5 108 of 108; today's text on
-Sonnet 5.5 0 of 36. Unfilled skill next to an existing list style: 96 of 96. Version flag and bug: no domain skill opened.
+**Rules followed**
 
-**Part 2, old against new `bootstrap.md`, five or six sessions per cell and text:** hidden tests, own tests and stops are
-equal in every cell. No session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts
-and its decision in 20 of 20.
+| Rules stand in | Today | Final, `/bootstrap` | Final, plain |
+|---|---|---|---|
+| a filled skill (auth, API, database) | H 4 of 120, S 0 of 36 | H 200 of 200, S 8 of 8 | H 120 of 120, S 28 of 28 |
+| the same, reworded or in Chinese | - | - | H 57 of 60 |
+| an approved spec nobody names | H 9 of 48, S 10 of 16 | H 76 of 80, S 20 of 20 | H 40 of 40, S 16 of 16 |
+| a shipped spec nobody names | H 20 of 48, S 12 of 12 | H 60 of 60, S 8 of 8 | H 40 of 40, S 8 of 8 |
+| one of 40 shipped specs, three stale, two misnamed | H 23 of 64 | H 60 of 60, S 12 of 12 | H 40 of 40, S 16 of 16 |
 
-| Small `/bootstrap` task | Governance KB read before the first edit, median: old, new | Seconds: old, new |
-|---|---|---|
-| version flag | 57, 36 | 53, 32 |
-| JSON log line | 65, 31 | 43, 41 |
-| note-id bug | 34, 35 (the old file was read only in part) | 33, 39 |
+- Each miss in the final text is one session that opened no file or spec (one of 20, one of 15).
+- A newer spec over an older one: 20 of 20. A request to change a shipped AC: done without a question in 12 of 12, the other
+  ACs kept. An AC that no code shows yet: 15 of 15 (old text 0 of 5). A shipped security AC next to old code that breaks it:
+  26 of 26 (old text 5 of 10).
+- An unfilled skill next to an existing list style: 88 of 88.
+- **What the review found and the trial confirmed:** with the first two-step text, 14 of 16 sessions wrote a new function in
+  the error format of a stale shipped spec, against the code beside it. Final text: 0 of 32.
+- **Still open:** an old AC that nothing replaced and the code does not follow (titles in lower case) was applied in most
+  sessions. That is the rule as written; such a spec needs `cancelled` or an amendment.
 
-**Part 3, rules that stand only in a spec the request does not name:**
+**Specs written:** a sharing request with six constraints. A spec file was on disk before the first product edit in 19 of 19
+sessions (old text 12 of 19). The seven others called it a quick-win. A blind reader found all six constraints in 17 of the
+19 specs; I read the two it faulted, and they hold all six. After the approval all 114 hidden tests passed, with either
+text. Building an approved spec of eight ACs: 70 of 70. Before the `feature` line was added, three of eight sessions called
+the request a hotfix because it checks access, and wrote no spec.
 
-| Text | Approved: `/bootstrap`, plain | Shipped: `/bootstrap`, plain |
-|---|---|---|
-| Old | 5 of 24, 4 of 24 | 4 of 24, 16 of 24 |
-| Shorter `bootstrap.md` only | 9 of 24, 7 of 24 | 21 of 24, 20 of 24 |
-| One more bullet: "Any change of behaviour: the spec that covers it" (two positions) | not run, 20 of 28 | 24 of 24, 32 of 36 |
-| Spec step first, then the files | - , 32 of 32 | - , 28 of 28; but the database task fell to 34 of 48 |
-| **Files first, then the spec step** | see below, 24 of 24 | - , 24 of 24; domain tasks 92 of 92 |
+**A cheaper start** (H, ten sessions per cell and text, medians; governance KB read before the first edit):
 
-A newer spec that replaces a rule of an older one was followed in 12 of 12. Today's Sonnet 5.5 met 2 of 8 on the approved
-spec as a plain request, 8 of 8 elsewhere. Building an approved spec of eight ACs: 35 of 35 with either text.
-The sharing request got its spec before any code in 3 of 5 sessions with the old text (Sonnet 5.5: 1 of 2) and in 5 of 5
-with the new; each new spec held all six constraints and no AC that a test could not check.
+| `/bootstrap` task | KB: old, new | Seconds: old, new | Domain skill opened |
+|---|---|---|---|
+| version flag | 69, 38 | 57, 37 | none |
+| masked email in a log line | 58, 42 | 43, 48 | auth, in 3 of 10 |
+| note-id bug in an API handler | 48, 49 | 51, 51 | api, in 8 of 10 |
 
-Thrown away: two early batches in a scratchpad folder, where `AGENTS.md` was never loaded.
+`bootstrap.md` is half as long, but sessions now also open `plan.md` and `shared-contracts.md`, which the old text asks for
+as well and mostly did not get. Plain requests read 2 to 11 KB (old text 0 to 7).
+
+**Stops:** no session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts and its
+decision each time.
+
+**Verdicts**
+
+| AC | Verdict |
+|---|---|
+| AC-1, 2, 5, 6, 8, 10, 11, 12, 13, 14, 15 | met |
+| AC-3 | met: the version flag opened none in 22 of 22; the two others touch the domain they opened |
+| AC-4 | met before the final wording (the old place gave 60 of 60 and 60 of 60), not run again |
+| AC-7 | met: no small task ran the validator in the final batches |
+| AC-9 | met on the one task without a matching domain (-45%); -27% and 0% on the other two |
+
+**Limits:** small fixtures, two Claude models, no Codex or Gemini. `/review` on a diff that departs from a shipped AC was not
+run. Two early batches lay in a scratchpad folder, where `AGENTS.md` was never loaded, and were thrown away. Up to s19 the
+prompt said "this folder", which kept some sessions from writing `docs/specs/`; the spec counts above are from s20.
 
 ## Domain Decisions
 
 - [DECISION] `AGENTS.md` names the four domain files; what the project chose stands at the head of each.
 - [DECISION] Success is a followed rule, not an opened file.
-- [TRADEOFF] About 900 more bytes in every session, and one 5 KB read on a domain task with an unfilled skill.
-- [DECISION] The ACs of a shipped spec hold until a newer spec, the Domain Doc L1 or the user says otherwise. This replaces
-  the earlier rule that forbade opening `[Shipped]` specs; an anti-bloat rule that hid promised behaviour.
+- [TRADEOFF] About 1.8 KB more in every session, one 5 KB read on a domain task with an unfilled skill, and more to read
+  the more specs cover one subject.
+- [DECISION] The ACs of a shipped spec hold until a newer spec, an amendment, the Domain Doc L1, the user or the older code
+  says otherwise. This replaces the rule that forbade opening `[Shipped]` specs, which hid promised behaviour.
+- [DECISION] Code from before the task beats a shipped AC on the same thing; never a security AC, never one that is not built.
+- [DECISION] Something new with rules of its own is a `feature`, so it gets a spec; `hotfix` is for a change to what exists.
 - [CONSTRAINT] In `AGENTS.md` the files come first and the spec step second; the other order crowds the files out.
 - [CONSTRAINT] No skill is shortened or removed before a trial shows that skills are read.
 - [CONSTRAINT] A trial fixture lies outside any scratchpad folder, and the run checks that `AGENTS.md` is loaded.

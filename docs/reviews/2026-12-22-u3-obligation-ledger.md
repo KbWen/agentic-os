@@ -57,10 +57,10 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | External authority rule | all | step 6 (two example phrasings dropped) | S |
 | Orphaned raw intake: ask, resume at Step 2 | all | §1 (continued) | S |
 | Extract ACs yourself; never ask user to restructure | all | spec-intake.md Hard Rule 1 (loaded when intake runs) | D |
-| Classify per guardrails | all | §1 step 7: triggers, tier order quick-win < hotfix < feature < architecture-change, auth logic raises only quick-win (defect 4) | S |
+| Classify per guardrails | all | §1 step 7: triggers, tier order quick-win < hotfix < feature < architecture-change, auth logic raises only quick-win (defect 4); added after the trial: something new with several rules of its own is a `feature` | S |
 | specs/ADR paths; never .agentcortex/specs, adr | all | §1 end | S |
 | Tier definitions; quick-win receipts | all | §1 step 7 | S |
-| Quick-win Confidence Gate, Bug Fix Protocol, Doc Integrity | Q | §1 step 7 | K |
+| Quick-win Confidence Gate, Bug Fix Protocol, Doc Integrity | Q | §1 step 7, shorter; a shipped spec gets an `## Amendments` line | S |
 | F/A: Work Log before planning | F,A | §1 step 7 | S |
 | Header fields, Owner default, Guardrails Mode | all | §2 (Lite dropped: tiny-fix has no log) | S |
 | Checkpoint SHA | all | §2, `none` (defect 2) | S |
@@ -97,6 +97,6 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 ## Contradictions with other files (not resolved here)
 
 - `decide.md §4` says do not re-evaluate settled decisions; bootstrap asks when one conflicts with request, code or rule.
-- `state_machine.md` auth escalation has no UI-only exemption; guardrails §10.4 (and now §1 step 7) does.
+- `state_machine.md` auth escalation had no UI-only exemption; fixed after the independent review.
 - `spec-intake.md §1a` archives an existing `_raw-intake.md`; bootstrap resumes it (kept "skip §1/§1a").
 - `AGENTS.md` Work Log Resolution says only "replace / with -"; bootstrap's algorithm is wider.
