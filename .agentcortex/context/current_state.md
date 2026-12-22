@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-22T16:36:42Z
-- **Update Sequence**: 237
+- **Last Updated**: 2026-12-22T16:47:51Z
+- **Update Sequence**: 238
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -115,6 +115,11 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-fix-claude-agent-skills-preload-2026-12-22
+- Quick-win shipped: **the Claude `acx-*` subagents no longer claim a skill preload that never happened.** Claude Code resolves a subagent's `skills:` only from `.claude/skills/`, the user's own skills or a plugin; this repo keeps bodies in `.agents/skills/`, so nothing was injected (canary probe). The lists are removed, the ten Claude and Codex shims, the platform guide (+ zh-TW) and `review.md` say what runs, and both validators FAIL a preload that Claude Code cannot resolve.
+- Review: independent reviewer, PASS with six fixes, all applied. A `.claude/skills/` mirror was rejected (duplicate bodies, exposed to every main session).
+- Tests: full suite 1181 passed, 41 skipped, 0 failed; validate.sh fail=0; validate.ps1 on Windows CI. SSoT 237 -> 238; Ship History rotated at cap 10.
+
 ### Ship-claude-u1-remove-needless-stops-2026-12-22
 - Feature shipped: **a task runs to a checked result; the AI asks only when the answer matters.** One closed list of reasons to stop lives in `AGENTS.md` (Runtime v1 item 7); `/bootstrap <task>` continues through plan, implementation and checks; nothing is committed, pushed or shipped unasked, `/hotfix` included; a draft spec needs approval before planning; "OK" is a yes to the one thing asked. ADR-011 amended. Trial (478 sessions): small tasks working in the first turn 3/28 -> 55/56, cost per correct task down on all three models. Accepted limit: small models may miss a frozen spec, Haiku 4.5 pushed unasked in 2 of 13.
 - Review: fresh reviewer, four rounds (7 gaps, 4, 1, PASS); two edits beyond the owner's approval taken back.
@@ -156,10 +161,6 @@
 ### Ship-chore-release-v1.8.40-2026-11-27
 - Release contents: **v1.8.40** packages #228 (stale token figures removed from CLAUDE.md and the docs; the CLAUDE.md pin now forbids them), #227 (stack-neutral §1.2/§5.2/§5.2a, directive count 84→83) and the `record_test_run.py` template-placeholder fix.
 - Evidence: version-consistency 2 passed; `.agentcortex/tests` 244 + `tests` incl. slow 920 passed, 2 skipped; plain 1.8.39 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream validate fail=0. SSoT 228->229; Ship History rotated at cap 10.
-
-### Ship-claude-record-test-run-placeholder-2026-11-27
-- Fix shipped: **`record_test_run.py` replaces the template's `none` under `## Test Gate Results`.** The body count included the template's `>` guidance line, so a template-built log kept `none` beside the recorded run. Found while shipping #227; the old fixture lacked the blockquote. New test builds the section from the shipped template.
-- Tests: test_record_test_run.py 31 passed; mutation-checked. Local commit, carried in the v1.8.40 release PR. SSoT 227->228; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 
