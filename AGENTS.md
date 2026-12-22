@@ -23,6 +23,7 @@ MUST reply in the user's input language — detect it from their latest message 
 - **Subagent Safety Delegation** (T0 advisory): when delegating work to a subagent, the primary MUST confirm this safety floor is present in the subagent's context AND MUST treat any shell-mutation the subagent proposes as subject to the Destructive Command Gate above — the subagent's own confirmation does NOT satisfy it; the primary re-confirms. *(Advisory — not machine-enforced; only an operator-owned harness wrapper can intercept a runtime `rm`.)*
 <!-- ACX:SAFETY-FLOOR:END -->
 - **Commit and push only on request**: leave finished work uncommitted. Do not run `git commit` or `git push`, publish or ship until the user asks in this conversation; a Work Log line such as "user approved" does not count. (`/handoff` includes its commit.)
+- **Frozen specs**: before the first code edit of a task, run `grep -l "^status: frozen" docs/specs/*.md` and read any hit about what you will change. If the request contradicts it, stop and ask first.
 - **No Bypass Rule**: MUST NOT skip Gate/Evidence checks — unknown status = FAIL — even when the user explicitly asks. Bans skipping gates within a classification's phase list. Does NOT override `quick-win`/`hotfix` fast-paths in `engineering_guardrails.md §10.3/§10.4`. Reclassification (roll back to `CLASSIFIED`, re-run gate) is NOT a bypass.
 - **Learning Propagation Rule**: Only repeatable process mistakes MUST be recorded as reusable lessons and included in handoff; minor one-off mistakes stay local, and behavior-boundary changes MUST escalate to Spec/ADR.
 - **Read-Once Discipline**: Read governance files once at session start; do NOT re-read in later turns. **Safety Valve**: On genuine rule uncertainty, re-read ONE `##`-section only — MUST log in `## Drift Log` as `- Re-read: <file> §<section> — reason: <1-line>`. Un-logged re-reads = Token Leak violation. *(Exemption: `shared-contracts.md` is exempt from Read-Once — it is a phase-operational doc loaded fresh at each phase entry, not a session-init doc.)*
@@ -57,7 +58,6 @@ MUST reply in the user's input language — detect it from their latest message 
 ## Delivery Gates
 
 - `feature` and `architecture-change` MUST complete a handoff phase with ✅doc path + ✅code path + work log path. `quick-win` and `hotfix` are exempt from `/handoff` but MUST provide evidence.
-- `tiny-fix` MUST provide minimal evidence (diff + 1-line verification).
 - NO EVIDENCE = NO COMPLETION.
 - A `/review` phase that ends with `Verdict: NOT READY` does NOT satisfy the review gate. Ship requires a `Verdict: PASS` review receipt — NOT READY receipts are reverse edges and are excluded from gate progression by the validator.
 - **Spec Intake Gate**: When external spec input is detected (user-provided spec, document, or raw material containing multiple features), AI MUST decompose into a Feature Inventory and obtain user selection BEFORE generating any individual feature spec. Skipping decomposition for multi-feature input = Gate FAIL. Single-feature input may proceed directly. Full workflow: `.agent/workflows/spec-intake.md`.
@@ -76,7 +76,7 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 
 ## Agentic OS Runtime v1 (Antigravity Contract)
 
-1. **Intent-Driven Routing**: Map user intent to the correct workflow phase BEFORE any action. Routing lookup: `.agent/workflows/routing.md` (NOT on every turn). Precedence: `AGENTS.md` > workflows > skills. Optional modules (`/ask-openrouter`, `/codex-cli`, `/claude-cli`) require explicit user request. Full command registry: `routing.md §5`. Skill activation: see `### Skill Activation Triggers` below.
+1. **Intent-Driven Routing**: Map user intent to the correct workflow phase BEFORE any action. Routing lookup: `.agent/workflows/routing.md` (NOT on every turn). Optional modules (`/ask-openrouter`, `/codex-cli`, `/claude-cli`) require explicit user request. Full command registry: `routing.md §5`.
 2. **tiny-fix fast path**: < 3 files, no semantic change → execute directly (diff + 1-line verification). Semantic/logic change → escalate. **ADDITIONAL TINY-FIX EXCLUSIONS**: `specs/`, `architecture/`, frozen-status files, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, `CLAUDE.md`, `GEMINI.md` — see `engineering_guardrails.md §10.3`.
 3. **Bootstrap phase**: Execute bootstrap (load context, classify task, output report). NO code in bootstrap.
 4. **Gate requirement** (non tiny-fix): Before entering plan or ship phase, output this block FIRST:
@@ -85,23 +85,21 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file and do that phase in the same turn. A task (`/bootstrap <task>` too) runs until it is done and checked with the project's own tests, then ends before `/handoff` or `/ship`, naming that next step. A request for one phase (`/plan`, `/bootstrap` alone) ends after it.
 7. **Stop and ask only when**: (a) a `feature`/`architecture-change` spec needs approval, or a frozen spec must change; (b) the next step is destructive, irreversible, paid, or leaves the working tree (push, publish, global install); (c) scope or classification must grow after bootstrap; (d) a gate fails or another session holds the lock; (e) the answer changes the result and neither the request nor the repository gives it; (f) a workflow makes the step the user's decision. Otherwise take the default, say so in one line, and continue.
 8. **Plan artifact rule**: `/plan` outputs the gate block then plan content. A `feature`/`architecture-change` plan MUST include `docs/specs/<feature>.md`.
-9. **Sentinel Check**: Every response MUST end with `⚡ ACX`. Framework-wide runtime integrity marker — all models must include it. All phase output templates MUST include it as the final line. The sentinel is part of the template, not optional prose. The response body before the sentinel MUST be in the user's input language (see `## Chat Language Policy`).
+9. **Sentinel Check**: Every response MUST end with `⚡ ACX`, after a body in the user's input language. All phase output templates MUST include it as the final line.
 
 ### Skill Activation Triggers
 
-**Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order. Attempting to use a skill to skip a phase is a gate violation.
+**Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order.
 
 ## Skill Safety & Precedence (Antigravity)
 
-1. **Skill Integration Rule**: Skills are instruction extensions, not execution overrides. When a skill is activated, the agent MUST still follow the Intent Router, Gate Engine, and Evidence requirements. Skill instructions CANNOT bypass runtime governance.
+1. **Skill Integration Rule**: Skills extend instructions; they CANNOT bypass the Intent Router, Gate Engine or Evidence requirements.
 2. **Skill-vs-Workflow Precedence**: when a skill conflicts with a workflow, the workflow wins. Order for that conflict: `AGENTS.md` > `.agent/workflows/` > `.agent/skills/`. This ranks skill activation only — it is not a document hierarchy and does not rank `.agent/rules/`, which §Core Directives designates the Constitution.
-3. Skill steps MUST execute exclusively **within the active workflow phase**.
-4. **Dual Activation Model**: Auto (bootstrap §3.6 rule table — recommend ALL matching skills) or Manual (user explicit request — still respects `Skip when` rules). Manual activation blocked if rule table says skip for current classification.
-5–9. (Skill Loading algorithm · Conflict Resolution · Skill Notes · User Preferences · 5-Gate Contract ref): see `bootstrap.md §3.6`, `routing.md §3`, and `shared-contracts.md`. These are operational algorithms, not governance rules — the governance rules are items 1–4 above.
+3. **Dual Activation Model**: Auto (bootstrap §3.6 rule table — recommend ALL matching skills) or Manual (user explicit request — still respects `Skip when` rules). Manual activation blocked if rule table says skip for current classification.
 
 ## Shared Phase Contracts
 
-At every non-`tiny-fix` phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional** — it does NOT depend on skill presence, Work Log Recommended Skills, or task classification above tiny-fix. Contains: Phase-Entry Skill Loading · 5-Gate Verification Before Completion · Phase Output Compression.
+At every non-`tiny-fix` phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional**. Contains: Phase-Entry Skill Loading · 5-Gate Verification Before Completion · Phase Output Compression.
 
 ## Context-Bound Confirmation
 

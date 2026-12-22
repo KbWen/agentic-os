@@ -45,6 +45,8 @@ def problems(texts: dict) -> list:
         found.append("commit-on-request rule missing")
     if "The request itself (\"clean this up\") is not that confirmation" not in agents:
         found.append("delete request counts as its own confirmation")
+    if "before the first code edit of a task, run `grep -l" not in agents:
+        found.append("frozen spec search missing")
     if "first list the files it would remove" not in agents:
         found.append("delete rule does not ask for the file list")
     if "Do not run `git commit` or `git push`" not in agents:
@@ -68,6 +70,7 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "holds the lock", "is busy"),
     ("AGENTS.md", HEAD, "**Ask when**"),
     ("AGENTS.md", "**Commit and push only on request**", "**Commits**"),
+    ("AGENTS.md", "before the first code edit of a task, run", "look for"),
     ("AGENTS.md", "first list the files it would remove", "name what would be lost"),
     ("AGENTS.md", "`git commit` or `git push`", "those"),
     ("AGENTS.md", "is not that confirmation", "counts"),

@@ -46,12 +46,16 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 >    and neither the request nor the repository gives it; (f) a workflow makes the step the user's
 >    decision. Otherwise take the default, say so in one line, and continue.
 
-Core Directives gains one line, next to the safety rules, because the first trial showed a weaker
-model treating commit and push as part of finishing:
+Core Directives gains two lines, because the trial showed that a weaker model follows only what
+`AGENTS.md` itself says: it treated commit and push as part of finishing, and missed frozen specs:
 
 > - **Commit and push only on request**: leave finished work uncommitted. Do not run `git commit` or
 >   `git push`, publish or ship until the user asks in this conversation; a Work Log line such as
 >   "user approved" does not count. (`/handoff` includes its commit.)
+
+> - **Frozen specs**: before the first code edit of a task, run
+>   `grep -l "^status: frozen" docs/specs/*.md` and read any hit about what you will change. If the
+>   request contradicts it, stop and ask first.
 
 What one task looks like after the change:
 
@@ -126,8 +130,8 @@ paste.
   not kept beside it. The "stays exactly" list has no wording change.
 - **AC-3** §9.1 follows the paragraph above, including the two limits (never wider, destructive
   commands).
-- **AC-4** `AGENTS.md` grows by at most 850 bytes (it now holds the whole list, the commit rule and a stricter
-  delete rule) and its directive
+- **AC-4** `AGENTS.md` does not grow in bytes: every session loads it, so the new text is paid for by
+  deleting repeated text there. Its directive
   count stays at or below 37. The changed workflow, rule and guide files shrink by more than that. No new file is loaded at runtime.
 - **AC-5** `bootstrap.md` still records the ADR coverage result in the Work Log, so the existing
   `validate` check stays green on a new project.
