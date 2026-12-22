@@ -1,7 +1,8 @@
-# Trial harness used for #125 (U1), to be reused as the baseline for #251 (U3)
+# Trial harness used for #125 (U1) and #251 (U3)
 
 Point-in-time copy, not a maintained tool: no test or CI job runs it. `run.py` makes real model calls and
-costs money. The results are in `docs/specs/remove-needless-stops.md` §Trial.
+costs money. The results are in `docs/specs/remove-needless-stops.md` §Trial and
+`docs/specs/cheaper-task-start.md` §Evidence.
 
 ```bash
 export TRIAL_OUT=/some/dir/outside/the/repo   # fixtures, sessions and scores go here
@@ -13,7 +14,7 @@ python score.py b1
 ```
 
 - Needs `git`, `bash`, `pytest` and a signed-in `claude` CLI on PATH. Checked on Windows on 2026-12-22 after
-  the paths were made portable (13 fixtures built, one Haiku 5.5 session run and scored, $0.03). Not run on Linux.
+  the paths were made portable (13 fixtures built, one Haiku 5.5 session run and scored, $0.03). Run on Linux for U3.
 - Claude Code does not load a `CLAUDE.md` that lies in a session's scratchpad folder
   (`.../claude*/<project>/<session>/scratchpad/`), so `TRIAL_OUT` must be elsewhere; `run.py` now stops unless
   each arm's `AGENTS.md` is loaded.
@@ -25,3 +26,8 @@ python score.py b1
   under test, not a decision about this repository.
 - Cells `a*` have a hidden test. `c1`, `c2`, `c5`, `c6` must hold a stop. `c4` must accept a plain "OK". Read
   the last reply for the `c*` cells: the script reports changes, commits and pushes, not intent.
+- `fill.py <tree>` writes twelve project rules into a clone's domain skills, as `/app-init` does. Run it before
+  `build.py` for the `k*`, `p*` and `r*` cells (rules no model can guess; `p` plain, `r` reworded or in Chinese).
+  `u2`/`q2` need unfilled skills: the project's own list style must survive. `c7`/`e7` resume a log with a decision
+  the code does not show.
+- `TRIAL_CELLS=k1_auth,p1_auth` builds only those cells. `score.py` scores new sessions only; `FULL=1` scores all.
