@@ -360,7 +360,7 @@ Normal flow: spec → freeze → bootstrap → the classification's required pha
 ```
 
 **Token savings**: The backlog table selects the feature; Step 3 then builds its spec from that feature's raw section and dependency contracts, or from Step 3's Fallback when `_raw-intake.md` is gone (label inferences). No full re-read of the product spec. Each subsequent feature costs LESS context than the first because:
-- Shipped feature specs are frozen reference → skip unless explicitly needed
+- Of the shipped specs only the ones that cover the next feature are read
 - Backlog narrows → fewer rows to evaluate
 - Lessons from prior features accumulate in Work Log / Global Lessons
 

@@ -33,7 +33,7 @@ Living Domain Documents. Each file describes how one domain of the system works 
 Feature specifications and product backlog.
 - `_product-backlog.md`: Living feature inventory.
 - `<feature>.md`: Lifecycle — `draft` (in progress) → `frozen` (approved, locked) → `shipped` (delivered).
-- Frozen specs: require unfreeze approval to modify. Shipped specs: historical reference only — read Domain Doc L1 for current design.
+- Frozen specs: require unfreeze approval to modify. Shipped specs: the ACs hold until a newer spec, the Domain Doc L1 or the user says otherwise; for current design read the L1.
 
 ### `docs/adr/`
 Architecture Decision Records. Immutable once accepted. Superseded by a new ADR, never deleted.
