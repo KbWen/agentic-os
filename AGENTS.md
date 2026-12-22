@@ -92,7 +92,7 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 
 ## Skill Safety & Precedence (Antigravity)
 
-1. **Skill Integration Rule**: Skills extend instructions; they CANNOT bypass the Intent Router, Gate Engine or Evidence requirements.
+1. **Skill Integration Rule**: Skills extend instructions; they MUST NOT bypass the Intent Router, Gate Engine or Evidence requirements.
 2. **Skill-vs-Workflow Precedence**: when a skill conflicts with a workflow, the workflow wins. Order for that conflict: `AGENTS.md` > `.agent/workflows/` > `.agent/skills/`. This ranks skill activation only — it is not a document hierarchy and does not rank `.agent/rules/`, which §Core Directives designates the Constitution.
 3. **Dual Activation Model**: Auto (bootstrap §3.6 rule table — recommend ALL matching skills) or Manual (user explicit request — still respects `Skip when` rules). Manual activation blocked if rule table says skip for current classification.
 
