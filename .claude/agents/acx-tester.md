@@ -1,8 +1,6 @@
 ---
 name: acx-tester
 description: AgentCortex /test phase executor. Use when delegating test verification that must follow the test skeleton, coverage delta, and evidence requirements per agentic-os governance.
-skills:
-  - test-driven-development
 model: inherit
 ---
 
