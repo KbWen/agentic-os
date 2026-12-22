@@ -9,7 +9,7 @@ description: Secure authentication and authorization when credentials, sessions,
 
 ## Project rules
 
-None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over everything below. Until then the existing code wins over the defaults below.
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over `## Conventions`. Until then the existing code wins over `## Conventions`.
 
 ## When to Apply
 
@@ -25,7 +25,7 @@ This skill **extends** `.agent/rules/security_guardrails.md` with APP-specific a
 
 ## Conventions
 
-> Defaults for what `## Project rules` and the existing code leave open.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
 
 ### Authentication Flow (JWT Example)
 

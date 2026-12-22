@@ -41,7 +41,8 @@ Status: K kept (same words), S shortened, M moved, D deleted. "Cover" files are 
 | Legacy metadata warning; append missing sections | all | §1 step 2 | S |
 | Lessons, Known Risk on resume | all | §1 step 2 | S |
 | Confirm inherited Decisions; never relax gates | all | §1 step 2 | K |
-| Spec scope: mapped only, no scans, no Shipped specs, L1 over shipped spec | all | §1 (continued) 2a | S |
+| Spec scope: mapped only, no scans, L1 over shipped spec | all | §1 (continued) 2a | S |
+| Do not open `[Shipped]` specs | all | **reversed** by Part 3 of the spec: their ACs hold (2a, guardrails §4.2) | D |
 | Surface [MERGE-PROPOSED] | all | dead: nothing writes the tag (plan U3.2 item 7) | D |
 | Unsure spec applies: read Goal | all | 2a | S |
 | Domain docs: presence gate, L1 contract, backfill, adoption advisory | F,A | 2b | S |

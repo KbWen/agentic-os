@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "075843b6"
+      "content_hash": "d07cd29f"
     },
     {
       "id": "test-driven-development",
@@ -238,7 +238,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "c9280e9c"
+      "content_hash": "f29a7cce"
     },
     {
       "id": "database-design",
@@ -265,7 +265,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "37c7a10a"
+      "content_hash": "5eb5cb7b"
     },
     {
       "id": "frontend-patterns",
@@ -291,7 +291,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "39a839e3"
+      "content_hash": "2d5869a3"
     },
     {
       "id": "auth-security",
@@ -320,7 +320,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "7b5c04bc"
+      "content_hash": "833963b2"
     },
     {
       "id": "doc-lookup",

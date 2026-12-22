@@ -9,7 +9,7 @@ description: Design schemas and migrations when persistent data structures chang
 
 ## Project rules
 
-None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over everything below. Until then the existing code wins over the defaults below.
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over `## Conventions`. Until then the existing code wins over `## Conventions`.
 
 ## When to Apply
 
@@ -19,7 +19,7 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 
 ## Conventions
 
-> Defaults for what `## Project rules` and the existing code leave open.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
 
 ### Table Design
 - Every table MUST have: `id` (primary key), `created_at`, `updated_at`

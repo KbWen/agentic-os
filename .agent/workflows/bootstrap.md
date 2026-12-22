@@ -28,7 +28,7 @@ Before loading context, use this table; **first match wins**. `tiny-fix` and `qu
 
 ## 1. Initialization & Required Reading
 
-Order: step 1, §1a, step 2. New log: 7, §2, §2a. **Resumed log**: §2a lock before any write; skip step 7 and the §2 header (keep `Classification`, `Current Phase`, `Checkpoint SHA`, receipts; no new bootstrap receipt); append a new `## Session Info`; Full `Guardrails Mode` -> read guardrails. Then conditional parts.
+Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock before any write; skip step 7 and the §2 header (keep `Classification`, `Current Phase`, `Checkpoint SHA`, receipts; no new bootstrap receipt); append a new `## Session Info`; Full `Guardrails Mode` -> read guardrails. Then conditional parts.
 
 1. READ `.agentcortex/context/current_state.md` (SSoT; missing -> legacy check in §1 continued). Then §1a.
 2. READ or CREATE `.agentcortex/context/work/<worklog-key>.md`.
@@ -53,7 +53,7 @@ Order: step 1, §1a, step 2. New log: 7, §2, §2a. **Resumed log**: §2a lock b
    - `quick-win`: Plan -> Execute -> Evidence. No Spec/Handoff. **(MUST keep a lightweight Work Log; `validate` needs bootstrap + plan + implement receipts.)**
     - **Confidence Gate**: Before implementation, internally assess confidence (0-100%). < 80% -> STOP and ask. 80-90% -> state assumption. > 90% -> proceed.
     - **Bug Fix Protocol**: If fixing a bug, provide MFR (Minimal Reproducible Failure) first. 2 failed patches -> STOP and defer to user.
-    - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay.
+    - **Doc Integrity**: If an existing Spec covers the target area, update it. No new Spec required, but existing ones must not decay. A `shipped` one keeps its text: append `- <date> AC-<n>: <new value>` under `## Amendments` at its end.
    - `feature` / `architecture-change` (plus ADR + migration plan): MUST create/log session start in the Work Log BEFORE planning.
    - `hotfix`: systematic debug -> fix -> retro.
 
@@ -150,7 +150,7 @@ File: `.agent/config.yaml §downstream_capabilities.path` (default `.agentcortex
 
 ## 1 (continued)
 
-Step 2a, specs: list and read the approved specs that cover what you change, shipped ones too, per `AGENTS.md §Project Rules`; their ACs bind this task. **DO NOT** open the others. Mapped spec `status: shipped` and `docs/architecture/<primary_domain>.md` exists -> the Domain Doc L1 is the design reference.
+Step 2a, specs: find the approved specs that cover what you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read them; their ACs bind this task; the newer spec (`EXTENDS`, or later `created:`) or the Domain Doc L1 wins. The request goes against an AC: `frozen` -> ask; `shipped` -> do it and name the AC. Code that already differs from a shipped AC stays; name it. No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. Mapped spec `status: shipped` and `docs/architecture/<primary_domain>.md` exists -> the Domain Doc L1 is the design reference.
 
 Step 2b, `feature`/`architecture-change` AND `docs/architecture/` exists (else read nothing):
 

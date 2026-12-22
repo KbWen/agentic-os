@@ -6,8 +6,8 @@ trial, a table of the four files without the parentheses (what each file holds)
 was read in 0 of 33 plain sessions; bullets with them were read in 66 of 66. Keep
 the bullets and their parentheses.
 
-A spec the request does not name was followed in 9 of 36 rule checks before the
-second step existed. Order matters: with the spec step first, sessions stopped
+A spec the request does not name was followed in 9 of 48 rule checks as an
+approved one before the second step existed. Order matters: with the spec step first, sessions stopped
 there and half of the database tasks missed their rules.
 """
 import re
@@ -77,3 +77,45 @@ def test_no_text_forbids_a_shipped_spec() -> None:
         text = read(rel)
         assert "historical reference only" not in text, rel
         assert not re.search(r"(?i)do not\b[^.\n]*\bopen (specs tagged as )?`\[Shipped\]`", text), rel
+
+
+def flat(rel: str) -> str:
+    return re.sub(r"\s+", " ", read(rel))
+
+
+def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
+    text = flat("AGENTS.md").split("## Project Rules", 1)[1].split(" ## ", 1)[0]
+    for clause in (
+        "keep its ACs",
+        "the newer spec",
+        "`docs/architecture/<domain>.md`",
+        "`frozen`, ask first",
+        "`shipped`, do what the user asked and name the AC",
+        "Existing code that differs from a shipped AC stays as it is",
+        "No project rule or AC relaxes a gate, a phase or `security_guardrails.md`",
+    ):
+        assert clause in text, clause
+
+
+@pytest.mark.parametrize(
+    "rel, clauses",
+    [
+        # an adopter with an edited AGENTS.md has only the workflow text, so it repeats the method
+        (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rlE "^status: (frozen|shipped)"', "No AC relaxes a gate", "`shipped` -> do it and name the AC")),
+        (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "`status: cancelled`", "No AC relaxes a gate")),
+        (".agent/workflows/spec-intake.md", ("it wins where the two differ, the other old ACs stay in force",)),
+        (".agent/workflows/plan.md", ("A covering `shipped` one: name it in the plan and keep its ACs",)),
+        (".agent/workflows/review.md", ("Add the ACs of `shipped` specs",)),
+    ],
+)
+def test_every_phase_treats_a_shipped_spec_alike(rel: str, clauses: tuple[str, ...]) -> None:
+    text = flat(rel)
+    for clause in clauses:
+        assert clause in text, f"{rel}: {clause}"
+
+
+@pytest.mark.parametrize("skill", SKILLS)
+def test_no_rule_or_old_code_lifts_a_security_item(skill: str) -> None:
+    text = flat(f".agents/skills/{skill}/SKILL.md")
+    assert "Neither lifts `security_guardrails.md` or a security item in `## Checklist`" in text
+    assert "win over everything below" not in text

@@ -374,9 +374,9 @@ Specs will change. How they change depends on when:
 |---|---|---|
 | **Before implementation** | `draft` | Edit directly. No ceremony needed. |
 | **During implementation** | `frozen` | Unfreeze per §4.2 (user approval required), edit, refreeze. Update Work Log: `"Spec amended: [reason]"`. |
-| **After shipping** | `shipped` | Do NOT modify the old spec. Create a NEW spec with `File Relationship: EXTENDS <old-spec>`. The old spec stays as historical reference. |
+| **After shipping** | `shipped` | Do NOT edit the old text. Create a NEW spec with `File Relationship: EXTENDS <old-spec>`: it wins where the two differ, the other old ACs stay in force (`engineering_guardrails.md §4.2`). One changed value in a quick-win: a line under `## Amendments` instead. No longer wanted at all: with the user's OK set only `status: cancelled` and drop its Spec Index line. |
 
-**Why not modify shipped specs?** Shipped specs are reference documents. They answer "why was it built this way?". Modifying them after the fact destroys traceability. Instead:
+**Why not modify shipped specs?** They record what was promised and why. Editing them after the fact destroys traceability. Instead:
 
 ```
 Original: docs/specs/user-auth.md [Frozen] [Shipped]
