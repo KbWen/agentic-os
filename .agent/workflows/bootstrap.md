@@ -150,7 +150,7 @@ File: `.agent/config.yaml §downstream_capabilities.path` (default `.agentcortex
 
 ## 1 (continued)
 
-Step 2a, specs: find the approved specs about the thing you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflict with a newer spec, the code or the request: `AGENTS.md §Project Rules` (absent there: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. Mapped spec `status: shipped` and `docs/architecture/<primary_domain>.md` exists -> the Domain Doc L1 is the design reference.
+Step 2a, specs: find the approved specs about the thing you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. Design reference: `docs/architecture/<primary_domain>.md`, if present.
 
 Step 2b, `feature`/`architecture-change` AND `docs/architecture/` exists (else read nothing):
 

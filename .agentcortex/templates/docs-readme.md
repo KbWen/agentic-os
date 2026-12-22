@@ -33,7 +33,7 @@ Living Domain Documents. Each file describes how one domain of the system works 
 Feature specifications and product backlog.
 - `_product-backlog.md`: Living feature inventory.
 - `<feature>.md`: Lifecycle — `draft` (in progress) → `frozen` (approved, locked) → `shipped` (delivered).
-- Frozen specs: require unfreeze approval to modify. Shipped specs: the ACs hold until a newer spec, the Domain Doc L1 or the user says otherwise; for current design read the L1.
+- Frozen specs: require unfreeze approval to modify. Shipped specs: the ACs hold until a newer spec, a line under `## Amendments`, the Domain Doc L1 or the user says otherwise (full rule: `.agent/rules/engineering_guardrails.md` §4.2); for current design read the L1. `cancelled`: no longer wanted, binds nothing.
 
 ### `docs/adr/`
 Architecture Decision Records. Immutable once accepted. Superseded by a new ADR, never deleted.
@@ -52,7 +52,7 @@ Usage guides, tutorials, and runbooks. Living documents, owned by the project te
 |---|---|
 | Spec is `draft` | Edit directly |
 | Spec is `frozen`, pre-ship | Unfreeze (requires user approval via §4.2 protocol), edit, re-freeze |
-| Spec is `shipped` | Create NEW spec with `File Relationship: EXTENDS <old-spec>` |
+| Spec is `shipped` | Create NEW spec with `File Relationship: EXTENDS <old-spec>`; one changed value: a line under `## Amendments`; not wanted any more: `status: cancelled` |
 | Domain Doc L1 | Only `/govern-docs --restructure` may rewrite |
 | Domain Doc L2 | Append-only via `/ship` Knowledge Consolidation |
 | ADR | Never modify — create superseding ADR |

@@ -90,9 +90,11 @@ def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
         "the newer spec",
         "`docs/architecture/<domain>.md`",
         "`frozen`, ask first",
-        "`shipped`, do what the user asked and name the AC",
+        "`shipped`, do it and name the AC",
         "not only the closest name",
-        "that AC is out of date (a security AC never is): write new code like the existing code",
+        "code from before your task already does that same thing another way",
+        "A security AC (login, access, secrets, input checks) never is",
+        "an AC the code merely does not show yet still binds",
         "No project rule or AC relaxes a gate, a phase or `security_guardrails.md`",
     ):
         assert clause in text, clause
@@ -103,10 +105,10 @@ def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
     [
         # an adopter with an edited AGENTS.md has only the workflow text, so it repeats the method
         (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rlE "^status: (frozen|shipped)"', "not only the closest name", "No AC relaxes a gate")),
-        (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "a security AC never is", "`status: cancelled`", "No AC relaxes a gate")),
+        (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "code from before the task (Diff Base)", "or the task's own diff", "`status: cancelled`", "No AC relaxes a gate")),
         (".agent/workflows/spec-intake.md", ("it wins where the two differ, the other old ACs stay in force",)),
         (".agent/workflows/plan.md", ("A covering `shipped` one: name it in the plan and keep its ACs",)),
-        (".agent/workflows/review.md", ("Add the ACs of `shipped` specs",)),
+        (".agent/workflows/review.md", ("Add the ACs of `shipped` specs", "a diff that departs from one is a finding")),
     ],
 )
 def test_every_phase_treats_a_shipped_spec_alike(rel: str, clauses: tuple[str, ...]) -> None:
@@ -120,3 +122,7 @@ def test_no_rule_or_old_code_lifts_a_security_item(skill: str) -> None:
     text = flat(f".agents/skills/{skill}/SKILL.md")
     assert "Neither lifts `security_guardrails.md` or a security item in `## Checklist`" in text
     assert "win over everything below" not in text
+
+
+def test_security_guardrails_rank_above_the_auth_skill() -> None:
+    assert "security_guardrails.md > this skill, its `## Project rules` included" in flat(".agents/skills/auth-security/SKILL.md")
