@@ -20,5 +20,5 @@ RULES={
 T=Path(sys.argv[1])
 for n,(_,_,r) in RULES.items():
     p=T/f'.agents/skills/{n}/SKILL.md'; s=p.read_text(encoding='utf-8')
-    s,k=re.subn(r'(## Project rules\n\n)None yet\..*\n',lambda m:m[1]+'This project chose these. They are binding and win over everything below.\n\n'+''.join(f'- {x}\n' for x in r),s,count=1); assert k==1,n
+    s,k=re.subn(r'(## Project rules\n\n)None yet\..*\n',lambda m:m[1]+'This project chose these. They are binding and win over the conventions below.\n\n'+''.join(f'- {x}\n' for x in r),s,count=1); assert k==1,n
     p.write_text(s,encoding='utf-8')

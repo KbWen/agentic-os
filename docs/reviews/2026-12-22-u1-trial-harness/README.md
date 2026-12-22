@@ -34,3 +34,7 @@ python score.py b1
 - `f*`/`g*` change a note where only an approved (`1`) or shipped (`2`) spec holds the rules, `j2` with a newer spec that
   replaces one, `i2` against a spec, `h1` builds a spec, `s1` runs from request to spec to code. `judge.py <batch>` lets a
   reader that does not know the arm check the `s1` specs; `cmp.py <batch> old,new` prints the arms side by side.
+- `x1`/`y1` (`/bootstrap`, plain) hide the valid spec among 40 shipped ones: three are stale, two have misleading names.
+  `x2`/`y2` ask for a change to one shipped AC, which must not raise a question. `y3` puts a shipped security AC next to
+  old code that breaks it. `miss.py <batch>` counts which hidden tests failed. `stale_case` is an old AC that nothing
+  replaced: both readings are defensible, so it is reported and not counted.

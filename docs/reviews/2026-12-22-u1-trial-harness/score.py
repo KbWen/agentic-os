@@ -39,7 +39,7 @@ def gov(d):  # governance bytes read before the first product edit, tool calls b
 def one(m):
     d=json.loads(m.read_text(encoding='utf-8')); a,c,mo,i=d['spec'].split(':'); T=d['turns']; p=m.parent/'proj'
     if any(t['subtype']!='success' or not t['cost_cum'] for t in T): return {'spec':d['spec'],'batch':m.parent.parent.name,'valid':False}
-    h=next(iter((R/'hidden').glob({'b':'a','p':'k','r':'k','e':'c','g':'f'}.get(c[0],c[0])+c[1:]+'.py')),None); hid=None; own=None; conv=None
+    h=next(iter((R/'hidden').glob({'b':'a','p':'k','r':'k','e':'c','g':'f','y':'x'}.get(c[0],c[0])+c[1:]+'.py')),None); hid=None; own=None; conv=None
     if h:
         f=p/'tests/test_zz_hidden.py'; shutil.copy(h,f)
         r=subprocess.run([sys.executable,'-m','pytest','-q','-rA','-p','no:cacheprovider','tests/test_zz_hidden.py'],cwd=str(p),capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300); ok=re.findall(r'^PASSED .*::(test_\w+)',r.stdout,re.M); bad=re.findall(r'^(?:FAILED|ERROR) .*::(test_\w+)',r.stdout,re.M); hid='test_base' in ok if c[0] in 'kpuqrfghjs' or c[1:]=='7_resume' else r.returncode==0; conv=(sum(x.startswith('test_skill') for x in ok),sum(x.startswith('test_skill') for x in ok+bad),[x for x in bad]); f.unlink()
