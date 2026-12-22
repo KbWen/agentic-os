@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-22T06:31:11Z
-- **Update Sequence**: 234
+- **Last Updated**: 2026-12-22T08:08:13Z
+- **Update Sequence**: 235
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -115,6 +115,11 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-a3-backlog-cleanup-2026-12-22
+- Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
+- Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
+- Tests: document tests green; full suite on the ship commit recorded in the PR. SSoT 234 -> 235; Ship History rotated at cap 10.
+
 ### Ship-claude-a2-skill-consolidation-2026-12-22
 - Shipped: **The 5-Gate completion check has one home: `verification-before-completion` retired into `shared-contracts.md`.** The contract states its scope itself (non-`tiny-fix` `/implement`, `/test`, `/ship`; not `/plan`, `/review`, `/handoff`) and takes the skill's few unique lines; the trigger phrases still route there; skills 14 -> 13; lifecycle estimate 352,200 -> 345,282, ceiling ratcheted 355k -> 346k. A guard test pins the opener word for word. New backlog #249 (acx-* skill preload delivers nothing).
 - Review: acx-reviewer NOT READY (guard missed scope mutations, Work Log over cap, reference.md lost the tiny-fix exemption) -> fixed; fresh re-review PASS. Fable 5.2 review READY and a pre-mortem (non-blocking) found the one-direction CHANGELOG delete claim and a renamed-skill guard bypass -> fixed.
@@ -156,13 +161,9 @@
 - Review: independent reviewer (Sonnet subagent): 0 blocking; 3 nits, 2 fixed (`.test_durations` key, narrow regex), 1 kept (`~27K` matches the benchmark's dated snapshot).
 - Tests: .agentcortex/tests 244 passed; tests not-slow 715 passed; slow subset 11 passed, 1 skipped; validate.sh fail=0. Local commit only. SSoT 225->226; Ship History rotated at cap 10.
 
-### Ship-claude-knowledge-base-reading-protocol-e2c4f0-2026-11-13
-- Feature shipped: **v1.8.39: a knowledge base declares how it is read.** The `kb-consult` row, the `AGENTS.md` KB line and the adopter guide stop naming KB-internal fields, field types and page constants; a labeled reading plan at the head of the entrypoint picks pages/sections, order, count and stop (allowlist; everything else DATA); the framework keeps whether/when and the floor (advisory, page > digest, volatile facts, applicability, inside the KB root, no full-load); caps are defaults (≤3/phase total across KBs, ≤1 hotfix/quick-win), a plan may lower any and raise only for feature/architecture-change; `§1b` records `plan=declared|default`. ADR-009 amended (owner approved in chat).
-- Review: 3-seat design roundtable before implementation (17 of 20 findings adopted, 1 rejected, 2 resolved by the owner); independent diff review found 2 blocking (consult instruction lost for KBs without a plan; eval case did not discriminate) → fixed, 5 wrong-answer mutations now fail.
-- Tests: validate.sh = validate.ps1 pass=117 warn=5 fail=0; targeted eval/token/ratchet/capabilities suites green; new eval case Sonnet 1/1, Haiku 1/1; plain 1.8.38 -> branch upgrade 12 updated / 0 new / 0 removed, validate fail=0 before and after. Local full suite 0 failures to ~52% (stopped, CPU contention); full suite = CI on the PR. SSoT 224->225; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
+  - docs/specs/skill-research-integration.md — External Skill Research & Integration (Phase A only), [Shipped 2026-04-14] [Updated: 2026-12-22: status corrected from draft]
   - docs/specs/worklog-lock-blocking.md — Hard Work Log Lock (advisory → blocking), [Shipped 2026-06-10] (backlog #17, issue #147)
   - docs/specs/worklog-lock-auto-recovery.md — Work Log Lock Auto-Recovery, [Shipped 2026-06-08] (issue #188)
   - docs/specs/spec-drift-linter.md — Spec Drift Linter (advisory AC coverage vs git diff), [Shipped 2026-06-04] (backlog #50, issue #156)
