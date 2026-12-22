@@ -31,3 +31,6 @@ python score.py b1
   `u2`/`q2` need unfilled skills: the project's own list style must survive. `c7`/`e7` resume a log with a decision
   the code does not show.
 - `TRIAL_CELLS=k1_auth,p1_auth` builds only those cells. `score.py` scores new sessions only; `FULL=1` scores all.
+- `f*`/`g*` change a note where only an approved (`1`) or shipped (`2`) spec holds the rules, `j2` with a newer spec that
+  replaces one, `i2` against a spec, `h1` builds a spec, `s1` runs from request to spec to code. `judge.py <batch>` lets a
+  reader that does not know the arm check the `s1` specs; `cmp.py <batch> old,new` prints the arms side by side.
