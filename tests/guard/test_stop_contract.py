@@ -14,8 +14,9 @@ RETIRED = [
 ]
 # One marker per protected reason; losing one means the list no longer protects it.
 REASONS = [
-    "spec needs approval", "frozen spec must change", "destructive, irreversible", "push, publish",
+    "spec needs approval", "write the draft first", "frozen spec must change", "destructive, irreversible", "push, publish",
     "scope or classification must grow", "gate fails", "holds the lock", "the answer changes the result",
+    "ask one question that names your default",
 ]
 
 
@@ -66,6 +67,8 @@ def test_one_stop_list_and_no_retired_prompt(texts):
 @pytest.mark.parametrize("name, old, new", [
     ("AGENTS.md", "destructive, irreversible", "large"),
     ("AGENTS.md", "holds the lock", "is busy"),
+    ("AGENTS.md", "write the draft first", "later"),
+    ("AGENTS.md", "ask one question that names your default", "ask"),
     ("AGENTS.md", HEAD, "**Ask when**"),
     ("AGENTS.md", "**Commit and push only on request**", "**Commits**"),
     ("AGENTS.md", "first list the files it would remove", "name what would be lost"),
