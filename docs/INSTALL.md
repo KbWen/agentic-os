@@ -229,7 +229,7 @@ Always preface your first message with:
 
 > **Claude Code:** start the task with the slash command itself (`/bootstrap <task>`, `/spec-intake`, `/audit`), not with prose alone. In the 2026-09-26 downstream simulation, Claude Code sessions that began with `/bootstrap` opened a Work Log and followed the phases 6/6; sessions given only the preface above did so 1/2, and sessions with no hint 0/3. Codex reads `AGENTS.md` natively and engaged in 6/6 without a slash command.
 
-What to expect: the AI works through the phases and comes back with a checked result. It stops earlier only for a question that is yours, such as approving the spec of a larger feature, a destructive step, or a change of scope. It does not commit, push or ship until you ask. To stop sooner, ask for one phase ("only plan this", or `/plan`).
+What to expect: the AI works through the phases and comes back with a checked result. It stops earlier only for a question that is yours, such as approving the spec of a larger feature, a destructive step, or a change of scope. It does not commit, push or ship until you ask. To stop sooner, ask for one phase ("only plan this", `/plan`, or "only classify it").
 
 How each platform starts a governed task:
 

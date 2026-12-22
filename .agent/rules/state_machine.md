@@ -34,7 +34,7 @@ AI MUST self-enforce this phase order. Users may trigger transitions via slash c
 ## Spec Gate (Hard)
 
 - Classifications `feature` and `architecture-change` MUST reach `SPECIFIED` before planning.
-- `SPECIFIED` requires a corresponding `docs/specs/<feature>.md` artifact with `status: draft` or `status: frozen`.
+- `SPECIFIED` requires a corresponding `docs/specs/<feature>.md` artifact, `draft` or `frozen`. `/plan` passes only when it is `frozen`: a draft waits for the user's approval.
 - `tiny-fix`, `quick-win`, and `hotfix` may transition directly from `CLASSIFIED` to `PLANNED`.
 
 ## Read-Only Actions (No State Change)

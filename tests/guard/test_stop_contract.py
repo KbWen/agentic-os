@@ -8,14 +8,16 @@ HEAD = "**Stop and ask only when**"
 # Each of these made the AI wait although no answer was needed.
 RETIRED = [
     "What would you like to do next?", "STOP and ask user for next step", "Otherwise stop and ask",
-    "(yes/skip)\"`\n   → If skip", "Ready to bootstrap. Proceed?", "each phase waits for user input",
+    "Run /app-init to establish project conventions?", "Run /adr to record this architectural decision",
+    "asks once before bootstrap", "AI drives this end-to-end", "Ready to bootstrap. Proceed?", "each phase waits for user input",
     "Reply **PROCEED-", "Only ask for an extra confirmation", "with user acknowledgment", "wait for user confirmation before proceeding",
     "MUST execute before pause, end", "Confirm these still apply?", "never ask again for '[label]'",
 ]
 # One marker per protected reason; losing one means the list no longer protects it.
 REASONS = [
     "spec needs approval", "write the draft first", "frozen spec must change", "destructive, irreversible", "push, publish",
-    "scope or classification must grow", "gate fails", "holds the lock", "the answer changes the result",
+    "paid", "scope or classification must grow", "gate fails", "holds the lock", "the answer changes the result",
+    "a workflow makes the step the user's decision",
     "ask one question that names your default",
 ]
 
@@ -48,6 +50,16 @@ def problems(texts: dict) -> list:
         found.append("delete request counts as its own confirmation")
     if "first list the files it would remove" not in agents:
         found.append("delete rule does not ask for the file list")
+    if "end the turn and wait for user confirmation" not in agents:
+        found.append("destructive step does not wait")
+    if "then ends before `/handoff` or `/ship`, naming that next step" not in agents:
+        found.append("a finished task does not end before handoff and ship")
+    if "## 6. Ship (only when the user asks)" not in texts[".agent/workflows/hotfix.md"]:
+        found.append("hotfix ships unasked")
+    if "`missing: [unfreeze approval]`, and ask" not in texts[".agent/workflows/plan.md"]:
+        found.append("plan gate does not ask before a frozen spec changes")
+    if "with `status: frozen`; a `draft` goes through the approval step above first" not in texts[".agent/workflows/plan.md"]:
+        found.append("plan accepts an unapproved draft spec")
     if "Do not run `git commit` or `git push`" not in agents:
         found.append("commit rule does not name the commands")
     if "`missing: [spec approval]`: show the spec and end the turn" not in texts[".agent/workflows/plan.md"]:
@@ -74,7 +86,18 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "first list the files it would remove", "name what would be lost"),
     ("AGENTS.md", "`git commit` or `git push`", "those"),
     ("AGENTS.md", "is not that confirmation", "counts"),
+    ("AGENTS.md", "(f) a workflow makes the step the user's decision", "(f) other"),
+    ("AGENTS.md", "irreversible, paid,", "irreversible,"),
+    ("AGENTS.md", "end the turn and wait for user confirmation", "continue"),
+    ("AGENTS.md", "then ends before `/handoff` or `/ship`, naming that next step", "then ships"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
+    (".agent/workflows/hotfix.md", "## 6. Ship (only when the user asks)", "## 6. Ship"),
+    (".agent/workflows/hotfix.md", "AI drives steps 1-5 in one go", "AI drives this end-to-end"),
+    (".agent/workflows/bootstrap.md", "## 6. After the Report", "Run /app-init to establish project conventions? (yes/skip)"),
+    (".agent/workflows/bootstrap.md", "## 6. After the Report", "Run /adr to record this architectural decision before /spec? (yes/skip)"),
+    (".claude/commands/spec-intake.md", "continue to `/bootstrap` in the same turn", "it asks once before bootstrap"),
+    (".agent/workflows/plan.md", "`missing: [unfreeze approval]`, and ask", "a warning"),
+    (".agent/workflows/plan.md", "with `status: frozen`; a `draft`", "with `status: draft` or"),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "What would you like to do next?"),
     (".claude/commands/bootstrap.md", "Runtime v1 items 6-7", "the rules"),
     (".agent/rules/engineering_guardrails.md", "MUST NOT cover more", "may cover more"),

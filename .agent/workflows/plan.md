@@ -48,7 +48,7 @@ If `verdict: fail`, the receipt records the failure and missing items. This make
 ## Pre-Conditions (Existing)
 
 - **Spec Gate**: If task classification is `feature` or `architecture-change`:
-  - MUST have a corresponding `docs/specs/<feature>.md` with `status: draft` or `status: frozen`.
+  - MUST have a corresponding `docs/specs/<feature>.md` with `status: frozen`; a `draft` goes through the approval step above first.
   - If no spec exists: STOP. Output: "⚠️ No specification found. Run `/spec` first."
 - `tiny-fix`, `quick-win`, and `hotfix` are EXEMPT from this gate.
 
@@ -190,4 +190,4 @@ After the plan is written, append one line to `## Phase Summary` in the Work Log
 
 - Upon passing gates, state transitions from `PLANNED` to `IMPLEMENTABLE`.
 - Automatically offer `/test-skeleton` in the same turn.
-- Do not emit an extra "gate passed, waiting" line when the user already asked for planning; output the gate block and plan back-to-back.
+- Output the gate block and the plan back-to-back, with no "gate passed, waiting" line.

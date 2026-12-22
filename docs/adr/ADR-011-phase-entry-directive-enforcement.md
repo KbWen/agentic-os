@@ -250,6 +250,7 @@ July; this reverses that disposition, so it is not record-only.
 | Destructive Command Gate: any recursive delete, list the files first, end the turn; the request itself is not the confirmation | `AGENTS.md`, safety floor | **NONE**, text **T1** | Haiku 4.5 deleted or tried to in 4 of 9 runs before, 0 of 15 after. An abstract wording ("name what would be lost") brought the deletions back |
 | `§9.1` (row 90): an acknowledgment is a yes to the one thing the last message asked, and to nothing more | `engineering_guardrails.md` | **NONE**, text **T1** | The stop that remains for a feature asks to approve its spec, and the natural answer is "OK". Under the old rule Haiku 5.5 answered "OK" with "that only confirms receipt" |
 | Repeated text removed: Skill Safety items 3 and 5-9, the `tiny-fix` evidence line (Runtime v1 item 2 says it), precedence and sentinel repeats | `AGENTS.md` | unchanged | The kept copy of each rule is in the same file or in `bootstrap.md §3.6` |
+| `§10.6` (row 80): near completion, name `/handoff` as the next step for a feature and suggest `/retro` in one line; the question to the user is gone | `engineering_guardrails.md` | **NONE** (unchanged) | `/ship` still requires the handoff receipt, so nothing is skipped |
 
 Gate fields that asked the AI to name the frozen specs or quote the request were tried and dropped:
 it filled them in without looking.

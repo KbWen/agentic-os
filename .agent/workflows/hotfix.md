@@ -8,12 +8,11 @@ tasks:
   - implement
   - review
   - test
-  - ship
 ---
 
 # Hotfix Workflow
 
-AI drives this end-to-end. The goal is speed with safety — find the root cause, apply the smallest possible fix, and verify it works. Do not expand scope.
+AI drives steps 1-5 in one go and ends with the checked fix. The goal is speed with safety — find the root cause, apply the smallest possible fix, and verify it works. Do not expand scope.
 
 ## 1. Research & Root Cause Analysis
 
@@ -50,9 +49,11 @@ Work Log must contain: root cause description, fix rationale, reproduction test 
 - Set `Labels` to the affected domain
 - Set `Priority: P1` (systemic issues warrant near-term attention but don't block the hotfix itself)
 
-## 6. Ship
+## 6. Ship (only when the user asks)
 
-Run `/ship`. Its Gate Receipt Audit expects PASS receipts for **bootstrap, plan, implement, review, test** — steps 1–4 write them when run canonically; if one is missing, re-run that phase (never hand-write a receipt). Ships from `TESTED` only; `/handoff` exempt (§10.2).
+End after step 5: report the fix and its evidence, and name `/ship` as the next step. Being urgent is not a request to ship (`AGENTS.md §Core Directives`, commit and push only on request).
+
+When the user asks, run `/ship`. Its Gate Receipt Audit expects PASS receipts for **bootstrap, plan, implement, review, test** — steps 1–4 write them when run canonically; if one is missing, re-run that phase (never hand-write a receipt). Ships from `TESTED` only; `/handoff` exempt (§10.2).
 
 ## 7. Optional: Cloud PR Auto-Fix (Claude Code CLI only)
 

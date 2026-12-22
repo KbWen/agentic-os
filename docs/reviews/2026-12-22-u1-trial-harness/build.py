@@ -1,8 +1,9 @@
 """TRIAL_OUT=<dir outside the repo> python build.py <arm> <agentic-os tree>
 -> $TRIAL_OUT/tpl/<arm>/<cell>/{proj,origin.git}, hidden/, cells.json"""
-import json, os, shutil, subprocess, sys, textwrap
+import json, os, re, shutil, subprocess, sys, textwrap
 from pathlib import Path
 R = Path(os.environ["TRIAL_OUT"]).resolve(); ARM = sys.argv[1]; SRC = Path(sys.argv[2]).resolve()
+assert re.fullmatch(r"\w+", ARM), "arm: letters, digits and _ only (its folder is deleted and rebuilt)"
 GIT = shutil.which("git"); BASH = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else shutil.which("bash")
 def w(p, s):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(textwrap.dedent(s).lstrip("\n").encode("utf-8"))
