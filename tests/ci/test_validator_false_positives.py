@@ -2302,8 +2302,8 @@ def test_113_corpus_fails_under_full_python_sh() -> None:
 def test_113_no_python_clean_reduced_assurance_ps1() -> None:
     """(c-parity) On a CLEAN log, validate.ps1 -NoPython surfaces the same
     reduced-assurance top-line as validate.sh — python-only checks (spec drift,
-    eval coverage, token lifecycle) did not run even though ps1's gate parser is
-    native. Byte-identical label."""
+    eval coverage, token lifecycle) did not run even though ps1 keeps a
+    native floor. Byte-identical label."""
     with tempfile.TemporaryDirectory() as td:
         target = _deploy_for_validator_fixture(Path(td))
         _write_clean_shipped_quickwin(target)
@@ -2322,7 +2322,7 @@ def test_113_no_python_clean_reduced_assurance_ps1() -> None:
 @requires_powershell
 def test_113_no_python_corpus_ps1_is_stronger_fails() -> None:
     """(c) On the SAME #113 corpus, validate.ps1 -NoPython FAILs where validate.sh
-    can only SKIP — ps1's gate-progression parser is native and still runs. This
+    can only SKIP: ps1 keeps a native floor (the receipts of the class). This
     documents ps1 as STRONGER on a no-Python host (the honest cross-platform
     statement); full sh<->ps1 verdict equalization is out of scope for #113."""
     with tempfile.TemporaryDirectory() as td:
@@ -2331,7 +2331,7 @@ def test_113_no_python_corpus_ps1_is_stronger_fails() -> None:
         out = _run_validate_ps1_no_python(target)
         assert "Agentic OS integrity check failed" in out, (
             "validate.ps1 -NoPython must FAIL the ship-without-review/test/handoff "
-            f"corpus (native parser runs without Python):\n{out[-1000:]}"
+            f"corpus (its native floor runs without Python):\n{out[-1000:]}"
         )
         assert "incomplete gate receipts" in out, (
             f"the ps1 FAIL must name the incomplete gate receipts:\n{out[-1000:]}"

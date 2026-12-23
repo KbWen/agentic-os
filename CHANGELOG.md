@@ -10,7 +10,7 @@
 
 **Downstream delta:** `.agent/workflows/review.md`, one line in `AGENTS.md`.
 
-**Both validators now check the order of the steps with one tool.** `validate.sh` and `validate.ps1` each had a parser of their own, and they disagreed: `→` was not read as an arrow though the workflow writes it, and `NOT-READY` counted as passed in one of them. `check_gate_progression.py` replaces both. It also reads a classification from the frontmatter and warns when the log of the current branch skips an early step (#148, #237).
+**Both validators now check the order of the steps with one tool.** `validate.sh` and `validate.ps1` each had a parser of their own, and they disagreed: `→` was not read as an arrow though the workflow writes it, and `NOT-READY` counted as passed in one of them. `check_gate_progression.py` replaces both. Without Python the scripts still look whether a shipped log has its receipts, not in which order. It also reads a classification from the frontmatter and warns when the log of the current branch skips an early step (#148, #237).
 
 **Downstream delta:** new `.agentcortex/tools/check_gate_progression.py`; `.agentcortex/bin/validate.sh`, `validate.ps1`, `deploy.sh`. A receipt whose verdict is neither PASS, NOT READY nor FAIL is now an error.
 

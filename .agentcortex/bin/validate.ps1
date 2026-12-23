@@ -1451,14 +1451,16 @@ if (Test-Path -Path $worklogDir -PathType Container) {
             }
         } else {
             # Gate order is checked once, after this loop, by check_gate_progression.py.
-            # Machines without Python keep this floor, as validate.sh does: a
-            # shipped log needs plan and implement.
-            if (-not $script:PythonCommand -and
-                $content -match '(?i)Gate:\s*ship\s*\|[^|\r\n]*Verdict:\s*PASS' -and
-                ($content -notmatch '(?i)Gate:\s*plan\s*\|[^|\r\n]*Verdict:\s*PASS' -or
-                 $content -notmatch '(?i)Gate:\s*implement\s*\|[^|\r\n]*Verdict:\s*PASS')) {
-                Write-Output "  [fallback] shipped without plan/implement gate in $($wl.Name)"
-                $gateProgressionIllegal++
+            # Machines without Python keep this floor: a shipped log needs the PASS
+            # receipts of its class. (validate.sh never had more than plan and implement here.)
+            if (-not $script:PythonCommand -and $content -match '(?i)Gate:\s*ship\s*\|[^|\r\n]*Verdict:\s*PASS') {
+                $floorSteps = @('plan', 'implement')
+                if ($content -notmatch '(?mi)^(-\s+(\*\*)?|\|\s*(\*\*)?)Classification(\*\*)?\s*[:|]\s*`?(quick-win|tiny-fix)') { $floorSteps += @('review', 'test') }
+                $floorMissing = @($floorSteps | Where-Object { $content -notmatch ('(?i)Gate:\s*' + $_ + '\s*\|[^|\r\n]*Verdict:\s*PASS') })
+                if ($floorMissing.Count -gt 0) {
+                    Write-Output "  [fallback] incomplete gate receipts in $($wl.Name): missing $($floorMissing -join ',')"
+                    $gateProgressionIllegal++
+                }
             }
         }
         if ($content -notmatch '(?m)^## Phase Summary') { $phaseSummaryMissing++ }
@@ -2789,8 +2791,8 @@ if ($script:FailCount -gt 0) {
 
 # (#113) Reduced-assurance labeling (byte-parallel with validate.sh).
 # $script:PythonCommand is $null under -NoPython or when python is unavailable.
-# validate.ps1's gate-progression parser is native and still runs here, but the
-# python-only checks (spec-drift lint, eval coverage, token lifecycle, ...) did
+# A shipped log is still held to the receipts of its class, but the python-only
+# checks (order of the steps, spec-drift lint, eval coverage, ...) did
 # NOT — so a FAIL==0 run is still reduced-assurance and the top-line must say so.
 # Labeling only — exit stays 0 (not a new gate).
 if (-not $script:PythonCommand) {
