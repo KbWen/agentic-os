@@ -215,6 +215,30 @@ function Invoke-PythonCheck {
     Show-IndentedOutput -Text $output
 }
 
+# Without Python: the steps a shipped Work Log has no PASS receipt for. Finds the class and the receipts
+# where check_gate_progression.py finds them. The order, a review without a fresh implement after
+# NOT READY and a reclassified log need that tool.
+function Get-MissingReceipts {
+    param([string]$Content)
+    $class = [regex]::Match($Content, '(?m)^(?:-[ \t]+(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*:[ \t]+|\|[ \t]*(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*\|[ \t]*)`?([a-zA-Z][\w-]*)')
+    if (-not $class.Success) {
+        $front = [regex]::Match($Content, '(?s)\A\uFEFF?---[ \t]*\r?\n(.*?)\n---').Groups[1].Value
+        $class = [regex]::Match($front, '(?im)^classification[ \t]*:[ \t]*["''`]?([a-zA-Z][\w-]*)')
+    }
+    $steps = switch ($class.Groups[1].Value) {
+        'tiny-fix'  { @() }
+        'quick-win' { @('bootstrap', 'plan', 'implement') }
+        default     { @('bootstrap', 'plan', 'implement', 'review', 'test') }
+    }
+    if (-not $steps) { return }
+    # Receipts inside HTML comments or code fences do not count.
+    $plain = [regex]::Replace($Content, '(?s)<!--.*?-->', '')
+    $plain = [regex]::Replace($plain, '(?ms)^ {0,3}(?:`{3,}|~{3,}).*?^ {0,3}(?:`{3,}|~{3,})[^\n]*', '')
+    $evidence = [regex]::Match($plain, '(?ms)^## Gate Evidence.*?(?=^## |\z)').Value
+    if ($evidence -notmatch '(?mi)^(?:`?- )?gate:[ \t]*ship[ \t]*\|') { return }
+    $steps | Where-Object { $evidence -notmatch ('(?mi)^(?:`?- )?gate:[ \t]*' + $_ + '[ \t]*\|(?:[^\r\n]*\|)?[ \t]*verdict:[ \t]*PASS[ \t`]*(?:\||\r?$)') }
+}
+
 # Windows PowerShell 5.1 turns a redirected native stderr line into a terminating
 # error under $ErrorActionPreference = 'Stop' (pwsh 7 does not), so a git probe that
 # is expected to fail -- not a repo, no origin remote, an unresolvable SHA, a detached
@@ -1451,14 +1475,10 @@ if (Test-Path -Path $worklogDir -PathType Container) {
             }
         } else {
             # Gate order is checked once, after this loop, by check_gate_progression.py.
-            # Machines without Python keep this floor: a shipped log needs the PASS
-            # receipts of its class. (validate.sh never had more than plan and implement here.)
-            if (-not $script:PythonCommand -and $content -match '(?i)Gate:\s*ship\s*\|[^|\r\n]*Verdict:\s*PASS') {
-                $floorSteps = @('plan', 'implement')
-                if ($content -notmatch '(?mi)^(-\s+(\*\*)?|\|\s*(\*\*)?)Classification(\*\*)?\s*[:|]\s*`?(quick-win|tiny-fix)') { $floorSteps += @('review', 'test') }
-                $floorMissing = @($floorSteps | Where-Object { $content -notmatch ('(?i)Gate:\s*' + $_ + '\s*\|[^|\r\n]*Verdict:\s*PASS') })
-                if ($floorMissing.Count -gt 0) {
-                    Write-Output "  [fallback] incomplete gate receipts in $($wl.Name): missing $($floorMissing -join ',')"
+            if (-not $script:PythonCommand) {
+                $missingReceipts = @(Get-MissingReceipts $content)
+                if ($missingReceipts.Count -gt 0) {
+                    Write-Output "  [fallback] incomplete gate receipts in $($wl.Name): missing $($missingReceipts -join ',')"
                     $gateProgressionIllegal++
                 }
             }
@@ -1648,7 +1668,7 @@ if (Test-Path -Path $worklogDir -PathType Container) {
         Invoke-PythonCheck -Label 'gate evidence phase progression' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_gate_progression.py') -Arguments @('--root', $root)
     }
     if ($gateProgressionIllegal -gt 0) {
-        Add-Result -Level 'FAIL' -Message "work logs shipped without plan/implement gate: $gateProgressionIllegal"
+        Add-Result -Level 'FAIL' -Message "shipped work logs with missing gate receipts: $gateProgressionIllegal"
     }
     if ($phaseSummaryMissing -gt 0) {
         Add-Result -Level 'WARN' -Message "work logs missing Phase Summary section: $phaseSummaryMissing"
