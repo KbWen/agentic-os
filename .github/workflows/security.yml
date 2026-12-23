@@ -109,7 +109,7 @@ jobs:
       #
       # If upstream ever changes that join, the composed string stops being a
       # valid image reference and `docker run` fails — loudly, not silently.
-      # sha256:47a84bc1… is the manifest digest published for release v3.99.2.
+      # sha256:9c7a8325… is the manifest digest published for release v3.100.1.
       # This digest and the `uses:` SHA above MUST be bumped together: dependabot
       # rewrites the action SHA but never touches a `with:` input, so a bump left
       # alone here upgrades the wrapper while the OLD scanner keeps running
@@ -117,10 +117,10 @@ jobs:
       # turns that drift red. Resolve a new digest with:
       #   docker buildx imagetools inspect ghcr.io/trufflesecurity/trufflehog:<version>
       - name: Scan for secrets
-        uses: trufflesecurity/trufflehog@e76dff8a7e57d6df0c60ad8cbf5d5cba505a8fc9  # v3.99.2
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71  # v3.100.1
         with:
           image: ghcr.io/trufflesecurity/trufflehog@sha256
-          version: "47a84bc18a0d04a165498bbbd3bacfd84176661cbc91f8e0f85467f6a771e99a"
+          version: "9c7a8325d43a4af2960d3f21d61a08981d8a1bf0542e007efa2e47097e386452"
           # --exclude-detectors=lob (backlog #171): the Lob detector matches a word
           # boundary, `live` or `test`, an underscore, then EXACTLY 35 characters from
           # [a-zA-Z0-9_] -- underscores included -- so an ordinary snake_case identifier
