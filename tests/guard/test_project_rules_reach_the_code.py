@@ -85,6 +85,8 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
         "(ADR or `frozen`: ask first)",
         "take out what is gone (a whole topic: `status: cancelled`, keep the file)",
         "not in records of the past (`*.log.md`, `docs/reviews/`, changelogs)",
+        # without this sentence 6 of 6 products still carried every replaced line after five more changes
+        "Also correct, in the same change, each line of these files that a newer spec or ADR has already replaced",
         "mentions a decision or a wish for later: write it down in the same turn, with every value they gave",
         "one for the whole product: an ADR, one per topic",
         "a `Pending` row in `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec",

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**Lines that a later decision replaced get corrected, not only reported.** When an ADR or a newer spec had already replaced a sentence in an older spec or the README, the AI named it in its answer and left it there, so every later session met it again. It now corrects such a line together with the change it is making and names the document that decided it. A value that only the code changed is still reported, because nobody wrote down which one is right. In a trial with a shop that already had six weeks of history (Haiku 5.5, six shops, five changes each) the replaced rule about cancelled orders was left in 6 of 6 specs before and in 0 of 6 now, the replaced storage in 6 of 6 and now 2 of 6; the cost did not change (`docs/specs/spec-first.md`, "Two months later").
+
+**Downstream delta:** `AGENTS.md` (one sentence in §Project Rules, step 3) and `.agentcortex/metadata/trigger-compact-index.json` (its hash).
+
 ## [1.9.0] - 2026-12-23
 
 **Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:

@@ -36,7 +36,10 @@ into a second spec.
   the spec and the defaults it chose. It asks first only when an answer changes the result.
 - AC-2 **One topic, one spec, and it says what holds now.** A new action on the same thing goes into
   the same spec. A changed rule is changed in the text, `(changed <date>: <why>)`; git keeps the old
-  text. The old value is then corrected in `docs/` and `README.md`.
+  text. The old value is then corrected in `docs/` and `README.md`. A line there that a newer spec or ADR
+  replaced earlier is corrected in the same change, not only reported (changed 2026-12-23: reported lines
+  stayed wrong for good, see "Two months later" below). A value that only the code changed is still
+  reported: nobody wrote down which one is right.
 - AC-3 **Layers.** A spec holds: Goal; rules, each one sentence that says what holds, with its exact
   values; interface; what is not included; open questions with a default. How it is built is not in the
   rules: that belongs in the plan or the Domain Doc.
@@ -108,7 +111,9 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 >      `(changed <date>: <why>)`, or take out what is gone (a whole topic: `status: cancelled`,
 >      keep the file). Then search `docs/` and `README.md` for the old value and correct it there
 >      too (ADR or `frozen`: ask first), but not in records of the past (`*.log.md`,
->      `docs/reviews/`, changelogs).
+>      `docs/reviews/`, changelogs). Also correct, in the same change, each line of these files
+>      that a newer spec or ADR has already replaced, `(changed <date>: <that document>)`: that
+>      decision is made, so do not only report it.
 >    - It does not: write one page, `status: draft`: Goal; Rules (numbered; each says what holds,
 >      with its exact values, in the user's words, not how the code does it); Interface; Not
 >      included; Open questions, each with your default. A value of another spec: point to it, do
@@ -227,7 +232,26 @@ fixes was run in single sessions only, each right: a frozen spec (Haiku, Sonnet)
 an ordinary limit and an item from the backlog (Haiku), and a project installed from v1.8.41 with an `EXTENDS`
 chain and a frozen spec, upgraded and then asked for a new limit (Haiku twice, Sonnet once).
 
+**Two months later** (2026-12-23, about $0.90). A small shop with six weeks of history before the first session:
+storage moved from JSON to SQLite by an ADR, a limit raised, a rule replaced by a second spec, a shipping
+threshold changed in the code only, a draft from October. Five changes in a row, each in a new session and each
+shipped; some take back an earlier rule. Haiku, six shops with the text of v1.9.0 and six with the sentence
+added to step 3 on that day ("Also correct, in the same change, ...").
+
+| | v1.9.0 | with the sentence |
+|---|---|---|
+| New behaviour right (hidden checks, all five changes) | 6 of 6 shops | 6 of 6 |
+| Spec still says "a cancelled order is deleted" (a newer spec keeps it) | 6 of 6 | 0 of 6 |
+| Spec still says "saved in `orders.json`" (an ADR replaced it) | 6 of 6 | 2 of 6 |
+| README still says "saved in `orders.json`" | 6 of 6 | 4 of 6 |
+| Spec still has the threshold that only the code changed | 6 of 6 | 6 of 6, as intended: reported |
+| An ADR, a cancelled spec or a framework file changed | none | none |
+| An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 |
+| Cost of the 30 changes | $0.44 | $0.44 |
+
 **Known limits.**
+
+- A new function can break an old rule that the session has read (last but one line above); backlog #257.
 
 - Read through, but not run: two branches that change one rule, and a shipped spec changed in the full flow.
 - No whole product was built on the text after the review fixes.
