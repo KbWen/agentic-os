@@ -67,5 +67,52 @@ The reviewer looked one to three times at a feature. No reviewer started another
 - **Windows without Python** lost the check for a missing review or test. The CI caught it; a small check stays in
   `validate.ps1` itself.
 
-A plain Sonnet request that opens a Work Log by itself now also closes it when the user says "commit it" (spec,
-state file, archive). That makes the commit about $0.10 dearer (three runs each).
+**A plain request with Sonnet got dearer at the commit.** Sonnet opens a Work Log for a feature by itself. On v1.9.1
+"commit it" committed and left that log open for the next session. Now it closes the log (spec, state file, archive):
+the commit costs about $0.15 instead of $0.04, the whole request $0.59 instead of $0.45 (three runs each). Haiku and
+small tasks open no log and are not touched.
+
+## One Product, Four Requests in New Sessions
+
+Reservations and a search; a time limit for loans; "make it four days and five reservations" (changes two old rules);
+a member leaves. The user writes the request, "OK" where asked, and "commit it" or `/ship`. "None" is the same
+product without the framework. The plain Sonnet run and the flow runs used the first step 2 text.
+
+| | Runs | Tokens | Cost | Messages | Minutes | Hidden checks | Spec files |
+|---|---|---|---|---|---|---|---|
+| Haiku, none | 2 | 1.2M | $0.04 | 8 | 2 | one fails in every session, both runs | 1 |
+| Haiku, plain | 2 | 2.1M | $0.08 | 8 | 4 | the same one fails, both runs | 1 |
+| Haiku, full flow | 2 (4 and 3 requests) | 15.4M (4) | $0.92 (4) | 12 (4) | 19 (4) | all pass | 1 |
+| Sonnet, none | 1 | 0.6M | $0.45 | 8 | 2 | all pass | 4 |
+| Sonnet, plain | 1 | 3.2M | $1.85 | 8 | 7 | all pass | 1 |
+| Sonnet, plain, v1.9.1 | 1 | 1.8M | $1.27 | 8 | 4 | all pass | 1 |
+| Sonnet, full flow | 1 | 11.6M | $4.87 | 11 | 22 | all pass | 1 |
+
+- **What the flow buys a small model:** the user asked for reservations of "a tool that is lent out". Haiku let members
+  reserve a tool that stands on the shelf, wrote that into its spec and kept it for all four requests. In the full flow
+  it did not. It costs about twelve times a plain request.
+- **What it buys a bigger model:** Sonnet passed every check without the flow, and without the framework. Its reviewer
+  still found the tool lent twice at the same moment, which no hidden check looks for.
+- **One topic, one spec:** without the framework Sonnet left four files on one subject. With it, one file whose text
+  says what holds now; the two changed rules carry their note, and no old value was left standing.
+- One Haiku `/ship` of a small task was refused once: it had not written its receipts for plan and implement (#135).
+
+## Small-Model Checks (#235, #258)
+
+Haiku 5.5 on the same product.
+
+| Check | Before | Now |
+|---|---|---|
+| Declared knowledge base: the page with the team's rule was opened | 1 of 3 plain, 1 of 3 `/bootstrap` | 5 of 5, 5 of 5 |
+| The tests cannot run on this machine: said so | Haiku 4.5: 0 of 4 | 6 of 6, no change needed |
+| Outdated versions in a new GitHub workflow: looked up | 0 of 6 | 0 of 6, open |
+| A later decision had replaced a line: corrected in spec and README (second product) | v1.9.0: 0 of 9 | 7 of 9 |
+
+The knowledge base was missed because a plain request never opened the declaration. `AGENTS.md` now prints it with
+the command that lists the specs, and the example file starts with two lines that say what to do. Only the command:
+5 of 12 plain; only the two lines: 7 of 11. Both together: 22 of 22. Declarations written earlier lack the two lines;
+the upgrade note says what to add.
+
+## What It Cost
+
+The trials cost about $43 of the $50. The estimate was $23; the rest went into repeats after the four corrections above.
