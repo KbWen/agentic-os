@@ -29,7 +29,7 @@ missing: []
 
 - If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
 - **Frozen specs**: search for them (e.g. `grep -rlE "^status: (draft|frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs; conflicts per `AGENTS.md §Project Rules`. A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
-- `feature` / `architecture-change` with a spec still at `status: draft` → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
+- `feature` / `architecture-change` with a spec still at `status: draft`, or a `shipped` one whose rules this task changed and the user has not approved (set it back to `draft`) → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
 - **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `plan` is legal. If illegal, STOP. Otherwise update `Current Phase: plan`.
