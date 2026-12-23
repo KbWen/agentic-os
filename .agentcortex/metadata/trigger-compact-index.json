@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "b0a74efa"
+      "content_hash": "d32435d3"
     },
     {
       "id": "test-driven-development",
@@ -189,7 +189,7 @@
         ]
       },
       "load_policy": "on-failure",
-      "content_hash": "8b162a2d"
+      "content_hash": "50bb5804"
     },
     {
       "id": "red-team-adversarial",

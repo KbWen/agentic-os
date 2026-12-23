@@ -209,7 +209,7 @@ To prevent Work Log bloat and premature context compaction, agents MUST NOT past
 
 > See also: `AGENTS.md` §Core Directives ("UNAUTHORIZED REFACTORING STRICTLY PROHIBITED").
 
-- ONLY solve requested issue. If larger issue discovered, output a "Follow-up Issue" recommendation.
+- ONLY solve requested issue; a gap in your own bug fix belongs to it. If larger issue discovered, output a "Follow-up Issue" recommendation.
 
 ## 8. Agent Operating Mode
 

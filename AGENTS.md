@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Global directives for all AI agents. Loaded automatically every turn
+Global directives for all AI agents.
 
 ## Chat Language Policy
 
@@ -119,7 +119,7 @@ Where two disagree, the later one wins: an AC marked `(changed <date>: …)`, a 
 
 ## Shared Phase Contracts
 
-At every non-`tiny-fix` phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional**. Contains: Phase-Entry Skill Loading · 5-Gate Verification Before Completion · Phase Output Compression.
+At every non-`tiny-fix` phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional**.
 
 ## Context-Bound Confirmation
 

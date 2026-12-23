@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-**A bug fix is finished, not half offered back to you.** The AI often saw what its own fix left open ("numbers can still be used twice") and asked whether you want that too. It now closes such a gap and tests it, also when that takes one more stored value, as long as old files still load and other programs that read the file still work. Unrelated flaws are named and left alone. In the trial Haiku 5.5 closed the gap in 8 of 11 sessions, before in 0 of 10; it can still miss one.
+**A bug fix is finished, not half offered back to you.** The AI often saw what its own fix left open ("numbers can still be used twice") and asked whether you want that too. It now closes such a gap and tests it, also when that takes one more stored value, as long as old files still load and other programs that read the file still work. It is told to name unrelated flaws and leave them alone. In the trial (plain requests, not `/bootstrap` or `/hotfix`) Haiku 5.5 closed the gap in 8 of 11 sessions, before in 0 of 10; it can still miss one.
 
-**Downstream delta:** `AGENTS.md` (one line in §Core Directives), `.agent/workflows/hotfix.md`, `.agents/skills/systematic-debugging/SKILL.md`.
+**Downstream delta:** `AGENTS.md` (one line in §Core Directives), `.agent/rules/engineering_guardrails.md` §7, `.agent/workflows/hotfix.md`, `.claude/commands/hotfix.md`, `.agents/skills/systematic-debugging/SKILL.md`.
 
 **`validate` no longer calls a listed ADR missing.** The template ends in `- **ADR Index**: (none yet)`, so an AI often writes the ADR on that same line; `validate.sh` read only the lines below it and failed with `1 disk ADR(s) not in index`. A path in backticks or as a link failed too, in both validators. All these forms now count; an ADR that is really missing, on disk or in the index, still fails.
 

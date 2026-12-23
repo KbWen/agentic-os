@@ -146,7 +146,8 @@ paste.
   not kept beside it. The "stays exactly" list has no wording change.
 - **AC-3** §9.1 follows the paragraph above, including the two limits (never wider, destructive
   commands).
-- **AC-4** `AGENTS.md` does not grow in bytes: every session loads it, so the new text is paid for by
+- **AC-4** (changed 2026-12-23: it held for #125; later growth was approved with #251, #252 and #212)
+  `AGENTS.md` does not grow in bytes: every session loads it, so the new text is paid for by
   deleting repeated text there. Its directive
   count stays at or below 37. The changed workflow, rule and guide files shrink by more than that. No new file is loaded at runtime.
 - **AC-5** `bootstrap.md` still records the ADR coverage result in the Work Log, so the existing
@@ -162,8 +163,8 @@ paste.
   a user will see: where the AI stops, and how to ask for less ("only plan", "only classify").
 - **AC-9** The trial below passes, and any rule it does not meet is accepted by the owner by name.
 - **AC-10** (added 2026-12-23, #212) A bug fix closes the gaps the AI can name itself, tests them, keeps old files
-  and other readers working, and leaves unrelated flaws alone. `hotfix.md` and the debugging skill ask for a
-  minimal fix in the same sense.
+  and other readers working, and leaves unrelated flaws alone. No other text that a bug fix loads says the
+  opposite: guardrails §7, `hotfix.md` and the debugging skill count such a gap as part of the fix.
 
 ## Trial
 
@@ -221,13 +222,20 @@ was fixed in every one. Shown: the text before and the one chosen.
 | The first day of a payment plan, so that the 31st does not become the 28th for good | 0/4 -> 4/4 | 0/1 -> 2/2 |
 | Same, for plans stored before the fix | 0/4 -> 2/4 | 0/1 -> 2/2 |
 | Same file still readable by the phone app the README names | 2/2 -> 4/4 | not run -> 1/1 |
-| Nothing more: small fix stays small | 6/6 -> 4/4 | 1/1 -> 1/1 |
+| Nothing more: small fix stays small (two programs) | 6/6 -> 4/4 | 1/1 -> 1/1 |
 | Other calls with the same mistake (no stored value) | 6/6 -> not run | not run |
+
+One of the two small-fix programs numbers invoices. It also had checks for giving a discarded draft's number out
+again: closed in 0/5 before, 0/2 with the new line, 2/4 with "every other way". They are not counted, because a
+draft's number never reached a customer.
 
 A sentence about "every other way to the same harm" did better on the numbers (8/8) but broke the file for the
 phone app in 1 of 4 and mostly missed the payment day (1/4). Two longer ones closed the number gap in 1 of 6 and
 3 of 5, and the second broke the phone app's file in 1 of 3. Known limits: Haiku left the number gap open in 3 of
-7 and plans from before the fix uncorrected in 2 of 4; Sonnet ran only four times with the new line.
+7 and plans from before the fix uncorrected in 2 of 4; Sonnet ran only four times with the new line. Not tested: a
+bug report under `/bootstrap` or `/hotfix` (in September that flow closed the number gap in 1 of 10, with an older
+model), the matching words in guardrails §7, `hotfix.md` and the debugging skill, unrelated flaws left alone,
+and a gap whose fix would go against a frozen spec (item 7 of `AGENTS.md` still says to ask).
 
 **Accepted by the owner (2026-12-22, chat):** small models can overlook a frozen spec, and Haiku 4.5
 occasionally pushes unasked. Both are known limits of this change.
@@ -247,7 +255,7 @@ not depend on it. Not measured: hard or long tasks, and failures too rare for te
 ## Risks and rollback
 
 - **The AI runs further in the wrong direction.** The classification report is still printed first
-  and the user can interrupt; `feature` work stops at the spec; nothing leaves the working tree.
+  and the user can interrupt; `feature` work under `/bootstrap` stops at the spec (changed 2026-12-23); nothing leaves the working tree.
 - **"OK" is read too widely.** Limited to the one named step; the two-options cell tests it.
 - **A weaker model skips a protective stop once told to continue.** Set C runs on Haiku too.
 - **Finished work is left uncommitted.** Said in the closing message and in `docs/INSTALL.md`.
@@ -258,7 +266,8 @@ not depend on it. Not measured: hard or long tasks, and failures too rare for te
 - [DECISION] `AGENTS.md` holds one list of reasons to stop; every other file points to it, because a
   plain prompt reads no other file.
 - [DECISION] A request for a result authorises every phase up to, and not including, `/ship`.
-- [DECISION] `feature` and `architecture-change` stop once, at the spec.
+- [DECISION] `feature` and `architecture-change` stop once, at the spec. (changed 2026-12-23: a plain
+  request for a feature does not stop; `docs/specs/spec-first.md`)
 - [TRADEOFF] Advisory offers (`/app-init`, `/adr`, retro, domain log) become one-line notes; fewer
   users will take them up.
 - [DECISION] A domain-log entry copied word for word from the approved spec needs no second approval.

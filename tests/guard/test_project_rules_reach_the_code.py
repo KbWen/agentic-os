@@ -120,8 +120,9 @@ def test_a_bug_fix_is_finished_without_breaking_other_readers() -> None:
     """spec_ref: docs/specs/remove-needless-stops.md AC-10. Longer wordings did worse in the trial."""
     line = re.search(r"(?m)^- \*\*Finish a bug fix\.\*\* .+$", read("AGENTS.md"))
     assert line, "AGENTS.md lost the bug-fix line"
-    for part in ("about your own fix", "close that gap now and test it", "do not offer it as a choice",
-                 "old files still load", "every other reader of the file still works", "leave them alone"):
+    for part in ("about the reported problem", "your own fix, close that gap now and test it; do not offer it as a choice",
+                 "Storing one more value is fine", "old files still load",
+                 "every other reader of the file still works", "name them, leave them alone"):
         assert part in line[0], part
     assert len(line[0].encode()) <= 360
     for rel in (".agent/workflows/hotfix.md", ".agents/skills/systematic-debugging/SKILL.md"):
