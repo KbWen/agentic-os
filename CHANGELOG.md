@@ -20,7 +20,7 @@
 
 **Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open.
 
-**Upgrading from v1.8.41** changes no file of your project. Three behaviours change and are marked **Changed rule** below: shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
+**Upgrading from v1.8.41** changes no file of your project. Four behaviours change and are marked **Changed rule** below: the ACs of a shipped spec now hold, shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
 
 **`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
 

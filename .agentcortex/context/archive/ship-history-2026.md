@@ -2,6 +2,11 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-claude-a2-skill-consolidation-2026-12-22
+- Shipped: **The 5-Gate completion check has one home: `verification-before-completion` retired into `shared-contracts.md`.** The contract states its scope itself (non-`tiny-fix` `/implement`, `/test`, `/ship`; not `/plan`, `/review`, `/handoff`) and takes the skill's few unique lines; the trigger phrases still route there; skills 14 -> 13; lifecycle estimate 352,200 -> 345,282, ceiling ratcheted 355k -> 346k. A guard test pins the opener word for word. New backlog #249 (acx-* skill preload delivers nothing).
+- Review: acx-reviewer NOT READY (guard missed scope mutations, Work Log over cap, reference.md lost the tiny-fix exemption) -> fixed; fresh re-review PASS. Fable 5.2 review READY and a pre-mortem (non-blocking) found the one-direction CHANGELOG delete claim and a renamed-skill guard bypass -> fixed.
+- Tests: full suite 1172 passed, 2 skipped; claude -p A/B (sonnet-5-5, 3 scenarios x 3 runs x 2 arms) parity, skill opened 0/18 on main; downstream upgrade v1.8.41 -> branch validate fail=0; validate.sh/ps1 fail=0. SSoT 233 -> 234; Ship History rotated at cap 10.
+
 ### Ship-claude-mystifying-haibt-878376-2026-12-22
 - Shipped: **`/bootstrap` no longer writes `Last Verified` to the shared state file on every run.** The stamp was about six weeks behind `Last Updated` and nothing read it; the per-run write, its advisory, the template field and its `AGENTS.md` exception wording are gone (field removed here). `AGENTS.md` Runtime v1 rule 10 (legacy Work Log migration) moved to `bootstrap.md` §1 as a standalone Branch Check bullet; `routing.md:163` now names `engineering_guardrails.md §10.3` as the canonical tiny-fix list (the 4-way mirror stays, test-guarded). Compact index regenerated; ADR-011 record-only amendment (owner approval before merge). AGENTS.md directive count 37/37.
 - Review: fresh reviewer NOT READY (stale compact index, legacy rule nested under a narrower condition; pre-mortem found ADR-011 review_trigger) -> fixed; re-review PASS.

@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-23T05:57:49Z
-- **Update Sequence**: 243
+- **Last Updated**: 2026-12-23T06:06:35Z
+- **Update Sequence**: 244
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -115,6 +115,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-release-v1.9.0-1798006000-2026-12-23
+- Shipped: **v1.9.0**: plain requests write the spec first and finish, project rules and specs are followed, a bug fix is finished, `/bootstrap` runs to a checked result and reads less.
+- Ref: `.agentcortex/context/archive/claude-release-v1.9.0-1798006000-20261223.md`.
+
 ### Ship-claude-cheaper-start-two-1798005000-2026-12-23
 - Shipped: **`/bootstrap` no longer asks every task to read `state_machine.md`** (6.5 KB, 23 of 36 small tasks did); backlog brought up to date.
 - Ref: `.agentcortex/context/archive/claude-cheaper-start-two-1798005000-20261223.md`.
@@ -154,11 +158,6 @@
 - Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
 - Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
 - Tests: document tests green; full suite on the ship commit recorded in the PR. SSoT 234 -> 235; Ship History rotated at cap 10.
-
-### Ship-claude-a2-skill-consolidation-2026-12-22
-- Shipped: **The 5-Gate completion check has one home: `verification-before-completion` retired into `shared-contracts.md`.** The contract states its scope itself (non-`tiny-fix` `/implement`, `/test`, `/ship`; not `/plan`, `/review`, `/handoff`) and takes the skill's few unique lines; the trigger phrases still route there; skills 14 -> 13; lifecycle estimate 352,200 -> 345,282, ceiling ratcheted 355k -> 346k. A guard test pins the opener word for word. New backlog #249 (acx-* skill preload delivers nothing).
-- Review: acx-reviewer NOT READY (guard missed scope mutations, Work Log over cap, reference.md lost the tiny-fix exemption) -> fixed; fresh re-review PASS. Fable 5.2 review READY and a pre-mortem (non-blocking) found the one-direction CHANGELOG delete claim and a renamed-skill guard bypass -> fixed.
-- Tests: full suite 1172 passed, 2 skipped; claude -p A/B (sonnet-5-5, 3 scenarios x 3 runs x 2 arms) parity, skill opened 0/18 on main; downstream upgrade v1.8.41 -> branch validate fail=0; validate.sh/ps1 fail=0. SSoT 233 -> 234; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 

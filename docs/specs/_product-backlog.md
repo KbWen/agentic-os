@@ -26,7 +26,7 @@ Governance file bloat review (2026-04-12) identified 10 findings across P0–P2:
 
 ## Feature Inventory
 
-> **Current queue** (2026-12-23, execution order): the release (owner, 2026-12-23). U1 to U4 (#125, #193, #251, #212), #252, #253 and #254 shipped 2026-12-22 and 2026-12-23. No order is decided for the time after it; the only P1 row is #235. Completed and closed rows live in the archive.
+> **Current queue** (2026-12-23, execution order): empty. U1 to U4 (#125, #193, #251, #212), #252, #253 and #254 shipped in v1.9.0 (2026-12-23). No order is decided yet; the only P1 row is #235. Completed and closed rows live in the archive.
 
 > The **GH Issue** column links the GitHub tracker (`KbWen/agentic-os`). The
 > **Dependencies** column uses bare `#N` = backlog entry numbers (this file or the archive).
