@@ -49,7 +49,7 @@ Handoff timing is governed by the cross-platform SSoT — `AGENTS.md §Context P
 
 ## Usage
 
-1. Open Claude and paste the startup prompt from `CLAUDE.md`.
+1. Open Claude Code in the project; it loads `CLAUDE.md`, which loads `AGENTS.md`.
 2. Use templates in `.claude/commands/` for each phase.
 3. Preserve the same gate/evidence expectations as Codex/Antigravity.
 

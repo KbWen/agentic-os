@@ -5,7 +5,7 @@ The full feature, workflow, skill, command, and architecture detail. The
 
 ## Gate engine & phase system
 
-Every task runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands.
+A task started with `/bootstrap` runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands. A plain request follows the same rules but usually opens no work log ([which to use](INSTALL.md#start-working--pick-your-entry-point)).
 
 ```mermaid
 flowchart LR
@@ -41,7 +41,7 @@ Skills auto-activate based on task classification and workflow phase:
 | Red Team / Adversarial | review, test | Classification-based security analysis |
 | API Design | API endpoints detected | Endpoint validation enforcement |
 | Auth Security | auth code detected | Hashing, tokens, rate limiting |
-| Database Design | migration detected | Forward-only ORM-aware migration safety |
+| Database Design | migration detected | Migrations with an undo step, ORM-aware |
 | Frontend Patterns | UI components | Component and state management patterns |
 | Parallel Agent Dispatching | complex tasks | Coordinated subagent execution |
 | Subagent-Driven Development | multi-module tasks | Multi-agent coordination |
@@ -56,7 +56,8 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 
 | Command | Purpose |
 |:---|:---|
-| `/bootstrap` | Initialize task, classify scope, create work log |
+| `/app-init` | Set your stack, structure and project rules |
+| `/bootstrap <task>` | Classify the task, open its work log, and carry it through to a checked result; alone, it only prepares |
 | `/spec-intake` | Import and decompose external specs |
 | `/spec` | Define verifiable specifications |
 | `/plan` | Create implementation plan with rollback steps |
@@ -72,6 +73,15 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 | `/retro` | Retrospective analysis |
 | `/decide` | Record key decisions with reasoning |
 | `/hotfix` | Emergency fix escalation |
+| `/help` | Show the current state and what can come next |
+| `/test-skeleton` | Test blueprint, no code |
+| `/test-classify` | Pick test depth for a task |
+| `/sync-docs` | Bring documents in line with the code |
+| `/govern-docs` | Rewrite a Domain Doc |
+| `/govern-audit` | Audit the framework's own rules and checks |
+| `/worktree-first` | Work in a separate git worktree |
+
+Optional modules hand a task to another tool: `/ask-local`, `/ask-openrouter`, `/codex-cli`, `/claude-cli`. `/write-plan` and `/execute-plan` are other names for `/plan` and `/implement`.
 
 ## Single source of truth (SSoT)
 
@@ -99,14 +109,14 @@ Built for teams where multiple AI sessions work on the same codebase:
 
 ## Token efficiency
 
-Designed for cost-effective models (Gemini Flash, Haiku, etc.):
+The rules cost tokens: a small task takes about twice as many with them as without ([measured](specs/cheaper-task-start.md)). What keeps that down:
 
 - **Conditional Loading** — tiny-fix skips guardrails
 - **Skill Cache Policy** — metadata-first loading, full SKILL.md only on cache miss
 - **Phase Summary** — compact 1-liner per phase for low-token resume
 - **Read-Once Discipline** — governance docs persist in context, never re-read
 
-See the [Lifecycle Benchmark](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK.md) ([繁體中文](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK_zh-TW.md)) for real token consumption data across 6 development scenarios.
+See the [Lifecycle Benchmark](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK.md) ([繁體中文](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK_zh-TW.md)) for token estimates across 6 development scenarios (v1.3.0).
 
 ## Platform compatibility
 

@@ -49,7 +49,7 @@ Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔
 
 ## 使用方式
 
-1. 開啟 Claude，貼上 `CLAUDE.md` 的啟動 prompt。
+1. 在專案裡開啟 Claude Code，它會自動載入 `CLAUDE.md`，再由它載入 `AGENTS.md`。
 2. 各階段使用 `.claude/commands/` 中的 template。
 3. 維持與 Codex/Antigravity 相同的 gate/evidence 要求。
 

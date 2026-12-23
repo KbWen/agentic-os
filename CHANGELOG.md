@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**`./installers/deploy_brain.sh` can be run, and the guides say what really happens.** The file had no execute permission, so the first command of the README and the install guide ended in `Permission denied` on Linux and macOS. It has it now, and the guides call it with `bash`, which works for v1.9.0 and older too. The README is much shorter and has a new GIF. Every command in the guides was then run once; what they said about the git hook, stale tests in `validate`, tasks that need `/handoff` and files replaced on install is corrected. The preview (`--dry-run`) no longer creates a target folder that does not exist.
+
+**Downstream delta:** `.agentcortex/bin/deploy.sh` (the preview) and documents in `.agentcortex/docs/` (README.md, README_zh-TW.md, CLAUDE_PLATFORM_GUIDE, CODEX_PLATFORM_GUIDE and PROJECT_EXAMPLES in both languages).
+
 ## [1.9.0] - 2026-12-23
 
 **Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:
