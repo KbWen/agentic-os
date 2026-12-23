@@ -25,8 +25,8 @@
 請以 canonical state machine 為準：
 `Ref: .agent/rules/state_machine.md`
 
-- `/help`、`/commands`、`/test-skeleton`、`/handoff` 為唯讀狀態指令。
-- `/ship` 僅允許在 `TESTED` 後執行。
+- `/help`、`/commands`、`/test-skeleton` 為唯讀指令。
+- `/ship` 在 `TESTED` 之後執行；`quick-win` 可以在 `/implement` 後直接 ship。
 
 ## 共用建議
 
@@ -47,9 +47,9 @@ Codex <267193182+codex@users.noreply.github.com>
 
 合併 Codex-authored PR 時，優先使用會保留 individual commit authors 的 merge 或 rebase merge。若使用 squash merge，請在最終 squash commit 保留 `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>` trailer。
 
-## Handoff Hard Gate（非 tiny-fix）
+## Handoff Hard Gate（feature、architecture-change）
 
-在 `/ship` 之前，必須先有 `/handoff`，且 References 最低要求：
+在 `/ship` 之前，必須先有 `/handoff`（`quick-win` 和 `hotfix` 不用），且 References 最低要求：
 
 1. 至少 1 個 `docs/` 文件。
 2. 至少 1 個 code file path。
@@ -92,6 +92,6 @@ Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔
 - [ ] `/bootstrap` 已完成
 - [ ] `/plan` 已通過 quality gate
 - [ ] `/implement` 在 `IMPLEMENTABLE` 才執行
-- [ ] `/review` 與 `/test` 已完成
-- [ ] 非 `tiny-fix` 已完成 `/handoff`
+- [ ] `/review` 與 `/test` 已完成（`quick-win` 可省略）
+- [ ] `feature` 與 `architecture-change` 已完成 `/handoff`
 - [ ] `validate.sh` 已通過

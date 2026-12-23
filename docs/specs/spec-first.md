@@ -36,10 +36,11 @@ into a second spec.
   the spec and the defaults it chose. It asks first only when an answer changes the result.
 - AC-2 **One topic, one spec, and it says what holds now.** A new action on the same thing goes into
   the same spec. A changed rule is changed in the text, `(changed <date>: <why>)`; git keeps the old
-  text. The old value is then corrected in `docs/` and `README.md`. A line there that a newer spec or ADR
-  replaced earlier is corrected in the same change, not only reported (changed 2026-12-23: reported lines
-  stayed wrong for good, see "Two months later" below). A value that only the code changed is still
-  reported: nobody wrote down which one is right.
+  text. The old value is then corrected in `docs/` and `README.md`. A line the session reads
+  there that an ADR or a newer `shipped` spec replaced earlier is corrected in the same change, not only
+  reported (changed 2026-12-23: reported lines stayed wrong for good, see "Two months later" below). Still
+  only reported: a line in a `frozen` spec or an ADR, and a value that only the code changed, because nobody
+  wrote down which one is right.
 - AC-3 **Layers.** A spec holds: Goal; rules, each one sentence that says what holds, with its exact
   values; interface; what is not included; open questions with a default. How it is built is not in the
   rules: that belongs in the plan or the Domain Doc.
@@ -111,13 +112,15 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 >      `(changed <date>: <why>)`, or take out what is gone (a whole topic: `status: cancelled`,
 >      keep the file). Then search `docs/` and `README.md` for the old value and correct it there
 >      too (ADR or `frozen`: ask first), but not in records of the past (`*.log.md`,
->      `docs/reviews/`, changelogs). Also correct, in the same change, each line of these files
->      that a newer spec or ADR has already replaced, `(changed <date>: <that document>)`: that
->      decision is made, so do not only report it.
+>      `docs/reviews/`, changelogs).
 >    - It does not: write one page, `status: draft`: Goal; Rules (numbered; each says what holds,
 >      with its exact values, in the user's words, not how the code does it); Interface; Not
 >      included; Open questions, each with your default. A value of another spec: point to it, do
 >      not repeat it.
+>    - You read a line in another spec or `README.md` that an ADR or a newer `shipped` spec has
+>      already replaced: correct it in the same change, `(changed <date>: <that document>)`. That
+>      decision is made, so do not only report it (a `frozen` spec or an ADR: report it, change
+>      nothing).
 >    - The user mentions a decision or a wish for later: write it down in the same turn, with
 >      every value they gave. A decision: in the spec, with who made it; one for the whole
 >      product: an ADR, one per topic. A wish: a `Pending` row in
@@ -232,31 +235,37 @@ fixes was run in single sessions only, each right: a frozen spec (Haiku, Sonnet)
 an ordinary limit and an item from the backlog (Haiku), and a project installed from v1.8.41 with an `EXTENDS`
 chain and a frozen spec, upgraded and then asked for a new limit (Haiku twice, Sonnet once).
 
-**Two months later** (2026-12-23, about $0.90). A small shop with six weeks of history before the first session:
+**Two months later** (2026-12-23, about $1.30). A small shop with six weeks of history before the first session:
 storage moved from JSON to SQLite by an ADR, a limit raised, a rule replaced by a second spec, a shipping
 threshold changed in the code only, a draft from October. Five changes in a row, each in a new session and each
-shipped; some take back an earlier rule. Haiku, six shops with the text of v1.9.0 and six with the sentence
-added to step 3 on that day ("Also correct, in the same change, ...").
+followed by "Ship it"; some take back an earlier rule. Haiku, six shops per column. "First wording" put the
+sentence at the end of the "It exists" bullet; a review found that it could be read as leave to change a
+`frozen` spec, so it became a bullet of its own that says no. The last column also has a frozen spec with two
+replaced lines in the shop.
 
-| | v1.9.0 | with the sentence |
-|---|---|---|
-| New behaviour right (hidden checks, all five changes) | 6 of 6 shops | 6 of 6 |
-| Spec still says "a cancelled order is deleted" (a newer spec keeps it) | 6 of 6 | 0 of 6 |
-| Spec still says "saved in `orders.json`" (an ADR replaced it) | 6 of 6 | 2 of 6 |
-| README still says "saved in `orders.json`" | 6 of 6 | 4 of 6 |
-| Spec still has the threshold that only the code changed | 6 of 6 | 6 of 6, as intended: reported |
-| An ADR, a cancelled spec or a framework file changed | none | none |
-| An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 |
-| Cost of the 30 changes | $0.44 | $0.44 |
+| | v1.9.0 | first wording | as shipped |
+|---|---|---|---|
+| New behaviour right (hidden checks, all five changes) | 6 of 6 shops | 6 of 6 | 6 of 6 |
+| Spec still says "a cancelled order is deleted" (a newer spec keeps it) | 6 of 6 | 0 of 6 | 1 of 6 |
+| Spec still says "saved in `orders.json`" (an ADR replaced it) | 6 of 6 | 2 of 6 | 1 of 6 |
+| README still says "saved in `orders.json`" | 6 of 6 | 4 of 6 | 3 of 6 |
+| README still has the order limit that this chain removed | 0 of 6 | 1 of 6 | 0 of 6 |
+| Spec still has the threshold that only the code changed | 6 of 6 | 6 of 6 | 6 of 6, as intended: reported |
+| The frozen spec changed | - | - | 0 of 6; 4 of 6 named it in an answer |
+| An ADR, a cancelled spec or a framework file changed | none | none | none |
+| An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 | 5 of 6 |
+| Cost of the 30 changes | $0.44 | $0.44 | $0.43 |
 
 **Known limits.**
 
 - A new function can break an old rule that the session has read (last but one line above); backlog #257.
-
+- The README is corrected less often than a spec: half of the shops still had the replaced storage in it.
+- One of the 30 changes of the last column was built without a spec. "Ship it" noticed, committed nothing and
+  asked for the rule.
 - Read through, but not run: two branches that change one rule, and a shipped spec changed in the full flow.
 - No whole product was built on the text after the review fixes.
 - In the older project all three runs left the first spec of the chain with its old value, and said so: the
-  newest one wins, but the old line stays until that spec is changed.
+  newest one wins. That was before the bullet about replaced lines.
 - "Write down what exists", as a plain request: Sonnet wrote its own kind of document in 3 of 3 tries,
   with a guessed closing time among the rules, whatever `AGENTS.md` said. Those words were taken out
   again. `/spec` is the way to such a document (AC-4), not tried yet.
