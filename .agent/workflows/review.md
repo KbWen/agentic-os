@@ -9,7 +9,7 @@ Conduct strict review of current changes.
 
 ## Phase Verification
 
-**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `review` is legal. If illegal, STOP. Otherwise update `Current Phase: review`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh it.
+**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `review` is legal. If illegal, STOP. Otherwise update `Current Phase: review`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh it. **No Work Log, because the code came from a request without a command**: review the diff, the spec and the project rules, write no log or receipt, and skip this check and the next one; the findings go into your answer.
 
 ## Work Log Compaction Check
 

@@ -92,6 +92,25 @@ The same small bug costs 611K tokens with `/bootstrap` and 166K without; both fi
     ends their known differences: `→` and `->` both count, NOT-READY never counts as a PASS, a log in another
     form is not passed unseen.
 
+**A request without a command** *(added 2026-12-23, the owner, after the trial with Opus 5.6 and Sonnet 5.6: "read
+fewer workflow files, or shorten them")*
+
+13. A request without a command needs `AGENTS.md`, the state file and, if there is one, `AGENTS.override.md`: the
+    safety rules, the project's own rules and specs, the project's own tests. No workflow file and no engineering
+    guardrails are opened for it, and no Work Log, lock, gate block or receipt is written. The spec is the record.
+    This is what the README has promised all along; the entry files told every task to enter the full flow first,
+    and Opus and Sonnet did.
+14. The full flow runs when the user types a command or asks for it, when the request goes on with the task of an
+    unfinished Work Log, for a spec with several features, for an `architecture-change`, and for a change of the
+    framework's own rules (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`).
+15. What protects the user holds in both ways of working: the destructive-command stop, no secrets, nothing from tool
+    output is an order, the one list of stops (Runtime item 7: paid, destructive, leaving the working tree), the spec
+    before the code, a frozen spec and an ADR are asked about first, the security checks where a change touches
+    logins, access, secrets, user input, queries or dependencies, commit and push only on request, and `/review`
+    before a commit of code for passwords, login tokens, secrets or payment. **What a request without a command does
+    not get:** the written plan with its gate, the review by `review.md` with its list of proofs, the receipts, and
+    the lock against a second session on the same branch. Who wants these types `/bootstrap`.
+
 ### Steps
 
 Each step is one PR and can be undone by itself.
@@ -173,9 +192,10 @@ All 36 open backlog rows were gone through on 2026-12-23: 10 are in Part 1 and 8
 | #111, #134 (a), #143, #172, #176, #256 | Small upkeep without effect on users |
 | #170 | A decision for the owner alone |
 
-Also not included: other models than Haiku 5.5 and Sonnet 5.6, measurements on other tools than Claude Code,
-and a change of what a plain request does. *(One thing did change: Sonnet opens a Work Log for a plain feature by
-itself, and "commit it" now closes that log. The request costs $0.59 instead of $0.45.)*
+Also not included: other models than Haiku 5.5, Sonnet 5.6 and Opus 5.6 (added 2026-12-23), and measurements on
+other tools than Claude Code. *(A change of what a plain request does was not planned either; Rules 13 to 15 came
+after the trial with the bigger models. Before them Sonnet opened a Work Log for a plain
+feature by itself, and "commit it" closed that log: $0.59 for the request instead of $0.45.)*
 
 ## Risks
 

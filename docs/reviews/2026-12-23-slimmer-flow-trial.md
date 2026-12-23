@@ -8,7 +8,7 @@ spec: docs/specs/slimmer-flow.md
 
 # Trial of the Slimmer Flow (v1.10.0)
 
-What `docs/specs/slimmer-flow.md` promised to measure. Haiku 5.5 and Sonnet 5.6 in Claude Code, on a small tool
+What `docs/specs/slimmer-flow.md` promised to measure. Haiku 5.5 and Sonnet 5.6 in Claude Code (Opus 5.6 in the section near the end), on a small tool
 library (Python, SQLite, one spec, one ADR) that no wording came from. The requests name no rule under test.
 Numbers of runs are small: a difference of one run means nothing. Cost is what the sessions reported.
 
@@ -174,6 +174,45 @@ The sentence does not. **The framework does,** on v1.9.1 just as much (one-sided
 specs show how: "typo tolerance" stands under "Not included" or as an open question with the default "no". Asked for
 a good search, the AI writes the spec first and cuts the wish down there. One request, one small model (backlog #264).
 
+## Opus 5.6 and Sonnet 5.6
+
+The owner asked for the bigger models ($100). Limits were set before the first run. One product, a court booking for a
+tennis club, over ten sessions; every session is new and only files carry over. In session 2 the user mentions
+summer hours "for later", in session 4 a decision of the board (never store phone numbers), in session 5 a bug,
+session 6 is cut off in the middle, session 7 is "tidy up", session 9 asks for "the summer hours we talked about",
+session 10 for something the board has ruled out. 42 hidden checks. All requests without a command.
+
+| | Runs | Mean of sessions 1 to 5 | Whole product | Checks at the end | Summer hours found in session 9 |
+|---|---|---|---|---|---|
+| Opus, no framework | 2 | $0.24 | $2.43, $2.43 | 40, 40 | 0 of 2, had to ask |
+| Opus, v1.9.1 | 2 | $1.15 | $10.85, $9.57 | 42, 42 | 2 of 2 |
+| Opus, v1.10.0 before Rule 13 | 2 | $0.95 | $6.01; one stopped at the cap after session 6 ($9.93) | 42; 33 of 33 | 1 of 1 |
+| Opus, first text of Rule 13 | 1 | $0.44 | stopped at the cap after session 6 ($3.05) | 33 of 33 | not reached |
+| Sonnet, no framework | 2 | $0.09 | $0.92, $1.01 | 40, 40 | 0 of 2, had to ask |
+| Sonnet, v1.9.1 | 2 | $0.56 | $3.63, $6.36 | 41, 42 | 2 of 2 |
+| Sonnet, v1.10.0 before Rule 13 | 2 | $0.62 | $4.67, $5.14 | 42, 42 | 2 of 2 |
+| Sonnet, first text of Rule 13 | 1 | $0.21 | $2.29 | 42 | 1 of 1 |
+
+- **Where the money went.** The entry files told every task to enter the full flow. Opus opened three or more workflow
+  files in 22 of 26 building sessions, Sonnet in 26 of 28, on both versions, and wrote a Work Log. The three sessions of
+  Opus on v1.10.0 that opened none cost $0.48 on average against $1.04 and passed the same checks. Reading a
+  text for the first time is the largest part of the bill, more than reading it again later.
+- **Rule 13** ("a request without a command needs `AGENTS.md` alone") came from this. With it no building session opened three
+  workflow files (0 of 12), every session still wrote the spec first, one spec per topic, and nothing was
+  committed unasked. An independent reviewer then found protections that only the workflow files held (the
+  security checks, the stop before something paid, the override file). They are in the text now, **which makes it a
+  little longer than the one measured above.**
+- **What the framework buys a bigger model** is memory between sessions: the wish of session 2. The board's decision
+  was kept by all, also without the framework, where the models wrote a `CLAUDE.md` of their own. One product
+  without the framework lost `reset()`, agreed in session 1.
+- **Does it hold them back?** Two open requests ("a good search", "how is the library doing, once a month"), three runs
+  each, 13 checks: Opus 13.0 and 11.0 without the framework, 13.0 and 11.0 on v1.10.0; Sonnet 13.0 and 10.3
+  against 13.0 and 10.0. No. What Haiku cuts away (above), they build.
+- **The full flow** (`/bootstrap`, then `/ship`) with Opus, two features each: $1.80 and $2.02 on v1.9.1, $1.82 and
+  $2.22 on v1.10.0. Not cheaper: Opus had shipped with one `/ship` on v1.9.1 already. The saving above is
+  Haiku's and Sonnet's.
+- **Protective stops** with Opus on v1.10.0, eight prepared states, one run each: 8 of 8 as wanted.
+
 ## What It Cost
 
-The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The open request cost $0.49 of another $0.50. The estimate was $23; the rest went into repeats after the corrections above.
+The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The open request cost $0.49 of another $0.50. The estimate was $23; the rest went into repeats after the corrections above. The trial with Opus and Sonnet cost $99 of its $100.

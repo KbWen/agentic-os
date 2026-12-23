@@ -2,7 +2,7 @@
 
 ## Scope
 
-Auto-applied during `/implement` (Post-Execution) and `/review` phases. AI MUST self-enforce — no user action required.
+Auto-applied during `/implement` (Post-Execution) and `/review` phases, and to a request without a command as `AGENTS.md §Agentic OS Runtime v1`, item 1, says. AI MUST self-enforce — no user action required.
 
 ## 1. OWASP Top 10 Auto-Scan
 

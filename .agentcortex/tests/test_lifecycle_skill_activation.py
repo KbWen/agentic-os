@@ -745,21 +745,23 @@ class TestSharedPhaseContracts(unittest.TestCase):
 
 
 class TestConditionalLoadingRules(unittest.TestCase):
-    """Verify CLAUDE.md conditional loading strategy is correctly defined."""
+    """What a small task does not load. CLAUDE.md held a copy of these rules until v1.10.0; now it names the one
+    place that says which way of working applies, and each rule is checked where it lives."""
 
     def setUp(self) -> None:
         self.claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.agents_md = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.bootstrap = (ROOT / ".agent/workflows/bootstrap.md").read_text(encoding="utf-8")
 
     def test_tiny_fix_skips_ssot(self) -> None:
-        self.assertIn("tiny-fix", self.claude_md)
-        self.assertIn("skip", self.claude_md.lower())
+        self.assertIn("`tiny-fix` tasks (< 3 files, no semantic change, unambiguous scope) MAY skip both", self.agents_md)
 
     def test_quick_win_skips_guardrails(self) -> None:
-        self.assertIn("quick-win", self.claude_md)
-        self.assertIn("skip Step 4", self.claude_md)
+        self.assertIn("`tiny-fix` and `quick-win` never read `engineering_guardrails.md`", self.bootstrap)
+        self.assertIn("(a request without a command, tiny-fix and quick-win skip it)", self.agents_md)
 
-    def test_conditional_loading_explanation_present(self) -> None:
-        self.assertIn("conditional loading", self.claude_md.lower())
+    def test_claude_md_points_to_the_one_rule(self) -> None:
+        self.assertIn("`AGENTS.md §Agentic OS Runtime v1`, item 1", self.claude_md)
 
     def test_token_rationale_carries_no_copied_figure(self) -> None:
         # Backlog #228: hand-carried token figures went stale within weeks;
