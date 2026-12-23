@@ -257,7 +257,7 @@ Also log: **Context Read Receipt** (SSoT date, Work Log existing|created|resumed
 `Next:` = one command (`/ship` only on request).
 
 - `quick-win` -> `/plan`, then `/implement`.
-- `feature` without a frozen spec -> **`/brainstorm` first** (skip = log in Drift Log), then `/spec` -> `/plan`; with one -> `/spec` or `/plan`. Record in `## Task Description`: `[/brainstorm →] /spec -> /plan -> /implement -> /review -> /test -> /ship`.
+- `feature` without a frozen spec -> **`/brainstorm` first** (skip = log in Drift Log), then `/spec` -> `/plan`; with one -> `/spec` or `/plan`. New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code. Record in `## Task Description`: `[/brainstorm →] /spec -> /plan -> /implement -> /review -> /test -> /ship`.
 - `architecture-change` -> **`/brainstorm` first** (skip = log in Drift Log) -> `/spec` (ADR required) -> `/plan`; same chain.
 - `hotfix` -> `/research` (recommended, not a gate) -> `/plan` -> `/implement` -> `/review` -> `/test`.
 - Design fork (two viable approaches) -> suggest `/decide` first.

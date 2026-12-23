@@ -71,7 +71,11 @@ def test_an_ok_settles_a_question() -> None:
     assert 'a plain "OK" takes it, and you do not ask it again' in read("AGENTS.md")
 
 
-def test_new_rules_in_a_shipped_spec_wait_for_the_ok() -> None:
+def test_new_rules_in_a_shipped_spec_wait_for_the_ok_under_bootstrap() -> None:
     """A Haiku session wrote new rules into the shipped spec of the topic, left `shipped` there and passed the plan gate."""
     plan = (ROOT / ".agent/workflows/plan.md").read_text(encoding="utf-8")
     assert "or a `shipped` one whose rules this task changed and the user has not approved (set it back to `draft`) → `verdict: fail`, `missing: [spec approval]`" in plan
+    bootstrap = (ROOT / ".agent/workflows/bootstrap.md").read_text(encoding="utf-8")
+    assert "New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code." in bootstrap
+    # not in AGENTS.md: a plain request then left its built spec at `draft` after the commit
+    assert "is a `draft` again" not in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
