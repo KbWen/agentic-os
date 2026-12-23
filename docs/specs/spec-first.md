@@ -1,5 +1,5 @@
 ---
-status: draft
+status: frozen
 title: Documents First, One Place per Topic
 created: 2026-12-23
 classification: feature
@@ -213,7 +213,8 @@ of the other documents showed six gaps, and the runs three more.
 - Haiku made one file per topic in 1 of 1 whole product with the last wording, but a long one (12 KB).
 - Cost is about the same as today. What improves is the documents, the commit and the memory.
 
-## Open Questions
+## Decided by the owner, 2026-12-23
 
-1. **May something new for users be committed without a spec?** Default: no (AC-8).
-2. **A small change that touches no rule** (a bug fix, a rename): default: no spec needed, it commits.
+1. Something new for users is not committed without a spec (AC-8).
+2. A small change that touches no rule (a bug fix, a rename) needs no spec; it commits.
+3. After the implementation one whole product is run with Sonnet, about $2 beyond the $50 of #252.

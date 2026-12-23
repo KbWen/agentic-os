@@ -91,7 +91,7 @@ Next: /ship continues to append new L2 entries
 
 ## Hard Rules
 
-1. **--restructure is the ONLY path to L1 rewrites.** Agents invoking any other workflow (including `/ship`) that attempts to rewrite L1 directly MUST be stopped by this rule.
+1. **--restructure is the ONLY path to L1 rewrites.** Agents invoking any other workflow (including `/ship`) that attempts to rewrite L1 directly MUST be stopped by this rule. Correcting an outdated value in place (`AGENTS.md §Project Rules` step 3) is not a rewrite.
 2. **L2 is permanent.** No entry may be deleted, only marked `[superseded]`.
 3. **Human confirmation before apply.** Never auto-apply a restructure without user approval.
 4. **Capability-by-presence**: If `docs/architecture/` or the domain files do not exist, output informative guidance and stop gracefully — never fail hard.

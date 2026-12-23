@@ -56,8 +56,9 @@ observed the validator FAIL.
 **Adopt Option B: narrow the validator.** The Spec Index completeness check requires an
 index entry ONLY for `shipped` and `living` (already-published) specs. A pre-ship `frozen`
 spec is a **legal intermediate state** that is NOT yet required in the Spec Index; `/ship`
-flips it to `shipped` and indexes it then. `/ship` remains the SOLE SSoT indexer →
-**Write Isolation single-writer invariant preserved → `AGENTS.md` needs NO change**.
+flips it to `shipped` and indexes it then. Two writers index a spec, both at the moment it ships: `/ship`, and the
+commit of work that has no Work Log, which adds the line of its own spec only (`AGENTS.md §Core Directives`).
+No other phase writes the Spec Index.
 
 Concretely:
 
@@ -74,7 +75,7 @@ Concretely:
    FILE on disk, NOT from a `[Frozen]` Spec Index tag (which no longer exists pre-ship
    under Option B).
 
-4. **`AGENTS.md`**: NO CHANGE. Option B requires none.
+4. **`AGENTS.md`**: names the commit without a Work Log in its list of allowed state writes.
 
 ## Alternatives Considered
 
@@ -98,7 +99,7 @@ Rejected because:
 **Positive**:
 - The impossible SSoT cycle is closed. A developer can legally freeze a spec before /ship
   without the validator FAILing.
-- Write Isolation single-writer invariant is fully preserved — `AGENTS.md` is unchanged.
+- Write Isolation stays narrow: two named writers of the Spec Index, never at freeze-time.
 - `spec.md` and `spec-intake.md` are now consistent: both say the Spec Index is written
   at /ship.
 - `plan.md` Frozen Spec Pre-Check reads the ground-truth source (the file on disk) rather
@@ -116,3 +117,9 @@ Rejected because:
 - Stage-2 auto-indexing of frozen specs (would re-introduce multi-writer SSoT problem).
 - Changes to the spec frontmatter status taxonomy.
 - Changes to the `/ship` Spec Index write behavior.
+
+## History
+
+- 2026-12-23: before, `/ship` was the only one to index a spec and `AGENTS.md` needed no change. Work without a Work
+  Log now ships with a plain commit (`docs/specs/spec-first.md` AC-7), and an unindexed `shipped` spec fails the
+  validator; so that commit adds its own line. The validator is also the check that it did.

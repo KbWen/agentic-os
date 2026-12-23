@@ -191,7 +191,7 @@ CREATE TABLE <table_name> (
 - [CONSTRAINT] <a rule that all future work in this domain must respect>
 
 ## File Relationship
-<INDEPENDENT | EXTENDS <existing-spec> | REPLACES <existing-spec>>
+<INDEPENDENT | REPLACES <existing-spec>>
 
 ## Dependencies
 - <Spec or feature this depends on>

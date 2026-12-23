@@ -13,7 +13,7 @@ lifecycle:
 
 # Document Governance — Layer 1 Synthesis
 
-> This is the current effective design. Updated only by `/govern-docs --restructure`.
+> This is the current effective design. Rewritten only by `/govern-docs --restructure`.
 > Decision history is in `docs/architecture/document-governance.log.md` (L2 — append-only).
 
 ## Current Design
@@ -29,7 +29,7 @@ Document taxonomy: Domain Doc, Feature Spec, ADR, Product Backlog, Review Snapsh
 
 - **One topic, one canonical file**: Before creating any `.md` in `docs/`, verify no existing file covers the same domain. Tool-specific entry files (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) are adapters that point to `AGENTS.md`, never second copies of the rules.
 - **Knowledge consolidation at /ship**: Every shipped spec's `## Domain Decisions` section (max 10 entries, tagged `[DECISION]`/`[TRADEOFF]`/`[CONSTRAINT]`) is appended to L2.
-- **L1 is curated, L2 is permanent**: Only `/govern-docs --restructure` may rewrite L1. L2 entries are never deleted.
+- **L1 is curated, L2 is permanent**: Only `/govern-docs --restructure` may rewrite L1; an outdated value is corrected in place with the change that made it so. L2 entries are never deleted.
 - **Capability-by-presence**: All domain doc mechanisms are no-ops when artifacts are absent — backward compatible with downstream projects that haven't adopted domain docs.
 - **No hand-carried counts**: `current_state.md` holds no count of anything that lives in another file; a figure that must be maintained by hand goes stale and is deleted rather than monitored.
 - **A check that cannot run says so**: it reports SKIP or WARN, never PASS and never silence; a validator's top-line verdict is qualified by every check that did not run without a stated reason.

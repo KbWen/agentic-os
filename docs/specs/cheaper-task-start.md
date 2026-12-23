@@ -55,7 +55,7 @@ scratchpad stopped at the spec as reported.
 
 ### Part 1: project rules reach the code
 
-- **S1 `AGENTS.md` names the four files.** A `## Project Rules` section asks for two steps before the first edit. Step 1
+- **S1 `AGENTS.md` names the four files.** A `## Project Rules` section asks for three steps before the first edit (changed 2026-12-23: `spec-first.md` added the third). Step 1
   has one bullet per domain skill (auth, API, database, UI): the kind of code, the path, what the file decides. Step 2 lists
   the approved specs (Part 3). It is always loaded, by every tool.
 - **S2 The rules stand at the head of the skill.** Each domain skill gets `## Project rules` as its first section:
@@ -88,11 +88,14 @@ still be there, "even stronger", because the product is developed continuously. 
 The current text is measured first. Where it already passes, nothing is added; where it fails, the smallest wording that
 passes is taken, tried the same way as Part 1. What came out:
 
-- Step 2 in `AGENTS.md`: list the `frozen` and `shipped` specs, read **every one about the thing you change**, keep the ACs.
-- **What beats a shipped AC:** a newer spec, a line under `## Amendments`, the Domain Doc L1, the user's request (no
-  question, the AC is named), or code from before the task that already does the same thing another way. The last never
+- Step 2 in `AGENTS.md`: list the ADRs and the `draft`, `frozen` and `shipped` specs (changed 2026-12-23: ADRs and drafts
+  were not seen), read **every one about the thing you change**, keep the ACs.
+- **What beats a shipped AC:** a newer spec, a line under `## Amendments`, the Domain Doc L1 (changed 2026-12-23: the later one
+  wins), the user's request (no question, the AC is named; changed 2026-12-23: against a recorded
+  decision the AI asks first), or code from before the task that already does the same thing another way. The last never
   covers a security AC, an AC the code merely does not show yet, or the task's own diff.
-- **Ways out for an old spec:** `status: cancelled`, or an `## Amendments` line for one value.
+- **Ways out for an old spec:** `status: cancelled`, or the AC is changed in the text itself (changed 2026-12-23: it was an
+  `## Amendments` line).
 - `/plan` names the covering shipped specs; `/review` treats a diff that departs from one as a finding.
 - Something new with several rules of its own is a `feature`, also in one module and also when it checks access.
 

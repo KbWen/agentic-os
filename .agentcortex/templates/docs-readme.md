@@ -17,7 +17,7 @@ If your project already has a `docs/README.md`, keep that file and merge these h
 | Domain Doc (Synthesis) | `docs/architecture/<domain>.md` | `living` | Created by `/app-init`; read by `/bootstrap`; rewritten only by `/govern-docs --restructure` | `/govern-docs` |
 | Domain Doc (Decision Log) | `docs/architecture/<domain>.log.md` | `living` | Created on first `/ship` consolidation; append-only | `/ship` |
 | Feature Spec | `docs/specs/<feature>.md` | `draft → frozen → shipped` | Created by `/spec`; frozen on approval; shipped by `/ship` | `/spec`, `/ship` |
-| ADR | `docs/adr/ADR-NNN-<name>.md` | `accepted` | Created by `/adr` or `/app-init`; immutable once accepted | `/adr` |
+| ADR | `docs/adr/ADR-NNN-<name>.md` | `accepted` | Created by `/adr` or `/app-init`; one per topic, changed in place with a `## History` line | `/adr` |
 | Product Backlog | `docs/specs/_product-backlog.md` | `living` | Created by `/spec-intake`; updated throughout product lifecycle | `/spec-intake`, `/ship` |
 | Review Snapshot | `docs/reviews/<YYYY-MM-DD>-<scope>.md` | `snapshot` | Created by `/audit`; findings MUST route to canonical Domain Docs | `/audit` |
 | Guide | `docs/guides/<topic>.md` | `living` | Created manually or by `/govern-docs` | varies |
@@ -33,10 +33,10 @@ Living Domain Documents. Each file describes how one domain of the system works 
 Feature specifications and product backlog.
 - `_product-backlog.md`: Living feature inventory.
 - `<feature>.md`: Lifecycle — `draft` (in progress) → `frozen` (approved, locked) → `shipped` (delivered).
-- Frozen specs: require unfreeze approval to modify. Shipped specs: the ACs hold until a newer spec, a line under `## Amendments`, the Domain Doc L1 or the user says otherwise (full rule: `.agent/rules/engineering_guardrails.md` §4.2); for current design read the L1. `cancelled`: no longer wanted, binds nothing.
+- Frozen specs: require unfreeze approval to modify. Shipped specs: the ACs hold until the user or the Domain Doc L1 says otherwise, and a change is made in the text itself (full rule: `.agent/rules/engineering_guardrails.md` §4.2); for current design read the L1. `cancelled`: no longer wanted, binds nothing.
 
 ### `docs/adr/`
-Architecture Decision Records. Immutable once accepted. Superseded by a new ADR, never deleted.
+Architecture Decision Records, one per topic. The Decision says what holds now; `## History` lists what changed, when and why. Never deleted.
 
 ### `docs/reviews/`
 Temporal audit and review snapshots. These are **historical records**, not canonical truth.
@@ -52,7 +52,7 @@ Usage guides, tutorials, and runbooks. Living documents, owned by the project te
 |---|---|
 | Spec is `draft` | Edit directly |
 | Spec is `frozen`, pre-ship | Unfreeze (requires user approval via §4.2 protocol), edit, re-freeze |
-| Spec is `shipped` | Create NEW spec with `File Relationship: EXTENDS <old-spec>`; one changed value: a line under `## Amendments`; not wanted any more: `status: cancelled` |
-| Domain Doc L1 | Only `/govern-docs --restructure` may rewrite |
+| Spec is `shipped` | Same topic: change it in place, `(changed <date>: <why>)`; another topic: a new spec; not wanted any more: `status: cancelled` |
+| Domain Doc L1 | Only `/govern-docs --restructure` may rewrite; an outdated value is corrected in place |
 | Domain Doc L2 | Append-only via `/ship` Knowledge Consolidation |
-| ADR | Never modify — create superseding ADR |
+| ADR | Same topic: with the user's OK change the Decision in place, add a `## History` line; new topic: a new ADR |

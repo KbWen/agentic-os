@@ -126,7 +126,7 @@ last_updated: <YYYY-MM-DD>
 
 # <Domain Name> — Layer 1 Synthesis
 
-> This is the current effective design. Written by /app-init. Updated only by /govern-docs --restructure.
+> This is the current effective design. Written by /app-init. Rewritten only by /govern-docs --restructure.
 > Decision history is in docs/architecture/<domain>.log.md (L2 — append-only).
 
 ## Current Design
@@ -304,7 +304,7 @@ Then return control to `/bootstrap` §1 (Initialization & Required Reading) with
 
 ## 9. Re-Run and Manual Trigger Policy
 
-- **Full re-run**: User says "重新設定架構" or "re-init app". AI reads existing ADR, asks what changed, generates a NEW ADR (next number) that supersedes the old one. Old ADR stays as history.
+- **Full re-run**: User says "重新設定架構" or "re-init app". AI reads existing ADR, asks what changed, changes that ADR in place, with a line under `## History`.
 - **Partial update**: User says "加後端", "set up database", "define API conventions", etc. → Partial mode (§8).
 - **Add single skill**: User says "新增 skill" or "add skill for X". AI generates just that skill without re-running full app-init.
 - **Intent routing**: AGENTS.md Intent-Driven Routing recognizes these patterns:
