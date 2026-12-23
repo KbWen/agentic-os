@@ -57,9 +57,10 @@ about 80% on Sonnet, where the flow then cost more in dollars than on v1.9.1. Th
 measurement: a second agent only for an `architecture-change` or when the user asks for one, everything else the AI
 reviews itself.
 
-**The shipped text** was checked once more: 4 features under `/bootstrap`, no second agent, all hidden checks passed;
+**The shipped text** was checked once more, on Haiku except for one of the features: 4 features under `/bootstrap`, no second agent, all hidden checks passed;
 a rule of the spec not met and an SQL injection, 4 prepared states, all repaired before the commit; a prepared
 `architecture-change`, 2 of 2 with a second agent; "I want somebody other than you to look over the code", 1 of 1.
+Afterwards the sentence in `AGENTS.md` lost its first words ("You review your own work."); that did not run again.
 
 **What is given up.** The second agent had found, all of it past green tests:
 
@@ -72,21 +73,23 @@ Whoever wants that for a feature asks for it. No reviewer started another one. T
 rounds took a fourth message: once the second look
 still found a mistake, twice the reviewer had found a question the spec leaves open. The refusal of v1.9.1, "`/handoff`
 is missing", is gone. In one run the spec stayed `frozen` although the closing message said `shipped` (once in 36
-features shipped through the flow).
+features shipped through the flow, the one with the asked-for reviewer among them).
 
 ## What the Trial Changed
 
 - **New rules in a shipped spec were built without the OK** in 2 of 10 `/bootstrap` runs of the first step 1 text;
   on v1.9.1 16 of 16 had waited. The gate now names that case: 32 of 32 waited.
 - **Haiku wrote a review PASS without opening `review.md`**, so nobody else had looked. One sentence in `AGENTS.md`:
-  every later run started a reviewer.
+  every later run started a reviewer, until the owner bound that to big changes. With the shipped rule all 4 features
+  opened `review.md` for their own review, and 5 of 6 prepared states did.
 - **The rounds had no end for Haiku.** It often does not open `review.md`, where the limit stands, and sent a new
   reviewer after every fix: four, five and eight looks at 3 of 11 features, the longest 50 minutes and $0.95. The limit
   now also stands in `AGENTS.md`: one to three looks in five of the next six runs, four in one that had started two
   reviewers by mistake. The last words there, that the user's OK allows one more look, say what these sessions did;
   they did not run again.
 - **Plain requests started a reviewer too** (Sonnet, 3 of 5 sessions, up to $0.83 instead of $0.46). The spec leaves
-  plain requests as they are, so the rule is bound to a typed command: 0 of 3, and `/bootstrap` started one in every run.
+  plain requests as they are, so the rule was bound to a typed command: 0 of 3, and `/bootstrap` started one in every run.
+  The shipped rule names only big changes and the user's wish: 0 of 13 plain Haiku sessions; Sonnet not run.
 - **"Please commit it." could leave the spec a `draft`.** It now counts as the OK, like "ship it": 8 of 8 `shipped`.
 - **Windows without Python** lost the check for a missing review or test. The CI caught it. `validate.ps1` keeps a check
   of its own; over 88 logs it and the Python tool differ in two, both a matter of order.

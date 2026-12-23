@@ -69,7 +69,10 @@
 - Gate: implement | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T13:01:58Z
 - Gate: review | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T13:25:35Z
 - Gate: test | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T13:39:25Z
-- Gate: ship | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T13:39:38Z
+- Gate: implement | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:06:12Z
+- Gate: review | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:16:40Z
+- Gate: test | Verdict: PASS | Classification: architecture-change | Timestamp: @TEST@
+- Gate: ship | Verdict: PASS | Classification: architecture-change | Timestamp: @SHIP@
 
 ## External References
 
@@ -123,6 +126,10 @@ Round two, NOT READY:
 Last look, PASS. M1 MEDIUM, listed: a command typed in an earlier session was not named: taken ("in this session or an earlier one").
 
 After it, 36569f9: the limit of the rounds also in `AGENTS.md`, because Haiku sent a new reviewer after every fix (four or five looks at 3 of 11 features; 1, 2, 2 and 3 after it). Looked at with step 3.
+
+After the owner's decision (a second agent only for big changes or on request; the measurement had shown what it costs): own look at the delta by the same reviewer, 04dfdf4..9721db2, PASS.
+- D1 MEDIUM "You review your own work." could send plain requests into a formal review: fixed, the words are gone; not run again on Sonnet, the trial money was spent.
+- D4 LOW the duties list still named the old rule: fixed. D2, D3, D5 LOW: fixed in the trial report, the changelog and the spec.
 
 ## Red Team Findings
 
