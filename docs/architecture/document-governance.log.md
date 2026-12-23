@@ -384,3 +384,6 @@ source_sha: a96c39c
 - [DECISION] A domain-log entry copied word for word from the approved spec needs no second approval.
 - [DECISION] A MEDIUM security finding is reported and recorded, and does not block.
 - [CONSTRAINT] An acknowledgment never covers more than the message it answers.
+
+### [document-governance][2026-12-23][claude/pensive-mayer-mzu7zx]
+cross-ref: See [skill-ecosystem][2026-12-23][claude/pensive-mayer-mzu7zx] in docs/architecture/skill-ecosystem.log.md

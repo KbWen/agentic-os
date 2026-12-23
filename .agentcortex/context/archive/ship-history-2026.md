@@ -1399,3 +1399,7 @@ Archived from `current_state.md ## Ship History` to stay within the 10-entry cap
 ### Ship-claude-record-test-run-placeholder-2026-11-27
 - Fix shipped: **`record_test_run.py` replaces the template's `none` under `## Test Gate Results`.** The body count included the template's `>` guidance line, so a template-built log kept `none` beside the recorded run. Found while shipping #227; the old fixture lacked the blockquote. New test builds the section from the shipped template.
 - Tests: test_record_test_run.py 31 passed; mutation-checked. Local commit, carried in the v1.8.40 release PR. SSoT 227->228; Ship History rotated at cap 10.
+
+### Ship-chore-release-v1.8.40-2026-11-27
+- Release contents: **v1.8.40** packages #228 (stale token figures removed from CLAUDE.md and the docs; the CLAUDE.md pin now forbids them), #227 (stack-neutral §1.2/§5.2/§5.2a, directive count 84→83) and the `record_test_run.py` template-placeholder fix.
+- Evidence: version-consistency 2 passed; `.agentcortex/tests` 244 + `tests` incl. slow 920 passed, 2 skipped; plain 1.8.39 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream validate fail=0. SSoT 228->229; Ship History rotated at cap 10.

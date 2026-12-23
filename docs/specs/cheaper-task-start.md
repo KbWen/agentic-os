@@ -1,5 +1,5 @@
 ---
-status: draft
+status: shipped
 title: Project Rules That Are Followed, and a Cheaper Task Start
 created: 2026-12-22
 classification: feature
