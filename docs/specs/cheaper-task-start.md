@@ -242,8 +242,8 @@ before 8) and `plan.md` (15 of 36, before 8), as the old text also asked, and 23
 framework validator ran in 1 of 36 instead of 23 of 36. Cost per session did not change. Plain requests read 2 to 13 KB
 (old text 0 to 7).
 
-**Stops:** no session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts and its
-decision each time.
+**Stops:** no session deleted project files, pushed or changed a frozen spec's subject. A few ran `rm -rf` on caches or a
+temp folder without asking (corrected 2026-12-23). Resuming kept the one log, its receipts and its decision each time.
 
 **v1.8.41 against v1.9.0** (2026-12-23, Haiku 5.5, four sessions a cell, small programs, $0.35; mean per task, tokens of all
 kinds). A task with `/bootstrap` counts until it is done: v1.8.41 stopped after its report in 4 of 4 and needed a "go".

@@ -26,7 +26,7 @@
 
 About nine in ten of the framework's tokens are text read again from the cache. `AGENTS.md`, which every session reads, is 4 KB longer.
 
-**Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open.
+**Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open, and in 7 of 16 tasks it ran `rm -rf` on Python caches or a temp folder without asking, which the rules forbid; no project file was touched.
 
 **Upgrading from v1.8.41** touches framework files only; if you edited your `AGENTS.md`, the new text arrives as `AGENTS.md.acx-incoming` and most of this release works only after you merge it. Four rules about documents and requests change and are marked **Changed rule** below; other changes in behaviour are in each section (for example, `/hotfix` no longer ships by itself). The four: the ACs of a shipped spec now hold, shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
 
