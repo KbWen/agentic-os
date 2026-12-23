@@ -5,15 +5,15 @@
   - Correctness first: No claim of completion without evidence.
   - Small & reversible: Prioritize small, reversible changes; avoid unauthorized refactoring.
   - Document-first: Core logic or structural changes require a Spec/ADR first.
-  - Handoff gate: Non-`tiny-fix` tasks must produce a traceable handoff summary.
+  - Handoff: for handing unfinished work to another session or person, at any point; not a step before `/ship` (ADR-012).
 - **System Map**:
   - Global SSoT: `.agentcortex/context/current_state.md`
   - Task Isolation: `.agentcortex/context/work/<worklog-key>.md`
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-23T06:06:35Z
-- **Update Sequence**: 244
+- **Last Updated**: 2026-12-23T13:28:45Z
+- **Update Sequence**: 245
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -59,6 +59,7 @@
   - docs/specs/remove-needless-stops.md - Ask Only When the Answer Matters, [Shipped 2026-12-22]
   - docs/specs/cheaper-task-start.md - Project Rules That Are Followed, and a Cheaper Task Start, [Shipped 2026-12-23]
   - docs/specs/spec-first.md - Documents First, One Place per Topic, [Shipped 2026-12-23]
+  - docs/specs/slimmer-flow.md - A Slimmer Flow from Request to Ship (Part 1), [Shipped 2026-12-23]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -66,7 +67,7 @@
   - `/implement`: Execute implementation only when `IMPLEMENTABLE`.
   - `/review`: Check AC alignment & scope creep.
   - `/test`: Report test coverage via Test Skeleton.
-  - `/handoff`: Output resumable state summary (mandatory for non-tiny-fix).
+  - `/handoff`: Hand unfinished work to another session or person, with a resumable state summary.
   - `/decide`: Record key decisions with reasoning to prevent cross-session re-derivation.
   - `/test-classify`: Auto-select test depth and evidence format based on task classification.
   - `/ship`: Consolidate evidence and update/archive state.
@@ -116,6 +117,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-release-1-10-0-1798031000-2026-12-23
+- Shipped: **v1.10.0**: `/ship` finishes a feature in one go and needs no `/handoff`, a second agent does the review, one tool checks the order of the steps in both validators, a declared knowledge base is opened for plain requests too. Three pull requests, one per step.
+- Ref: `.agentcortex/context/archive/claude-slimmer-flow-1798026000-20261223.md`, `claude-independent-review-1798029000-20261223.md`, `claude-release-1-10-0-1798031000-20261223.md`; results in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
+
 ### Ship-claude-release-v1.9.0-1798006000-2026-12-23
 - Shipped: **v1.9.0**: plain requests write the spec first and finish, project rules and specs are followed, a bug fix is finished, `/bootstrap` runs to a checked result and reads less.
 - Ref: `.agentcortex/context/archive/claude-release-v1.9.0-1798006000-20261223.md`.
@@ -154,11 +159,6 @@
 - Feature shipped: **install, upgrade and `validate` say what really happened.** Whether the rules load is read from `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, not guessed from a leftover sidecar: a project whose own `CLAUDE.md` never imported the rules used to pass silently. An edited file gets a sidecar only when the framework changed it or the last offer is unmerged; kept files are named; an update that changes nothing leaves the manifest untouched. ADR-005 amended.
 - Review: independent reviewer (Fable 5.2, 4 real deploys) READY with one design gap (an offer lives in a gitignored file) and five small findings; fixed except one documented limit. Own test run caught an endless loop on blank lines before review.
 - Tests: 15 new cases (bash batch and per-file, pwsh 7, PowerShell 5.1); real upgrade from v1.8.41; full suite on the ship commit recorded in the PR; validate.sh/ps1 fail=0. SSoT 235 -> 236; Ship History rotated at cap 10.
-
-### Ship-claude-a3-backlog-cleanup-2026-12-22
-- Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
-- Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
-- Tests: document tests green; full suite on the ship commit recorded in the PR. SSoT 234 -> 235; Ship History rotated at cap 10.
 
 ## Spec Index Archive
 

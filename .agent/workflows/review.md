@@ -56,7 +56,7 @@ Check each finding against the code; one you do not take stands with its reason 
 - When a review is `Not Ready` stands in the sections below. A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), or gives an input and its wrong result. "Could be misused" alone goes on the list and does not block.
 - **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.
 - Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.
-- Still blocked then: ask the user, naming your default. Their OK says what to change next; it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.
+- Still blocked then: ask the user, naming your default. Their OK says what to change next and allows one more look at it; it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.
 
 **IF `doc-lookup` is active during review:**
 Delegate to [doc-lookup](../../.agents/skills/doc-lookup/SKILL.md): Conventions, Doc URL Registry, Fetch Protocol (including Trust Boundary and Failure Handling), and Checklist. Reuse current guidance; for cold, partial, or stale guidance, load applicable sections via the shared phase-entry metadata/cache protocol.

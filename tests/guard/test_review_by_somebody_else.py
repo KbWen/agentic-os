@@ -40,9 +40,9 @@ def test_the_author_does_not_drop_a_finding_in_silence() -> None:
 
 
 def test_the_file_everybody_reads_says_so_too() -> None:
-    """Haiku sessions of the trial wrote a review receipt without opening review.md, later ones went through up to five rounds."""
+    """Haiku sessions of the trial wrote a review receipt without opening review.md, later ones went through up to eight rounds."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "If the user typed a command for the task (`/bootstrap`, `/review`, `/ship`, …), the review of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`): one look at the change, one by the same reviewer at your fixes, and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; an OK does not make it a PASS." in agents
+    assert "If the user typed a command for the task (`/bootstrap`, `/review`, `/ship`, …), the review of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`): one look at the change, one by the same reviewer at your fixes, and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS." in agents
 
 
 def test_the_reviewer_reads_first_that_it_writes_nothing_and_starts_nobody() -> None:
@@ -69,7 +69,7 @@ def test_what_blocks_in_each_round() -> None:
                  "- **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
                  "Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.\n",
                  "- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.\n",
-                 "- Still blocked then: ask the user, naming your default. Their OK says what to change next; "
+                 "- Still blocked then: ask the user, naming your default. Their OK says what to change next and allows one more look at it; "
                  "it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.\n"):
         assert part in blocks, part
 
