@@ -14,10 +14,11 @@ def section(heading: str) -> str:
     return TEXT.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
 
 
-def test_the_reviewer_did_not_write_the_code() -> None:
+def test_who_reviews() -> None:
+    """The owner, 2026-12-23: a second agent for big changes or on request; it had spent what one /ship less saves."""
     who = section("Who Reviews")
-    assert who.lstrip().startswith("A `feature`, `architecture-change` or `hotfix` for which the user typed a command, in this session or an earlier one (`/bootstrap`, `/review`, `/ship`, …): "
-                                   "a subagent that did not write the code. "
+    assert who.lstrip().startswith("You, by the sections below. Write `Reviewer: same session` in `## Review Feedback`, and say in the closing message that the review was your own.\n\n"
+                                   "An `architecture-change`, or any change for which the user wants somebody other than you to review: a subagent that did not write the code. "
                                    "Start a new one; one that already took part in `/implement` is not independent. "
                                    "Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.\n")
     prompt = who.split("```")[1]
@@ -29,20 +30,17 @@ def test_the_reviewer_did_not_write_the_code() -> None:
         assert line in prompt.splitlines(), line
 
 
-def test_a_plain_request_starts_no_reviewer() -> None:
-    """The spec leaves plain requests as they are. Without this Sonnet started a reviewer for them too, at nearly twice the price."""
-    assert "\n- `quick-win`, or a plain request without any command: your own review is enough.\n" in section("Who Reviews")
-
-
 def test_the_author_does_not_drop_a_finding_in_silence() -> None:
     assert ("Check each finding against the code; one you do not take stands with its reason in `## Review Feedback`. "
             "The records and the receipt you write yourself, with `Reviewer: subagent` there.") in section("Who Reviews")
 
 
 def test_the_file_everybody_reads_says_so_too() -> None:
-    """Haiku sessions of the trial wrote a review receipt without opening review.md, later ones went through four rounds."""
+    """Haiku sessions of the trial wrote a review receipt without opening review.md, others went through eight rounds."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "If the user typed a command for the task (`/bootstrap`, `/review`, `/ship`, …), the review of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`): one look at the change, one at your fixes, and one more only if nothing but tests was missing. What still blocks then, you ask the user." in agents
+    assert ("You review your own work. Only for an `architecture-change`, or when the user wants somebody other than you to review, "
+            "a subagent that did not write the code does it, as `review.md §Who Reviews` says: one look at the change, one by the same reviewer at your fixes, "
+            "and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS.") in agents
 
 
 def test_the_reviewer_reads_first_that_it_writes_nothing_and_starts_nobody() -> None:
@@ -53,8 +51,7 @@ def test_the_reviewer_reads_first_that_it_writes_nothing_and_starts_nobody() -> 
 
 
 def test_a_tool_without_subagents_says_so() -> None:
-    assert ("- **Your tool cannot start a subagent**: review it yourself by the same rules, and write `Reviewer: same session` "
-            "in `## Review Feedback` and in the closing message.\n") in section("Who Reviews")
+    assert ("- **Your tool cannot start a subagent**: review it yourself, and say so.\n") in section("Who Reviews")
 
 
 def test_the_outside_signal_stays() -> None:
@@ -66,7 +63,7 @@ def test_what_blocks_in_each_round() -> None:
     blocks = section("What Blocks")
     for part in ("A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), "
                  "or gives an input and its wrong result. \"Could be misused\" alone goes on the list and does not block.\n",
-                 "- **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
+                 "- **Second round** with a subagent: the same one looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
                  "Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.\n",
                  "- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.\n",
                  "- Still blocked then: ask the user, naming your default. Their OK says what to change next; "
