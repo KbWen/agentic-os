@@ -1475,7 +1475,7 @@ if [[ -d "$WORKLOG_DIR" ]]; then
     # Test Gate Results — engineering_guardrails.md §12.2 requires evidence be recorded
     # under "Test Gate Results" for feature/architecture-change work logs that have
     # reached the implement or later phase. WARN-only for historical logs.
-    # AC-6: FAIL for current-branch log when at handoff/ship phase without Test Gate Results.
+    # AC-6: FAIL for a shipped current-branch log without Test Gate Results.
     # Parse classification from list form ("- Classification:") or table form ("| Classification |")
     if [[ -n "$PYTHON_BIN" ]]; then
       # Python via single-quoted heredoc -> variable (verbatim; no bash metachar parsing)
@@ -1515,17 +1515,16 @@ PYEOF
         ')"
         _tgr_norm="$(printf '%s' "$_tgr_body" | tr -d '`.[:space:]' | tr '[:upper:]' '[:lower:]')"
         if [[ -z "$_tgr_norm" || "$_tgr_norm" == "none" ]]; then
-          # AC-6: current-branch at handoff/ship → FAIL; otherwise WARN.
-          # Use gate-receipt presence only here (wl_phase_for_resume is set later in this iteration).
-          wl_at_handoff_ship=0
+          # AC-6: current-branch at ship → FAIL; otherwise WARN. A handoff may come before /test (slimmer-flow.md Rule 1).
+          wl_at_ship=0
           if [[ "$is_current_branch" -eq 1 ]]; then
-            if <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*(handoff|ship)[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
-              wl_at_handoff_ship=1
+            if <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*ship[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
+              wl_at_ship=1
             fi
           fi
-          if [[ "$wl_at_handoff_ship" -eq 1 ]]; then
+          if [[ "$wl_at_ship" -eq 1 ]]; then
             current_branch_gate_fail=$((current_branch_gate_fail + 1))
-            current_branch_gate_fail_list="${current_branch_gate_fail_list}  $(basename "$wl"): Test Gate Results section missing or empty (required for architecture-change/feature at handoff/ship)\n"
+            current_branch_gate_fail_list="${current_branch_gate_fail_list}  $(basename "$wl"): Test Gate Results section missing or empty (required for architecture-change/feature at ship)\n"
           else
             test_gate_results_missing=$((test_gate_results_missing + 1))
           fi

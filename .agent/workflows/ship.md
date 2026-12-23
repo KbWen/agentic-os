@@ -13,8 +13,8 @@ tasks:
 
 `feature`, `architecture-change`, `hotfix`: implement has its PASS, but review or test has none after it? Do not refuse. Read `review.md`, then `test.md`, do now what is missing, each by its own rules and with its own receipt, say so in one line, and go on here. A step that did not take place gets no PASS.
 
-- Fix what this review or a red test finds, review the fix, and show it in the closing message. If the fix would change a rule of the spec or what a user gets, stop and ask first.
-- `verdict: fail`, as before: a review that already said `NOT READY`, a finding or red test you could not fix, and everything else that is missing below.
+- What this review or this test run finds, you fix so that the code does what the approved spec says. Review the fix and show it in the closing message. A fix that would change a rule of the spec, or give the user something the spec does not say: stop and ask first.
+- `verdict: fail`, as before: a review or test that had already failed, with no new implement PASS after it; something you could not fix; and everything else that is missing below.
 
 ## Gate Engine (Turn 1 — Antigravity Hard Path)
 
@@ -178,7 +178,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
 1. **Ship Guard (§11.1)**: Before writing, if `current_state.md` changed since this task started (`Update Sequence` ≠ Work Log `SSoT Sequence`), warn and get user confirmation before merging. Use **additive merge**, never full overwrite.
 2. **SSoT Update & Ship History**:
-- Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy outside the repo, then:
+- Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy in a new temporary folder of your own (a fixed name is shared with other sessions), then:
 
   ```bash
   python .agentcortex/tools/guard_context_write.py snapshot --path .agentcortex/context/current_state.md  # prints sha256

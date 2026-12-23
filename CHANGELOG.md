@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+**Ask for `/ship` once.** Until v1.9.1 the first `/ship` of a feature was always refused, because `/handoff` had not run; the user had to ask again. `/handoff` is now for what its name says: handing unfinished work to another session or person, at any point. `/ship` checks the document, the code and the Work Log itself and leaves nothing of the task uncommitted. If the review or the tests are missing, it does them in the same turn, says so, and shows what it corrected on the way. It still stops where a person has to decide: a spec nobody approved, a review that said NOT READY, a test it cannot get green, an open security finding, a log that somebody else is using (ADR-012, `docs/specs/slimmer-flow.md`).
+
+**Downstream delta:** `AGENTS.md`, `.agent/workflows/` (ship, handoff, test, implement, bootstrap, hotfix, routing, spec-intake, worktree-first), `.agent/rules/` (state_machine, engineering_guardrails), the two templates, guides. Old Work Logs stay valid, with a handoff receipt or without. If you edited `AGENTS.md`, merge its `.acx-incoming` copy, or it keeps asking for the handoff.
+
+**Both validators now check the order of the steps with one tool.** `validate.sh` and `validate.ps1` each had a parser of their own, and they disagreed: `→` was not read as an arrow though the workflow writes it, and `NOT-READY` counted as passed in one of them. `check_gate_progression.py` replaces both. It also reads a classification from the frontmatter and warns when the log of the current branch skips an early step (#148, #237).
+
+**Downstream delta:** new `.agentcortex/tools/check_gate_progression.py`; `.agentcortex/bin/validate.sh`, `validate.ps1`, `deploy.sh`. A receipt whose verdict is neither PASS, NOT READY nor FAIL is now an error.
+
+**The user's own notes stay until the last feature from them has shipped.** `/spec-intake` deleted them after the first spec, so every later feature was written from one line in the backlog (#248).
+
+**Downstream delta:** `.agent/workflows/spec-intake.md`, `.agent/workflows/ship.md` (step 5).
+
 ## [1.9.1] - 2026-12-23
 
 **Old rules survive new functions, old lines get corrected, and the first command of the guide runs.** A small release after v1.9.0: two rules for products that keep changing, a repaired install and a short README. No command, file or gate changes.

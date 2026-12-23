@@ -84,7 +84,7 @@ Files the next agent can SKIP (already processed, no changes expected):
 ```
 - Gate: handoff | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
 ```
-A handoff receipt may stand anywhere in the order; with it the validators check that `## Resume` is complete.
+A handoff receipt may stand anywhere in the order; for `feature` and `architecture-change` the validators then check that `## Resume` is complete.
 
 **Lock Release**: After the Gate Receipt is written, MUST attempt to release the Work Log lock so the resuming session can acquire it immediately (the post-handoff window is exactly when another session arrives within the staleness timeout):
 

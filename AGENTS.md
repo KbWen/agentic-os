@@ -81,7 +81,7 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 1. **Intent-Driven Routing**: Map user intent to the correct workflow phase BEFORE any action. Routing lookup: `.agent/workflows/routing.md` (NOT on every turn). Optional modules (`/ask-openrouter`, `/codex-cli`, `/claude-cli`) require explicit user request. Full command registry: `routing.md §5`.
 2. **tiny-fix fast path**: < 3 files, no semantic change → execute directly (diff + 1-line verification). Semantic/logic change → escalate. **ADDITIONAL TINY-FIX EXCLUSIONS**: `specs/`, `architecture/`, frozen-status files, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, `CLAUDE.md`, `GEMINI.md` — see `engineering_guardrails.md §10.3`.
 3. **Bootstrap phase**: Execute bootstrap (load context, classify task, output report). NO code in bootstrap.
-4. **Gate requirement** (non tiny-fix): Before entering plan or ship phase, output this block FIRST:
+4. **Gate requirement** (non tiny-fix): Before entering plan or ship phase, output this block FIRST (`/ship`: after `ship.md §Finish What Is Missing`):
    `gate: plan|ship` / `classification: tiny-fix|quick-win|hotfix|feature|architecture-change` / `verdict: pass|fail` / `missing: []`
 5. If verdict=fail → print gate + missing items ONLY and STOP.
 6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file and do that phase in the same turn. A task (`/bootstrap <task>` too) runs until it is done and checked with the project's own tests, then ends before `/ship`, naming that next step. A request for one phase (`/plan`, `/bootstrap` alone) ends after it.

@@ -1489,10 +1489,9 @@ if (Test-Path -Path $worklogDir -PathType Container) {
         if (($wlClass -eq 'feature' -or $wlClass -eq 'architecture-change') `
             -and ($content -match '(?i)Gate:\s*implement') `
             -and (-not $tgrRecorded)) {
-            # AC-6: current-branch at handoff/ship → escalate to FAIL; historical → WARN.
-            # Use gate-receipt presence only here ($wlPhaseForResume is set later in this loop iteration).
-            $atHandoffOrShip = ($content -match '(?i)Gate:\s*(handoff|ship)\s*\|[^|\r\n]*Verdict:\s*PASS')
-            if ($isCurrentBranch -and $atHandoffOrShip) {
+            # AC-6: current-branch at ship → escalate to FAIL; otherwise WARN. A handoff may come before /test (slimmer-flow.md Rule 1).
+            $atShip = ($content -match '(?i)Gate:\s*ship\s*\|[^|\r\n]*Verdict:\s*PASS')
+            if ($isCurrentBranch -and $atShip) {
                 $currentBranchGateFail++
                 $currentBranchGateFailList.Add("  [Test Gate Results absent or empty] $($wl.Name)")
             } else {

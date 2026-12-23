@@ -17,7 +17,7 @@ force. **Moved** = the new place is named. **Changed** = by an approved rule of 
 | # | Duty | What becomes of it |
 |---|---|---|
 | H1 | §1: must run before `/ship` for `feature` and `architecture-change`; the AI reminds the user when it is missing | Changed by Rule 1: runs when the user asks, or when unfinished work goes to another session or person |
-| H2 | §1a: check the phase, set `Current Phase`, refresh `Checkpoint SHA`, warn when the shared state moved | Kept, with one change that follows from Rule 1: a handoff may come at any phase, so the header keeps the phase the work is in, and `State` in the `Resume` block repeats it. `/ship` has its own (S1, S26) |
+| H2 | §1a: check the phase, set `Current Phase`, refresh `Checkpoint SHA`, warn when the shared state moved | Kept, with one change that follows from Rule 1: a handoff may come at any phase, so the header keeps the phase the work is in, and `State` in the `Resume` block repeats it. "Stop when the step to handoff is not allowed" is gone with it: every phase allows it. `/ship` has its own (S1, S26) |
 | H3 | §1a: commit or stash the work before the handoff is complete, record the SHA | Kept. For work that ships it **moved** to `ship.md` Entry Condition 3: nothing of this task is left uncommitted or unnamed |
 | H4 | §1a: finish an interrupted handoff, do not start again | Kept |
 | H5 | §2: without file access, give the blocks as text and wait until they are pasted | Kept. Before `/ship` without file access the receipts are shown in the chat (S8), as today |
@@ -29,7 +29,7 @@ force. **Moved** = the new place is named. **Changed** = by an approved rule of 
 | H11 | §3a: load the skills that name this phase | Kept (today no skill names it) |
 | H12 | §3a: summary for the reviewer: context, scope, validation, risks, questions | Kept. For work that ships it **moved** to `ship.md`, closure option "Open PR" |
 | H13 | §3a: recommend how to close the branch, and say what is missing | Kept. `/ship` has its own (S17) |
-| H14 | §4: references: a document, a code file, the Work Log. Without them no completion and no `/ship` | Kept for a handoff. For work that ships it **moved** to `ship.md` Entry Condition 2 |
+| H14 | §4: references: a document, a code file, the Work Log. Without them no completion and no `/ship` | Kept for a handoff; `none` is allowed for a document of a `quick-win` or `hotfix`, and for code that is not written yet. For work that ships it **moved** to `ship.md` Entry Condition 2 |
 | H15 | §4a: one line in Phase Summary | Kept |
 | H16 | §5: write only what changed; never delete the sections of the log | Kept |
 | H17 | §6: compact a long log, protected sections stay | Kept. The other phases still point here |
@@ -54,7 +54,7 @@ force. **Moved** = the new place is named. **Changed** = by an approved rule of 
 | S13 | Every AC has a test or a reason (warning) | Kept |
 | S14 | Load the skills that name this phase | Kept |
 | S15 | The five gates before completion is claimed | Kept |
-| S16 | Sync with the main line, run the tests again, everything committed | Kept |
+| S16 | Sync with the main line, run the tests again, everything committed | Kept, in another order: `/ship` itself commits first, once the Entry Conditions hold, then syncs and runs the tests again. Before, it found the commit of the handoff |
 | S17 | Name the closure option; "Merge now" needs enough evidence | Kept |
 | S18 | Entry Condition 1: `TESTED`, quick-win may ship from `IMPLEMENTING` | Kept |
 | S19 | Entry Condition 2: handoff done | Changed by Rule 1 to the references of H14 |

@@ -62,7 +62,7 @@ Two suites exist; they serve different purposes:
 
 Qualitative shape of each scenario (what drives cost). Token figures live in the snapshot above; skill names below are the 14-skill set as measured.
 
-> **Note:** `verification-before-completion` was retired on 2026-12-22, after this measurement (13 skills now). Its five gates live in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)`.
+> **Note:** `verification-before-completion` was retired on 2026-12-22, after this measurement (13 skills now). Its five gates live in `.agent/workflows/shared-contracts.md §Verification Before Completion (5-Gate Sequence)`. Since 2026-12-23 `feature` and `architecture-change` go from Test to Ship; the Handoff step in the lists below is how it was when measured.
 
 ### 1. Quick-Win — single module
 > *"Fix the date format in the export CSV feature"*

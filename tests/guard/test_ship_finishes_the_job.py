@@ -20,7 +20,7 @@ def section(text: str, heading: str) -> str:
 
 
 def test_no_text_asks_for_a_handoff_before_ship() -> None:
-    files = ["AGENTS.md", "CONTRIBUTING.md", "docs/INSTALL.md", *(
+    files = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "docs/README_zh-TW.md", "docs/INSTALL.md", "docs/reference.md", *(
         p.relative_to(ROOT).as_posix()
         for folder in (".agent/rules", ".agent/workflows", ".claude", ".agentcortex/docs", ".agentcortex/templates")
         for p in (ROOT / folder).rglob("*.md"))]
@@ -33,10 +33,11 @@ def test_ship_does_the_missing_review_and_test() -> None:
     text = section(read(".agent/workflows/ship.md"), "## Finish What Is Missing (before the gate)")
     assert "`feature`, `architecture-change`, `hotfix`" in text
     for clause in ("Do not refuse", "`review.md`, then `test.md`", "each by its own rules and with its own receipt",
-                   "A step that did not take place gets no PASS", "show it in the closing message",
-                   "would change a rule of the spec or what a user gets, stop and ask first",
-                   "a review that already said `NOT READY`"):
+                   "A step that did not take place gets no PASS", "Review the fix and show it in the closing message",
+                   "would change a rule of the spec, or give the user something the spec does not say: stop and ask first",
+                   "a review or test that had already failed, with no new implement PASS after it"):
         assert clause in text, clause
+    assert "(`/ship`: after `ship.md §Finish What Is Missing`)" in read("AGENTS.md")
     assert read(".agent/workflows/ship.md").index("## Finish What Is Missing") < read(".agent/workflows/ship.md").index("## Gate Engine")
 
 

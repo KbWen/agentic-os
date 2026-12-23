@@ -895,6 +895,55 @@ def test_ship_without_handoff_needs_no_resume_block_sh() -> None:
         assert "[PASS] gate evidence phase progression" in out, out[-1500:]
 
 
+MID_IMPLEMENT_RESUME = """- State: implement
+- Completed: plan
+- Next: finish the second function
+- Context: two of three functions are written
+
+### Read Map
+- src/app.py -> full
+
+### Skip List
+- README.md
+
+### Context Snapshot
+Half done."""
+
+
+def _handoff_before_test(td: Path) -> Path:
+    """slimmer-flow.md Rule 1: work can be handed over before anybody has tested it."""
+    target = _deploy_with_git_branch(td, "feat/half-done")
+    _write_worklog(
+        target,
+        "feat-half-done.md",
+        classification="feature",
+        phase="implement",
+        gates=("bootstrap", "plan", "implement", "handoff"),
+        resume=MID_IMPLEMENT_RESUME,
+        test_results_body="none",
+    )
+    return target
+
+
+@pytest.mark.slow
+@requires_bash
+def test_handoff_before_test_does_not_ask_for_test_results_sh() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = _run_validate(_handoff_before_test(Path(td)))
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+        assert "[PASS] gate evidence phase progression" in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_windows
+@requires_bash
+@requires_powershell
+def test_handoff_before_test_does_not_ask_for_test_results_ps1() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = _run_validate_ps1(_handoff_before_test(Path(td)))
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+
+
 @pytest.mark.slow
 @requires_bash
 def test_no_python_fallback_fails_ship_without_plan_sh() -> None:
