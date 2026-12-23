@@ -45,8 +45,8 @@ COMPLEXITY_CONDITIONAL_SKILLS = {
 }
 
 CLASSIFICATION_PHASE_ORDER = {
-    "feature": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
-    "architecture-change": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
+    "feature": ["bootstrap", "plan", "implement", "review", "test", "ship"],
+    "architecture-change": ["bootstrap", "plan", "implement", "review", "test", "ship"],
     "hotfix": ["bootstrap", "implement", "review", "test", "ship"],
     "quick-win": ["bootstrap", "plan", "implement", "test", "ship"],
     "tiny-fix": [],  # no formal phases

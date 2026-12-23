@@ -10,8 +10,8 @@ SCENARIOS_PATH = ROOT / ".agentcortex" / "metadata" / "lifecycle-scenarios.json"
 # Hard rules from AGENTS.md / CLAUDE.md:
 REQUIRED_PHASES = {
     "quick-win": ["bootstrap", "plan", "implement", "ship"],
-    "feature": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
-    "architecture-change": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
+    "feature": ["bootstrap", "plan", "implement", "review", "test", "ship"],
+    "architecture-change": ["bootstrap", "plan", "implement", "review", "test", "ship"],
     "hotfix": ["bootstrap", "implement", "review", "test", "ship"],
 }
 

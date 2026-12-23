@@ -40,7 +40,6 @@ Acceptance Criteria:
 - `/implement`
 - `/review`
 - `/test`
-- `/handoff`
 - `/ship`
 
 ### Node.js Recommended Commands
@@ -89,7 +88,6 @@ Acceptance Criteria:
 - `/implement`
 - `/review`
 - `/test`
-- `/handoff`
 - `/ship`
 
 ### Python Recommended Commands

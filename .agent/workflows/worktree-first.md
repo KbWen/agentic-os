@@ -15,7 +15,7 @@ tasks:
 2. `/plan`: Define scope exclusively within the new worktree.
 3. `/implement`: Complete all modifications and commits inside the worktree.
 4. `/review` + `/test`: Confirm zero side-effects.
-5. Finalize via `/handoff` + `/ship` — choose closure option explicitly: Merge now / Open PR / Keep branch / Archive-Close (decision tree inlined in `ship.md`).
+5. Finalize via `/ship` — choose closure option explicitly: Merge now / Open PR / Keep branch / Archive-Close (decision tree inlined in `ship.md`).
 
 ## Work Log Setup
 

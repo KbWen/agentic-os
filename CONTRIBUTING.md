@@ -98,14 +98,15 @@ To test deployment to a scratch project:
 3. **Implement**: Use `/implement` for small, reversible changes within the approved scope.
 4. **Review**: Use `/review` for logic, safety, and scope checks.
 5. **Test**: Use `/test` and record executable verification evidence.
-6. **Handoff**: Use `/handoff` for non-`tiny-fix` branches that require resumable context.
-7. **Ship**: Use `/ship` to consolidate evidence, sync context, and merge or open the final PR.
+6. **Ship**: Use `/ship` to consolidate evidence, sync context, and merge or open the final PR.
+
+Unfinished work that someone else goes on with: `/handoff`.
 
 Quick reference:
 
 - `tiny-fix`: inline plan + execute with minimal evidence
 - `quick-win`: `bootstrap → plan → implement → evidence → ship`
-- `feature` / `architecture-change`: full phase flow including review, test, and handoff
+- `feature` / `architecture-change`: full phase flow including review and test
 
 ## ⚖️ Code of Conduct
 

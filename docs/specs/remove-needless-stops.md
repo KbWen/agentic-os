@@ -40,7 +40,7 @@ to it. Wording, replacing Runtime v1 items 3, 6 and 7:
 >    bootstrap.
 > 6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file
 >    and do that phase in the same turn. A task (`/bootstrap <task>` too) runs until it is done and
->    checked with the project's own tests, then ends before `/handoff` or `/ship`, naming that next step. A request for one phase
+>    checked with the project's own tests, then ends before `/ship`, naming that next step (changed 2026-12-23: a handoff is for handing over, ADR-012). A request for one phase
 >    (`/plan`, `/bootstrap` alone) ends after it.
 > 7. **Stop and ask only when**: (a) an `architecture-change` (under `/bootstrap` also a `feature`)
 >    spec needs approval (write the draft first, with open questions and your defaults in it), or a
@@ -91,9 +91,9 @@ What one task looks like after the change:
 | `bootstrap.md` §1 step 2b missing domain doc; step 5 label cluster | yes/skip prompts | one note |
 | `bootstrap.md` §1 step 2, inherited decisions | confirm every one | listed and followed; asked when one conflicts with the request, the code or a rule |
 | `ship.md` Knowledge Nudge; guardrails §10.6 for `quick-win` and `hotfix` | a question at every ship | one closing suggestion, only when there is something to record |
-| guardrails §10.6 for `feature` | "Want me to proceed with them now?" | the closing message names `/handoff` as the next step |
+| guardrails §10.6 for `feature` | "Want me to proceed with them now?" | the closing message names `/ship` as the next step (changed 2026-12-23: a handoff is for handing over, ADR-012) |
 | `plan.md`, `implement.md`, `ship.md` entry rules; "after plan is approved" | ask when phase entry was only inferred | same turn; the plan needs no separate approval |
-| "Next" lines in `bootstrap.md`, `implement.md`, `test.md` | the chain runs on to `/ship` | the chain ends at the checked result; `/handoff` and `/ship` wait for the user |
+| "Next" lines in `bootstrap.md`, `implement.md`, `test.md` | the chain runs on to `/ship` | the chain ends at the checked result; `/ship` waits for the user (changed 2026-12-23: a handoff is for handing over, ADR-012) |
 | `/brainstorm` inside a larger request | waits for a choice | the recommendation goes into the spec, with the alternatives, and is decided there |
 | `ship.md` domain-log diff preview | waits for confirmation | shown, no wait, when the entry is word for word from the approved spec; otherwise asked (owner decision, chat 2026-12-22) |
 | `review.md` MEDIUM security finding | needs acknowledgment | reported and written to `## Known Risk`, as `security_guardrails.md` §2 already says (owner decision, chat 2026-12-22) |

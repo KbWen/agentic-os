@@ -54,7 +54,7 @@ Agentic OS 必須在任何 AI 模型執行時表現一致 — Claude、Gemini、
 |------|------|------|
 | **信心門檻** | AI 在每個步驟前自評信心。<80% = 停下來問。 | `engineering_guardrails.md` §4.1 |
 | **兩次出局** | 同一 bug 修兩次都失敗 = 停止修補，輸出診斷，交給人類。 | `engineering_guardrails.md` §8.1 |
-| **完成守衛** | 在宣稱「完成」前，AI 自檢：handoff 執行了嗎？retro 呢？證據保存了嗎？ | `engineering_guardrails.md` §10.6 |
+| **完成守衛** | 在宣稱「完成」前，AI 自檢：證據保存了嗎？retro 呢？沒做完的工作交接了嗎？ | `engineering_guardrails.md` §10.6 |
 | **Spec 凍結** | 批准的 spec 被凍結。AI 未經明確的解凍批准不能修改。 | `engineering_guardrails.md` §4.2 |
 | **分類升級** | 如果實作中範圍超出分類，AI 必須透過 `/decide` 重新分類。 | `engineering_guardrails.md` §10.1 |
 

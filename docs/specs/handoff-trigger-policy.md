@@ -44,7 +44,7 @@ Replace the **turn-count** handoff trigger with a **context-occupancy + phase-bo
 ## Non-goals
 
 - NOT adding programmatic occupancy measurement, a validator, or any enforcement — the trigger stays advisory (harness auto-compaction is the real hard limit).
-- NOT changing the state machine, phase order, or the handoff hard-gate (`feature`/`arch-change` still require `/handoff` before ship).
+- NOT changing the state machine, phase order, or the handoff hard-gate. (Since 2026-12-23 no work needs `/handoff` before ship: ADR-012. When to suggest one is unchanged.)
 - NOT removing turn-count entirely — it is retained as a labelled coarse fallback.
 - NOT editing `docs/AGENT_MODEL_GUIDE.md` (human-only model-selection doc — out of scope).
 - NOT rewriting `context-budget.md §Prompt Caching Awareness` (already accurate).

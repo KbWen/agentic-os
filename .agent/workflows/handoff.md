@@ -1,26 +1,24 @@
 ---
 name: handoff
-description: Cross-turn handoff summary & hard reference checks.
+description: Hand unfinished work over to another session or person.
 tasks:
   - handoff
 ---
 
 # /handoff
 
-Hard completion gate for non-`tiny-fix` tasks. Transitions `TESTED → HANDEDOFF` for `feature`/`architecture-change` (per state_machine.md). Writes `Current Phase: handoff` and a gate receipt to the Work Log.
+Hands work over. Writes the `## Resume` block and a gate receipt to the Work Log. It is no step before `/ship`: no kind of work needs it to ship.
 
 > Canonical gate: `Ref: .agent/rules/state_machine.md`
 
 ## 1. Trigger Conditions
 
-- Non-`tiny-fix`, Non-`quick-win`, Non-`hotfix`: MUST execute before `/ship`, and when the user asks to hand over. AI should remind the user if this step is missing (see §10.6 Completion Guard).
-- `hotfix`: Exempt from formal handoff (fast-path to `/ship` per `engineering_guardrails.md §10.2`); MUST provide evidence (diff + behavior verification).
-- `quick-win`: Exempt from formal handoff, but suggest `/retro` only per `engineering_guardrails.md` §10.6.
-- `tiny-fix`: Exempt, but MUST retain minimal evidence.
+- The user asks for it, or unfinished work goes to another session or person. Any classification with a Work Log, at any phase.
+- Finished work goes to `/ship`, not here.
 
 ## 1a. Phase Verification
 
-**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `handoff` is legal. If illegal, STOP. Otherwise update `Current Phase: handoff`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
+**Phase Verification** (per bootstrap §2b): Read `Current Phase` from the Work Log header and write it as `State` in the Resume block, so that the next session goes on from there; leave the header as it is. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
 
 **Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, or `git status --porcelain` lists changes of this task, the agent MUST commit the WIP, or stash it with a unique tag (`git stash push -u -m <tag>`), before completing handoff, then record the resulting commit or stash SHA in the Resume Block (capture and restore by SHA: `implement.md §Mid-Execution Guard`).
 
@@ -35,7 +33,7 @@ Hard completion gate for non-`tiny-fix` tasks. Transitions `TESTED → HANDEDOFF
 - **Claude Code / Codex App / Gemini CLI / Antigravity**: Auto-write Layer 2, Resume Block, and Gate Receipt to `.agentcortex/context/work/<worklog-key>.md`.
 - **Codex Web** (no file-write capability):
   - Layer 1 TL;DR: output in chat (same as all platforms).
-  - Layer 2 + Resume Block + Gate Receipt: MUST output each as a separate fenced code block in chat with the instruction "Paste the block above into `.agentcortex/context/work/<worklog-key>.md` under `## Phase Summary` / `## Resume` / `## Gate Evidence` respectively." Do NOT proceed to `/ship` until the user confirms the paste is done.
+  - Layer 2 + Resume Block + Gate Receipt: MUST output each as a separate fenced code block in chat with the instruction "Paste the block above into `.agentcortex/context/work/<worklog-key>.md` under `## Phase Summary` / `## Resume` / `## Gate Evidence` respectively." Wait until the user confirms the paste is done.
 - If the active Work Log is missing, resolve or create the current `<worklog-key>` log first. If the previous log was archived after a prior ship, create a follow-up active log and note that recovery in the delta.
 
 ## 3. Required Output Blocks
@@ -86,7 +84,7 @@ Files the next agent can SKIP (already processed, no changes expected):
 ```
 - Gate: handoff | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
 ```
-This makes the `TESTED → HANDEDOFF → SHIPPED` chain auditable — the validator's STRICT progression check (`test → handoff → ship`) can only fire when handoff emits this receipt.
+A handoff receipt may stand anywhere in the order; with it the validators check that `## Resume` is complete.
 
 **Lock Release**: After the Gate Receipt is written, MUST attempt to release the Work Log lock so the resuming session can acquire it immediately (the post-handoff window is exactly when another session arrives within the staleness timeout):
 
@@ -116,12 +114,12 @@ Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry 
 
 MUST include ALL of the following:
 
-1. At least 1 docs/ file path
-2. At least 1 code file path
+1. At least 1 docs/ file path (`quick-win`, `hotfix`: `none` is allowed)
+2. At least 1 code file path (no code yet: `none`)
 3. Corresponding Work Log path (`.agentcortex/context/work/<worklog-key>.md`)
 4. Gate receipt appended to Work Log `## Gate Evidence` (written in this §, after Resume Block)
 
-If requirements unsatisfied, COMPLETION AND `/ship` ARE STRICTLY PROHIBITED.
+If requirements unsatisfied, the handoff is NOT complete.
 
 ## 4a. Phase Summary Update
 
