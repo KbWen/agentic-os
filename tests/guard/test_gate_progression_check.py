@@ -331,7 +331,7 @@ def test_ps1_without_python_misses_the_same_receipts(tmp_path) -> None:
         "bold": log(fast, header="- **Classification**: quick-win"), "table": log(fast, header="| Classification | `quick-win` |"),
         "frontmatter": front + log(fast, header="none"), "header-first": log(fast) + later,
         "swapped": log(evidence=swapped), "swapped-short": log(evidence="\n".join(l for l in swapped.splitlines() if "review" not in l)),
-        "fenced": log(evidence=fenced), "commented": log(evidence=commented),
+        "other-section": log(fast) + "\n## Notes\n\n" + receipts("review test"), "fenced": log(evidence=fenced), "commented": log(evidence=commented),
         "prose": log(evidence=receipts(fast) + "\nStill owed: Gate: review | Verdict: PASS, Gate: test | Verdict: PASS"),
         "unfinished": log("bootstrap plan implement review:PASSED test ship"),
     }
@@ -353,8 +353,9 @@ def test_ps1_without_python_misses_the_same_receipts(tmp_path) -> None:
     script = tmp_path / "run.ps1"
     script.write_text(function + "Get-ChildItem $args[0] -Filter *.md | ForEach-Object {\n"
                       "  $c = [IO.File]::ReadAllText($_.FullName)\n"
-                      "  \"$($_.BaseName)=$(@(Get-MissingReceipts $c) -join ',')\"\n}\n", encoding="utf-8-sig")
+                      "  $m = @(Get-MissingReceipts $c)\n  \"$($_.BaseName)=$($m.Count):$($m -join ',')\"\n}\n", encoding="utf-8-sig")
     proc = subprocess.run([powershell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), str(folder)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     got = dict(line.split("=", 1) for line in proc.stdout.splitlines() if "=" in line)
-    assert {k: sorted(filter(None, v.split(","))) for k, v in got.items()} == expected, proc.stderr
+    assert {k: sorted(filter(None, v.split(":")[1].split(","))) for k, v in got.items()} == expected, proc.stderr
+    assert all(int(v.split(":")[0]) == len(expected[k]) for k, v in got.items())  # the script asks for the count
