@@ -273,6 +273,7 @@ not depend on it. Not measured: hard or long tasks, and failures too rare for te
 - [DECISION] A domain-log entry copied word for word from the approved spec needs no second approval.
 - [DECISION] A MEDIUM security finding is reported and recorded, and does not block.
 - [CONSTRAINT] An acknowledgment never covers more than the message it answers.
+- [DECISION] A gap the AI can name in its own bug fix is part of the fix, not an offer. (added 2026-12-23)
 
 ## File Relationship
 
