@@ -25,10 +25,10 @@ Full install, update, and first-task guidance for Agentic OS. The repo
 git clone https://github.com/KbWen/agentic-os.git
 
 # Preview what will be deployed (no changes made)
-./agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project
+bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project
 
 # Deploy into your project
-./agentic-os/installers/deploy_brain.sh /path/to/your-project
+bash agentic-os/installers/deploy_brain.sh /path/to/your-project
 ```
 
 **Update (after first install):** the installer lives inside your project. Run it from your project root — it reads the deploy manifest and auto-fetches the latest framework version from GitHub.
@@ -110,7 +110,7 @@ powershell -ExecutionPolicy Bypass -File .\.agentcortex\bin\validate.ps1 -NoPyth
 
 If you only want the governance templates (Markdown files) without running any tooling:
 
-1. Copy the `.agent/`, `.agents/`, and `AGENTS.md` files into your project
+1. Copy the `.agent/`, `.agents/`, and `AGENTS.md` files into your project, and your tool's entry file (`CLAUDE.md`, `GEMINI.md`)
 2. Optionally copy `.agentcortex/templates/current_state.md` to `.agentcortex/context/current_state.md` as your project-owned starting state
 3. No Python, Bash, or other tools are needed — all governance is plain Markdown
 
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.x'   # without Python the validator degrades to advisory WARN
-      - name: Phase & evidence gate
+      - name: Framework integrity check   # phase evidence is checked locally: work logs are gitignored
         run: bash .agentcortex/bin/validate.sh
       - name: Credential scan (PR diff)
         if: github.event_name == 'pull_request'
@@ -214,7 +214,7 @@ However you adopt Agentic OS — **fork** the repo, or **clone + `deploy_brain.s
 
 | You want to… | Put it here | Why it survives upgrades |
 |---|---|---|
-| Add project governance (narrow/disable a directive) | `AGENTS.override.md` (project root) or `~/.agentcortex/AGENTS.override.md` (personal) | Loaded present-only at session start; framework never ships these files. MAY narrow/disable directives but **cannot** relax delivery gates. |
+| Add project governance (narrow/disable a directive) | `AGENTS.override.md` (project root) or `~/.agentcortex/AGENTS.override.md` (personal) | Loaded by `/bootstrap` when present; framework never ships these files. MAY narrow/disable directives but **cannot** relax delivery gates. |
 | Add your own skills | `.agents/skills/custom-<name>/SKILL.md` (+ `.agent/skills/custom-<name>` metadata) | `custom-*` is a reserved namespace the framework never ships → zero collision, never overwritten. **Survival is not activation:** an undeclared `custom-*` skill stays inert — it is never auto-recommended and cannot be pinned. To make it activatable, declare its id under `skills:` in `.agentcortex/context/private/downstream-capabilities.yaml` (opt-in, capped at `load_policy: on-match`; see [ADR-007](adr/ADR-007-downstream-capability-declaration-seam.md)). |
 | Set your project's rules (auth, API, database, UI) | `## Project rules` in `.agents/skills/{auth-security,api-design,database-design,frontend-patterns}/SKILL.md` | `/app-init` writes the ones you state; you can also add a line by hand, one rule each. |
 | Adjust skill activation (pin/exclude) | `.agentcortex/context/private/user-preferences.yaml` | Gitignored, personal, loaded by bootstrap. |
@@ -224,11 +224,47 @@ However you adopt Agentic OS — **fork** the repo, or **clone + `deploy_brain.s
 
 ## Start working — pick your entry point
 
-Always preface your first message with:
+Open your agent in the project and **say what you want, in plain words**. Claude Code, Codex, Gemini CLI / Antigravity and Copilot each get an entry file that points at the rules. If your tool reads none of them, begin with: *"Read `AGENTS.md` and follow it."*
 
-> "Read `AGENTS.md` and follow it. Do not claim completion until /review and /test pass."
+### Everyday work: just say it
 
-> **Claude Code:** start the task with the slash command itself (`/bootstrap <task>`, `/spec-intake`, `/audit`), not with prose alone. In the 2026-09-26 downstream simulation, Claude Code sessions that began with `/bootstrap` opened a Work Log and followed the phases 6/6; sessions given only the preface above did so 1/2, and sessions with no hint 0/3. Codex reads `AGENTS.md` natively and engaged in 6/6 without a slash command.
+| You say | What the agent is told to do |
+|---|---|
+| a new feature | One page in `docs/specs/<topic>.md` first (`status: draft`), then code and tests in the same turn. The answer names the spec and the defaults it chose |
+| a changed rule or limit | Change that rule in its spec, with date and reason, then the code, then other docs that still give the old value |
+| a bug | Fix it, close and test the gaps it can see behind the fix, name unrelated flaws and leave them alone |
+| a decision, or a wish for later | Write it down in the same turn: spec or ADR for a decision, backlog for a wish |
+| "commit this", "ship it" | Run the tests, check the diff for secrets, commit only this task's files. The message lists the phases that were not run |
+
+It is told not to commit, push or publish before you ask, and to ask first when your request changes a `frozen` spec or goes against a recorded decision, before a destructive command, and when the answer changes the result.
+
+A spec you gave up counts until you say so: set it to `status: cancelled`. When a spec is final and nobody should change it without you, set it to `status: frozen`.
+
+### Set your project's rules once
+
+Write your own rules, one per line, under `## Project rules` in the file that fits. The agent is told to open that file before its first edit of that kind of code, with or without a command:
+
+| Kind of code | File |
+|---|---|
+| Login, passwords, tokens, roles | `.agents/skills/auth-security/SKILL.md` |
+| API endpoints | `.agents/skills/api-design/SKILL.md` |
+| Tables, migrations | `.agents/skills/database-design/SKILL.md` |
+| Pages, components | `.agents/skills/frontend-patterns/SKILL.md` |
+
+```markdown
+## Project rules
+
+- Lists return `{ "items": [...], "total": n }`, 20 per page.
+- An unknown id answers 404 with `{ "error": "not_found" }`.
+```
+
+`/app-init` asks for them and writes them for you.
+
+### The full workflow: `/bootstrap <task>`
+
+Use it when the task touches login or payment, spans several modules, or needs a record: it opens a work log with a receipt per phase, which `validate.sh` can check, and a larger feature waits for your OK on its spec before the code. It costs more: a small bug took about 2.7 times the money of the plain request ([measured](specs/cheaper-task-start.md)).
+
+> **Claude Code:** type the slash command itself, not prose alone, when you want the work log. In the 2026-09-26 downstream simulation, sessions that began with `/bootstrap` opened a Work Log and followed the phases 6/6; sessions only told in prose to follow `AGENTS.md` did so 1/2, and sessions with no hint 0/3. Codex reads `AGENTS.md` natively and engaged in 6/6 without a slash command.
 
 What to expect: the AI works through the phases and comes back with a checked result. It stops earlier only for a question that is yours, such as approving the spec of a larger feature, a destructive step, or a change of scope. It does not commit, push or ship until you ask. To stop sooner, ask for one phase ("only plan this", `/plan`, or "only classify it").
 
@@ -243,7 +279,7 @@ How each platform starts a governed task:
 
 CLIs that reserve a leading `/` for their own commands may reject `/bootstrap` typed as text, so use prose there. Only the Claude Code and Codex rows are measured (above); the rest rely on the agent following its entry file.
 
-Then add **one** of the following based on your situation:
+### First message, by situation
 
 **A. Brand-new project, multi-feature idea** — `/spec-intake` first
 
@@ -264,7 +300,13 @@ Run /audit (read-only) to map the codebase, then /app-init to record
 the tech stack ADR, then /spec-intake when I add features.
 ```
 
-**C. Single concrete task on an established project** — `/bootstrap` directly (as typed in Claude Code or Antigravity; in a CLI that reserves `/`, describe the task in prose per the table above)
+**C. Everyday change on an established project** — say it in plain words
+
+```text
+Make the order limit 10 instead of 5.
+```
+
+**D. A task that needs the record** — `/bootstrap` directly (as typed in Claude Code or Antigravity; in a CLI that reserves `/`, describe the task in prose per the table above)
 
 ```text
 /bootstrap
@@ -275,16 +317,17 @@ the tech stack ADR, then /spec-intake when I add features.
 |---|---|---|
 | Brand-new project, multi-feature idea | `/spec-intake` | spec-intake → pick feature → bootstrap → app-init → plan → implement |
 | Existing repo, adopting Agentic OS | `/audit` (read-only, zero risk) | audit → app-init → spec-intake → quick-win → feature |
-| Single concrete task on an established project | `/bootstrap` | bootstrap → plan → implement → review → test → ship |
+| Everyday change on an established project | the change, in plain words | spec if it is new for users → code → tests → "ship it" |
+| A task that needs the record | `/bootstrap <task>` | bootstrap → plan → implement → review → test → ship |
 
 > **Why this matters**: a multi-feature raw idea routed straight to `/bootstrap` is classified as a single task, skipping the Feature Inventory and `_product-backlog.md` decomposition. The Intent Router auto-detects this in most cases, but explicit beats inferred.
 
-Then the AI classifies your task and follows the required phases automatically:
+With `/bootstrap` the AI classifies your task and follows the required phases automatically:
 
 ```
-You: "Add pagination to the user list API"
+You: /bootstrap Add pagination to the user list API
 
-AI: [/bootstrap] → Classification: feature
+AI: Classification: feature
     → Required: Bootstrap → Spec → Plan → Implement → Review → Test → Handoff → Ship
     → Loading skills: API Design, Test-Driven Development
 ```
