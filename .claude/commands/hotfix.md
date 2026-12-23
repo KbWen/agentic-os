@@ -4,8 +4,7 @@ Execute the canonical workflow: `.agent/workflows/hotfix.md`
 
 ## Required reads before execution
 
-1. `.agent/rules/state_machine.md` — phase transitions
-2. `.agentcortex/context/current_state.md` — SSoT
+1. `.agentcortex/context/current_state.md` — SSoT
 
 ## Execution
 

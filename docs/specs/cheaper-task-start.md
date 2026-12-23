@@ -236,7 +236,9 @@ added, three of eight sessions called the request a hotfix because it checks acc
 
 The fall is real (mean 15 KB; none of 10,000 random splits came near it) but under the 30% target. An earlier, smaller batch
 had shown 45%, 27% and 0%. `bootstrap.md` is half as long, but more sessions now open `shared-contracts.md` (17 of 36,
-before 8) and `plan.md` (15 of 36, before 8), as the old text also asked, and 23 of 36 still open `state_machine.md`. The
+before 8) and `plan.md` (15 of 36, before 8), as the old text also asked, and 23 of 36 still open `state_machine.md`
+(corrected 2026-12-23, #253: `.claude/commands/bootstrap.md` sent them there; what a small task needs from it stands in
+`bootstrap.md`. In four short Haiku tasks before and four after, 1 and 0 opened it; AC-9 was not measured again). The
 framework validator ran in 1 of 36 instead of 23 of 36. Cost per session did not change. Plain requests read 2 to 13 KB
 (old text 0 to 7).
 

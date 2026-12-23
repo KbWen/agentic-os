@@ -2,6 +2,11 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-claude-mystifying-haibt-878376-2026-12-22
+- Shipped: **`/bootstrap` no longer writes `Last Verified` to the shared state file on every run.** The stamp was about six weeks behind `Last Updated` and nothing read it; the per-run write, its advisory, the template field and its `AGENTS.md` exception wording are gone (field removed here). `AGENTS.md` Runtime v1 rule 10 (legacy Work Log migration) moved to `bootstrap.md` §1 as a standalone Branch Check bullet; `routing.md:163` now names `engineering_guardrails.md §10.3` as the canonical tiny-fix list (the 4-way mirror stays, test-guarded). Compact index regenerated; ADR-011 record-only amendment (owner approval before merge). AGENTS.md directive count 37/37.
+- Review: fresh reviewer NOT READY (stale compact index, legacy rule nested under a narrower condition; pre-mortem found ADR-011 review_trigger) -> fixed; re-review PASS.
+- Tests: full suite on ef5f278 1168 passed, 2 skipped; targeted guard + ratchet 19 passed; validate.sh pass=119 warn=3 fail=0 (3 WARNs pre-existing). SSoT 232->233; Ship History rotated at cap 10.
+
 ### Ship-perf-validate-archive-batch-2026-12-13
 - Shipped: **`validate.sh` runs each of its four archive audits as one process.** Per-file grep/sed/awk/python starts were about 342 s of a 387 s run here (269 archived md); the four audits now take about 5 s. Output unchanged; `validate.ps1` untouched; `repo-gotchas` #17 records `--dist worksteal` for the local full run.
 - Tests: stdout diff 0 lines on the repo and a planted tree; old/new differential on malformed and random trees, 0 diffs; mutations 21/21 red; full suite 1168 passed, 2 skipped; both validators fail=0. macOS/BSD awk not run. SSoT 231->232; Ship History rotated at cap 10.
