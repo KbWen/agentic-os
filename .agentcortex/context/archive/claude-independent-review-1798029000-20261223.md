@@ -71,8 +71,8 @@
 - Gate: test | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T13:39:25Z
 - Gate: implement | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:06:12Z
 - Gate: review | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:16:40Z
-- Gate: test | Verdict: PASS | Classification: architecture-change | Timestamp: @TEST@
-- Gate: ship | Verdict: PASS | Classification: architecture-change | Timestamp: @SHIP@
+- Gate: test | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:19:08Z
+- Gate: ship | Verdict: PASS | Classification: architecture-change | Timestamp: 2026-12-23T14:19:21Z
 
 ## External References
 
@@ -156,6 +156,7 @@ none
 - 2026-12-23, head 4925a69 plus the trial report: tests/ci 467 passed, 45 skipped; tests/guard and .agentcortex/tests 835 passed, 8 skipped. Together 1302 passed, 53 skipped, 0 failed.
 - 2026-12-23, head c06d356 (step 1's repair merged in, the limit added): tests/guard and .agentcortex/tests 840 passed, 4 skipped; tests/ci 474 passed, 38 skipped. Together 1314 passed, 42 skipped, 0 failed. `validate.sh`: pass=119 warn=3 fail=0 skip=2.
 - `validate.sh`: pass=118 warn=4 fail=0 skip=2 (one of the warnings, a missing section in this log, corrected after the run).
+- After the change of the review rule, on the release branch: 1313 passed, 42 skipped, 0 failed (one test went with the rule it held).
 
 ## Evidence
 
