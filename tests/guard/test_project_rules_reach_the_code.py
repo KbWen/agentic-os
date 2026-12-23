@@ -116,6 +116,19 @@ def test_a_draft_waits_for_approval_in_the_full_flow() -> None:
     assert "back to `status: draft` until approved" in read(".agent/workflows/spec.md")
 
 
+def test_a_bug_fix_is_finished_without_breaking_other_readers() -> None:
+    """spec_ref: docs/specs/remove-needless-stops.md AC-10. Longer wordings did worse in the trial."""
+    line = re.search(r"(?m)^- \*\*Finish a bug fix\.\*\* .+$", read("AGENTS.md"))
+    assert line, "AGENTS.md lost the bug-fix line"
+    for part in ("about the reported problem", "your own fix, close that gap now and test it; do not offer it as a choice",
+                 "Storing one more value is fine", "old files still load",
+                 "every other reader of the file still works", "name them, leave them alone"):
+        assert part in line[0], part
+    assert len(line[0].encode()) <= 360
+    for rel in (".agent/workflows/hotfix.md", ".agents/skills/systematic-debugging/SKILL.md"):
+        assert "leaves no gap you can name" in read(rel), rel
+
+
 def test_no_text_keeps_the_old_rule_text_beside_the_new_one() -> None:
     for rel in (".agent/workflows/bootstrap.md", ".agent/workflows/spec-intake.md", ".agent/workflows/spec.md", ".agent/rules/engineering_guardrails.md", ".agentcortex/templates/docs-readme.md", ".agentcortex/templates/adr-tech-stack.md", ".agent/workflows/adr.md", ".agent/workflows/app-init.md", ".agent/workflows/decide.md", ".agent/workflows/ship.md", "AGENTS.md"):
         text = flat(rel)

@@ -38,7 +38,7 @@ Every document (specs, ADRs, guides, protocols) must be referenced by at least o
 
 ### P9. Scope Discipline
 
-Only solve the requested issue. Unauthorized refactoring is prohibited. If a larger issue is discovered during work, output a "Follow-up Issue" recommendation — do not silently expand scope. The cost of scope creep is always higher than the cost of a follow-up task.
+Only solve the requested issue; a gap in your own bug fix belongs to it. Unauthorized refactoring is prohibited. If a larger issue is discovered during work, output a "Follow-up Issue" recommendation — do not silently expand scope. The cost of scope creep is always higher than the cost of a follow-up task.
 
 ### P10. Explainability is the Highest Virtue
 
