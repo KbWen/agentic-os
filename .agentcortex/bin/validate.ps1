@@ -215,14 +215,9 @@ function Invoke-PythonCheck {
     Show-IndentedOutput -Text $output
 }
 
-# Windows PowerShell 5.1 turns a redirected native stderr line into a terminating
-# error under $ErrorActionPreference = 'Stop' (pwsh 7 does not), so a git probe that
-# is expected to fail -- not a repo, no origin remote, an unresolvable SHA, a detached
-# HEAD -- aborted the whole run with no Summary. Probe through this instead: stderr is
-# dropped; stdout and $LASTEXITCODE come back as usual. Quote a `--` argument ('--'): a
-# bare -- is consumed by PowerShell's parameter binder and never reaches $args.
-# Without Python: the steps a shipped Work Log has no PASS receipt for. Reads the class and the receipts
-# as check_gate_progression.py does; the order of the steps needs that tool.
+# Without Python: the steps a shipped Work Log has no PASS receipt for. Finds the class and the receipts
+# where check_gate_progression.py finds them. The order, a review without a fresh implement after
+# NOT READY and a reclassified log need that tool.
 function Get-MissingReceipts {
     param([string]$Content)
     $class = [regex]::Match($Content, '(?m)^(?:-[ \t]+(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*:[ \t]+|\|[ \t]*(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*\|[ \t]*)`?([a-zA-Z][\w-]*)')
@@ -235,6 +230,7 @@ function Get-MissingReceipts {
         'quick-win' { @('bootstrap', 'plan', 'implement') }
         default     { @('bootstrap', 'plan', 'implement', 'review', 'test') }
     }
+    if (-not $steps) { return }
     # Receipts inside HTML comments or code fences do not count.
     $plain = [regex]::Replace($Content, '(?s)<!--.*?-->', '')
     $plain = [regex]::Replace($plain, '(?ms)^ {0,3}(?:`{3,}|~{3,}).*?^ {0,3}(?:`{3,}|~{3,})[^\n]*', '')
@@ -243,6 +239,12 @@ function Get-MissingReceipts {
     $steps | Where-Object { $evidence -notmatch ('(?mi)^(?:`?- )?gate:[ \t]*' + $_ + '[ \t]*\|(?:[^\r\n]*\|)?[ \t]*verdict:[ \t]*PASS[ \t`]*(?:\||\r?$)') }
 }
 
+# Windows PowerShell 5.1 turns a redirected native stderr line into a terminating
+# error under $ErrorActionPreference = 'Stop' (pwsh 7 does not), so a git probe that
+# is expected to fail -- not a repo, no origin remote, an unresolvable SHA, a detached
+# HEAD -- aborted the whole run with no Summary. Probe through this instead: stderr is
+# dropped; stdout and $LASTEXITCODE come back as usual. Quote a `--` argument ('--'): a
+# bare -- is consumed by PowerShell's parameter binder and never reaches $args.
 function Invoke-GitQuiet {
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
