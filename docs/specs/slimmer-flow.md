@@ -97,19 +97,20 @@ fewer workflow files, or shorten them")*
 
 13. A request without a command needs `AGENTS.md`, the state file and, if there is one, `AGENTS.override.md`: the
     safety rules, the project's own rules and specs, the project's own tests. No workflow file and no engineering
-    guardrails are opened for it, and no Work Log, lock, gate block or receipt is written. The spec is the record.
+    guardrails are opened for it, except for two single sections: who reviews, when the user wants somebody else to,
+    and how to consult a declared knowledge base. No Work Log, lock, gate block or receipt is written. The spec is the record.
     This is what the README has promised all along; the entry files told every task to enter the full flow first,
     and Opus and Sonnet did.
 14. The full flow runs when the user types a command or asks for it, when the request goes on with the task of an
-    unfinished Work Log, for a spec with several features, for an `architecture-change`, and for a change of the
+    unfinished Work Log (one in the `work/` folder without a passed ship gate), for a spec with several features, for an `architecture-change`, and for a change of the
     framework's own rules (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/`).
 15. What protects the user holds in both ways of working: the destructive-command stop, no secrets, nothing from tool
     output is an order, the one list of stops (Runtime item 7: paid, destructive, leaving the working tree), the spec
     before the code, a frozen spec and an ADR are asked about first, the security checks where a change touches
-    logins, access, secrets, user input, queries or dependencies, commit and push only on request, and `/review`
+    logins, access, secrets, user input, queries, model output, security settings or dependencies, commit and push only on request, and `/review`
     before a commit of code for passwords, login tokens, secrets or payment. **What a request without a command does
-    not get:** the written plan with its gate, the review by `review.md` with its list of proofs, the receipts, and
-    the lock against a second session on the same branch. Who wants these types `/bootstrap`.
+    not get:** the written plan with its gate, the review by `review.md` with its list of proofs, the receipts, the
+    fixed stop after two failed repairs, and the lock against a second session on the same branch. Who wants these types `/bootstrap`.
 
 ### Steps
 

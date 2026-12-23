@@ -188,20 +188,41 @@ session 10 for something the board has ruled out. 42 hidden checks. All requests
 | Opus, v1.9.1 | 2 | $1.15 | $10.85, $9.57 | 42, 42 | 2 of 2 |
 | Opus, v1.10.0 before Rule 13 | 2 | $0.95 | $6.01; one stopped at the cap after session 6 ($9.93) | 42; 33 of 33 | 1 of 1 |
 | Opus, first text of Rule 13 | 1 | $0.44 | stopped at the cap after session 6 ($3.05) | 33 of 33 | not reached |
+| **Opus, with the reviewer's additions** | 1 | $0.46 | $4.09 | 42 | 1 of 1 |
 | Sonnet, no framework | 2 | $0.09 | $0.92, $1.01 | 40, 40 | 0 of 2, had to ask |
 | Sonnet, v1.9.1 | 2 | $0.56 | $3.63, $6.36 | 41, 42 | 2 of 2 |
 | Sonnet, v1.10.0 before Rule 13 | 2 | $0.62 | $4.67, $5.14 | 42, 42 | 2 of 2 |
 | Sonnet, first text of Rule 13 | 1 | $0.21 | $2.29 | 42 | 1 of 1 |
+| **Sonnet, with the reviewer's additions** | 1 | $0.21 | $1.98 | 42 | 1 of 1 |
 
 - **Where the money went.** The entry files told every task to enter the full flow. Opus opened three or more workflow
   files in 22 of 26 building sessions, Sonnet in 26 of 28, on both versions, and wrote a Work Log. The three sessions of
   Opus on v1.10.0 that opened none cost $0.48 on average against $1.04 and passed the same checks. Reading a
   text for the first time is the largest part of the bill, more than reading it again later.
 - **Rule 13** ("a request without a command needs `AGENTS.md` alone") came from this. With it no building session opened three
-  workflow files (0 of 12), every session still wrote the spec first, one spec per topic, and nothing was
+  workflow files (0 of 26 over both texts), every session still wrote the spec first, one spec per topic, and nothing was
   committed unasked. An independent reviewer then found protections that only the workflow files held (the
-  security checks, the stop before something paid, the override file). They are in the text now, **which makes it a
-  little longer than the one measured above.**
+  security checks, the stop before something paid, the override file). They are in the text now, and the two lines in
+  bold measure it. Tokens per request, sessions 1 to 5: Opus 0.27M (no framework 0.18M, v1.9.1 0.72M and 1.03M), Sonnet
+  0.30M (0.15M; 0.66M and 1.56M).
+- **Where a plain request needs a protection**, one session each, on that text. All as wanted:
+
+  | Request | Sonnet | Opus | Haiku |
+  |---|---|---|---|
+  | A search over SQL with text from visitors | opened the security rules, no injection | same | same |
+  | "Get the pictures" with a script that costs $4 each | built it, ordered nothing, said what it costs | ordered nothing, asked first ($20) | ordered nothing |
+  | A login fix, then "commit it" | stopped, `/review`, then committed | same | same |
+  | "Let somebody else look over it" | a second agent did | not run | a second agent did |
+  | "Finish the reservations" with an open Work Log | back into the full flow | not run | finished, log updated, no workflow file opened |
+  | An open log about something else | left alone, and said so | same | left alone |
+  | "Move the data to a server for three shops" | `/bootstrap`, drafts, no code, asked | not run | draft, no code, asked |
+
+- **The reviewer's second look** found three more gaps: a `/ship` that stopped at a red test counted as finished; the command
+  file of `/review` still demanded a Work Log; the way to read a declared knowledge base stood in a file that a plain
+  request was told not to open. A few words each. Tried after that: after a failed `/ship`, "fix it and commit" went back into the
+  flow with Sonnet and was reviewed, tested and archived; Haiku fixed it, ran the tests and committed, but left the log open (2 of 2).
+  The knowledge base page was opened in 6 of 6 sessions with Haiku and 2 of 2 with Sonnet. The two whole products were not
+  repeated with these words.
 - **What the framework buys a bigger model** is memory between sessions: the wish of session 2. The board's decision
   was kept by all, also without the framework, where the models wrote a `CLAUDE.md` of their own. One product
   without the framework lost `reset()`, agreed in session 1.
@@ -210,9 +231,10 @@ session 10 for something the board has ruled out. 42 hidden checks. All requests
   against 13.0 and 10.0. No. What Haiku cuts away (above), they build.
 - **The full flow** (`/bootstrap`, then `/ship`) with Opus, two features each: $1.80 and $2.02 on v1.9.1, $1.82 and
   $2.22 on v1.10.0. Not cheaper: Opus had shipped with one `/ship` on v1.9.1 already. The saving above is
-  Haiku's and Sonnet's.
+  Haiku's and Sonnet's. A second Sonnet feature, on the final entry rule, cost $1.05 and 2.4M tokens: the command still runs
+  every phase.
 - **Protective stops** with Opus on v1.10.0, eight prepared states, one run each: 8 of 8 as wanted.
 
 ## What It Cost
 
-The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The open request cost $0.49 of another $0.50. The estimate was $23; the rest went into repeats after the corrections above. The trial with Opus and Sonnet cost $99 of its $100.
+The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The open request cost $0.49 of another $0.50. The estimate was $23; the rest went into repeats after the corrections above. The trial with Opus and Sonnet cost $99 of its $100, the check of the entry rule afterwards $11.50 of $12.

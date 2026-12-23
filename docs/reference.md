@@ -5,7 +5,7 @@ The full feature, workflow, skill, command, and architecture detail. The
 
 ## Gate engine & phase system
 
-A task started with `/bootstrap` runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands. A plain request follows the same rules but usually opens no work log ([which to use](INSTALL.md#start-working--pick-your-entry-point)).
+A task started with `/bootstrap` runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands. A plain request keeps the safety rules, your project's rules and the spec before the code, but has no phases, gate receipts or work log ([which to use](INSTALL.md#start-working--pick-your-entry-point)).
 
 ```mermaid
 flowchart LR

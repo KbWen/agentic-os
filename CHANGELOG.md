@@ -11,9 +11,9 @@
 | Messages you write | 4 | 3 or 4 |
 | Who reviews | the AI itself, a second agent in 1 of 5 runs | the AI itself, and it says so; a second agent for big changes or when you ask |
 | Tokens and cost, Haiku 5.5 | 5.4M, $0.36 | 4.1M, $0.27 |
-| Tokens and cost, Sonnet 5.6 | 2.9M, $1.10 | 2.0M, $0.90 |
+| Tokens and cost, Sonnet 5.6 | 2.9M, $1.10 | 2.0M and 2.4M, $0.90 and $1.05 |
 
-The numbers for v1.10.0 come from three Haiku features and one Sonnet feature, all with their hidden checks passed. With Opus 5.6 the full flow is not cheaper: about $1.90 on v1.9.1 and $2.00 now, two features each. A plain request stays the cheap way, and for small tasks we recommend it: over four requests it cost a twelfth of the full flow or less on Haiku and less than half on Sonnet. All numbers, with their small run counts, are in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
+The numbers for v1.10.0 come from three Haiku features and two Sonnet features, all with their hidden checks passed. With Opus 5.6 the full flow is not cheaper: about $1.90 on v1.9.1 and $2.00 now, two features each. A plain request stays the cheap way, and for small tasks we recommend it: over four requests it cost a twelfth of the full flow or less on Haiku and less than half on Sonnet. All numbers, with their small run counts, are in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
 
 **Upgrading from v1.9.1** touches framework files only. If you edited your `AGENTS.md`, merge its `.acx-incoming` copy. If you declared a knowledge base, add two lines to your declaration (below).
 
@@ -21,12 +21,12 @@ The numbers for v1.10.0 come from three Haiku features and one Sonnet feature, a
 
 | Mean cost of a request, sessions 1 to 5 | No framework | v1.9.1 | v1.10.0 |
 |---|---|---|---|
-| Opus 5.6 | $0.24 | $1.15 | $0.44 |
+| Opus 5.6 | $0.24 | $1.15 | $0.46 |
 | Sonnet 5.6 | $0.09 | $0.56 | $0.21 |
 
-Two products each, one for v1.10.0, measured before the last lines were added to the text. **What a plain request no longer gets:** a written plan with its gate, the review by `review.md`, receipts, and the lock against a second session on the same branch. Type `/bootstrap` when you want them (`docs/specs/slimmer-flow.md`, Rules 13 to 15).
+Two products each, one for v1.10.0. That one took all ten sessions with each model: $4.09 with Opus (v1.9.1: $9.57 and $10.85), $1.98 with Sonnet ($3.63 and $6.36), 42 of 42 checks. A few words were added after it, and tried on single requests only. **What a plain request no longer gets:** a written plan with its gate, the review by `review.md`, receipts, the fixed stop after two failed repairs, and the lock against a second session on the same branch. Type `/bootstrap` when you want them (`docs/specs/slimmer-flow.md`, Rules 13 to 15).
 
-**Downstream delta:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/workflows/routing.md`, `.agent/workflows/review.md`, `.agent/rules/` (engineering_guardrails, security_guardrails, state_machine). If you edited `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`, merge the `.acx-incoming` copy, or your agent keeps reading everything.
+**Downstream delta:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agent/workflows/routing.md`, `.agent/workflows/review.md`, `.agent/rules/` (engineering_guardrails, security_guardrails, state_machine), `.claude/commands/review.md`. If you edited `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`, merge the `.acx-incoming` copy, or your agent keeps reading everything.
 
 **`/ship` finishes the job.** Until v1.9.1 the first `/ship` of a feature was always refused, because `/handoff` had not run; the user had to ask again. `/handoff` is now for what its name says: handing unfinished work to another session or person, at any point. `/ship` checks the document, the code and the Work Log itself and leaves nothing of the task uncommitted. If the review or the tests are missing, it does them in the same turn, says so, and shows what it corrected on the way. It still stops where a person has to decide: a spec nobody approved, a review that said NOT READY, a test it cannot get green, an open security finding, a log that somebody else is using (ADR-012, `docs/specs/slimmer-flow.md`).
 
@@ -54,7 +54,7 @@ Two products each, one for v1.10.0, measured before the last lines were added to
 
 **The README says what we tested.** It works with any agent that reads Markdown; our trials run on Claude models, a few older ones on Codex (#240).
 
-**Limits.** Small programs, few runs. On a plain request Haiku can still build a little more than you asked for: 4 of 13 sessions on the one request we tried, close to v1.9.1 (9 of 30), but too few runs to call it the same. Read the spec it names (#263). With Haiku an open wish turns out smaller than without the framework: "build a good search" passed 8.5 of 13 checks on average, 8.3 on v1.9.1, 11.7 with no framework, because the spec puts things like typos under "not included" (#264). Name what matters to you. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 36 full flows `/ship` left the spec on `frozen` and reported it as shipped.
+**Limits.** Small programs, few runs. On a plain request Haiku can still build a little more than you asked for: 4 of 13 sessions on the one request we tried, close to v1.9.1 (9 of 30), but too few runs to call it the same. Read the spec it names (#263). With Haiku an open wish turns out smaller than without the framework: "build a good search" passed 8.5 of 13 checks on average, 8.3 on v1.9.1, 11.7 with no framework, because the spec puts things like typos under "not included" (#264). Name what matters to you. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). After a `/ship` that stopped at a red test, Haiku repaired the test and committed without going back into the flow (2 of 2); Sonnet went back and finished it. In 1 of 36 full flows `/ship` left the spec on `frozen` and reported it as shipped.
 
 ## [1.9.1] - 2026-12-23
 
