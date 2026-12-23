@@ -305,3 +305,56 @@ def test_validator_has_no_gate_table_of_its_own(validator):
     for leftover in ("LEGAL_", "$legalDefault", "$legalStrict", "$legalHotfix",
                      "'implement' = @(", "illegal gate progression"):
         assert leftover not in text, leftover
+
+
+def test_ps1_without_python_misses_the_same_receipts(tmp_path) -> None:
+    """validate.ps1 looks for the receipts itself when there is no Python. Only its function runs here:
+    the whole script finds its root on Windows only."""
+    powershell = shutil.which("pwsh") or shutil.which("powershell")
+    if not powershell:
+        pytest.skip("PowerShell not available")
+    text = VALIDATORS[1].read_text(encoding="utf-8-sig")
+    function = text[text.index("function Get-MissingReceipts {"):].split("\n}\n", 1)[0] + "\n}\n"
+    swapped = "\n".join(f"- Gate: {s} | Classification: feature | Verdict: PASS" for s in (FULL + " ship").split())
+    later = "\n\n## Notes\n\n- Classification: quick-win | Guardrails Mode: Quick\n"
+    front = "---\nclassification: quick-win\n---\n"
+    fast = "bootstrap plan implement ship"
+    fenced = receipts(fast) + "\n```\n" + receipts("review test") + "\n```"
+    commented = receipts(fast) + "\n<!--\n" + receipts("review test") + "\n-->"
+    cases = {
+        **{f"{tier}-{'all' if 'review' in steps else 'short'}": log(steps, tier)
+           for tier in ("feature", "architecture-change", "hotfix", "quick-win", "tiny-fix", "quick-winner")
+           for steps in (FULL + " ship", fast)},
+        "no-plan": log("bootstrap implement ship", "quick-win"), "no-bootstrap": log("plan implement review test ship"),
+        "ship-only-tiny": log("ship", "tiny-fix"), "not-shipped": log("bootstrap plan implement"),
+        "ship-failed": log("bootstrap plan implement ship:FAIL"), "no-class": log(fast, header="none"),
+        "bold": log(fast, header="- **Classification**: quick-win"), "table": log(fast, header="| Classification | `quick-win` |"),
+        "frontmatter": front + log(fast, header="none"), "header-first": log(fast) + later,
+        "swapped": log(evidence=swapped), "swapped-short": log(evidence="\n".join(l for l in swapped.splitlines() if "review" not in l)),
+        "fenced": log(evidence=fenced), "commented": log(evidence=commented),
+        "prose": log(evidence=receipts(fast) + "\nStill owed: Gate: review | Verdict: PASS, Gate: test | Verdict: PASS"),
+        "unfinished": log("bootstrap plan implement review:PASSED test ship"),
+    }
+    expected = {}
+    sys.path.insert(0, str(TOOL.parent))
+    try:
+        import check_gate_progression as tool
+    finally:
+        sys.path.pop(0)
+    folder = tmp_path / "logs"
+    folder.mkdir()
+    for name, body in cases.items():
+        for ending, newline in (("lf", "\n"), ("crlf", "\r\n")):
+            (folder / f"{name}.{ending}.md").write_bytes(body.replace("\n", newline).encode("utf-8"))
+            found = [f.split(": missing ", 1)[1].split(" (")[0] for f in tool.check_log(name, body, False)[0] if ": missing " in f]
+            expected[f"{name}.{ending}"] = sorted(found[0].split(",")) if found and "verdict" not in found[0] else []
+    for ending in ("lf", "crlf"):
+        expected[f"unfinished.{ending}"] = ["review"]  # the tool names the unreadable verdict instead
+    script = tmp_path / "run.ps1"
+    script.write_text(function + "Get-ChildItem $args[0] -Filter *.md | ForEach-Object {\n"
+                      "  $c = [IO.File]::ReadAllText($_.FullName)\n"
+                      "  \"$($_.BaseName)=$(@(Get-MissingReceipts $c) -join ',')\"\n}\n", encoding="utf-8-sig")
+    proc = subprocess.run([powershell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), str(folder)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    got = dict(line.split("=", 1) for line in proc.stdout.splitlines() if "=" in line)
+    assert {k: sorted(filter(None, v.split(","))) for k, v in got.items()} == expected, proc.stderr
