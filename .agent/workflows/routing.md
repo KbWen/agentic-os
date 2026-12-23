@@ -23,7 +23,7 @@ It does NOT contain governance rules — those remain in `AGENTS.md`.
 | Phrases | Route |
 |---|---|
 | "help me design", "幫我規劃" | `/plan` |
-| "ship this", "上線吧" | `/ship` |
+| "ship this", "上線吧" | `/ship`; work without a Work Log: `AGENTS.md §Core Directives` |
 | "implement this", "開始寫", "動手做" | `/implement` |
 | "review this", "幫我看看", "code review" | `/review` |
 | "run tests", "跑測試", "verify" | `/test` |

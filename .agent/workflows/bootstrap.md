@@ -53,7 +53,7 @@ Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock b
    - `quick-win`: Plan -> Execute -> Evidence. No Spec/Handoff. **(MUST keep a lightweight Work Log; `validate` needs bootstrap + plan + implement receipts.)**
     - **Confidence Gate**: before implementation: < 80% sure -> STOP and ask; 80-90% -> state the assumption; > 90% -> proceed.
     - **Bug Fix Protocol**: for a bug, provide an MFR (Minimal Reproducible Failure) first. 2 failed patches -> STOP and defer to user.
-    - **Doc Integrity**: update an existing Spec that covers the target area; no new Spec required. `shipped`: keep its text, append `- <date> AC-<n>: <new value>` under `## Amendments`.
+    - **Doc Integrity**: update an existing Spec that covers the target area; no new Spec required. `shipped`: change the AC in place, `(changed <date>: <why>)`.
    - `feature` / `architecture-change` (plus ADR + migration plan): MUST create/log session start in the Work Log BEFORE planning.
    - `hotfix`: systematic debug -> fix -> retro.
 
@@ -150,7 +150,7 @@ MUST read when present: `./AGENTS.override.md`, then `~/.agentcortex/AGENTS.over
 
 ## 1 (continued)
 
-Step 2a, specs: find the approved specs about the thing you change, shipped ones too: the Spec Index, then `grep -rlE "^status: (frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
+Step 2a, specs: find the specs about the thing you change, drafts and shipped ones too: the Spec Index, then `grep -rlE "^status: (draft|frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
 
 Step 2b, `feature`/`architecture-change` AND `docs/architecture/` exists (else read nothing):
 

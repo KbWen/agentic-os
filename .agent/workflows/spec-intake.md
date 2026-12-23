@@ -191,7 +191,7 @@ secondary_domains: []
 ...
 
 ## File Relationship
-INDEPENDENT | EXTENDS <existing-spec> | REPLACES <existing-spec>
+INDEPENDENT | REPLACES <existing-spec>
 ```
 
 **Tagging Rules**:
@@ -374,16 +374,7 @@ Specs will change. How they change depends on when:
 |---|---|---|
 | **Before implementation** | `draft` | Edit directly. No ceremony needed. |
 | **During implementation** | `frozen` | Unfreeze per §4.2 (user approval required), edit, refreeze. Update Work Log: `"Spec amended: [reason]"`. |
-| **After shipping** | `shipped` | Do NOT edit the old text. Create a NEW spec with `File Relationship: EXTENDS <old-spec>`: it wins where the two differ, the other old ACs stay in force (`engineering_guardrails.md §4.2`). One changed value in a quick-win: a line under `## Amendments` instead. No longer wanted at all: with the user's OK set only `status: cancelled`; the next `/ship` drops its Spec Index line. |
-
-**Why not modify shipped specs?** They record what was promised and why. Editing them after the fact destroys traceability. Instead:
-
-```
-Original: docs/specs/user-auth.md [Frozen] [Shipped]
-    ↓ user wants to add SSO
-Amendment: docs/specs/user-auth-sso.md [Draft]
-  └─ File Relationship: EXTENDS docs/specs/user-auth.md
-```
+| **After shipping** | `shipped` | Same topic: add or change the ACs in place, `(changed <date>: <why>)`; the text says what holds now, git keeps the old text (`engineering_guardrails.md §4.2`). A `feature`-size change: back to `status: draft` until the new ACs are approved. Another topic: a NEW spec that points to this one's rules and does not repeat them. No longer wanted at all: with the user's OK set only `status: cancelled`; the next `/ship` drops its Spec Index line. |
 
 **Backlog update**: If the amendment is significant enough to be a new feature, add it to `_product-backlog.md` as a new row.
 
@@ -422,12 +413,12 @@ Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's
 |---|---|---|---|
 | **Early (0-30% shipped)** | Mostly Pending | Frequent amendments, reorders common, specs are rough | Higher — more Q&A, more inference |
 | **Mid (30-70% shipped)** | Mixed | Dependencies surface, cross-feature issues emerge, amendments to frozen specs | Medium — lessons reduce inference |
-| **Late (70-100% shipped)** | Mostly Shipped | Bug fixes (EXTENDS), refinements, scope trimming | Lower — patterns established, specs stable |
+| **Late (70-100% shipped)** | Mostly Shipped | Bug fixes, refinements, scope trimming | Lower — patterns established, specs stable |
 
 **AI behavior adapts by phase**:
 - **Early**: Expect spec changes. Be lenient on [INFERRED] fields. Ask more questions upfront.
 - **Mid**: Flag dependency conflicts proactively. When amending a frozen spec, check if downstream features are affected.
-- **Late**: Default to `EXTENDS` for any changes. Discourage scope expansion. Focus on completion.
+- **Late**: Default to changing the existing spec. Discourage scope expansion. Focus on completion.
 
 ---
 
@@ -437,7 +428,7 @@ Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's
 2. **One feature at a time**: Even for large product specs, only ONE feature enters the implementation workflow at a time.
 3. **Draft before frozen**: Spec MUST start as `status: draft`. Never write `status: frozen` before user confirmation.
 4. **Backlog is living**: `_product-backlog.md` is never frozen. It is updated throughout the product lifecycle.
-5. **Conflict check**: Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap. If overlap found, output: `⚠️ Existing spec [file] may overlap. Extend, replace, or keep independent?`
+5. **Conflict check**: Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap. Same topic: change that spec (§8b).
 6. **`living` status**: `_product-backlog.md` uses `status: living` in frontmatter. This is a distinct status from `draft`/`frozen` — it signals a persistent tracking document that MUST NOT be frozen or treated as a spec artifact by §4.2 Spec Freezing rules. AI MUST NOT attempt to freeze or review `living`-status documents for freeze compliance.
 7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input that exists only until decomposition is complete. It is NOT a spec and MUST NOT appear in the Spec Index. MUST be deleted (not archived) after all relevant feature specs are generated. Any lingering `_raw-intake*.md` files are dead data and `/ship` MUST clean them up.
 8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert — the next `/ship` removes it from the Spec Index, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.

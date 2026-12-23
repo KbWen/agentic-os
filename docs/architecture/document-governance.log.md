@@ -387,3 +387,14 @@ source_sha: a96c39c
 
 ### [document-governance][2026-12-23][claude/pensive-mayer-mzu7zx]
 cross-ref: See [skill-ecosystem][2026-12-23][claude/pensive-mayer-mzu7zx] in docs/architecture/skill-ecosystem.log.md
+
+### [document-governance][2026-12-23][claude/spec-first-1798000120]
+source_spec: docs/specs/spec-first.md
+source_adr: docs/adr/ADR-010-frozen-spec-lifecycle.md
+source_sha: ffddc4b
+
+- [DECISION] A shipped spec is a living description of one topic; history is git's job.
+- [DECISION] For a plain request the spec is the record. The commit says honestly what did not run.
+- [TRADEOFF] A plain feature ships without an independent review. Accepted because today it ships
+  without a spec, a record or a review, or is refused; code for login, secrets and payment still needs one.
+- [CONSTRAINT] A value stands in one spec; every other document points to it.

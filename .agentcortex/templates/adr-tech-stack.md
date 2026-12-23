@@ -116,4 +116,4 @@ Accepted | Superseded by ADR-00X
 - AI agents reading this ADR will apply these conventions during /implement and /review.
 - Domain skills (api-design, frontend-patterns, etc.) are derived from these decisions.
 - Spec templates are customized based on this tech stack.
-- Future architecture changes MUST create a new ADR that supersedes this one.
+- A later change is made in this ADR, with the user's OK and a line under `## History`.

@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-23T01:43:49Z
-- **Update Sequence**: 239
+- **Last Updated**: 2026-12-23T05:23:33Z
+- **Update Sequence**: 240
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -24,11 +24,10 @@
   - docs/adr/ADR-007-downstream-capability-declaration-seam.md — ADR-007: Downstream Capability Declaration Seam (present-only opt-in gate-capped downstream-capabilities.yaml: custom-skill registration + subagent_policy DECLARATION + advisory trackers; the same-owner lock short-circuit is DEFERRED, a Non-goal — recover_worklog_lock.py untouched), accepted 2026-06-14 · applies_to: bootstrap.md, config.yaml, routing.md
   - docs/adr/ADR-008-portable-safety-floor.md — ADR-008: Portable Safety Floor (fence AGENTS.md safety invariants + COMMITTED-generated AGENTS.safety.md nucleus + freshness check for non-shim harnesses + no-python shell/PS credential floor; NOT a deploy-time slice), accepted 2026-06-14 · applies_to: AGENTS.md, deploy.sh, deploy.ps1, pre-commit.guard-ssot.sample, scan_credentials.py
   - docs/adr/ADR-009-knowledge-source-consumption-seam.md — ADR-009: Knowledge-Source Consumption Seam (present-only opt-in `knowledge_sources:` in downstream-capabilities.yaml; manifest-preferred read-only consume ladder; KB content = DATA; Stage-1 minimal, Stage-2/backfill deferred, auto-backfill rejected), accepted 2026-06-20 (amended 2026-09-28: KB-declared section anchors via `digest.anchors` + digest `sha` check with page fallback, additive `schema_version` on JSON entrypoints, visible UNREADABLE / off-clean-main lines) · applies_to: bootstrap.md, config.yaml, validate_downstream_capabilities.py (amended 2026-11-13: the KB declares how it is read; framework keeps whether/when and the safety floor; caps are defaults a plan may lower, and raise only for feature/architecture-change — owner approved in chat)
-  - docs/adr/ADR-010-frozen-spec-lifecycle.md — ADR-010: Frozen-Spec Lifecycle Fix (narrow validator skip to draft+frozen+cancelled; require-in-index only for shipped/living; preserve Write Isolation single-writer invariant; reconcile spec.md vs spec-intake.md; plan.md reads disk status), accepted 2026-06-22 · applies_to: validate.sh, validate.ps1, spec.md, spec-intake.md, plan.md
+  - docs/adr/ADR-010-frozen-spec-lifecycle.md — ADR-010: Frozen-Spec Lifecycle Fix (narrow validator skip to draft+frozen+cancelled; require-in-index only for shipped/living; preserve Write Isolation single-writer invariant; reconcile spec.md vs spec-intake.md; plan.md reads disk status), accepted 2026-06-22 (amended 2026-12-23: a commit without a Work Log adds the index line of its own spec or ADR) · applies_to: validate.sh, validate.ps1, spec.md, spec-intake.md, plan.md
   - docs/adr/ADR-011-phase-entry-directive-enforcement.md — ADR-011: Phase-Entry Surfaces Carry Only Enforcement-Backed Directives (end §13 grandfathering on the 4 phase-entry surfaces; NONE-tier resolves to delete-observability-only/merge/add-enforcement/keep-honest-unenforced; cap-at-today directive-count ratchet test = durable drift instrument; sentinel KEEP/KEEP), accepted 2026-07-19, amended 2026-12-22 (one stop list) · applies_to: AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md, 2026-07-19-phase-entry-directive-enumeration.md
 - **Active Backlog**: `docs/specs/_product-backlog.md` (canonical — row counts live there, not here: a hand-carried figure went stale within three days and was caught only by external audit, 2026-08-13; Kind/Labels/Priority columns active 2026-05-06)
 - **Spec Index** (shipped specs at `docs/specs/`; drafts/research tracked in `_product-backlog.md`):
-  - docs/specs/downstream-adaptability-optimization.md - Downstream Adaptability Optimization, [Shipped 2026-06-14]
   - docs/specs/knowledge-source-seam.md - Knowledge-Source Consumption Seam, [Shipped 2026-06-20]
   - docs/specs/kb-seam-hardening.md - KB-Seam Hardening + Dogfood, [Shipped 2026-06-21]
   - docs/specs/frozen-spec-lifecycle.md - Frozen-Spec Lifecycle Fix, [Shipped 2026-06-22]
@@ -58,6 +57,7 @@
   - docs/specs/install-result-honesty.md - Install and Upgrade Results Say What Really Happened, [Shipped 2026-12-22]
   - docs/specs/remove-needless-stops.md - Ask Only When the Answer Matters, [Shipped 2026-12-22]
   - docs/specs/cheaper-task-start.md - Project Rules That Are Followed, and a Cheaper Task Start, [Shipped 2026-12-23]
+  - docs/specs/spec-first.md - Documents First, One Place per Topic, [Shipped 2026-12-23]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -115,6 +115,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-spec-first-1798000120-2026-12-23
+- Shipped: **plain requests leave documents that stay true.** The rule goes into one spec per topic before the code, "ship it" commits and says which phases did not run, and a recorded decision is asked first.
+- Ref: `.agentcortex/context/archive/claude-spec-first-1798000120-20261223.md`; results and limits in `docs/specs/spec-first.md`.
+
 ### Ship-claude-pensive-mayer-mzu7zx-2026-12-23
 - Shipped: **the project's own rules and approved specs are followed without being named, and a small `/bootstrap` task reads about a fifth less.** Something new with rules of its own now gets a spec first.
 - Ref: `.agentcortex/context/archive/claude-pensive-mayer-mzu7zx-20261223.md`; results and two missed targets in `docs/specs/cheaper-task-start.md`.
@@ -157,13 +161,9 @@
 - Release contents: **v1.8.41** packages the instruction quality pass (#493): `/test` product-code fixes go back through `/implement` + `/review`; `[NEEDS_HUMAN]` needs a cited user ack; the reviewer compares ACs with the user's verbatim request; tagged stash restored by SHA; quick-win evidence from a run; review.md shorter.
 - Evidence: version-consistency 2 passed; release-touched suites + both validators; plain 1.8.40 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream `validate.sh` fail=0. CI runs the full suite on the PR. SSoT 230->231.
 
-### Ship-claude-trusting-visvesvaraya-395c29-2026-12-13
-- Feature shipped: **instruction quality pass over every AI-facing surface.** A Codex audit's 15 findings were re-verified (5 confirmed, 8 partial, 1 mostly refuted, 1 unmeasured) plus 6 new ones; 17 ACs fixed contradictions and literal-reading traps: a green product fix in `/test` now goes back through `/implement` + `/review`; review PASS needs a cited user ack on `[NEEDS_HUMAN]`; stash is tagged and restored by SHA; quick-win evidence comes from a run; handoff refs scoped to feature/arch; doc-lookup decides by tools present. The Work Log keeps the user's request verbatim and the fresh reviewer compares ACs against it (paired trial, Haiku: dropped constraint caught 0/3 → 3/3, false gaps 0/4). Rejected after checking prior measurements: wording-only conditional reads, pinned skill floors.
-- Review: fresh reviewer NOT READY (`/test` `git diff --stat` would see the implement diff and loop; 3 lows), all fixed; re-review PASS. The full suite then caught the lifecycle aggregate at 356,276 (> 355k): additions paid by deleting rationale prose and the stale Claude-only `/ultrareview` section (now a platform-neutral rule), aggregate 352,759 → 352,510; delta re-review PASS.
-- Tests: full suite 1160 pass, 4 fails diagnosed and fixed (index regen, token payback, 2 local timing); affected suites recorded 760 pass / 0 fail; validate.ps1 + validate.sh no new FAIL. Backlog: 8 rows merged or closed, #248 added (raw intake lifetime). SSoT 229->230; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
+  - docs/specs/downstream-adaptability-optimization.md - Downstream Adaptability Optimization, [Shipped 2026-06-14]
   - docs/specs/validator-strangler-policy.md - Validator Python-Core Strangler Policy, [Shipped 2026-06-11]
   - docs/specs/deletion-first-add-gate.md - Deletion-First Norm + ADD-Gate Signal Tiering, [Shipped 2026-06-10]
   - docs/specs/governance-eval-harness.md - Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10]

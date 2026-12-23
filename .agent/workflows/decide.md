@@ -68,7 +68,7 @@ During `/bootstrap`, if a Work Log contains `## Decisions`:
 
 At `/ship` (all classifications except `tiny-fix`), every `## Decisions` entry receives one disposition marker per `ship.md §State Update` step 2b:
 
-- `→ promoted: ADR-<id>` — project-wide impact (multiple branches/modules/future tasks, a reusable precedent, or reversing a durable decision): author/amend that ADR + its ADR Index line in the same ship.
+- `→ promoted: ADR-<id>` — project-wide impact (multiple branches/modules/future tasks, a reusable precedent, or reversing a durable decision): author that ADR, or change it with the user's OK, + its ADR Index line in the same ship.
 - `→ consolidated: L2 <domain>` — folded into the ship L2 domain-log entry.
 - `→ local` — task-scoped; survives via the archived log + the INDEX.jsonl `decisions[]` 1-liner.
 
