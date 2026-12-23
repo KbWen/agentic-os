@@ -23,6 +23,12 @@ def test_the_reviewer_did_not_write_the_code() -> None:
         assert part in who, part
 
 
+def test_the_file_everybody_reads_says_so_too() -> None:
+    """Haiku sessions of the trial wrote a review receipt without opening review.md."""
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "The `/review` of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`)." in agents
+
+
 def test_the_reviewer_starts_no_reviewer() -> None:
     assert "(Were you started as that reviewer? Then start no other: go to `Minimum Checks`.)" in section("Who Reviews")
 
