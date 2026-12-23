@@ -875,6 +875,47 @@ def test_ac6_current_branch_arch_change_at_handoff_no_resume_fails_sh() -> None:
 
 @pytest.mark.slow
 @requires_bash
+def test_ship_without_handoff_needs_no_resume_block_sh() -> None:
+    """slimmer-flow.md Rule 1: no handoff receipt and no `handoff` phase, so
+    `## Resume: none` is fine at ship, also on the current branch."""
+    with tempfile.TemporaryDirectory() as td:
+        target = _deploy_with_git_branch(Path(td), "feat/no-handoff")
+        _write_worklog(
+            target,
+            "feat-no-handoff.md",
+            classification="feature",
+            phase="ship",
+            gates=("bootstrap", "plan", "implement", "review", "test", "ship"),
+            include_test_results=True,
+        )
+        out = _run_validate(target)
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+        assert _resume_warn_count(out) in (0, None), out[-1500:]
+        assert "incomplete gate receipts" not in out, out[-1500:]
+        assert "[PASS] gate evidence phase progression" in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_bash
+def test_no_python_fallback_fails_ship_without_plan_sh() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        target = _deploy_for_validator_fixture(Path(td))
+        _write_worklog(
+            target,
+            "no-plan.md",
+            classification="quick-win",
+            phase="ship",
+            gates=("bootstrap", "implement", "ship"),
+        )
+        out = subprocess.run(
+            [bash, str(target / ".agentcortex" / "bin" / "validate.sh"), "--no-python"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(target),
+        ).stdout
+        assert "[FAIL] work logs shipped without plan/implement gate: 1" in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_bash
 def test_ac6_historical_worklog_at_handoff_no_resume_still_warns_sh() -> None:
     """AC-6: when there is NO git repo (historical / offline fixture), an
     architecture-change worklog at handoff with no Resume must still emit WARN
@@ -1311,14 +1352,14 @@ def test_not_ready_re_review_hint_ps1() -> None:
 
 
 def test_not_ready_re_review_hint_source_parity() -> None:
-    """Source parity (fast, no shell): both validators carry the identical
-    NOT-READY remediation hint text + the review.md §Reverse Transition cite."""
-    sh = (ROOT / ".agentcortex" / "bin" / "validate.sh").read_text(encoding="utf-8")
-    ps1 = (ROOT / ".agentcortex" / "bin" / "validate.ps1").read_text(encoding="utf-8")
-    for src, label in ((sh, "validate.sh"), (ps1, "validate.ps1")):
-        assert NOT_READY_HINT in src, f"{label} missing NOT-READY remediation hint"
-        assert NOT_READY_HINT_REMEDY in src, f"{label} missing remedy phrasing"
-        assert "review.md §Reverse Transition" in src, f"{label} missing review.md §Reverse Transition cite"
+    """One implementation (slimmer-flow.md Rule 12): the hint lives in the gate
+    tool, and both validators call it."""
+    tool = (ROOT / ".agentcortex" / "tools" / "check_gate_progression.py").read_text(encoding="utf-8")
+    tool = tool.replace('"\n                        "', "")  # join the wrapped string literal
+    assert NOT_READY_HINT in tool and "review.md §Reverse Transition" in tool
+    assert "receipt for the fix BEFORE the " in tool
+    for validator in (VALIDATE_SH, VALIDATE_PS1):
+        assert "check_gate_progression.py" in validator.read_text(encoding="utf-8"), validator.name
 
 
 # ---------------------------------------------------------------------------
@@ -1461,8 +1502,7 @@ def test_gate_receipt_diagnostics_source_parity() -> None:
     sh = (ROOT / ".agentcortex" / "bin" / "validate.sh").read_text(encoding="utf-8")
     ps1 = (ROOT / ".agentcortex" / "bin" / "validate.ps1").read_text(encoding="utf-8")
     for src, label in ((sh, "validate.sh"), (ps1, "validate.ps1")):
-        assert "The latest review verdict wins" in src, label
-        assert "Recorded gates" in src and "are never deleted" in src, label
+        assert "check_gate_progression.py" in src, label  # holds the verdict rules
         assert "PYTHONIOENCODING" in src, f"{label}: Python tools must print UTF-8 (#211)"
         assert RECEIPT_LINE_HINT in src, label
         assert "## Gate Evidence has no receipt line" in src, label

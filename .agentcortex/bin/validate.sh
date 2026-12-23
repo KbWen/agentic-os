@@ -1318,7 +1318,6 @@ if [[ -d "$WORKLOG_DIR" ]]; then
   gate_evidence_missing_list=""
   legacy_gate_evidence_missing=0
   gate_progression_illegal=0
-  gate_progression_skipped=0
   phase_summary_missing=0
   sentinel_marker_missing=0
   test_gate_results_missing=0
@@ -1446,262 +1445,10 @@ if [[ -d "$WORKLOG_DIR" ]]; then
         gate_evidence_missing_list="${gate_evidence_missing_list}  $(basename "$wl"): ## Gate Evidence has no receipt line\n"
       fi
     else
-      # Parse gate receipts and verify phase progression. Use PYTHON_BIN
-      # (set in the preamble) so the SKIP path is consistent with
-      # run_python_check — silent skips here previously produced PASS by
-      # accident when Python was unavailable.
-      if [[ -n "$PYTHON_BIN" ]]; then
-        # Python source passed via single-quoted heredoc → variable so that
-        # shell-special characters in the code (", `, $, ->) are NOT interpreted
-        # by bash. Previously this was an inline -c "..." double-quoted string;
-        # the embedded `"` and `->` leaked to the shell (created a stray file and
-        # corrupted the -c argument), silently disabling this entire check.
-        _acx_gate_py=$(cat <<'PYEOF'
-import sys, re
-# quick-win / unknown: implement can go directly to ship (fast path)
-LEGAL_DEFAULT = {
-    'bootstrap': ['plan'],
-    'plan':      ['implement'],
-    'implement': ['review','test','ship'],
-    'review':    ['implement','test','ship'],
-    'test':      ['ship','implement'],
-    'handoff':   ['ship','retro'],
-    'ship':      [],
-}
-# feature / architecture-change: must go through review+test+handoff; no shortcuts
-LEGAL_STRICT = {
-    'bootstrap': ['plan'],
-    'plan':      ['implement'],
-    'implement': ['review','test'],
-    'review':    ['implement','test'],
-    'test':      ['handoff','implement'],
-    # 'implement' = HANDEDOFF->IMPLEMENTING reverse edge (state_machine.md §Allowed
-    # Transitions: "ship Entry Condition fail; code change required"); the loop must
-    # then re-run review->test->handoff, still enforced by the M10 stale-review check.
-    'handoff':   ['ship','retro','implement'],
-    'ship':      [],
-}
-# hotfix: must review+test but handoff is optional (goes test->ship directly)
-# plan is always required per engineering_guardrails.md §10.2 — no implement shortcut
-LEGAL_HOTFIX = {
-    'bootstrap': ['plan'],
-    'plan':      ['implement'],
-    'implement': ['review','test'],
-    'review':    ['implement','test'],
-    'test':      ['ship','implement'],
-    'ship':      [],
-}
-content = sys.stdin.read()
-lines = content.splitlines()
-wl_class = ''
-for l in lines:
-    m = re.match(r'^-\s+(?:\*\*)?[Cc]lassification(?:\*\*)?\s*:\s+\`?([a-zA-Z][\w-]*)', l)
-    if not m:
-        # table form: | Classification | `feature` |
-        m = re.match(r'^\|\s*(?:\*\*)?[Cc]lassification(?:\*\*)?\s*\|\s*\`?([a-zA-Z][\w-]*)', l)
-    if m:
-        wl_class = m.group(1).lower()
-        break
-if wl_class in ('feature', 'architecture-change'):
-    LEGAL = LEGAL_STRICT
-elif wl_class == 'hotfix':
-    LEGAL = LEGAL_HOTFIX
-elif wl_class in ('quick-win', 'tiny-fix'):
-    LEGAL = LEGAL_DEFAULT
-else:
-    # H1: fail-closed for unknown/misspelled classification — use strictest transitions
-    # (mirrors the completeness check which also treats unknown as feature-level)
-    LEGAL = LEGAL_STRICT
-# H4: count STRUCTURED reclassification records in Drift Log (count-based, not position-based)
-# Requires format: Reclassif* <sep> ... <arrow> — rejects prose mentions like "considered but rejected"
-# e.g. "Reclassification: quick-win -> feature" matches; "reclassification considered" does not
-# Count-based: allows one reset per record; normal drift entries after reclassif do NOT invalidate it
-in_drift = False
-reclassify_count = 0
-for l in lines:
-    if re.match(r'^## Drift Log', l):
-        in_drift = True
-        continue
-    elif in_drift and re.match(r'^## ', l):
-        break
-    elif in_drift:
-        _rm = re.search(r'\bReclassif\w*\s*[:\-]\s*([\w-]+)\s*->\s*([\w-]+)', l)
-        if _rm and _rm.group(1).lower() != _rm.group(2).lower():
-            reclassify_count += 1
-# T48: section-scope gate parsing to ## Gate Evidence section only
-# T154: only the FIRST ## Gate Evidence section is authoritative
-# T175/T178/T241: fenced code blocks (backtick/tilde, 0-3 space indent per CommonMark)
-# T181/T242: HTML comment blocks (order-aware finditer left-to-right)
-# T243: fail-closed — if heading exists but suppressed, emit error
-# T244: run fence/comment tracking on EVERY line (was: only outside section)
-#   Prevents fenced content inside ## Gate Evidence from being collected as real receipts
-#   and prevents fence-parity leakage across the section boundary (opener inside → closer outside)
-# T247: track masked receipt-format lines inside the section during the main loop
-#   (replaces post-loop raw-rescan which had false-positives and false-negatives)
-RECEIPT_RE = re.compile(r'^(?:\x60?- )?gate:\s*\w+\s*\|', re.IGNORECASE)
-# Inside fences, lines may be indented; allow leading whitespace for masked-receipt detection
-MASKED_RECEIPT_RE = re.compile(r'^\s*(?:\x60?- )?gate:\s*\w+\s*\|', re.IGNORECASE)
-in_gate_evidence_section = False
-gate_evidence_seen = False
-gate_lines = []
-masked_receipt_in_section = False  # T247: receipt-format line was present but masked
-in_code_fence = False
-in_html_comment = False
-for l in lines:
-    was_in_fence = in_code_fence
-    if re.match(r'^ {0,3}(\x60{3,}|~{3,})', l):
-        in_code_fence = not in_code_fence
-    was_in_comment = in_html_comment
-    for _m in re.finditer(r'<!--|-->', l):
-        in_html_comment = (_m.group() == '<!--')
-    # masked: line is/was inside a fence or comment (fence marker lines are also masked)
-    masked = (was_in_fence or in_code_fence) or (was_in_comment or in_html_comment)
-    if re.match(r'^## Gate Evidence', l) and not gate_evidence_seen and not in_code_fence and not in_html_comment:
-        in_gate_evidence_section = True
-        gate_evidence_seen = True
-        continue
-    if in_gate_evidence_section and re.match(r'^## ', l) and not masked:
-        in_gate_evidence_section = False
-        continue
-    if in_gate_evidence_section:
-        if masked:
-            if MASKED_RECEIPT_RE.match(l):
-                masked_receipt_in_section = True  # T247: real receipt hidden in fence/comment
-        else:
-            gate_lines.append(l)
-# T243: fail-closed if heading exists but was suppressed (fence/comment blocked recognition)
-if not gate_evidence_seen:
-    if any(re.match(r'^## Gate Evidence', l) for l in lines):
-        print('incomplete:gate-evidence-suppressed (unclosed fence or HTML comment above ## Gate Evidence -- validate manually)')
-        sys.exit(0)
-# T245: fail-closed if fence/comment was left unclosed INSIDE Gate Evidence
-# (receipts inside the unclosed block are silently masked — signal rather than returning ok)
-if in_code_fence or in_html_comment:
-    print('incomplete:unterminated-fence-or-comment (unclosed code fence or HTML comment in ## Gate Evidence -- validate manually)')
-    sys.exit(0)
-# T247: no unmasked receipt collected but at least one was masked — targeted error
-# Uses main-loop masking state (no separate rescan), so it correctly respects
-# the first-section guard, fence/comment state, and masked ## headings.
-unmasked_receipt = any(RECEIPT_RE.match(l) for l in gate_lines)
-if gate_evidence_seen and not unmasked_receipt and masked_receipt_in_section:
-    print('incomplete:receipts-in-fence (Gate Evidence has receipt-format lines but all are inside code fences or HTML comments -- move receipts out of code blocks)')
-    sys.exit(0)
-gates = []
-has_ship_receipt = False  # H3: track ANY ship receipt regardless of verdict
-review_not_ready = False  # track pending re-review requirement after NOT READY reverse edge
-had_not_ready = False  # sticky: a review NOT READY reverse edge occurred (for remediation hint)
-nr_index = 0  # gates recorded after the latest review NOT READY start here
-resets_used = 0  # H4: track consumed reclassification records
-for l in gate_lines:
-    m = re.match(r'^(?:\x60?- )?gate:\s*(\w+)\s*\|', l, re.IGNORECASE)
-    if m:
-        phase = m.group(1).lower()
-        # H3: record ship presence BEFORE the verdict filter
-        if phase == 'ship':
-            has_ship_receipt = True
-        # supporting workflows are out-of-band; exclude to avoid false illegal-transition flags
-        if phase in ('retro', 'research', 'brainstorm', 'decide', 'audit', 'govern-audit'):
-            continue
-        # Only count PASS verdicts; NOT READY / FAIL are reverse edges, not forward progress
-        v = re.search(r'\|[^|]*verdict:\s*([A-Za-z _]+?)(\s*\||$)', l, re.IGNORECASE)
-        if v and v.group(1).strip().upper() != 'PASS':
-            # NOT READY / FAIL review is a reverse edge — discard the preceding
-            # implement to avoid a false-positive implement→implement pair after
-            # re-implementation (test.md §Step 5 reverse-edge; review.md §NOT READY)
-            if phase == 'review':
-                if gates and gates[-1] == 'implement':
-                    gates.pop()
-                # The latest review verdict wins, also after a review PASS. Recorded gates
-                # are never deleted (that would hide an illegal edge logged before this
-                # point); the re-review requirement covers the gates recorded after it.
-                review_not_ready = True  # flag: re-review required before test/ship
-                had_not_ready = True  # remember for the re-review remediation hint below
-                nr_index = len(gates)
-            continue
-        # PASS verdict: if review PASS, clear the pending re-review flag
-        if phase == 'review':
-            review_not_ready = False
-        # H4: Reclassification reset — one reset per structured drift record; count-based
-        if phase == 'bootstrap' and gates and reclassify_count > resets_used:
-            gates = []
-            nr_index = 0
-            resets_used += 1
-        gates.append(phase)
-# Completeness check first — valid even with 1 gate (avoids early-return bypass)
-gate_set = set(gates)
-# H3: completeness triggers on ANY ship receipt, not just PASS ones
-if has_ship_receipt or 'ship' in gate_set:
-    if wl_class in ('feature', 'architecture-change'):
-        required = {'bootstrap','plan','implement','review','test','handoff'}
-    elif wl_class == 'hotfix':
-        required = {'bootstrap','plan','implement','review','test'}
-    elif wl_class == 'quick-win':
-        # H1: quick-win has real required phases — not an empty set
-        required = {'bootstrap','plan','implement'}
-    elif wl_class == 'tiny-fix':
-        # tiny-fix is exempt from gate ceremony (AGENTS.md §tiny-fix fast path)
-        required = set()
-    else:
-        # H1: fail-closed for unknown/misspelled classification — treat as feature
-        required = {'bootstrap','plan','implement','review','test','handoff'}
-    missing_phases = required - gate_set
-    if missing_phases:
-        print(f'incomplete:{",".join(sorted(missing_phases))} (classification:{wl_class or "unknown"})')
-        sys.exit(0)
-# NOT READY reverse-edge check: if review_not_ready is still set (no subsequent review
-# PASS cleared it), any test/handoff/ship in gates = re-review was skipped
-if review_not_ready and any(g in ('test','handoff','ship') for g in gates[nr_index:]):
-    bad_next = next(g for g in gates[nr_index:] if g in ('test','handoff','ship'))
-    print(f'illegal:NOT_READY-review->{bad_next} (re-review skipped after NOT READY — implement→review required per review.md)')
-    sys.exit(0)
-# Progression check requires 2+ gates; tiny-fix has no required phase sequence
-if len(gates) < 2 or wl_class == 'tiny-fix':
-    print('ok')
-    sys.exit(0)
-for i in range(1, len(gates)):
-    prev, curr = gates[i-1], gates[i]
-    allowed = LEGAL.get(prev, [])
-    if curr not in allowed:
-        if curr == 'review' and had_not_ready:
-            # A NOT-READY re-review reached PASS with no fresh implement PASS in
-            # between (the reverse edge popped the prior implement, so plan->review
-            # is now the illegal edge). Still a FAIL — but name the exact remedy
-            # instead of the bare illegal-edge text.
-            print(f'illegal:{prev}->review (NOT READY re-review: add a fresh "Gate: implement | Verdict: PASS" receipt for the fix BEFORE the re-review PASS -- review.md §Reverse Transition)')
-        else:
-            print(f'illegal:{prev}->{curr} (classification:{wl_class or "unknown"})')
-        sys.exit(0)
-# M10: stale-review check — if most recent implement follows most recent review,
-# then test/handoff/ship without a new review = stale review violation
-# (test.md §Step 5 reverse edge: implement-after-review MUST re-review before test)
-# quick-win and tiny-fix treat review as optional — re-review is NOT required.
-# Unknown/H1 fail-closed classifications follow feature rules, so M10 applies.
-if wl_class not in ('quick-win', 'tiny-fix'):
-    last_review_idx = max((i for i, g in enumerate(gates) if g == 'review'), default=-1)
-    last_impl_idx   = max((i for i, g in enumerate(gates) if g == 'implement'), default=-1)
-    if last_review_idx >= 0 and last_impl_idx > last_review_idx:
-        post_impl = gates[last_impl_idx + 1:]
-        if any(g in ('test', 'handoff', 'ship') for g in post_impl):
-            bad_next = next(g for g in post_impl if g in ('test', 'handoff', 'ship'))
-            print(f'illegal:implement-after-review->{bad_next} (stale review: implement occurred after last review PASS; re-review required)')
-            sys.exit(0)
-print('ok')
-PYEOF
-)
-        gate_check="$("$PYTHON_BIN" -c "$_acx_gate_py" <<< "$wl_content" 2>/dev/null)"
-        if [[ "$gate_check" == illegal:* ]]; then
-          printf '  illegal gate progression in %s: %s\n' "$(basename "$wl")" "${gate_check#illegal:}"
-          gate_progression_illegal=$((gate_progression_illegal + 1))
-        elif [[ "$gate_check" == incomplete:* ]]; then
-          printf '  incomplete gate receipts in %s: missing %s\n' "$(basename "$wl")" "${gate_check#incomplete:}"
-          gate_progression_illegal=$((gate_progression_illegal + 1))
-        fi
-      else
-        gate_progression_skipped=1
-        # Bash-only fallback (M9): even without Python, catch ship receipts missing
-        # minimum prerequisite gates (plan + implement). Cannot verify legal ordering
-        # but can detect obvious bypasses. Increments gate_progression_illegal so FAIL
-        # is recorded — a shipped log without plan/implement is always a violation.
+      # Gate order is checked once, after this loop, by check_gate_progression.py.
+      # Machines without Python keep this floor (M9): a shipped log needs plan
+      # and implement.
+      if [[ -z "$PYTHON_BIN" ]]; then
         if <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*ship[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
           has_plan=$(<<< "$wl_content" grep -ciE 'Gate:[[:space:]]*plan[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS') || true
           has_impl=$(<<< "$wl_content" grep -ciE 'Gate:[[:space:]]*implement[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS') || true
@@ -1745,7 +1492,7 @@ for l in sys.stdin.read().splitlines():
     if m: print(m.group(1).lower()); break
 PYEOF
 )
-      wl_class="$(<<< "$wl_content" "$PYTHON_BIN" -c "$_acx_wlclass_py" 2>/dev/null)"
+      wl_class="$(<<< "$wl_content" "$PYTHON_BIN" -c "$_acx_wlclass_py" 2>/dev/null)" || true
     else
       # Python unavailable: list-form-only fallback.
       # (#336) Capture ALL matches then take the first line in bash. Piping sed
@@ -1856,17 +1603,17 @@ PYEOF
       fi
     fi
     # Finding 5 (MEDIUM/HIGH): Handoff Resume Block completeness — prose rule (handoff.md §1a)
-    # requires all sub-sections only once feature/architecture-change work reaches
-    # handoff/ship. The Work Log template's pre-handoff `Resume: none` placeholder
-    # is valid and quick-win/hotfix paths are exempt from /handoff.
+    # requires all sub-sections only when a feature/architecture-change log was
+    # handed over. Ship needs no handoff (slimmer-flow.md Rule 1), so the Work Log
+    # template's `Resume: none` placeholder is valid at ship too.
     # AC-6: current-branch + resume_required + (absent ## Resume OR missing subsections) → FAIL.
     #        historical or present-with-incomplete → WARN.
     wl_phase_for_resume="$(<<< "$wl_content" grep -m1 -iE '^-[[:space:]]*\*?\*?Current Phase\*?\*?:' \
       | sed 's/.*Current Phase[^:]*:[[:space:]]*//' | tr -d '`\r' | tr '[:upper:]' '[:lower:]' | xargs)" || true
     resume_required=0
     if [[ "$wl_class" == "feature" || "$wl_class" == "architecture-change" ]]; then
-      if [[ "$wl_phase_for_resume" == "handoff" || "$wl_phase_for_resume" == "ship" ]] \
-         || <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*(handoff|ship)[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
+      if [[ "$wl_phase_for_resume" == "handoff" ]] \
+         || <<< "$wl_content" grep -qiE 'Gate:[[:space:]]*handoff[[:space:]]*\|[^|]*Verdict:[[:space:]]*PASS'; then
         resume_required=1
       fi
     fi
@@ -1875,7 +1622,7 @@ PYEOF
         # AC-6: absent ## Resume section when required
         if [[ "$is_current_branch" -eq 1 ]]; then
           current_branch_gate_fail=$((current_branch_gate_fail + 1))
-          current_branch_gate_fail_list="${current_branch_gate_fail_list}  $(basename "$wl"): ## Resume section absent (required for architecture-change/feature at handoff/ship)\n"
+          current_branch_gate_fail_list="${current_branch_gate_fail_list}  $(basename "$wl"): ## Resume section absent (required for architecture-change/feature at handoff)\n"
         else
           handoff_resume_incomplete=$((handoff_resume_incomplete + 1))
         fi
@@ -1954,16 +1701,12 @@ PYEOF
   if [[ "$legacy_gate_evidence_missing" -gt 0 ]]; then
     record_result WARN "legacy work logs missing gate evidence receipts: ${legacy_gate_evidence_missing} (created before ${WORKLOG_GATE_EVIDENCE_LEGACY_CUTOFF})"
   fi
+  # ADR-006: order of gate receipts, one implementation for both validators.
+  if [[ "$worklog_count" -gt 0 ]]; then
+    run_python_check "gate evidence phase progression" "WARN" "$ROOT/.agentcortex/tools/check_gate_progression.py" --root "$ROOT"
+  fi
   if [[ "$gate_progression_illegal" -gt 0 ]]; then
-    record_result FAIL "work logs with illegal gate phase progression: ${gate_progression_illegal}"
-  elif [[ "$gate_progression_skipped" -eq 1 ]]; then
-    if [[ "$ACX_NO_PYTHON" -eq 1 ]]; then
-      record_result SKIP "gate evidence phase progression -- python checks disabled (--no-python)"
-    else
-      record_result WARN "gate evidence phase progression -- python unavailable (install Python 3.9+ for full validation)"
-    fi
-  elif [[ "$worklog_count" -gt 0 ]] && [[ "$gate_evidence_missing" -eq 0 ]] && [[ "$legacy_gate_evidence_missing" -eq 0 ]]; then
-    record_result PASS "gate evidence phase progression is legal"
+    record_result FAIL "work logs shipped without plan/implement gate: ${gate_progression_illegal}"
   fi
   if [[ "$phase_summary_missing" -gt 0 ]]; then
     record_result WARN "work logs missing Phase Summary section: ${phase_summary_missing}"
@@ -2139,7 +1882,7 @@ except Exception:
     print('unreadable')
 PYEOF
 )
-      stale_verdict="$("$PYTHON_BIN" -c "$_acx_stale_py" "$lockf" 2>/dev/null)"
+      stale_verdict="$("$PYTHON_BIN" -c "$_acx_stale_py" "$lockf" 2>/dev/null)" || stale_verdict="unreadable"
       case "$stale_verdict" in
         stale)
           printf '  stale advisory lock: %s\n' "$(basename "$lockf")"
@@ -2450,7 +2193,8 @@ for name in filter(None, names):
 print(count)
 PYEOF
 )
-  broken_output="$({ printf '%s\n' "$ARCHIVE_DIR"; find "$ARCHIVE_DIR" -maxdepth 2 -name '*.md' -not -name '.gitkeep*' 2>/dev/null || true; } | "$PYTHON_BIN" -c "$_acx_brokenlink_py" "$ARCHIVE_DIR" 2>/dev/null)"
+  broken_output="$({ printf '%s\n' "$ARCHIVE_DIR"; find "$ARCHIVE_DIR" -maxdepth 2 -name '*.md' -not -name '.gitkeep*' 2>/dev/null || true; } | "$PYTHON_BIN" -c "$_acx_brokenlink_py" "$ARCHIVE_DIR" 2>/dev/null)" \
+    || broken_output=$'  archived link check did not run (python error)\n1'
   file_count=$(printf '%s\n' "$broken_output" | tail -1)
   file_count=${file_count:-0}
   if [[ "$file_count" =~ ^[0-9]+$ ]] && [[ "$file_count" -gt 0 ]]; then
