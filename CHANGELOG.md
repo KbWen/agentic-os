@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-23
+
+**Old rules survive new functions, old lines get corrected, and the first command of the guide runs.** A small release after v1.9.0: two rules for products that keep changing, a repaired install and a short README. No command, file or gate changes.
+
+**Upgrading from v1.9.0** touches framework files only. If you edited your `AGENTS.md`, the new text arrives as `AGENTS.md.acx-incoming`; both new rules work only after you merge it. `AGENTS.md` is 1 KB longer.
+
+**A clean-up or an import no longer breaks an old rule in silence.** Some rules hold only because of the data that is there: "each coupon once per customer" is looked up in the old orders, so a function that deletes old orders gives everybody the coupon again. The AI built what was asked, its tests passed, and it either did not notice or weakened the rule and asked. Now, when a change deletes, imports or bulk-changes saved data, it goes through the old rules one by one, stores the value a rule still needs and tests it; a person who asks to be forgotten leaves no trace. On seven such requests with Haiku 5.5 the old rule held in 4 of 33 sessions before and in 32 of 33 now, for about 0.4 cent more a session, because the missing part gets built. **Limits:** a number that is given out again after its row is deleted is still missed half of the time (held in 0 of 4 -> 3 of 6), and Sonnet 5.6 and Opus 5.6 kept the old rules without this (8 of 8 and 3 of 3). 16 other kinds of change went well without a rule (83 of 84), so they get none (`docs/specs/spec-first.md` AC-12, backlog #257).
+
+**Downstream delta:** `AGENTS.md` (one bullet in §Project Rules, step 3) and `.agentcortex/metadata/trigger-compact-index.json` (its hash).
+
 **Lines that a later decision replaced get corrected, not only reported.** When an ADR or a newer spec had already replaced a sentence in an older spec or the README, the AI named it in its answer and left it there, so every later session met it again. It now corrects such a line together with the change it is making and names the document that decided it. A frozen spec, an ADR and a value that only the code changed are still only reported: those are yours to decide. In a trial with a shop that already had six weeks of history (Haiku 5.5, six shops, five changes each) a replaced rule was left in 6 of 6 specs before and in 1 of 6 now, replaced storage in 6 of 6 and now 1 of 6, the same line in the README in 6 of 6 and now 3 of 6; the frozen spec was not touched, and the cost did not change (`docs/specs/spec-first.md`, "Two months later").
 
 **Downstream delta:** `AGENTS.md` (one bullet in §Project Rules, step 3) and `.agentcortex/metadata/trigger-compact-index.json` (its hash).

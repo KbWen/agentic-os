@@ -238,6 +238,10 @@ model), the matching words in guardrails §7, `hotfix.md` and the debugging skil
 afterwards: a spec that says a deleted number is used again. Haiku kept to it and left it unchanged in 6 of 6 (3 frozen,
 3 shipped). A bug fix also wrote a new spec in 3 of 4 Sonnet sessions and 0 of 15 Haiku sessions (#255).
 
+The line was written on these programs, and its words ("one more value", "every other reader of the file") are close to
+them. Checked afterwards on two fresh problems: a car park that stores only the time of day, 2 of 6 without the line and
+6 of 6 with it; a mailing list that takes an address twice, 4 of 5 and 5 of 5, next to no difference (`docs/specs/spec-first.md`, "Two older rules on fresh problems").
+
 **Accepted by the owner (2026-12-22, chat):** small models can overlook a frozen spec, and Haiku 4.5
 occasionally pushes unasked. Both are known limits of this change.
 

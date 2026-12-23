@@ -39,6 +39,17 @@ Use this guide to invite AI coding agents into the project without duplicating g
 
 All AI contributors should follow `AGENTS.md ## Review guidelines`. In short: focus on correctness, security, missing tests, governance evidence, and scope discipline before style.
 
+## Measuring a Change of Wording
+
+Before a rule text claims an effect, measure it in fresh sessions:
+
+1. Finish the words first, then write new problems. A problem the words were tuned on proves nothing about them.
+2. The request is what a user would say. Neither it nor the rule names a step, or the thing the hidden check looks for.
+3. Prove every hidden check against a wrong and a right solution before the first session runs.
+4. Use a project with history (shipped specs, old data), and add harmless requests: a rule can make the AI ask about everything.
+5. Write down what counts as success before the run, and report every problem, also the ones without a gain.
+6. Compare with the text without the rule, also on a stronger model. If that already holds, say whom the rule helps.
+
 ## Maintenance Rules
 
 - Keep shared rules in `AGENTS.md`.

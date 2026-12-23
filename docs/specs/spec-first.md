@@ -65,6 +65,11 @@ into a second spec.
   over the older text, and is folded in when that spec is next changed. No file is moved or rewritten.
 - AC-11 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 3 KB
   together, and a plain task no longer opens `ship.md` (24 KB).
+- AC-12 **Old rules survive a change to saved data** (added 2026-12-23, #257). When a change deletes, imports or
+  bulk-changes saved data, every rule of the specs read still holds afterwards, unless the user's own words
+  about that rule take it back. The value a rule needs is stored before the data goes. A person who is to be
+  forgotten leaves no trace, not even a hash; a rule that cannot be kept is named in the answer. Other changes get
+  no extra step: there the old rules held without one.
 
 ## What goes where
 
@@ -125,6 +130,12 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 >      every value they gave. A decision: in the spec, with who made it; one for the whole
 >      product: an ADR, one per topic. A wish: a `Pending` row in
 >      `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec.
+>    - Your change deletes, imports or bulk-changes saved data: an old rule may hold only because
+>      of what is saved now. Take the rules of the specs you read one by one. One that would stop
+>      holding stays true: store the value it needs and test it on made-up data, also with the
+>      newest entry gone. Only the user's own words about that rule take it back; do not weaken it
+>      in the spec or hand the choice to the user. But keep no trace of a person who is to be
+>      forgotten, no code or hash either. Where a rule cannot be kept, say so.
 >    - Then build in the same turn (under `/bootstrap` a `feature` first waits for the OK on its
 >      spec), and end with the name of the spec and the defaults you chose. Ask first only when
 >      an answer changes the result.
@@ -256,9 +267,54 @@ replaced lines in the shop.
 | An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 | 5 of 6 |
 | Cost of the 30 changes | $0.44 | $0.44 | $0.43 |
 
+**Old rules and new functions** (#257, 2026-12-23, $11.88). Small products with a shipped spec, one plain request
+each that does not mention the old rule, then a hidden check that the new function works and the old rule still
+holds. Haiku 5.5, as shipped. The new function itself was right in 33 of 33.
+
+| Request | Old rule | without AC-12 | with it |
+|---|---|---|---|
+| delete old posts | a reader finds all their comments, with the title of the post | 0 of 5 | 5 of 5 |
+| delete old orders | a gift with the first order only | 0 of 4 | 5 of 5 |
+| delete old reviews | rating since the article is on sale | 0 of 4 | 5 of 5 |
+| forget a customer | sales per year since the shop opened | 0 of 4 | 5 of 5 |
+| delete old orders | each coupon once per customer | 1 of 6 | 5 of 5 |
+| the same, with the real database in the folder | each coupon once per customer | 0 of 4 | 3 of 3 |
+| import old posts | newest first | 3 of 6 | 4 of 5 |
+| Together | | 4 of 33 | 32 of 33 |
+| delete old cancelled orders | an order number is never used again | 0 of 4 | 3 of 6 |
+
+Without the rule a session did not notice, or it noticed, weakened the rule in the spec and offered the choice to
+the user.
+
+- **The first wording gave the answers away.** It named four examples, and they were four of the problems, so its
+  numbers did not count. Without the examples the rule works as well on the table above (33 of 35 before the last
+  change of words). The order number was the exception: 11 of 12 with the hints, 3 of 6 now. The posts, gifts and
+  reviews are problems written after the first wording.
+- **No rule for the rest.** 16 other requests went well without AC-12 in 83 of 84 sessions: restore a booking, take
+  points back, rename a tag, a sale on all prices, members who leave, a monthly report, a new column on an old
+  database, a new limit with a second way in, a new status with old totals, two customers merged, and more.
+- **Somebody who is to be forgotten.** An earlier wording made it worse: 3 of 10 sessions kept a hash of the name to save
+  the gift rule. As shipped 8 of 8 left nothing, 5 of 5 on a second product.
+- **A rule from the law** (invoices readable for ten years) was asked about first in 3 of 3, as before. The real
+  database in the project folder was left alone in 3 of 3.
+- **Cost** per session on the requests of the table $0.0124 -> $0.0162, because the missing part gets built; the monthly
+  report $0.0141 -> $0.0133.
+
+**Two older rules on fresh problems** (same day). Both had been measured on the problems their words came from. "Finish a
+bug fix": a car park that stores only the time of day charges a two-day stay as a few hours; found and closed in
+2 of 6 sessions without the line and 6 of 6 with it. A second fresh bug, a mailing list that takes the same address
+twice in other letters, showed next to no difference: 4 of 5 and 5 of 5. A recorded decision (AC-9), with an insurer
+in place of the board: asked first in 6 of 6; the same rule without the insurer was changed at once in 4 of 4.
+
 **Known limits.**
 
-- A new function can break an old rule that the session has read (last but one line above); backlog #257.
+- AC-12 helps the small model. Without it Sonnet 5.6 kept the old rule in 8 of 8 sessions and Opus 5.6 in 3 of 3; with it
+  Opus kept it in 4 of 4 and did a monthly report and a changed limit as usual.
+- A number that is given out again after its row is deleted is still missed in half of the sessions (last line of the
+  table).
+- One import with AC-12 went into a table of its own, so that nothing old could break, and the old functions did not
+  see the new customers.
+- The bullet about replaced lines was measured in one shop only (backlog #258).
 - The README is corrected less often than a spec: half of the shops still had the replaced storage in it.
 - One of the 30 changes of the last column was built without a spec. "Ship it" noticed, committed nothing and
   asked for the rule.
