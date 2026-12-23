@@ -89,6 +89,11 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
         "that an ADR or a newer `shipped` spec has already replaced: correct it in the same change",
         # without this exception the bullet reads as leave to change a frozen spec
         "do not only report it (a `frozen` spec or an ADR: report it, change nothing)",
+        # spec-first.md AC-12: without this bullet the old rule was lost in 24 of 28 sessions, with it in 2 of 24
+        "deletes, imports or bulk-changes saved data",
+        "Take the rules of the specs you read one by one",
+        "store the value it needs (no personal data the user wants forgotten) and test it on made-up data",
+        "do not weaken it in the spec or hand the choice to the user. Where nothing allowed can keep it, say so",
         "mentions a decision or a wish for later: write it down in the same turn, with every value they gave",
         "one for the whole product: an ADR, one per topic",
         "a `Pending` row in `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec",

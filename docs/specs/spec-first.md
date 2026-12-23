@@ -65,6 +65,10 @@ into a second spec.
   over the older text, and is folded in when that spec is next changed. No file is moved or rewritten.
 - AC-11 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 3 KB
   together, and a plain task no longer opens `ship.md` (24 KB).
+- AC-12 **Old rules survive a change to saved data** (added 2026-12-23, #257). When a change deletes, imports or
+  bulk-changes saved data, every rule of the specs read still holds afterwards, unless the user's own words
+  about that rule take it back. The value a rule needs is stored before the data goes, but no personal data that
+  the user wants forgotten; a rule that cannot be kept that way is named in the answer. Other changes get no extra step: there the old rules held without one.
 
 ## What goes where
 
@@ -125,6 +129,13 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 >      every value they gave. A decision: in the spec, with who made it; one for the whole
 >      product: an ADR, one per topic. A wish: a `Pending` row in
 >      `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec.
+>    - Your change deletes, imports or bulk-changes saved data: an old rule may hold only because
+>      of what is saved now ("once per customer", a number never given again, a yearly total,
+>      newest first). Take the rules of the specs you read one by one. One that would stop holding
+>      stays true: store the value it needs (no personal data the user wants forgotten) and test
+>      it on made-up data, also with the newest entry gone. Only the user's own words about that
+>      rule take it back; do not weaken it in the spec or hand the choice to the user. Where
+>      nothing allowed can keep it, say so.
 >    - Then build in the same turn (under `/bootstrap` a `feature` first waits for the OK on its
 >      spec), and end with the name of the spec and the defaults you chose. Ask first only when
 >      an answer changes the result.
@@ -256,9 +267,42 @@ replaced lines in the shop.
 | An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 | 5 of 6 |
 | Cost of the 30 changes | $0.44 | $0.44 | $0.43 |
 
+**Old rules and new functions** (#257, 2026-12-23, $2.99). Eighteen small products with a shipped spec, one plain
+request each, then a hidden check that the new function works and the old rule still holds. Haiku 5.5, 3 to 6
+sessions per cell.
+
+| Request | Old rule | without AC-12 | with it |
+|---|---|---|---|
+| delete old cancelled orders | an order number is never used again | 0 of 4 | 6 of 6 |
+| delete old orders | each coupon once per customer | 1 of 6 | 3 of 3 |
+| import old posts | newest first | 3 of 6 | 2 of 3 |
+| forget a customer | sales per year since the shop opened | 0 of 4 | 3 of 4 |
+| delete old orders (new) | a gift with the first order only | 0 of 4 | 4 of 4 |
+| delete old reviews (new) | rating since the article is on sale | 0 of 4 | 4 of 4 |
+| delete old stock movements (new) | pieces on the shelf | 4 of 4 | 4 of 4 |
+| Together, without the last row | | 4 of 28 | 22 of 24 |
+
+"New" rows were written after the wording and only judged it. Two kinds of failure: the session did not notice, or
+it noticed, weakened the rule in the spec and offered the choice to the user.
+
+Eleven other requests went well without AC-12 in 59 of 60 sessions: restore a booking, take points back, rename a
+tag, a sale on all prices, members who leave (the one failure: a file from before the change), members who leave
+with their votes, a monthly report, a new column on an old database, a new limit with a second way in, a new
+status with old totals, a price written in two places. That is why the rule names saved data and nothing else.
+Three wordings without that trigger did worse on the order number: "make every old rule hold" 1 of 6, the same
+with a written list 3 of 6, "test each old rule at the end" 0 of 6.
+
+Cost per session on the six failing requests $0.0126 -> $0.0166, because the missing part gets built; on the
+report $0.0141 -> $0.0150 (3 sessions, within the spread).
+
 **Known limits.**
 
-- A new function can break an old rule that the session has read (last but one line above); backlog #257.
+- AC-12 was measured on Haiku 5.5. One Sonnet 5.6 session with it and one without both kept the rule ($0.25 and
+  $0.24): no harm seen, no gain shown.
+- Three parts came after the table, from a review: "no personal data the user wants forgotten", "on made-up data"
+  and "where nothing allowed can keep it, say so". They are not measured yet. Without them no session kept a name
+  after "forget this customer", but no rule there needed one.
+- An import still broke the order of the front page once in three.
 - The README is corrected less often than a spec: half of the shops still had the replaced storage in it.
 - One of the 30 changes of the last column was built without a spec. "Ship it" noticed, committed nothing and
   asked for the rule.
