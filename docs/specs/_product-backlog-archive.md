@@ -3,7 +3,7 @@ status: archive
 title: Product Backlog — Completed Archive
 source: split out of _product-backlog.md (backlog item #8)
 created: 2026-06-02
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Product Backlog — Completed Archive
@@ -231,6 +231,7 @@ living backlog still resolve here. Ship details: see Ship History in
 | 125 | **Remove needless stops (U1).** Places where the AI asks although the answer is known or can wait: `/bootstrap` stops and asks after its report; §0a offers `/app-init` (yes/skip) on every fresh install's first task; a quick-win ship asks a retro question; `engineering_guardrails.md` §9.1 rejects a plain "OK". For §0a: a one-line recommendation and proceed, or ask only when the first architecture-change classification appears. Keep every stop that protects something: destructive commands, spec freeze, scope change, publishing. Changes the `AGENTS.md` bootstrap contract. Measure follow-up replies per task before and after with the behaviour harness (two models, n >= 3). | framework | governance | P1 | docs/specs/remove-needless-stops.md | feature | Shipped | — | — |
 | 249 | Claude `acx-*` subagents' `skills:` frontmatter delivered no skill body in a 2026-12-22 runtime check (the repo ships no `.claude/skills/`), so `acx-tester`'s `test-driven-development` preload is a no-op and `CLAUDE_PLATFORM_GUIDE.md` overstates it; `.codex/agents/acx-*.toml` say they exist "solely" for skill injection. Make preload real or reword every shim and the guide to what runs. Found during the verification-before-completion retirement. | review-finding | skill-ecosystem | P2 | - | quick-win | Shipped | - | - |
 | 251 | **Cheaper task start (U3).** Every non-trivial task reads `bootstrap.md` (49 KB) and `current_state.md` (45 KB: 17 KB Global Lessons, 10 KB Ship History, 9 KB Spec Index) whole before any work. Split `bootstrap.md` by classification so a quick-win does not read feature-only steps, and let a start read only the state sections it uses. Tell `bootstrap.md` §1 to search `INDEX.jsonl` (138 KB), not read it. Record a KB `kb_version` only if it matches `^[0-9a-f]{12}$`, else a bare `OK`. No rule may be lost: measure tokens and missed obligations on the same tasks before and after; an earlier wording-only attempt (#231) saved 0.5%. Absorbs #1, #3, #11, #217 (2026-12-22). | framework | governance | P1 | docs/specs/cheaper-task-start.md | feature | Shipped | - | #125 |
+| 252 | **A product's life under the framework, and its price.** Owner request 2026-12-23. The trials so far score single tasks; nobody has measured one product built over many sessions: first spec, several features, a changed requirement, a bug report, an interruption, a clean-up, a new session that says "continue" (see #100). Score with hidden tests kept across all steps (a later step must not break an earlier one), tokens by kind and cost per step, for the old text, the current text and no framework. Harness: `docs/reviews/2026-12-22-u1-trial-harness/`. Result: `docs/specs/spec-first.md` §Trial. | framework | governance | P1 | docs/specs/spec-first.md | feature | Shipped | - | #251 |
 
 ## Historical Notes
 
