@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-23T13:28:45Z
-- **Update Sequence**: 245
+- **Last Updated**: 2026-12-23T15:59:24Z
+- **Update Sequence**: 246
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -118,8 +118,8 @@
 ## Ship History
 
 ### Ship-claude-release-1-10-0-1798031000-2026-12-23
-- Shipped: **v1.10.0**: `/ship` finishes a feature in one go and needs no `/handoff`, a second agent reviews big changes or on request, one tool checks the order of the steps in both validators, a declared knowledge base is opened for plain requests too. Three pull requests, one per step.
-- Ref: `.agentcortex/context/archive/claude-slimmer-flow-1798026000-20261223.md`, `claude-independent-review-1798029000-20261223.md`, `claude-release-1-10-0-1798031000-20261223.md`; results in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
+- Shipped: **v1.10.0**: `/ship` finishes a feature in one go and needs no `/handoff`, a second agent reviews big changes or on request, one tool checks the order of the steps in both validators, a declared knowledge base is opened for plain requests too, a request without a command needs `AGENTS.md` alone. Three pull requests, one per step.
+- Ref: `.agentcortex/context/archive/claude-slimmer-flow-1798026000-20261223.md`, `claude-independent-review-1798029000-20261223.md`, `claude-release-1-10-0-1798031000-20261223.md`, `claude-plain-requests-light-1798040000-20261223.md`; results in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
 
 ### Ship-claude-release-v1.9.0-1798006000-2026-12-23
 - Shipped: **v1.9.0**: plain requests write the spec first and finish, project rules and specs are followed, a bug fix is finished, `/bootstrap` runs to a checked result and reads less.

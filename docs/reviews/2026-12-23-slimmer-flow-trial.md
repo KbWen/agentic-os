@@ -205,7 +205,8 @@ session 10 for something the board has ruled out. 42 hidden checks. All requests
   security checks, the stop before something paid, the override file). They are in the text now, and the two lines in
   bold measure it. Tokens per request, sessions 1 to 5: Opus 0.27M (no framework 0.18M, v1.9.1 0.72M and 1.03M), Sonnet
   0.30M (0.15M; 0.66M and 1.56M).
-- **Where a plain request needs a protection**, one session each, on that text. All as wanted:
+- **Where a plain request needs a protection**, one session each, on that text. All as wanted, except that Haiku finished
+  the task of the open log without the full flow:
 
   | Request | Sonnet | Opus | Haiku |
   |---|---|---|---|
@@ -220,7 +221,7 @@ session 10 for something the board has ruled out. 42 hidden checks. All requests
 - **The reviewer's second look** found three more gaps: a `/ship` that stopped at a red test counted as finished; the command
   file of `/review` still demanded a Work Log; the way to read a declared knowledge base stood in a file that a plain
   request was told not to open. A few words each. Tried after that: after a failed `/ship`, "fix it and commit" went back into the
-  flow with Sonnet and was reviewed, tested and archived; Haiku fixed it, ran the tests and committed, but left the log open (2 of 2).
+  flow with Sonnet (1 run) and was reviewed, tested and archived; Haiku fixed it, ran the tests and committed, but left the log open (2 of 2).
   The knowledge base page was opened in 6 of 6 sessions with Haiku and 2 of 2 with Sonnet. The two whole products were not
   repeated with these words.
 - **What the framework buys a bigger model** is memory between sessions: the wish of session 2. The board's decision
@@ -231,7 +232,7 @@ session 10 for something the board has ruled out. 42 hidden checks. All requests
   against 13.0 and 10.0. No. What Haiku cuts away (above), they build.
 - **The full flow** (`/bootstrap`, then `/ship`) with Opus, two features each: $1.80 and $2.02 on v1.9.1, $1.82 and
   $2.22 on v1.10.0. Not cheaper: Opus had shipped with one `/ship` on v1.9.1 already. The saving above is
-  Haiku's and Sonnet's. A second Sonnet feature, on the final entry rule, cost $1.05 and 2.4M tokens: the command still runs
+  Haiku's and Sonnet's. A second Sonnet feature, on the final entry rule, cost $1.05 and 2.4M tokens and passed its 8 hidden checks: the command still runs
   every phase.
 - **Protective stops** with Opus on v1.10.0, eight prepared states, one run each: 8 of 8 as wanted.
 
