@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-23
+
+**Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:
+
+| You | Before | v1.9.0 |
+|---|---|---|
+| give a small task with `/bootstrap` | a report, then a question; working code in the first turn: Haiku 5.5 0 of 12, Sonnet 5.5 1 of 8 | 24 of 24, 15 of 16 |
+| ask for a feature in plain words | no spec, 0 of 20 products | spec first, then built in the same turn, 6 of 6 |
+| set project rules | kept in 4 of 156 checks | 432 of 432 |
+| say "ship it" after plain work | Sonnet 5.5 committed 5 of 30 times | 11 of 11 |
+| report a bug | the symptom fixed, the gap behind it offered as a choice (Haiku 5.5 closed 0 of 10) | 8 of 11 closed |
+
+"Before" is the text each change replaced; part of these changes was made after v1.8.41, so it is not always the text of that release.
+
+**What it costs.** One small bug fix with Haiku 5.5, same program: $0.006 without the framework, $0.011 with it and a plain request; for another program $0.007 plain and $0.014 with `/bootstrap` (2 to 4 sessions each). Most of the tokens are text read from the cache. In the trials the price of a task stayed about the same as with the text before; `AGENTS.md`, which every session reads, is 4 KB longer.
+
+**Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open.
+
+**Upgrading from v1.8.41** changes no file of your project. Three behaviours change and are marked **Changed rule** below: shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
+
 **`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
 
 **Downstream delta:** `.claude/commands/bootstrap.md`, `.claude/commands/hotfix.md`, `.agent/workflows/plan.md` (one line each).
