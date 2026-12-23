@@ -398,3 +398,9 @@ source_sha: ffddc4b
 - [TRADEOFF] A plain feature ships without an independent review. Accepted because today it ships
   without a spec, a record or a review, or is refused; code for login, secrets and payment still needs one.
 - [CONSTRAINT] A value stands in one spec; every other document points to it.
+
+### [document-governance][2026-12-23][claude/finish-a-bug-fix-1798004000]
+source_spec: docs/specs/remove-needless-stops.md
+source_sha: 26b3c92
+
+- [DECISION] A gap the AI can name in its own bug fix is part of the fix, not an offer. (added 2026-12-23)
