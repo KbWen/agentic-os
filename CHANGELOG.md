@@ -6,6 +6,10 @@
 
 **Downstream delta:** `AGENTS.md`, `.agent/workflows/` (ship, handoff, test, implement, bootstrap, hotfix, routing, spec-intake, worktree-first), `.agent/rules/` (state_machine, engineering_guardrails), the two templates, guides. Old Work Logs stay valid, with a handoff receipt or without. If you edited `AGENTS.md`, merge its `.acx-incoming` copy, or it keeps asking for the handoff.
 
+**The one who wrote the code no longer reviews it.** `/review` said "if you start a reviewer, it must be a fresh one", so most reviews were the AI reading its own work. For a `feature`, an `architecture-change` and a `hotfix` it now starts a second agent that sees the change, the spec, the user's own words and the project's rules, and nothing about why the code looks as it does. A blocking finding has to name what it breaks, or an input and its wrong result. A second round goes to the same reviewer and looks at the fixes; after it the user is asked, with a default. A tool that cannot start a second agent reviews its own work and says so in the log and in the closing message. In the trials the reviewers found real mistakes that all tests had passed, such as a member who jumps the queue and one tool lent twice at the same moment. It has a price: a reviewed feature takes about as many tokens as on v1.9.1, so what `/ship` in one go saves is spent here (`docs/specs/slimmer-flow.md`, Rules 6 to 8; #261).
+
+**Downstream delta:** `.agent/workflows/review.md`, one line in `AGENTS.md`.
+
 **Both validators now check the order of the steps with one tool.** `validate.sh` and `validate.ps1` each had a parser of their own, and they disagreed: `→` was not read as an arrow though the workflow writes it, and `NOT-READY` counted as passed in one of them. `check_gate_progression.py` replaces both. It also reads a classification from the frontmatter and warns when the log of the current branch skips an early step (#148, #237).
 
 **Downstream delta:** new `.agentcortex/tools/check_gate_progression.py`; `.agentcortex/bin/validate.sh`, `validate.ps1`, `deploy.sh`. A receipt whose verdict is neither PASS, NOT READY nor FAIL is now an error.

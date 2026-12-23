@@ -16,11 +16,22 @@ def section(heading: str) -> str:
 
 def test_the_reviewer_did_not_write_the_code() -> None:
     who = section("Who Reviews")
-    assert who.lstrip().startswith("`feature`, `architecture-change`, `hotfix`: a subagent that did not write the code.")
-    for part in ("Read only: change no file, write no record.", "`git diff <Diff Base SHA>`", "Spec: <path | none>",
-                 "The user's words: <User request (verbatim), all of it>", "the project's rule files for this kind of code",
-                 "no reasons why the code is as it is"):
-        assert part in who, part
+    assert who.lstrip().startswith("`feature`, `architecture-change`, `hotfix`: a subagent that did not write the code. "
+                                   "Start a new one; one that already took part in `/implement` is not independent. "
+                                   "Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.\n")
+    prompt = who.split("```")[1]
+    for line in ("Review a change you did not write. Read only: change no file, write no record, start no other agent.",
+                 "Change: `git diff <Diff Base SHA>`, new files: <names | none>", "Spec: <path | none>",
+                 "The user's words: <User request (verbatim), all of it>", "Classification: <tier>",
+                 "Rules: `.agent/workflows/review.md` from `What Blocks` to `Self-Check Protocol`, and <the project's rule files for this kind of code | none>",
+                 "Return: the Burden of Proof table; each finding with severity, file:line and what it breaks, or an input and its wrong result; the verdict."):
+        assert line in prompt.splitlines(), line
+    assert "\n- `quick-win`: your own review is enough.\n" in who
+
+
+def test_the_author_does_not_drop_a_finding_in_silence() -> None:
+    assert ("Check each finding against the code; one you do not take stands with its reason in `## Review Feedback`. "
+            "The records and the receipt you write yourself, with `Reviewer: subagent` there.") in section("Who Reviews")
 
 
 def test_the_file_everybody_reads_says_so_too() -> None:
@@ -29,23 +40,33 @@ def test_the_file_everybody_reads_says_so_too() -> None:
     assert "The `/review` of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`)." in agents
 
 
-def test_the_reviewer_starts_no_reviewer() -> None:
-    assert "(Were you started as that reviewer? Then start no other: go to `Minimum Checks`.)" in section("Who Reviews")
+def test_the_reviewer_reads_first_that_it_writes_nothing_and_starts_nobody() -> None:
+    """`.claude/agents/acx-reviewer.md` sends it to the top of the file, where the records are written."""
+    line = ("**Did another agent start you as its reviewer?** Write nothing, start no other agent and go straight to `What Blocks`; "
+            "what stands before it is for the agent that started you.")
+    assert TEXT.index(line) < TEXT.index("\n## ")
 
 
 def test_a_tool_without_subagents_says_so() -> None:
-    assert "write `Reviewer: same session` in `## Review Feedback` and in the closing message" in section("Who Reviews")
+    assert ("- **Your tool cannot start a subagent**: review it yourself by the same rules, and write `Reviewer: same session` "
+            "in `## Review Feedback` and in the closing message.\n") in section("Who Reviews")
 
 
 def test_the_outside_signal_stays() -> None:
-    assert "`architecture-change` and trust-boundary work: the review MUST add at least one external signal" in section("Who Reviews")
+    assert ("- `architecture-change` and trust-boundary work: the review MUST add at least one external signal: WebFetch of authoritative "
+            "published sources, `/ask-openrouter` to a different vendor, OR human review. ") in section("Who Reviews")
 
 
 def test_what_blocks_in_each_round() -> None:
     blocks = section("What Blocks")
-    for part in ("names what it breaks", "an input and its wrong result", '"Could be misused" alone goes on the list and does not block',
-                 "**Second round**: the same reviewer looks at the fixes", "a CRITICAL or HIGH security finding", "is settled by a test for it that passes, in either round",
-                 "Still blocked after the second round: ask the user, naming your default."):
+    for part in ("A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), "
+                 "or gives an input and its wrong result. \"Could be misused\" alone goes on the list and does not block.\n",
+                 "- **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
+                 "Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.\n",
+                 "- Only unproven rules are left: write a test for each and let the same reviewer look at these tests alone. "
+                 "That is no round of its own and no reason to ask the user.\n",
+                 "- Still blocked by anything else after the second round: ask the user, naming your default. "
+                 "Their OK says what to change next; it never turns a NOT READY into a PASS.\n"):
         assert part in blocks, part
 
 
