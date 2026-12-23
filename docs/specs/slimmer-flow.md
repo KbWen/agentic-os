@@ -75,7 +75,8 @@ The same small bug costs 611K tokens with `/bootstrap` and 166K without; both fi
    wrong result. "Could be misused" alone is listed and does not block.
 8. The second round is by the same reviewer and looks at the fixes. A new finding outside the fixes blocks
    only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security
-   finding. Still blocked after round two: ask the user, with a default.
+   finding. Still blocked after round two: ask the user, with a default. *(added 2026-12-23 while building: if only
+   tests for rules are missing after round two, the same reviewer looks at these tests once more, without asking.)*
 
 **Nothing lost**
 
@@ -167,7 +168,8 @@ All 36 open backlog rows were gone through on 2026-12-23: 10 are in Part 1 and 8
 | #170 | A decision for the owner alone |
 
 Also not included: other models than Haiku 5.5 and Sonnet 5.6, measurements on other tools than Claude Code,
-and a change of what a plain request does.
+and a change of what a plain request does. *(One thing did change: Sonnet opens a Work Log for a plain feature by
+itself, and "commit it" now closes that log. The request costs $0.59 instead of $0.45.)*
 
 ## Risks
 

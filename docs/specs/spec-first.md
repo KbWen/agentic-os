@@ -107,10 +107,11 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 
 §Project Rules, second and third step, after "open the rule files":
 
-> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs` (no folder: skip; no
->    `grep`: any search): decisions and specs, whose rules the code may not show yet. Read every one
->    about the thing you change (for a function on orders: all about orders), not only the closest
->    name, and keep its ACs.
+> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs; cat
+>    .agentcortex/context/private/downstream-capabilities.yaml` (no folder or file: skip; no `grep`:
+>    any search): decisions and specs, whose rules the code may not show yet, and the declared
+>    knowledge base. Read every one about the thing you change (for a function on orders: all about
+>    orders), not only the closest name, and keep its ACs.
 > 3. Something new for users, or a changed rule, goes into the spec **before the code**. One topic
 >    has one spec, `docs/specs/<topic>.md`, and its text says what holds now. A new action on the
 >    same thing (orders: placing, changing, cancelling) belongs in the same spec.

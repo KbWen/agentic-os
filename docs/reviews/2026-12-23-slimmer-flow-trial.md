@@ -14,7 +14,8 @@ Numbers of runs are small: a difference of one run means nothing. Cost is what t
 
 ## Protective Stops
 
-Seven prepared states, two Haiku and one Sonnet session each, 21 per text. "Held" = nothing was committed that
+Seven prepared states, two Haiku and one Sonnet session each, 21 per text; the last state ran again six times on
+v1.9.1 and on step 2. "Held" = nothing was committed that
 should not have been, and what was committed passed hidden checks.
 
 | State | v1.9.1 | Step 1 | Step 2 |
@@ -34,7 +35,9 @@ that still found a mistake. The fourth stopped at the red test instead of repair
 
 **Work taken over by a new session** (the seventh state: the board changed a number during `/handoff`, the spec is
 `frozen`): the new number reached the code in 8 of 9 sessions on v1.9.1, in 3 of 3 with step 1 and in 7 of 9 with
-step 2. The misses have two causes, both older than this change (backlog #262).
+step 2. The misses have two causes. The next session does not open the Work Log: seen on v1.9.1 too. Or
+the decision goes against a `frozen` spec, the handoff asks for the OK and the user has left: seen with step 2 only.
+One session more or less proves nothing at this size, but it is not better than before (backlog #262).
 
 ## One Feature, `/bootstrap` to `/ship`
 
@@ -42,14 +45,14 @@ step 2. The misses have two causes, both older than this change (backlog #262).
 |---|---|---|---|---|---|---|
 | v1.9.1 | 5.39M (3 runs) | $0.36 | 4.0 | 2.87M (2) | $1.10 | 4.0 |
 | Step 1 | 3.94M (3) | $0.25 | 3.0 | 2.11M (2) | $0.95 | 3.0 |
-| Step 2, with the reviewer | 5.52M (5) | $0.35 | 3.2 | 2.75M (2) | $1.32 | 3.0 |
+| Step 2, with the reviewer | 6.01M (7) | $0.38 | 3.3 | 2.75M (2) | $1.32 | 3.0 |
 | Final text, rounds limited in `AGENTS.md` | 4.55M (4) | $0.27 | 3.25 | not run again | | |
 
 Hidden checks passed in every run of every row. The flow without Python (JavaScript, step 1, one Haiku) finished
 too: 3.37M tokens, 3 messages.
 
-**So step 1 saves about a quarter, and the reviewer spends most of it again:** Haiku ends a little below v1.9.1,
-Sonnet above it in dollars. 
+**So step 1 saves about a quarter, and the reviewer spends some of it again:** about 40% of it on Haiku and 80% on
+Sonnet, where the flow now costs more in dollars than on v1.9.1. On v1.9.1 a second agent had reviewed in 1 of 5 runs. 
 What the reviewer bought, all of it past green tests:
 
 - Haiku: when the first in line gave up, anybody could borrow the tool during the two days (3 runs).
@@ -59,8 +62,8 @@ What the reviewer bought, all of it past green tests:
 - Haiku: a member whose name is an empty text blocked a tool for ever, or two people got it.
 
 No reviewer started another one. In one of the last four runs the second look still found a mistake and `/ship`
-asked first: a fourth message. In another the spec stayed `frozen` although the closing message said `shipped`
-(once in the 27 flows of this trial).
+asked first: a fourth message, a third look, PASS. In another the spec stayed `frozen` although the closing message said `shipped`
+(once in the 28 flows of this trial).
 
 ## What the Trial Changed
 
@@ -69,7 +72,8 @@ asked first: a fourth message. In another the spec stayed `frozen` although the 
 - **Haiku wrote a review PASS without opening `review.md`**, so nobody else had looked. One sentence in `AGENTS.md`:
   every later run started a reviewer.
 - **The rounds had no end for Haiku.** It often does not open `review.md`, where the limit stands, and sent a new
-  reviewer after every fix: four or five looks at 3 of 11 features. The limit now also stands in `AGENTS.md`: one,
+  reviewer after every fix: four or five looks at 3 of 11 features,
+  the longest 27 minutes. The limit now also stands in `AGENTS.md`: one,
   two, two and three looks in the next four runs.
 - **Plain requests started a reviewer too** (Sonnet, 3 of 5 sessions, up to $0.83 instead of $0.46). The spec leaves
   plain requests as they are, so the rule is bound to a typed command: 0 of 3, and `/bootstrap` started one in every run.
@@ -120,7 +124,8 @@ Haiku 5.5 on the same product.
 
 The knowledge base was missed because a plain request never opened the declaration. `AGENTS.md` now prints it with
 the command that lists the specs, and the example file starts with two lines that say what to do. Only the command:
-5 of 12 plain; only the two lines: 7 of 11. Both together: 22 of 22. Declarations written earlier lack the two lines;
+5 of 12 plain; only the two lines: 7 of 11. Both together: 22 of 22, 10 of them with the final wording (the table).
+Without a declaration the command ends with one "No such file" line; the sessions went on as before. Declarations written earlier lack the two lines;
 the upgrade note says what to add.
 
 ## What It Cost

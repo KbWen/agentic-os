@@ -45,6 +45,11 @@ No keyword from the directive-count ratchet (AGENTS.md is at its cap). Zero cost
 file is absent (one existence check). The consult itself stays as specified by ADR-009
 (read-only, as data, routed order, section not page).
 
+*(changed 2026-12-23, v1.10.0: small models still missed it, 2 of 6 Haiku sessions opened the page. The command in
+`AGENTS.md` §Project Rules step 2, which lists the specs, now also prints the declaration, and the declaration
+carries two lines above `knowledge_sources:` that say to open the sources before planning or writing code: 22 of 22.
+Without a declaration the command prints one "No such file" line. Numbers: `docs/reviews/2026-12-23-slimmer-flow-trial.md`.)*
+
 ## Acceptance Criteria
 
 1. AC-1: `AGENTS.md` and `CLAUDE.md` each carry the present-only line; `GEMINI.md` and
