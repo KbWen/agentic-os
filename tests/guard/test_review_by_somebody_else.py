@@ -66,7 +66,7 @@ def test_what_blocks_in_each_round() -> None:
                  "- **Second round** with a subagent: the same one looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
                  "Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.\n",
                  "- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.\n",
-                 "- Still blocked then: ask the user, naming your default. Their OK says what to change next; "
+                 "- Still blocked then: ask the user, naming your default. Their OK says what to change next and allows one more look at it; "
                  "it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.\n"):
         assert part in blocks, part
 

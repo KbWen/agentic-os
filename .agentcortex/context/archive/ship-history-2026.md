@@ -2,6 +2,11 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-claude-a3-backlog-cleanup-2026-12-22
+- Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
+- Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
+- Tests: document tests green; full suite on the ship commit recorded in the PR. SSoT 234 -> 235; Ship History rotated at cap 10.
+
 ### Ship-claude-a2-skill-consolidation-2026-12-22
 - Shipped: **The 5-Gate completion check has one home: `verification-before-completion` retired into `shared-contracts.md`.** The contract states its scope itself (non-`tiny-fix` `/implement`, `/test`, `/ship`; not `/plan`, `/review`, `/handoff`) and takes the skill's few unique lines; the trigger phrases still route there; skills 14 -> 13; lifecycle estimate 352,200 -> 345,282, ceiling ratcheted 355k -> 346k. A guard test pins the opener word for word. New backlog #249 (acx-* skill preload delivers nothing).
 - Review: acx-reviewer NOT READY (guard missed scope mutations, Work Log over cap, reference.md lost the tiny-fix exemption) -> fixed; fresh re-review PASS. Fable 5.2 review READY and a pre-mortem (non-blocking) found the one-direction CHANGELOG delete claim and a renamed-skill guard bypass -> fixed.

@@ -32,6 +32,8 @@ file that registers custom skills; it is never shipped, never overwritten on upd
 ```yaml
 # YAML note: a comment MUST be on its own line. A trailing `# ...` after a value, or an
 # unquoted ':' / '{}' / backslash, fail-closes the WHOLE file. Quote ${...} and Windows (C:) paths.
+# Our team's rules. Before you plan or write code: open <path>/<entrypoint> of each source below and read
+# the pages about what you build.
 knowledge_sources:
   - id: kb-main
     # path: the KB clone ROOT. A literal path is the recommended default; a relative one resolves
@@ -46,6 +48,9 @@ knowledge_sources:
     # manifest_trusted: default; set true only if YOUR CI keeps the manifest fresh
     manifest_trusted: false
 ```
+
+Keep the two lines above `knowledge_sources:`, or write your own. Haiku 5.5 read the block and went on without
+opening the knowledge base in most sessions; with the lines it opened it (backlog #235).
 
 ## Minimal contract a KB must satisfy
 

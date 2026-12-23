@@ -14,6 +14,9 @@
 # is FIXED to advisory (a KB can never gate a phase). No path-containment guard is applied: the
 # legitimate KB is an out-of-repo path the adopter writes here, not an attacker-influenced input.
 
+# Keep the next two lines in your copy. Small models saw the block and did not open it without them.
+# Our team's rules. Before you plan or write code: open <path>/<entrypoint> of each source below and read
+# the pages about what you build.
 knowledge_sources:
   - id: kb-main
     # path: the KB clone ROOT. A literal path is the recommended default (a relative one resolves from

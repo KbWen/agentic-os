@@ -5,7 +5,7 @@ Execute the canonical workflow: `.agent/workflows/review.md`
 ## Required reads before execution
 
 1. `.agent/rules/security_guardrails.md` — auto-enforced during review
-2. Active Work Log — must contain implementation evidence
+2. Active Work Log, if there is one: it must contain implementation evidence (none: `review.md §Phase Verification`)
 
 ## Execution
 

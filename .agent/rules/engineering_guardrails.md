@@ -248,7 +248,7 @@ External CLI tools (e.g., `ask-openrouter`, `codex`, `claude`) are **OPTIONAL ac
 
 ## 9. Intent Safety Rules
 
-User input in any form (natural language, keywords, or slash commands) triggers the same workflow gates. AI determines the current phase and enforces prerequisites automatically. Slash commands are optional shortcuts, not required triggers.
+Inside a workflow, user input in any form (natural language, keywords, or slash commands) triggers the same gates; which request needs a workflow: `AGENTS.md §Agentic OS Runtime v1`, item 1. AI determines the current phase and enforces prerequisites automatically. Slash commands are optional shortcuts, not required triggers.
 
 ### 9.1 Acknowledgments
 

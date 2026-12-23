@@ -33,7 +33,9 @@ into a second spec.
 
 - AC-1 **Spec first, without a command.** A plain request for something new, or for a changed rule,
   puts it into the spec before the code. The AI then builds in the same turn and ends with the name of
-  the spec and the defaults it chose. It asks first only when an answer changes the result.
+  the spec and the defaults it chose. It asks first only when an answer changes the result. A default allows no
+  more than the user's words do (added 2026-12-23: "reserve a tool that is lent out" also became possible for a
+  tool on the shelf, trial report of v1.10.0).
 - AC-2 **One topic, one spec, and it says what holds now.** A new action on the same thing goes into
   the same spec. A changed rule is changed in the text, `(changed <date>: <why>)`; git keeps the old
   text. The old value is then corrected in `docs/` and `README.md`. A line the session reads
@@ -107,11 +109,13 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 
 §Project Rules, second and third step, after "open the rule files":
 
-> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs` (no folder: skip; no
->    `grep`: any search): decisions and specs, whose rules the code may not show yet. Read every one
->    about the thing you change (for a function on orders: all about orders), not only the closest
->    name, and keep its ACs.
-> 3. Something new for users, or a changed rule, goes into the spec **before the code**. One topic
+> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs; cat
+>    .agentcortex/context/private/downstream-capabilities.yaml` (no folder or file: skip; no `grep`:
+>    any search): decisions and specs, whose rules the code may not show yet, and the declared
+>    knowledge base. Read every one about the thing you change (for a function on orders: all about
+>    orders), not only the closest name, and keep its ACs.
+> 3. Something new for users, or a changed rule, goes into the spec **before the code**. What the
+>    user's words leave open, you settle with a default that allows no more than they say. One topic
 >    has one spec, `docs/specs/<topic>.md`, and its text says what holds now. A new action on the
 >    same thing (orders: placing, changing, cancelling) belongs in the same spec.
 >    - It exists (`frozen`: ask first): add the new rule, change the old one in the text itself,
