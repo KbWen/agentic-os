@@ -33,7 +33,7 @@ Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry 
 
 ## Who Reviews
 
-A `feature`, `architecture-change` or `hotfix` for which the user typed a command (`/bootstrap`, `/review`, `/ship`, …): a subagent that did not write the code. Start a new one; one that already took part in `/implement` is not independent. Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.
+A `feature`, `architecture-change` or `hotfix` for which the user typed a command, in this session or an earlier one (`/bootstrap`, `/review`, `/ship`, …): a subagent that did not write the code. Start a new one; one that already took part in `/implement` is not independent. Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.
 
 ```
 Review a change you did not write. Read only: change no file, write no record, start no other agent.
