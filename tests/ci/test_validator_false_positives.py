@@ -2343,3 +2343,17 @@ def test_233_test_gate_results_body_is_required_ps1(case: str) -> None:
         out = _run_validate_ps1(_tgr_fixture(td, body))
     assert (AC6_FAIL_MSG in out) == must_fail, out[-1500:]
     assert ("[Test Gate Results absent or empty]" in out) == must_fail, out[-1500:]
+
+
+def test_no_early_leaving_reader_behind_a_pipe_under_pipefail() -> None:
+    """`printf "$list" | grep -q x` under `set -o pipefail` answers "not found" now and then:
+    grep leaves at the first match, printf gets SIGPIPE, and the pipeline fails. Under load
+    that was about 1 in 400 lookups, so an indexed spec or an ignore pattern was reported as missing (2026-12-23).
+    A here-string (`grep -q x <<< "$list"`) has no writer to kill."""
+    for script in (ROOT / ".agentcortex" / "bin").glob("*.sh"):
+        text = script.read_text(encoding="utf-8")
+        if "pipefail" not in text:
+            continue
+        hits = [f"{script.name}:{n}: {line.strip()}" for n, line in enumerate(text.splitlines(), 1)
+                if re.search(r"\|\s*grep\s+(-\S+\s+)*-\w*q", line) and not line.lstrip().startswith("#")]
+        assert not hits, "\n".join(hits)

@@ -69,4 +69,5 @@ none
 - validate.sh: fail=0
 - Last review of a0aedce..1602bcf by a reviewer on another model: GO. Three corrections to the release notes made (drafts count, source of the costs, what changes on an upgrade); the rest is #255 and #256
 - v1.8.41 against v1.9.0, 24 Haiku sessions and 4 follow-ups, $0.31: table in docs/specs/cheaper-task-start.md
+- `validate.sh` under load: a list lookup through `printf | grep -q` with pipefail answered wrong in 21 of 9000 tries, and one full run failed for it; 24 lookups now use a here-string, 0 of 9000 and 379 full runs without a false FAIL; guard test added
 - A bug whose full fix goes against a spec rule, 6 Haiku sessions, $0.06: spec kept and unchanged in 6 of 6

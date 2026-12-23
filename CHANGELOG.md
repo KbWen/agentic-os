@@ -18,17 +18,21 @@
 
 **What it costs.** The same three tasks with v1.8.41 and with v1.9.0, Haiku 5.5, four sessions each, mean per task done (`docs/specs/cheaper-task-start.md`):
 
-| Task | v1.8.41 | v1.9.0 |
-|---|---|---|
-| small bug, plain request | 167K tokens, $0.0064 | 166K, $0.0067 |
-| small feature, plain request | 265K, $0.0107, no spec | 325K, $0.0122, with its spec |
-| small bug with `/bootstrap` | 810K, $0.0230, and one "go" from you | 611K, $0.0178 |
+| Task | no framework | v1.8.41 | v1.9.0 |
+|---|---|---|---|
+| small bug, plain request | 89K tokens, $0.0033 | 167K, $0.0064 | 166K, $0.0067 |
+| small feature, plain request | 157K, $0.0064, no spec | 265K, $0.0107, no spec | 325K, $0.0122, with its spec |
+| small bug with `/bootstrap` | - | 810K, $0.0230, and one "go" from you | 611K, $0.0178 |
 
-About nine in ten of these tokens are text read again from the cache. `AGENTS.md`, which every session reads, is 4 KB longer.
+About nine in ten of the framework's tokens are text read again from the cache. `AGENTS.md`, which every session reads, is 4 KB longer.
 
 **Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open.
 
 **Upgrading from v1.8.41** touches framework files only; if you edited your `AGENTS.md`, the new text arrives as `AGENTS.md.acx-incoming` and most of this release works only after you merge it. Four rules about documents and requests change and are marked **Changed rule** below; other changes in behaviour are in each section (for example, `/hotfix` no longer ships by itself). The four: the ACs of a shipped spec now hold, shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
+
+**`validate.sh` no longer calls an entry missing that is there.** On a busy machine a lookup in a list could answer "not found" although the entry was there (about 1 in 400 lookups, dozens per run), so a commit or a CI run could fail for no reason and pass on the next try. `validate.ps1` never had this.
+
+**Downstream delta:** `.agentcortex/bin/validate.sh` (24 lookups, same patterns).
 
 **`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
 
