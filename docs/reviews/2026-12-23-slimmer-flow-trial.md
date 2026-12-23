@@ -141,12 +141,23 @@ the command that lists the specs, and the example file has two lines above the b
 Without a declaration the command ends with one "No such file" line; the sessions went on as before. Declarations written earlier lack the two lines;
 the upgrade note says what to add.
 
-**A wish read too widely.** "Reserve a tool that is lent out": in a plain request Haiku also let members reserve a tool that
-stands on the shelf, in 3 of 18 sessions on v1.9.1 and in 12 of 31 on the texts of v1.10.0. By chance alone such a
-distance comes up about once in ten times, so it proves nothing, and no line of the change points to it; but it is no
-sign of getting better either (backlog #263). In 5 of the 8 specs looked at it stands among the defaults, where the
-user can object. All 25 features Haiku built under `/bootstrap` refused the free tool.
+**A wish read too widely.** "Reserve a tool that is lent out": on a plain request Haiku also let members reserve a tool
+that stands on the shelf. While we worked on this version that was 12 of 31 sessions, on v1.9.1 3 of 18. So both were
+run again side by side before the release, with the limit set beforehand: 20 points more, and it is repaired first.
+
+| Plain request, Haiku | Allowed more than was asked |
+|---|---|
+| v1.9.1 | 9 of 30 |
+| v1.10.0 before the repair | 16 of 30 |
+| With the sentence below | 4 of 13 |
+
+23 points: over the limit. With the earlier runs it is 12 of 48 against 28 of 61, which chance alone gives about once in
+50 times (one-sided). What the sessions opened and ran does not show which line does it. `AGENTS.md` step 3 now
+says: "What the user's words leave open, you settle with a default that allows no more than they say."
+That is close to where v1.9.1 was, not lower, and 13 runs are few: against the 16 of 30 the difference could still be
+chance (one-sided p 0.15). Tried on this one request only (backlog #263). All 25 features Haiku built under
+`/bootstrap` refused the free tool, without the sentence.
 
 ## What It Cost
 
-The trials cost just under the $50. The estimate was $23; the rest went into repeats after the corrections above.
+The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The estimate was $23; the rest went into repeats after the corrections above.

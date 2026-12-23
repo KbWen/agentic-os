@@ -74,6 +74,8 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
     # docs/specs/spec-first.md: before this step existed, 0 of 20 products built with plain requests had a spec
     for clause in (
         "goes into the spec **before the code**",
+        # docs/reviews/2026-12-23-slimmer-flow-trial.md: without it 16 of 30 plain requests allowed more than was asked
+        "you settle with a default that allows no more than they say",
         "One topic has one spec",
         "says what holds now",
         "belongs in the same spec",
