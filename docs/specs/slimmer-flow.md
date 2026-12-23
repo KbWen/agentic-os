@@ -112,7 +112,7 @@ real reviewer is not in it.
 | Full flow, Sonnet | -18% tokens | -34% tokens |
 | Small bug with `/bootstrap`, Haiku | none | -17% tokens |
 
-Sure gain of Part 1: one user message less, and a review that is one. A small bug stays cheaper as a plain
+Sure gain of Part 1: one user message less, and for big changes a review that is one. A small bug stays cheaper as a plain
 request, and the README may say so.
 
 ### Trial
