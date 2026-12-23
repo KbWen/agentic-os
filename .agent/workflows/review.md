@@ -53,6 +53,7 @@ Check each finding against the code, then write the records and the receipt your
 
 - When a review is `Not Ready` stands in the sections below. A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), or gives an input and its wrong result. "Could be misused" alone goes on the list and does not block.
 - **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.
+- A rule that was only unproven is settled by a test for it that passes, in either round; no further look is needed.
 - Still blocked after the second round: ask the user, naming your default.
 
 **IF `doc-lookup` is active during review:**

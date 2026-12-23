@@ -44,7 +44,7 @@ def test_the_outside_signal_stays() -> None:
 def test_what_blocks_in_each_round() -> None:
     blocks = section("What Blocks")
     for part in ("names what it breaks", "an input and its wrong result", '"Could be misused" alone goes on the list and does not block',
-                 "**Second round**: the same reviewer looks at the fixes", "a CRITICAL or HIGH security finding",
+                 "**Second round**: the same reviewer looks at the fixes", "a CRITICAL or HIGH security finding", "is settled by a test for it that passes, in either round",
                  "Still blocked after the second round: ask the user, naming your default."):
         assert part in blocks, part
 

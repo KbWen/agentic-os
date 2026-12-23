@@ -99,7 +99,7 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
         "mentions a decision or a wish for later: write it down in the same turn, with every value they gave",
         "one for the whole product: an ADR, one per topic",
         "a `Pending` row in `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec",
-        "an `architecture-change`, and under `/bootstrap` a `feature`, first waits for the OK on its spec",
+        "under `/bootstrap` a `feature`, and always an `architecture-change`, first waits for the OK on its spec; a `shipped` one with new rules in it is a `draft` again until then",
         "build in the same turn",
         "the defaults you chose",
     ):
