@@ -155,9 +155,25 @@ run again side by side before the release, with the limit set beforehand: 20 poi
 50 times (one-sided). What the sessions opened and ran does not show which line does it. `AGENTS.md` step 3 now
 says: "What the user's words leave open, you settle with a default that allows no more than they say."
 That is close to where v1.9.1 was, not lower, and 13 runs are few: against the 16 of 30 the difference could still be
-chance (one-sided p 0.15). Tried on this one request only (backlog #263). All 25 features Haiku built under
+chance (one-sided p 0.15). The other request it was tried on is the open one below (backlog #263). All 25 features Haiku built under
 `/bootstrap` refused the free tool, without the sentence.
+
+**Does that sentence hold the AI back?** Asked by the owner. An open request this time, "People tell us that they can't
+find a tool, although we have it. Please build a good search for our tools: find(text)", Haiku, a plain request, 13
+checks such as word order, plural, a typo, an accent, the best match first. The limit set beforehand: more than one
+check less, or two more sessions that end with a question.
+
+| | Checks passed, mean | Runs that built only a plain substring search (6 of 13) |
+|---|---|---|
+| v1.10.0 without the sentence | 8.2 | 6 of 12 |
+| v1.10.0 | 8.5 | 6 of 12 |
+| v1.9.1 | 8.3 | 3 of 10 |
+| No framework at all | 11.7 | 1 of 12 |
+
+The sentence does not. **The framework does,** on v1.9.1 just as much (one-sided p 0.003, v1.10.0 p 0.007). The
+specs show how: "typo tolerance" stands under "Not included" or as an open question with the default "no". Asked for
+a good search, the AI writes the spec first and cuts the wish down there. One request, one small model (backlog #264).
 
 ## What It Cost
 
-The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The estimate was $23; the rest went into repeats after the corrections above.
+The trials cost just under the $50, and the last comparison $1.49 of the $1.50 the owner added for it. The open request cost $0.49 of another $0.50. The estimate was $23; the rest went into repeats after the corrections above.
