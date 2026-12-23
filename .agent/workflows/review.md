@@ -5,6 +5,8 @@ description: Workflow for review
 
 Conduct strict review of current changes.
 
+**Did another agent start you as its reviewer?** Write nothing, start no other agent and go straight to `What Blocks`; what stands before it is for the agent that started you.
+
 ## Phase Verification
 
 **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `review` is legal. If illegal, STOP. Otherwise update `Current Phase: review`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh it.
@@ -29,19 +31,33 @@ This check is advisory and non-blocking. Warnings can inform review questions, b
 
 Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading) for all skills listing `/review` in their phases. Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then apply each skill's **"During /review:"** checklist items as additional review criteria. Explicitly state: "Reviewing with [skill-name] checklist applied."
 
-## Adversarial Reviewer Freshness Invariant
+## Who Reviews
 
-> Codifies Global Lesson `[Category: audit-method][Severity: HIGH][Trigger: multi-agent-roundtable-same-vendor]` (current_state.md, ref: 4faa557a).
+You, by the sections below. Write `Reviewer: same session` in `## Review Feedback`, and say in the closing message that the review was your own.
 
-When `/review` dispatches a sub-agent for adversarial review (e.g., `acx-reviewer`, code-review skill, red-team scan), the sub-agent **MUST be a fresh Task() instance** with no carryover from the `/implement` context.
+An `architecture-change`, or any change for which the user wants somebody other than you to review: a subagent that did not write the code. Start a new one; one that already took part in `/implement` is not independent. Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.
 
-- ❌ **Prohibited**: reusing the implementing agent's session, memory, or transcript for review.
-- ❌ **Prohibited**: passing implementation rationale as review context ("here's why I made these choices, please review").
-- ✅ **Required**: spawn the reviewer with ONLY the diff + spec/AC + the Work Log's `User request (verbatim)` block + relevant standards — nothing else from the Work Log. The reviewer must derive correctness independently.
+```
+Review a change you did not write. Read only: change no file, write no record, start no other agent.
+Change: `git diff <Diff Base SHA>`, new files: <names | none>
+Spec: <path | none>
+The user's words: <User request (verbatim), all of it>
+Classification: <tier>
+Rules: `.agent/workflows/review.md` from `What Blocks` to `Self-Check Protocol`, and <the project's rule files for this kind of code | none>
+Return: the Burden of Proof table; each finding with severity, file:line and what it breaks, or an input and its wrong result; the verdict.
+```
 
-**Why**: Same-context review is confirmation bias by construction. The reviewer ratifies the implementer's choices instead of independently testing them.
+Check each finding against the code; one you do not take stands with its reason in `## Review Feedback`. The records and the receipt you write yourself, with `Reviewer: subagent` there.
 
-**Cross-vendor caveat**: even fresh same-vendor sub-agents share training-data blind spots (Lesson 4faa557a). For `architecture-change` and trust-boundary work, the review MUST add at least one external signal: WebFetch of authoritative published sources, `/ask-openrouter` to a different vendor, OR human review. Single-vendor adversarial roundtables are theatre for these classifications.
+- **Your tool cannot start a subagent**: review it yourself, and say so.
+- `architecture-change` and trust-boundary work: the review MUST add at least one external signal: WebFetch of authoritative published sources, `/ask-openrouter` to a different vendor, OR human review. A second agent of the same vendor has the same blind spots.
+
+## What Blocks
+
+- When a review is `Not Ready` stands in the sections below. A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), or gives an input and its wrong result. "Could be misused" alone goes on the list and does not block.
+- **Second round** with a subagent: the same one looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.
+- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.
+- Still blocked then: ask the user, naming your default. Their OK says what to change next; it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.
 
 **IF `doc-lookup` is active during review:**
 Delegate to [doc-lookup](../../.agents/skills/doc-lookup/SKILL.md): Conventions, Doc URL Registry, Fetch Protocol (including Trust Boundary and Failure Handling), and Checklist. Reuse current guidance; for cold, partial, or stale guidance, load applicable sections via the shared phase-entry metadata/cache protocol.
@@ -281,7 +297,8 @@ For token budgeting and future automation, `/review` entry reads only:
 - `Work Log Compaction Check`
 - `Spec Drift Advisory`
 - `Skill-Aware Review (Pre-Check)`
-- `Adversarial Reviewer Freshness Invariant`
+- `Who Reviews`
+- `What Blocks`
 - `Minimum Checks`
 - `Error Observability Compliance`
 - `Design Compliance Check`

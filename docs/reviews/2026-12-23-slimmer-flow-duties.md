@@ -81,7 +81,7 @@ Step 1 changes nothing here. Step 2 (Rules 6 to 8) changes these:
 | # | Duty | What becomes of it |
 |---|---|---|
 | R1 | Check the phase; compact a long log; spec drift advisory; load skills | Kept |
-| R2 | **If** a reviewer is started, it is a fresh one: no memory of the building, sees the diff, spec, the user's words, standards | Changed by Rule 6: `feature`, `architecture-change` and `hotfix` always get one; where a tool cannot, self-review and say so |
+| R2 | **If** a reviewer is started, it is a fresh one: no memory of the building, sees the diff, spec, the user's words, standards | Changed by Rule 6: an `architecture-change`, or a user who asks, always gets one (first `feature` and `hotfix` too, taken back by the owner); otherwise, and where a tool cannot, self-review and say so |
 | R3 | `architecture-change` and trust boundaries: one signal from outside the vendor | Kept |
 | R4 | `doc-lookup` checks | Kept |
 | R5 | Five axes, size hint, governance text checks, kinds of feedback, excuses to reject | Kept |

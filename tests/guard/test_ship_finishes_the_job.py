@@ -33,7 +33,7 @@ def test_ship_does_the_missing_review_and_test() -> None:
     text = section(read(".agent/workflows/ship.md"), "## Finish What Is Missing (before the gate)")
     assert "`feature`, `architecture-change`, `hotfix`" in text
     for clause in ("Do not refuse", "`review.md`, then `test.md`", "each by its own rules and with its own receipt",
-                   "A step that did not take place gets no PASS", "Review the fix and show it in the closing message",
+                   "A step that did not take place gets no PASS", "Review the fix too (`review.md §What Blocks`), and show it in the closing message.",
                    "would change a rule of the spec, or give the user something the spec does not say: stop and ask first",
                    "a review or test that had already failed, with no new implement PASS after it"):
         assert clause in text, clause

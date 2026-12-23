@@ -6,6 +6,10 @@
 
 **Downstream delta:** `AGENTS.md`, `.agent/workflows/` (ship, handoff, test, implement, bootstrap, hotfix, routing, spec-intake, worktree-first), `.agent/rules/` (state_machine, engineering_guardrails), the two templates, guides. Old Work Logs stay valid, with a handoff receipt or without. If you edited `AGENTS.md`, merge its `.acx-incoming` copy, or it keeps asking for the handoff.
 
+**A big change is reviewed by someone who did not write it.** For an `architecture-change`, and whenever you ask for it ("let someone else review this"), a second agent does the review. It sees the change, the spec, your own words and the project's rules, and nothing about why the code looks as it does. A blocking finding has to name what it breaks, or an input and its wrong result. Its second round looks at the fixes; after it you are asked, with a default. Everything else the AI reviews itself, as before, and now says so in the closing message, so you know when a second pair of eyes may be worth it. We first tried the second agent for every feature: it found real mistakes that all tests had passed, such as one tool lent twice at the same moment, but it spent most or all of what `/ship` in one go saves (`docs/specs/slimmer-flow.md`, Rules 6 to 8; #261).
+
+**Downstream delta:** `.agent/workflows/review.md`, one line in `AGENTS.md`.
+
 **Both validators now check the order of the steps with one tool.** `validate.sh` and `validate.ps1` each had a parser of their own, and they disagreed: `→` was not read as an arrow though the workflow writes it, and `NOT-READY` counted as passed in one of them. `check_gate_progression.py` replaces both. Without Python nothing checks the order: `validate.ps1` then only looks whether a shipped log has the receipts of its class, `validate.sh` only for plan and implement. It also reads a classification from the frontmatter and warns when the log of the current branch skips an early step (#148, #237).
 
 **Downstream delta:** new `.agentcortex/tools/check_gate_progression.py`; `.agentcortex/bin/validate.sh`, `validate.ps1`, `deploy.sh`. A receipt whose verdict is neither PASS, NOT READY nor FAIL is now an error.

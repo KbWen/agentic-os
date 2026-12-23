@@ -64,13 +64,15 @@ The same small bug costs 611K tokens with `/bootstrap` and 166K without; both fi
 
 **Review**
 
-6. A `feature`, `architecture-change` or `hotfix` is reviewed by a reviewer that did not write the code. It
+6. An `architecture-change` is reviewed by a reviewer that did not write the code, and so is every change for
+   which the user asks for one; everything else the AI reviews itself and says so. *(changed 2026-12-23, the owner: it was every
+   `feature`, `architecture-change` and `hotfix`, and spent what one `/ship` less saves.)* The reviewer
    sees the change, the spec if there is one, the user's own words and the standards for that kind of code.
    A tool that cannot start a second agent reviews its own work; the record and the closing message say so.
 7. What blocks in the first round stays as it is in `review.md`. New: a blocking finding names what it breaks
    (a rule of the spec, the user's words, the design, a project or security rule) or gives an input and the
    wrong result. "Could be misused" alone is listed and does not block.
-8. The second round is by the same reviewer and looks at the fixes. A new finding outside the fixes blocks
+8. With such a reviewer the second round is by the same one and looks at the fixes. A new finding outside the fixes blocks
    only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security
    finding. Still blocked after round two: ask the user, with a default.
 
@@ -110,7 +112,7 @@ real reviewer is not in it.
 | Full flow, Sonnet | -18% tokens | -34% tokens |
 | Small bug with `/bootstrap`, Haiku | none | -17% tokens |
 
-Sure gain of Part 1: one user message less, and a review that is one. A small bug stays cheaper as a plain
+Sure gain of Part 1: one user message less, and for big changes a review that is one. A small bug stays cheaper as a plain
 request, and the README may say so.
 
 ### Trial
@@ -197,15 +199,16 @@ directive.
 
 - [DECISION] A handoff is for handing work over, not a step before every ship.
 - [DECISION] `/ship` does a missing review or test itself instead of refusing; its other stops stay.
-- [DECISION] The review is done by someone that did not write the code. The second round looks at the fixes.
+- [DECISION] The review of an architecture change, or on the user's request, is done by someone that did not write
+  the code; the second round looks at the fixes. Everything else the AI reviews itself (owner, 2026-12-23).
 - [CONSTRAINT] No duty is dropped without the owner's OK by name.
 - [TRADEOFF] The records command and the short files wait for Part 2, although they hold about half of the
   estimated saving: they carry most of the risk.
 
 ## Open Questions
 
-Settled 2026-12-23: `feature`, `architecture-change` and `hotfix` get the independent reviewer; the trial cap
-is $50, with a report after each step.
+Settled 2026-12-23: an `architecture-change`, or a user who asks, gets the independent reviewer (first `feature` and
+`hotfix` too, taken back the same day after the measurement); the trial cap is $50, with a report after each step.
 
 1. For Part 2, later: **does a small task under `/bootstrap` keep a log?** Default: yes, a short one. Without it
    the task would cost about as much as a plain request, but `/bootstrap` would leave no trace of it.
