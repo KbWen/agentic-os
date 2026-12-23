@@ -7,7 +7,7 @@ tasks:
 
 # /plan
 
-> Canonical state & transitions: `Ref: .agent/rules/state_machine.md`
+> Canonical state & transitions: `.agent/rules/state_machine.md` (only when a transition is unclear)
 
 NO CODING YET. Planning phase ONLY.
 

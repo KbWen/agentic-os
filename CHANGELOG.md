@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
+
+**Downstream delta:** `.claude/commands/bootstrap.md`, `.claude/commands/hotfix.md`, `.agent/workflows/plan.md` (one line each).
+
 **A bug fix is finished, not half offered back to you.** The AI often saw what its own fix left open ("numbers can still be used twice") and asked whether you want that too. It now closes such a gap and tests it, also when that takes one more stored value, as long as old files still load and other programs that read the file still work. It is told to name unrelated flaws and leave them alone. In the trial (plain requests, not `/bootstrap` or `/hotfix`) Haiku 5.5 closed the gap in 8 of 11 sessions, before in 0 of 10; it can still miss one.
 
 **Downstream delta:** `AGENTS.md` (one line in §Core Directives), `.agent/rules/engineering_guardrails.md` §7, `.agent/workflows/hotfix.md`, `.claude/commands/hotfix.md`, `.agents/skills/systematic-debugging/SKILL.md`, `.agentcortex/docs/AGENT_PHILOSOPHY.md` and its zh-TW copy.

@@ -4,7 +4,7 @@ Execute the canonical workflow: `.agent/workflows/bootstrap.md`
 
 ## Reads
 
-Run bootstrap §0 first. If it does not exit as tiny-fix, read `.agent/rules/state_machine.md` (phase transitions) before §1; §1 reads `.agentcortex/context/current_state.md`.
+Run bootstrap §0 first. If it does not exit as tiny-fix, §1 reads `.agentcortex/context/current_state.md`.
 
 ## Execution
 

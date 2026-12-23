@@ -129,6 +129,12 @@ def test_a_bug_fix_is_finished_without_breaking_other_readers() -> None:
         assert "leaves no gap you can name" in read(rel), rel
 
 
+@pytest.mark.parametrize("command", ["bootstrap", "hotfix"])
+def test_a_task_start_does_not_ask_for_the_state_machine(command: str) -> None:
+    """spec_ref: docs/specs/cheaper-task-start.md AC-9. 23 of 36 small tasks read 6.5 KB for nothing."""
+    assert "state_machine" not in read(f".claude/commands/{command}.md")
+
+
 def test_no_text_keeps_the_old_rule_text_beside_the_new_one() -> None:
     for rel in (".agent/workflows/bootstrap.md", ".agent/workflows/spec-intake.md", ".agent/workflows/spec.md", ".agent/rules/engineering_guardrails.md", ".agentcortex/templates/docs-readme.md", ".agentcortex/templates/adr-tech-stack.md", ".agent/workflows/adr.md", ".agent/workflows/app-init.md", ".agent/workflows/decide.md", ".agent/workflows/ship.md", "AGENTS.md"):
         text = flat(rel)
