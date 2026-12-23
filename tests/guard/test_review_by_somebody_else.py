@@ -16,7 +16,8 @@ def section(heading: str) -> str:
 
 def test_the_reviewer_did_not_write_the_code() -> None:
     who = section("Who Reviews")
-    assert who.lstrip().startswith("`feature`, `architecture-change`, `hotfix`: a subagent that did not write the code. "
+    assert who.lstrip().startswith("A `feature`, `architecture-change` or `hotfix` for which the user typed a command (`/bootstrap`, `/review`, `/ship`, …): "
+                                   "a subagent that did not write the code. "
                                    "Start a new one; one that already took part in `/implement` is not independent. "
                                    "Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.\n")
     prompt = who.split("```")[1]
@@ -26,7 +27,11 @@ def test_the_reviewer_did_not_write_the_code() -> None:
                  "Rules: `.agent/workflows/review.md` from `What Blocks` to `Self-Check Protocol`, and <the project's rule files for this kind of code | none>",
                  "Return: the Burden of Proof table; each finding with severity, file:line and what it breaks, or an input and its wrong result; the verdict."):
         assert line in prompt.splitlines(), line
-    assert "\n- `quick-win`: your own review is enough.\n" in who
+
+
+def test_a_plain_request_starts_no_reviewer() -> None:
+    """The spec leaves plain requests as they are. Without this Sonnet started a reviewer for them too, at nearly twice the price."""
+    assert "\n- `quick-win`, or a plain request without any command: your own review is enough.\n" in section("Who Reviews")
 
 
 def test_the_author_does_not_drop_a_finding_in_silence() -> None:
@@ -37,7 +42,7 @@ def test_the_author_does_not_drop_a_finding_in_silence() -> None:
 def test_the_file_everybody_reads_says_so_too() -> None:
     """Haiku sessions of the trial wrote a review receipt without opening review.md."""
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "The `/review` of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`)." in agents
+    assert "If the user typed a command for the task (`/bootstrap`, `/review`, `/ship`, …), the review of a `feature`, `architecture-change` or `hotfix` is done by a subagent that did not write the code (`review.md §Who Reviews`)." in agents
 
 
 def test_the_reviewer_reads_first_that_it_writes_nothing_and_starts_nobody() -> None:
@@ -63,10 +68,9 @@ def test_what_blocks_in_each_round() -> None:
                  "or gives an input and its wrong result. \"Could be misused\" alone goes on the list and does not block.\n",
                  "- **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). "
                  "Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.\n",
-                 "- Only unproven rules are left: write a test for each and let the same reviewer look at these tests alone. "
-                 "That is no round of its own and no reason to ask the user.\n",
-                 "- Still blocked by anything else after the second round: ask the user, naming your default. "
-                 "Their OK says what to change next; it never turns a NOT READY into a PASS.\n"):
+                 "- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.\n",
+                 "- Still blocked then: ask the user, naming your default. Their OK says what to change next; "
+                 "it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.\n"):
         assert part in blocks, part
 
 

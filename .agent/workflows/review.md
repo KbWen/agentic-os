@@ -33,7 +33,7 @@ Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry 
 
 ## Who Reviews
 
-`feature`, `architecture-change`, `hotfix`: a subagent that did not write the code. Start a new one; one that already took part in `/implement` is not independent. Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.
+A `feature`, `architecture-change` or `hotfix` for which the user typed a command (`/bootstrap`, `/review`, `/ship`, …): a subagent that did not write the code. Start a new one; one that already took part in `/implement` is not independent. Its prompt holds these lines and nothing else: no reasons why the code is as it is, nothing more from the Work Log.
 
 ```
 Review a change you did not write. Read only: change no file, write no record, start no other agent.
@@ -48,15 +48,15 @@ Return: the Burden of Proof table; each finding with severity, file:line and wha
 Check each finding against the code; one you do not take stands with its reason in `## Review Feedback`. The records and the receipt you write yourself, with `Reviewer: subagent` there.
 
 - **Your tool cannot start a subagent**: review it yourself by the same rules, and write `Reviewer: same session` in `## Review Feedback` and in the closing message.
-- `quick-win`: your own review is enough.
+- `quick-win`, or a plain request without any command: your own review is enough.
 - `architecture-change` and trust-boundary work: the review MUST add at least one external signal: WebFetch of authoritative published sources, `/ask-openrouter` to a different vendor, OR human review. A second agent of the same vendor has the same blind spots.
 
 ## What Blocks
 
 - When a review is `Not Ready` stands in the sections below. A blocking finding also names what it breaks (a rule of the spec, the user's words, the design, a project or security rule), or gives an input and its wrong result. "Could be misused" alone goes on the list and does not block.
 - **Second round**: the same reviewer looks at the fixes and what they touch (cannot be reached again: a new one, with the findings of the first). Something new outside them blocks only with an input and its wrong result, an unproven rule of the spec, or a CRITICAL or HIGH security finding.
-- Only unproven rules are left: write a test for each and let the same reviewer look at these tests alone. That is no round of its own and no reason to ask the user.
-- Still blocked by anything else after the second round: ask the user, naming your default. Their OK says what to change next; it never turns a NOT READY into a PASS.
+- Only unproven rules are left after it: write a test for each and let the same reviewer look at these tests, once. All proven: the receipt is PASS.
+- Still blocked then: ask the user, naming your default. Their OK says what to change next; it does not turn a NOT READY into a PASS, except for a row they accept as `[NEEDS_HUMAN]`.
 
 **IF `doc-lookup` is active during review:**
 Delegate to [doc-lookup](../../.agents/skills/doc-lookup/SKILL.md): Conventions, Doc URL Registry, Fetch Protocol (including Trust Boundary and Failure Handling), and Checklist. Reuse current guidance; for cold, partial, or stale guidance, load applicable sections via the shared phase-entry metadata/cache protocol.
