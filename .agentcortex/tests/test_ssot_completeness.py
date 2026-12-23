@@ -157,6 +157,41 @@ class SSOTCompletenessTests(unittest.TestCase):
             self.assertNotEqual(validate.returncode, 0, validate.stdout)
             self.assertIn("phantom index entry", validate.stdout)
 
+    def test_adr_line_is_read_in_every_usual_form(self) -> None:
+        """On the header line, in backticks, as a link: indexed. A missing file still fails (#254)."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir)
+            deploy = run_deploy(target)
+            self.assertEqual(deploy.returncode, 0, deploy.stderr or deploy.stdout)
+            sanitize_deployed_ssot(target)
+            init_git_repo(target)
+
+            adr_dir = target / "docs/adr"
+            adr_dir.mkdir(parents=True, exist_ok=True)
+            names = ["ADR-001-header.md", "ADR-002-ticks.md", "ADR-003-link.md", "ADR-004-plain.md"]
+            for name in names:
+                (adr_dir / name).write_text(f"# {name}\n", encoding="utf-8")
+            ssot = target / ".agentcortex" / "context" / "current_state.md"
+            content = ssot.read_text(encoding="utf-8")
+            updated, count = re.subn(
+                r"\*\*ADR Index\*\*:[^\n]*\n(?:[ \t]+-[^\n]*\n)*",
+                "**ADR Index**: `docs/adr/ADR-001-header.md` (accepted) - on the header line\n"
+                "  - `docs/adr/ADR-002-ticks.md` - in backticks\n"
+                "  - [ADR-003](docs/adr/ADR-003-link.md) - as a link\n"
+                "  - docs/adr/ADR-004-plain.md - plain\n",
+                content,
+            )
+            self.assertEqual(count, 1)
+            ssot.write_text(updated, encoding="utf-8")
+
+            validate = run_validate(target)
+            self.assertIn("all disk ADRs are indexed", validate.stdout)
+
+            (adr_dir / "ADR-002-ticks.md").unlink()
+            validate = run_validate(target)
+            self.assertNotEqual(validate.returncode, 0, validate.stdout)
+            self.assertIn("phantom index entry: docs/adr/ADR-002-ticks.md", validate.stdout)
+
     def test_spec_not_indexed_fails(self) -> None:
         """Shipped spec on disk but not in SSoT Spec Index → validator must fail.
 

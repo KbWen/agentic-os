@@ -2352,7 +2352,8 @@ if (Test-Path -Path $currentStatePath -PathType Leaf) {
     if ($csContent -match '(?ms)\*\*ADR Index\*\*:(.*?)(?=\n-\s*\*\*|\n##|\z)') {
         $adrIndexSection = $Matches[1]
     }
-    $indexedAdrPaths = @([regex]::Matches($adrIndexSection, '(?m)^\s*-\s+(\S.*?\.md)') | ForEach-Object { $_.Groups[1].Value.Trim() })
+    # Same rule as validate.sh: any ADR path in the section, also on the header line, in backticks or in a link (#254).
+    $indexedAdrPaths = @([regex]::Matches($adrIndexSection, '[^\s`(]+\.md') | ForEach-Object { $_.Value } | Where-Object { $_ -match 'ADR-' })
     $diskAdrFiles = @()
     foreach ($adrGlob in @('docs/adr/ADR-*.md', '.agentcortex/adr/ADR-*.md')) {
         $adrDir = Join-NormalPath $root ($adrGlob -replace '/ADR-\*\.md', '')

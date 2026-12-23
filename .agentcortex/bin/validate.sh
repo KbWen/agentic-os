@@ -2568,7 +2568,8 @@ if [[ -f "$CURRENT_STATE" ]]; then
   # pipe early; with set -o pipefail the upstream printf's SIGPIPE (141) would
   # fail the whole script intermittently when $cs_content is large. <<< reads a
   # temp file, so early exit cannot break a pipe.
-  adr_index_section="$(awk '/\*\*ADR Index\*\*:/{found=1; next} found && /^- \*\*/{exit} found{print}' <<<"$cs_content")"
+  # The header line itself counts: the template ends in "(none yet)", and an AI replaces that in place (#254).
+  adr_index_section="$(awk '/\*\*ADR Index\*\*:/{found=1; print; next} found && /^- \*\*/{exit} found{print}' <<<"$cs_content")"
   adr_missing_count=0
   adr_missing_list=""
   adr_phantom_count=0
@@ -2592,7 +2593,7 @@ if [[ -f "$CURRENT_STATE" ]]; then
       adr_phantom_count=$((adr_phantom_count + 1))
       adr_phantom_list="$adr_phantom_list  phantom index entry: $indexed_adr\n"
     fi
-  done < <(printf '%s' "$adr_index_section" | grep -oE '[^ ]+\.md' | grep -i 'ADR-')
+  done < <(printf '%s' "$adr_index_section" | tr '`(' '  ' | grep -oE '[^ ]+\.md' | grep -i 'ADR-')
   if [[ "$adr_missing_count" -gt 0 || "$adr_phantom_count" -gt 0 ]]; then
     adr_msg=""
     [[ "$adr_missing_count" -gt 0 ]] && adr_msg="${adr_missing_count} disk ADR(s) not in index"
