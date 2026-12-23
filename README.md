@@ -25,7 +25,7 @@ Agentic OS is a governance-first layer for AI coding agents: rules, workflows an
 - **Your project rules.** Separate rule files for auth, API, database and UI. The agent reads the matching one before it writes code.
 - **Memory in the repo.** Specs, decisions and the backlog are files, so a new session or another agent can pick up the work.
 - **Commits when you say so.** "Ship it" runs the tests, checks for secrets and commits only this task's files.
-- **Secret scanning.** A git hook and a CI job stop leaked keys from being committed.
+- **Secret scanning.** A git hook blocks a commit that contains a key; the same scan can run in CI.
 - **Full workflow for important work.** `/bootstrap` runs plan, implement, review and test, and keeps a record of each step.
 - **13 built-in checklists.** TDD, debugging, auth security, API design, database migrations and more, loaded by task type.
 
@@ -33,8 +33,8 @@ Agentic OS is a governance-first layer for AI coding agents: rules, workflows an
 
 ```bash
 git clone https://github.com/KbWen/agentic-os.git
-./agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # preview
-./agentic-os/installers/deploy_brain.sh /path/to/your-project             # install
+bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # preview
+bash agentic-os/installers/deploy_brain.sh /path/to/your-project             # install
 ```
 
 Already have an `AGENTS.md` or `CLAUDE.md`? Yours is kept, and the new one is saved next to it with the ending `.acx-incoming`. The rules load once the two are merged; you can ask your agent to do it.
@@ -70,14 +70,14 @@ All commands: [docs/reference.md](docs/reference.md#commands).
 
 ## Turn on the checks
 
-They are off after installation. For the secret scan before each commit:
+They are off after installation. This git hook runs the secret scan and the rule-file check before each commit:
 
 ```bash
 cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
 chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 ```
 
-This replaces hooks you already have. For CI, see [the install guide](docs/INSTALL.md#turn-on-the-ci-floor-required-status-check).
+It replaces hooks you already have. If you had your own `AGENTS.md`, merge it first, or every commit is blocked. For CI, see [the install guide](docs/INSTALL.md#turn-on-the-ci-floor-required-status-check).
 
 Try the scan without installing anything: `bash demo/run.sh` (Windows: `pwsh demo/run.ps1`).
 
@@ -100,7 +100,7 @@ Try the scan without installing anything: `bash demo/run.sh` (Windows: `pwsh dem
 
 ## Good to know
 
-- An agent can still ignore a rule. Only the git hook and CI can block it.
+- An agent can still ignore a rule. The git hook and CI block only what the table above lists.
 - A small task uses about twice the tokens it would without the rules ([measurements](https://github.com/KbWen/agentic-os/blob/main/docs/specs/cheaper-task-start.md)).
 
 ## Docs

@@ -579,3 +579,11 @@ def test_cmd_wrapper_ref_with_shell_metacharacters_is_not_executed(tmp_path: Pat
     )
     assert ok.returncode == 0, ok.stdout + ok.stderr
     assert "RELEASE-ONE" in ok.stdout
+
+
+def test_installer_can_be_run_the_way_the_docs_say() -> None:
+    """`./installers/deploy_brain.sh` answered "Permission denied" to everyone who copied it."""
+    mode = subprocess.run(
+        ["git", "ls-files", "-s", "installers/deploy_brain.sh"], capture_output=True, text=True, cwd=str(ROOT), check=True
+    ).stdout.split()[0]
+    assert mode == "100755"

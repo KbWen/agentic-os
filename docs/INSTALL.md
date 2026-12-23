@@ -25,10 +25,10 @@ Full install, update, and first-task guidance for Agentic OS. The repo
 git clone https://github.com/KbWen/agentic-os.git
 
 # Preview what will be deployed (no changes made)
-./agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project
+bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project
 
 # Deploy into your project
-./agentic-os/installers/deploy_brain.sh /path/to/your-project
+bash agentic-os/installers/deploy_brain.sh /path/to/your-project
 ```
 
 **Update (after first install):** the installer lives inside your project. Run it from your project root — it reads the deploy manifest and auto-fetches the latest framework version from GitHub.

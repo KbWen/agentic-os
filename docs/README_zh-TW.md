@@ -25,7 +25,7 @@ Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交�
 - **遵守專案規則**：登入、API、資料庫、UI 各有規則檔，agent 寫程式前會先讀對應的那份。
 - **記憶存在 repo**：規格、決定、待辦都是檔案，換對話或換 agent 都能接手。
 - **你說了才提交**：說「出貨」後會跑測試、檢查密鑰，只提交這次的檔案。
-- **密鑰掃描**：用 git hook 和 CI 擋下外洩的金鑰。
+- **密鑰掃描**：commit 裡有金鑰時 git hook 會擋下，CI 也能跑同樣的掃描。
 - **重要任務走完整流程**：`/bootstrap` 會依序計畫、實作、審查、測試，每一步都留紀錄。
 - **內建 13 份檢查清單**：TDD、除錯、登入安全、API 設計、資料庫遷移等，依任務類型載入。
 
@@ -33,8 +33,8 @@ Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交�
 
 ```bash
 git clone https://github.com/KbWen/agentic-os.git
-./agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # 預覽
-./agentic-os/installers/deploy_brain.sh /path/to/your-project             # 安裝
+bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # 預覽
+bash agentic-os/installers/deploy_brain.sh /path/to/your-project             # 安裝
 ```
 
 專案裡已經有 `AGENTS.md` 或 `CLAUDE.md` 的話，你的會保留，新的會存在旁邊，檔名結尾是 `.acx-incoming`。兩份合併後規則才會載入，可以請 agent 幫你合併。
@@ -70,14 +70,14 @@ Windows、更新、客製化而不衝突的做法，請看[安裝與使用](INST
 
 ## 開啟檢查
 
-安裝後預設是關閉的。要在每次 commit 前掃描密鑰：
+安裝後預設是關閉的。開啟這個 git hook，每次 commit 前會掃描密鑰，並檢查規則檔是否完整：
 
 ```bash
 cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
 chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 ```
 
-這會取代你現有的 hook。CI 的設定請看[安裝說明](INSTALL.md#turn-on-the-ci-floor-required-status-check)。
+它會取代你現有的 hook。原本就有 `AGENTS.md` 的話要先合併，不然每次 commit 都會被擋。CI 的設定請看[安裝說明](INSTALL.md#turn-on-the-ci-floor-required-status-check)。
 
 不用安裝也能試跑掃描：`bash demo/run.sh`（Windows：`pwsh demo/run.ps1`）。
 
@@ -100,7 +100,7 @@ chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 
 ## 注意事項
 
-- agent 還是有可能不照規則做，真正擋得住的是 git hook 和 CI。
+- agent 還是有可能不照規則做。git hook 和 CI 只擋得住上表列的項目。
 - 小任務的 token 用量大約是兩倍（[實測數字](https://github.com/KbWen/agentic-os/blob/main/docs/specs/cheaper-task-start.md)）。
 
 ## 文件
