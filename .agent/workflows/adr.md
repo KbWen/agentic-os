@@ -17,7 +17,7 @@ For smaller decisions, `/decide` is sufficient — don't create ADRs for every c
 
 ## Execution Steps
 
-1. **Check existing ADRs**: `ls docs/adr/` to find the next available ID and avoid duplicating existing records.
+1. **Check existing ADRs**: `ls docs/adr/`. One topic has one ADR. It exists: with the user's OK, change its Decision in place so that it says what holds now, and add a line under `## History` (date, what held before, why); skip step 2. Only a new topic gets the next ID.
 
 2. **Allocate ID**: Use sequential numbering (e.g., ADR-005). Keep the kebab-case suffix descriptive.
 

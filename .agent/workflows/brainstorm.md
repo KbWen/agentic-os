@@ -3,7 +3,7 @@ description: Workflow for brainstorm
 ---
 # /brainstorm
 
-Generate multiple solution options autonomously. AI explores the design space, weighs trade-offs, and presents a recommendation — the human confirms or redirects.
+Generate multiple solution options autonomously. AI explores the design space, weighs trade-offs, and presents a recommendation — the human confirms or redirects. As part of a larger request, do not wait: carry the recommendation into the spec and list the alternatives there, so the user decides once.
 
 ## Process
 

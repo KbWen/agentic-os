@@ -11,13 +11,11 @@ tasks:
 
 ## 0. Detection (Called from /bootstrap)
 
-This workflow is triggered when `/bootstrap` Step 1 detects:
+This workflow is triggered when `/bootstrap` §0a finds:
 - `docs/adr/` contains NO project-specific ADR
 - AND the task is NOT a `tiny-fix`
 
-Bootstrap outputs: `"🏗️ New project detected — no architecture ADR found. Running /app-init to establish project conventions before proceeding."`
-
-If the user declines, record in Work Log: `"App-init skipped by user"` and proceed with normal bootstrap. The detection will trigger again on next non-tiny-fix bootstrap until an ADR is created.
+Bootstrap asks for this workflow only on an `architecture-change`; on other tiers it names `/app-init` in one report line and continues (`bootstrap.md` §0a).
 
 ---
 
@@ -83,6 +81,8 @@ Based on the tech stack, generate project-specific skill files. These are **scaf
 
 **How to generate**: Use the scaffold minimum structure defined in §5 below as the base. Customize the `## Conventions` section based on the user's specific framework choices from Step 1. Reference the corresponding full SKILL.md at `.agents/skills/<skill-name>/SKILL.md` — if it already contains generic scaffold content (marked with `<!-- This is a SCAFFOLD skill -->`), update its `## Conventions` section with the project-specific decisions. If the SKILL.md doesn't exist yet, create it following the §5 structure.
 
+**Project rules**: write every rule the user stated in Step 1 that a coder could not guess into `## Project rules` of its skill, one checkable line each, at most ten per skill, and replace the "None yet" paragraph with `This project chose these. They are binding and win over the conventions below.` Write nothing the user did not say; framework defaults stay in `## Conventions`. If a skill already holds project decisions inside `## Conventions` (older layout), leave them there and say so in the output summary; no migration.
+
 **`doc-lookup` special handling**:
 - **Always generated** — as long as ANY tech stack choice is made (not all `[TBD]`).
 - **Existing skill detection**: If `.agents/skills/doc-lookup/SKILL.md` already exists AND is NOT a scaffold (no `<!-- This is a SCAFFOLD skill -->` comment), ask user: `"📚 Existing doc-lookup skill detected. Keep current / Overwrite with framework defaults / Merge?"`. This respects downstream projects that may have already created their own doc-lookup skill.
@@ -126,7 +126,7 @@ last_updated: <YYYY-MM-DD>
 
 # <Domain Name> — Layer 1 Synthesis
 
-> This is the current effective design. Written by /app-init. Updated only by /govern-docs --restructure.
+> This is the current effective design. Written by /app-init. Rewritten only by /govern-docs --restructure.
 > Decision history is in docs/architecture/<domain>.log.md (L2 — append-only).
 
 ## Current Design
@@ -181,10 +181,16 @@ description: <What the skill does and the task context that should activate it.>
 
 # <Skill Name>
 
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over `## Conventions`. Until then the existing code wins over `## Conventions`.
+
 ## When to Apply
 [Classification triggers — which task types activate this skill]
 
 ## Conventions
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
+
 [Project-specific conventions derived from ADR]
 
 ## Checklist
@@ -298,7 +304,7 @@ Then return control to `/bootstrap` §1 (Initialization & Required Reading) with
 
 ## 9. Re-Run and Manual Trigger Policy
 
-- **Full re-run**: User says "重新設定架構" or "re-init app". AI reads existing ADR, asks what changed, generates a NEW ADR (next number) that supersedes the old one. Old ADR stays as history.
+- **Full re-run**: User says "重新設定架構" or "re-init app". AI reads existing ADR, asks what changed, changes that ADR in place, with a line under `## History`.
 - **Partial update**: User says "加後端", "set up database", "define API conventions", etc. → Partial mode (§8).
 - **Add single skill**: User says "新增 skill" or "add skill for X". AI generates just that skill without re-running full app-init.
 - **Intent routing**: AGENTS.md Intent-Driven Routing recognizes these patterns:

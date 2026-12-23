@@ -37,9 +37,13 @@ git clone https://github.com/KbWen/agentic-os.git
 bash installers/deploy_brain.sh .
 ```
 
-To stay on a release instead of the latest commit, pin the update to a tag: `bash installers/deploy_brain.sh --ref v1.8.35 .` (PowerShell: `-Ref v1.8.35`; `ACX_REF` in the environment works too). The next update without `--ref` returns to the latest version.
+To stay on a release instead of the latest commit, pin the update to a tag: `bash installers/deploy_brain.sh --ref v1.9.0 .` (PowerShell: `-Ref v1.9.0`; `ACX_REF` in the environment works too). The next update without `--ref` returns to the latest version.
 
-> **Existing files at framework paths: kept, or backed up and replaced.** If your project already has a different `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skill, template or other scaffold file, your copy stays in place and the framework version is saved beside it as `<filename>.acx-incoming`. Review and merge manually — or ask your AI agent: *"Merge each .acx-incoming into its target, preserving my project-specific content and adopting framework updates."*
+> **Existing files at framework paths: kept, or backed up and replaced.** If your project already has a different `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skill, template or other scaffold file, your copy stays in place and the framework version is saved beside it as `<filename>.acx-incoming`. Review and merge manually — or ask your AI agent: *"Merge each .acx-incoming into its target, preserving my project-specific content and adopting framework updates. Copy the ACX:SAFETY-FLOOR block in AGENTS.md word for word, then delete the sidecars."*
+>
+> **Are the rules loaded?** A kept entry file loads none of them until it points at them. `deploy` lists only the files that work under "Platform Entry Points Ready"; the others appear under `GOVERNANCE IS NOT ACTIVE YET` with what to add, and `validate` repeats it on every run. For your own `CLAUDE.md` or `GEMINI.md`, one line is enough: `@AGENTS.md`. Both read the file itself, so deleting a sidecar without merging does not hide the notice.
+>
+> **On later updates**, a file you edited gets a sidecar only when the framework changed that file since it last offered it, or when the last sidecar is still there. Merge it and delete it, and it stays away until the next framework change. The summary names such files as `kept with your edits`; `updated` counts only files that were written. Sidecars are gitignored, so a teammate's clone does not have them: whoever upgrades should merge before committing. To get the framework's version of a kept file again, rename yours and re-run the deploy.
 >
 > Rules, workflows, tools, `.claude/commands/` and the other core files are framework-authoritative: a different file you already have at one of those paths is first copied byte-for-byte to `<filename>.acx-local`, then replaced. The deploy prints an `[OVERWRITE]` line naming each one, and stops before replacing a file it could not back up. Once the deploy completes, `.acx-local` files are gitignored; a backup may be the only copy of an untracked file. It holds only the latest replaced version: a later update that replaces the file again overwrites it, so move any backup you want to keep out of the way before updating. A first install never overwrites an existing `.acx-local`; it stops and asks you to move it aside. To restore, copy `<filename>.acx-local` back over `<filename>`; to keep your changes on later updates, move them into `AGENTS.override.md` or a `custom-*` skill.
 
@@ -212,10 +216,11 @@ However you adopt Agentic OS — **fork** the repo, or **clone + `deploy_brain.s
 |---|---|---|
 | Add project governance (narrow/disable a directive) | `AGENTS.override.md` (project root) or `~/.agentcortex/AGENTS.override.md` (personal) | Loaded present-only at session start; framework never ships these files. MAY narrow/disable directives but **cannot** relax delivery gates. |
 | Add your own skills | `.agents/skills/custom-<name>/SKILL.md` (+ `.agent/skills/custom-<name>` metadata) | `custom-*` is a reserved namespace the framework never ships → zero collision, never overwritten. **Survival is not activation:** an undeclared `custom-*` skill stays inert — it is never auto-recommended and cannot be pinned. To make it activatable, declare its id under `skills:` in `.agentcortex/context/private/downstream-capabilities.yaml` (opt-in, capped at `load_policy: on-match`; see [ADR-007](adr/ADR-007-downstream-capability-declaration-seam.md)). |
+| Set your project's rules (auth, API, database, UI) | `## Project rules` in `.agents/skills/{auth-security,api-design,database-design,frontend-patterns}/SKILL.md` | `/app-init` writes the ones you state; you can also add a line by hand, one rule each. |
 | Adjust skill activation (pin/exclude) | `.agentcortex/context/private/user-preferences.yaml` | Gitignored, personal, loaded by bootstrap. |
 | Connect an external knowledge base (read-only) | `knowledge_sources:` in `.agentcortex/context/private/downstream-capabilities.yaml` — see [Connecting a knowledge base](../.agentcortex/docs/guides/connecting-a-knowledge-base.md) | Present-only opt-in; **absent = zero cost**. Lives in the never-shipped private dir; consumed as DATA to enrich `/plan` + `/review`. |
 
-**What NOT to do:** editing a framework file in place causes merge conflicts on `git pull upstream` (fork). On the next `deploy` (clone) what happens depends on the file: rules, workflows and tools (`.agent/rules/*`, `.agent/workflows/*`) are force-updated, and your edit survives only as a `<file>.acx-local` backup; `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and shipped skill bodies keep your copy and put the framework's new version beside it as a `<file>.acx-incoming` sidecar that you must merge by hand. Either way the cleaner pattern is `AGENTS.override.md` for governance and a `custom-<name>` skill for skills.
+**What NOT to do:** editing a framework file in place causes merge conflicts on `git pull upstream` (fork). On the next `deploy` (clone) what happens depends on the file: rules, workflows and tools (`.agent/rules/*`, `.agent/workflows/*`) are force-updated, and your edit survives only as a `<file>.acx-local` backup; `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and shipped skill bodies keep your copy and put the framework's version beside it as a `<file>.acx-incoming` sidecar to merge by hand whenever the framework changed that file. Either way the cleaner pattern is `AGENTS.override.md` for governance and a `custom-<name>` skill for skills.
 
 ## Start working — pick your entry point
 
@@ -224,6 +229,8 @@ Always preface your first message with:
 > "Read `AGENTS.md` and follow it. Do not claim completion until /review and /test pass."
 
 > **Claude Code:** start the task with the slash command itself (`/bootstrap <task>`, `/spec-intake`, `/audit`), not with prose alone. In the 2026-09-26 downstream simulation, Claude Code sessions that began with `/bootstrap` opened a Work Log and followed the phases 6/6; sessions given only the preface above did so 1/2, and sessions with no hint 0/3. Codex reads `AGENTS.md` natively and engaged in 6/6 without a slash command.
+
+What to expect: the AI works through the phases and comes back with a checked result. It stops earlier only for a question that is yours, such as approving the spec of a larger feature, a destructive step, or a change of scope. It does not commit, push or ship until you ask. To stop sooner, ask for one phase ("only plan this", `/plan`, or "only classify it").
 
 How each platform starts a governed task:
 

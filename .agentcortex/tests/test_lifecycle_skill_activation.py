@@ -24,17 +24,16 @@ ROOT = Path(__file__).resolve().parents[2]
 # --- Bootstrap §3.6 rule table encoded as test expectations ---
 
 MANDATORY_SKILLS = {
-    "verification-before-completion": {"phases": ["implement", "test", "ship"], "skip": ["tiny-fix"]},
     "systematic-debugging": {"phases": ["implement", "review", "test", "hotfix"], "skip": []},
     "red-team-adversarial": {"phases": ["review", "test"], "skip": ["tiny-fix", "quick-win"]},
 }
 
 SCOPE_DETECTED_SKILLS = {
     "test-driven-development": {"phases": ["implement", "test"], "classifications": ["feature", "architecture-change"]},
-    "api-design": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix"]},
-    "database-design": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix"]},
-    "frontend-patterns": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change"]},
-    "auth-security": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "api-design": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "database-design": {"phases": ["plan", "implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "frontend-patterns": {"phases": ["implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
+    "auth-security": {"phases": ["plan", "implement", "review", "test"], "classifications": ["feature", "architecture-change", "hotfix", "quick-win", "tiny-fix"]},
 }
 
 PHASE_TRIGGERED_SKILLS = {}
@@ -58,18 +57,15 @@ LOAD_POLICY_VALID = {"always", "phase-entry", "on-match", "on-failure"}
 EXPECTED_SCENARIO_SKILLS = {
     "quick-win-single-module": {
         "candidate": {
-            "verification-before-completion",
             "systematic-debugging",
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "karpathy-principles",
         },
     },
     "feature-core-logic-tdd": {
         "candidate": {
-            "verification-before-completion",
             "test-driven-development",
             "systematic-debugging",
             "red-team-adversarial",
@@ -77,7 +73,6 @@ EXPECTED_SCENARIO_SKILLS = {
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "test-driven-development",
             "red-team-adversarial",
             "production-readiness",
@@ -86,7 +81,6 @@ EXPECTED_SCENARIO_SKILLS = {
     },
     "feature-api-auth-db": {
         "candidate": {
-            "verification-before-completion",
             "test-driven-development",
             "api-design",
             "database-design",
@@ -98,7 +92,6 @@ EXPECTED_SCENARIO_SKILLS = {
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "test-driven-development",
             "api-design",
             "database-design",
@@ -111,13 +104,11 @@ EXPECTED_SCENARIO_SKILLS = {
     },
     "hotfix-debug-loop": {
         "candidate": {
-            "verification-before-completion",
             "systematic-debugging",
             "red-team-adversarial",
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "systematic-debugging",
             "red-team-adversarial",
             "karpathy-principles",
@@ -125,7 +116,6 @@ EXPECTED_SCENARIO_SKILLS = {
     },
     "architecture-multi-agent": {
         "candidate": {
-            "verification-before-completion",
             "api-design",
             "database-design",
             "frontend-patterns",
@@ -140,7 +130,6 @@ EXPECTED_SCENARIO_SKILLS = {
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "api-design",
             "database-design",
             "frontend-patterns",
@@ -156,14 +145,12 @@ EXPECTED_SCENARIO_SKILLS = {
     },
     "post-review-feedback-loop": {
         "candidate": {
-            "verification-before-completion",
             "systematic-debugging",
             "red-team-adversarial",
             "production-readiness",
             "karpathy-principles",
         },
         "triggered": {
-            "verification-before-completion",
             "red-team-adversarial",
             "production-readiness",
             "karpathy-principles",
@@ -341,8 +328,8 @@ class TestSkillActivationPerClassification(unittest.TestCase):
         candidates = set(hotfix_scenario["candidate_skills"])
         # systematic-debugging is THE hotfix mandatory skill
         self.assertIn("systematic-debugging", triggered)
-        # verification-before-completion should be triggered (non-tiny-fix)
-        self.assertIn("verification-before-completion", triggered)
+        # The 5-Gate is a shared-contracts rule since 2026-12-22, not a skill.
+        self.assertNotIn("verification-before-completion", candidates)
 
     def test_red_team_skipped_for_quick_win(self) -> None:
         """Quick-win must NOT activate red-team-adversarial (per skip rule)."""
@@ -385,12 +372,11 @@ class TestPhaseEntrySkillLoading(unittest.TestCase):
 
 
 
-    def test_verification_loads_at_phase_entry(self) -> None:
-        entry = self.registry_entries["verification-before-completion"]
-        self.assertEqual(entry["load_policy"], "phase-entry")
-        self.assertIn("implement", entry["phase_scope"])
-        self.assertIn("test", entry["phase_scope"])
-        self.assertIn("ship", entry["phase_scope"])
+    def test_verification_is_a_contract_not_a_skill(self) -> None:
+        # Retired 2026-12-22: the 5-Gate lives only in shared-contracts.md.
+        self.assertNotIn("verification-before-completion", self.registry_entries)
+        contracts = (ROOT / ".agent" / "workflows" / "shared-contracts.md").read_text(encoding="utf-8")
+        self.assertIn("## Verification Before Completion (5-Gate Sequence)", contracts)
 
     def test_tdd_loads_on_match_not_always(self) -> None:
         """TDD is contextual — should only load when scope signals match, not always."""
@@ -678,9 +664,9 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         text = self._read_workflow("test")
         self.assertIn("auth-security", text)
 
-    def test_ship_mentions_verification_before_completion(self) -> None:
+    def test_ship_points_to_five_gate_contract(self) -> None:
         text = self._read_workflow("ship")
-        self.assertIn("verification-before-completion", text)
+        self.assertIn("§Verification Before Completion (5-Gate Sequence)", text)
 
     def test_review_mentions_red_team(self) -> None:
         text = self._read_workflow("review")
@@ -775,9 +761,10 @@ class TestConditionalLoadingRules(unittest.TestCase):
     def test_conditional_loading_explanation_present(self) -> None:
         self.assertIn("conditional loading", self.claude_md.lower())
 
-    def test_token_savings_documented(self) -> None:
-        self.assertIn("5,000 tokens", self.claude_md)
-        self.assertIn("3,500 tokens", self.claude_md)
+    def test_token_rationale_carries_no_copied_figure(self) -> None:
+        # Backlog #228: hand-carried token figures went stale within weeks;
+        # CLAUDE.md names the mechanism and copies no number.
+        self.assertNotRegex(self.claude_md, r"\d[\d,.]*\s*[Kk]?[- ]?tokens?\b")
 
 
 class TestAllSkillsCoveredInRegistry(unittest.TestCase):

@@ -7,8 +7,8 @@ Global (applies to all projects using template).
 ## Reading Mode
 
 - **Full Mode** (default for `feature`, `architecture-change`, `hotfix`): Read core sections first, then load conditional sections per the Heading-Scoped Read rules below.
-- **Quick Mode** (for `quick-win`): Do NOT read this file. Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 Classification Tiers. If the task escalates beyond quick-win, switch to Full Mode.
-- **Skip Mode** (for `tiny-fix` ONLY): Do NOT read this file. `AGENTS.md` §Core Directives provides sufficient governance for tiny-fix tasks (scope discipline, evidence requirement, fast-path rules). If the task escalates beyond tiny-fix, switch to Quick or Full Mode and read this file at that point.
+- **Quick Mode** (for `quick-win`): Do NOT read this file (sole exemption: §13, per `bootstrap.md` §0). Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 Classification Tiers. If the task escalates beyond quick-win, switch to Full Mode.
+- **Lite Mode** (for `tiny-fix` ONLY): Do NOT read this file. `AGENTS.md` §Core Directives provides sufficient governance for tiny-fix tasks (scope discipline, evidence requirement, fast-path rules). If the task escalates beyond tiny-fix, switch to Quick or Full Mode and read this file at that point.
 
 ### Heading-Scoped Read (Full Mode Optimization)
 
@@ -52,7 +52,7 @@ Non-negotiable principles for agent-driven development.
 
 - Assumptions, preconditions, limitations MUST be explicitly stated.
 - Implicit magic behavior is PROHIBITED.
-- Persistence-layer ↔ domain-model conversions MUST use explicit named methods (e.g., `fromRecord()`, `toRecord()`). Implicit casting or field-by-field spread at call sites is PROHIBITED.
+- Storage↔domain conversions MUST be explicit and defined in one named place, not implicit casts or ad-hoc field copying at call sites.
 
 ### 1.3 Reproducibility by Default
 
@@ -99,9 +99,10 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 
 ### 4.2 Spec Freezing (SSoT Protection)
 
-- Whenever a Spec is approved or the task transitions to implementation, the Spec MUST be marked as **FROZEN** (e.g., via YAML frontmatter `status: frozen`).
-- **Shipped Status**: After `/ship` delivers a spec's feature, `/ship` sets `status: shipped` on the spec frontmatter. Shipped specs are **historical reference only** — they document past decisions. For current system design, read the corresponding Domain Doc L1 (`docs/architecture/<domain>.md`) instead, when present — `docs/architecture/` is created on demand by `/app-init` (capability-by-presence; absent on a fresh project until the first domain doc is written). Shipped specs MUST NOT be cited as authoritative current design.
-- AI agents MUST NOT modify, review, or suggest refactoring for any document marked as `FROZEN` or `Finalized` during normal tasks.
+- When the user approves a Spec, it MUST be marked as **FROZEN** (e.g., via YAML frontmatter `status: frozen`).
+- **Shipped Status**: After `/ship` delivers a spec's feature, `/ship` sets `status: shipped` on the spec frontmatter. Its ACs are what users now rely on, and its text says what holds **now**: one topic, one spec. A later change on that topic changes the AC in place, `(changed <date>: <why>)`; git keeps the old text. The ACs hold unless something later says otherwise: a newer spec (it `EXTENDS` this one, or has the later `created:`), a line under an older `## Amendments` (fold it in when you next change the spec), the Domain Doc L1 or the user's request (against a recorded decision: ask first), or code from before the task (Diff Base) already does the same thing another way: new code then follows that code, which is not changed back, and the reply names the AC and offers to correct the spec. That last case never covers a security AC (login, access, secrets, input checks), an AC the code merely does not show yet, or the task's own diff. No AC relaxes a gate or a security rule. A spec nobody wants any more: with the user's OK set only `status: cancelled`; the next `/ship` drops its index line.
+- A shipped spec's design text is **history** and MUST NOT be cited as current design: read the Domain Doc L1 (`docs/architecture/<domain>.md`), when present (`/app-init` creates `docs/architecture/` on demand).
+- AI agents MUST NOT modify, review, or suggest refactoring for any document marked as `FROZEN` during normal tasks.
 - **Exception (AI-Initiated Unfreeze)**: If the AI discovers that a FROZEN spec must be changed (due to a bug or requirement change), the AI MUST:
   1. **STOP** and surface the issue explicitly: "⚠️ [Filename] is FROZEN but requires update: [Reason]. Approve to unfreeze and continue? (yes/no)"
   2. Only proceed after user responds **YES**.
@@ -125,12 +126,12 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 1. **Design**: Create or update the visual specification in the DSoT tool. MUST produce a linkable artifact (URL or file path).
 2. **Export**: Extract implementation-ready specs (tokens, spacing, typography, component structure) from the DSoT.
 3. **1:1 Translate**: Implementation MUST faithfully reproduce the DSoT spec. Intentional deviations require explicit approval recorded in the Work Log with rationale.
-4. **Verify**: `/review` MUST compare implementation against DSoT. Visual mismatch = **HIGH** severity finding.
+4. **Verify**: `/review` MUST compare implementation against DSoT. Severity: `review.md §Design Compliance Check`.
 
 **Enforcement**:
 - `/plan` → Design Gate: plan MUST include a DSoT link for UI tasks. No link = plan incomplete.
 - `/implement` → Design Approval Check: UI rendering code blocked until DSoT design is confirmed. No design = no UI code.
-- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT. Structural deviation = **HIGH** severity.
+- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT.
 
 **No design artifact = No UI Implementation**: If a UI task lacks *any* design artifact, it MUST NOT proceed past `/plan`. Agent MUST stop: "⚠️ This task modifies UI but has no design link. Provide one first — a DSoT-tool URL **or** a committed Markdown/ASCII wireframe file (`docs/design/<screen>.md`)."
 
@@ -158,7 +159,7 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 
 ### 5.2 Error Surface Rules
 
-- Service/Provider layer errors MUST `return null` or a sealed error type. Unhandled exceptions that escape a Service or Provider boundary = **Gate FAIL**.
+- An error crossing a Service/Provider boundary MUST use the module's declared error contract (error value, result type, or documented exception; declare one if absent); an unhandled exception escaping it = **Gate FAIL**.
 - Every `catch` block MUST include at minimum a log statement. Silent `catch {}` with no logging = **Review Gate FAIL**.
 
 ### 5.2a Error Observability (Production-Safety Critical)
@@ -166,7 +167,7 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 Error logging MUST use a **production-observable sink** — a logger that survives release builds and reaches operators in production.
 
 - ✅ Acceptable: framework logger (`Logger.error()`, `log.error()`), crash reporter (`errorReporter.capture()`), structured logging to stdout consumed by production infrastructure.
-- ❌ Prohibited as sole error path: `debugPrint()`, `print()`, `console.log()` in debug-only mode, or any API that is stripped / tree-shaken / no-op'd in release builds.
+- ❌ Prohibited as sole error path: any API that is stripped, tree-shaken or no-op'd in release builds, or whose output reaches no production collector.
 
 **Rationale**: If an error is caught but logged only via a debug-only API, the catch block is functionally silent in production. Users experience failures while the team remains blind. This is the #1 cause of "beta testing is completely blind" incidents.
 
@@ -208,7 +209,7 @@ To prevent Work Log bloat and premature context compaction, agents MUST NOT past
 
 > See also: `AGENTS.md` §Core Directives ("UNAUTHORIZED REFACTORING STRICTLY PROHIBITED").
 
-- ONLY solve requested issue. If larger issue discovered, output a "Follow-up Issue" recommendation.
+- ONLY solve requested issue; a gap in your own bug fix belongs to it. If larger issue discovered, output a "Follow-up Issue" recommendation.
 
 ## 8. Agent Operating Mode
 
@@ -249,14 +250,15 @@ External CLI tools (e.g., `ask-openrouter`, `codex`, `claude`) are **OPTIONAL ac
 
 User input in any form (natural language, keywords, or slash commands) triggers the same workflow gates. AI determines the current phase and enforces prerequisites automatically. Slash commands are optional shortcuts, not required triggers.
 
-### 9.1 Acknowledgment-only Inputs (No Action)
+### 9.1 Acknowledgments
 
-The following inputs MUST NOT trigger any state transition or execution:
+Inputs such as "OK", "Sure", "Got it", "好", "收到", "沒問題":
 
-- EN: "OK", "Sure", "Got it", "Alright", "Fine"
-- ZH: "好", "收到", "嗯", "了解", "沒問題"
+- The last message asked one thing or proposed one step → it is accepted; do exactly that.
+- Several options are open → ask which one.
+- Nothing is pending → confirm receipt; no state transition or execution. A closing "Next: `/ship`" line is information, not a proposal.
 
-Correct behavior: Confirm receipt, optionally ask what the next step should be.
+An acknowledgment MUST NOT cover more than the message it answers. For a destructive command, that message must have stated the blast radius and rollback plan.
 
 ### 9.2 Vague Inputs (Must Clarify)
 
@@ -292,6 +294,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | --- | --- |
 | < 3 files, no semantic change | `tiny-fix` |
 | 1-2 modules, clear scope, no cross-module impact | `quick-win` |
+| New for users with several rules of its own (limits, rights, states), even in one module | `feature` |
 | Touches `exports` / public API / signature | `feature` |
 | Touches >1 module import graph | `feature` |
 | Adds new directories | `feature` |
@@ -303,7 +306,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | Category | Mandatory Gates | Min Evidence Required |
 | --- | --- | --- |
 | **tiny-fix** | classify → plan (inline) → execute | diff summary + 1-line verification |
-| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior statement |
+| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |
 | **feature** | bootstrap → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | test output + verifiable demo steps |
 | **architecture-change** | bootstrap → ADR (advisory, no gate receipt) → spec (advisory, no gate receipt) → plan → implement → review → test → handoff → ship | migration plan + rollback verification |
 | **hotfix** | bootstrap → research (advisory, no gate receipt) → plan → implement → review → test → ship | root cause + fix verification + retro |
@@ -342,7 +345,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 - **Definition**: Clear, contained change to 1-2 modules with a well-defined outcome. Semantic change IS present, but cross-module impact is LOW.
 - **Flow**: `classify → check Spec Index for existing coverage → plan (brief) → execute → update existing Spec if found → inline evidence → done`.
 - **Exclusion**: No formal Spec required. No `/handoff` required. Work Log MUST be created (lightweight — needed for skill loading and evidence tracking).
-- **Doc Integrity (MANDATORY)**: While No *new* Spec is required, if an **existing** Spec already covers the target area, the AI MUST update that Spec to prevent "Documentation Decay." If the change is too complex for a stealth update, use the "Spec Seed" mechanism in `/retro` to flag it for formalization.
+- **Doc Integrity (MANDATORY)**: While No *new* Spec is required, if an **existing** Spec already covers the target area, the AI MUST update that Spec to prevent "Documentation Decay." A `shipped` Spec is changed in place (§4.2). If the change is too complex for a stealth update, use the "Spec Seed" mechanism in `/retro` to flag it for formalization.
 - **Examples**: Changing an API response format, adding a config flag, fixing a single-module bug with known root cause.
 - **Security Escalation**: If a quick-win task touches auth/security **logic** (password hashing, token generation/validation, session management, access control enforcement, role/permission checks), it MUST be escalated to at least `hotfix` classification to activate review and test phases. Auth-adjacent quick-wins are not safe to ship without review. **Scope clarification**: This applies to files that *implement* auth logic (e.g., `auth_service.ts`, `token_provider.dart`, `session_manager.rb`) — NOT to UI components that merely render auth-related screens (e.g., a login button in a React component that dispatches to an auth service). The trigger is auth credential/token handling in the implementation layer, not the presence of the word "login" in a UI file.
 - **Supply-Chain / Provenance Escalation**: If a quick-win task touches installer/updater/bootstrap source selection or source provenance logic (`source_repo`, `--source`, cache origin verification, manifest integrity, remote fetch/download/clone/pull/checkout, or executing framework code from a resolved source), it MUST be escalated to at least `hotfix` classification to activate review and test phases. These changes cross a downstream trust boundary even when the patch is only 1-2 files. **Scope clarification**: This applies to implementation logic that selects, verifies, fetches, or executes an external/framework source; docs that merely mention deploy commands do not trigger this escalation.
@@ -352,7 +355,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 
 > See also: `AGENTS.md` §Delivery Gates.
 
-- The ship phase MUST verify handoff references in single-line format: `ship:[doc=<path>][code=<path>][log=<path>]`
+- For `feature` / `architecture-change`, the ship phase MUST verify handoff references in single-line format: `ship:[doc=<path>][code=<path>][log=<path>]`
 - If any field is missing, AI MUST reject shipping and list the missing field(s).
 
 ### 10.6 Completion Guard (Anti-Silent-Exit)
@@ -363,11 +366,9 @@ When AI detects a task is nearing completion (e.g., user says "done", "完成了
 2. Has the handoff phase been executed? (Check: does `## Resume` hold more than `none`? The template ships the heading, so presence alone proves nothing.)
 3. Has the retro phase been executed? (Check: does `## Lessons` hold more than `none`?)
 
-**For `feature` / `architecture-change`**: If handoff or retro is missing, AI MUST remind: "📋 Before closing: handoff and retro haven't run yet. Want me to proceed with them now?"
+**For `feature` / `architecture-change`**: name `/handoff` (required before `/ship`) as the next step.
 
-**For `hotfix`**: No formal handoff required (exempt per state_machine.md). AI SHOULD ask: "Hotfix done. Run a brief `/retro` to capture the root-cause lesson? (yes/skip)"
-
-**For `quick-win`**: AI SHOULD ask: "Quick task done. Run a brief retro to capture lessons? (yes/skip)"
+**All of these tiers**: suggest `/retro` in one closing line only when the task produced a repeatable lesson. Do not ask and wait.
 
 **For `tiny-fix`**: Skip entirely.
 
@@ -432,4 +433,4 @@ Acceptable answers: revert commit SHA, feature-flag toggle, migration rollback s
   - **T3 named human observer**: name the consumer + record a 1-line unmeasurable-rationale.
 - External citations (standards, research) are supporting metadata on any tier — never a tier by themselves. No feasible tier → do NOT add the rule; prefer deletion.
 - Governance-rule-introducing specs declare `signal_tier:` in frontmatter (`none` when the spec adds no new rule) — an advisory validator WARN checks presence.
-- Per ADR-011, grandfathering has ENDED for the four phase-entry surfaces (AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md): each directive there carries an explicit tier in the enumeration (`docs/reviews/2026-07-19-phase-entry-directive-enumeration.md`), growth capped by `tests/ci/test_directive_count_ratchet.py`. Elsewhere, rules stay grandfathered — retrofit opportunistically via `docs/guides/delete-bias-workflow.md`.
+- Per ADR-011, grandfathering has ENDED for the four phase-entry surfaces (AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md): each directive there carries an explicit tier in the ADR-011 enumeration, and growth is capped by a ratchet test. Elsewhere, rules stay grandfathered — retrofit opportunistically.

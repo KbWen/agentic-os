@@ -7,15 +7,19 @@ description: Design schemas and migrations when persistent data structures chang
 
 # Database Design
 
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over `## Conventions`. Until then the existing code wins over `## Conventions`.
+
 ## When to Apply
 
-- **Classification**: feature (if new tables/columns), architecture-change (schema redesign), hotfix (data-related bug)
+- **Classification**: ALL classifications that touch tables, schema, migrations, or data access
 - **Phase**: /plan (schema design), /implement (migration creation), /review (schema review), /test (data integrity)
 - **Trigger**: Task involves creating tables, modifying schema, writing migrations, or changing data access patterns
 
 ## Conventions
 
-> **Customize after /app-init**: Replace these generic conventions with your project's ADR and ORM-specific patterns.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
 
 ### Table Design
 - Every table MUST have: `id` (primary key), `created_at`, `updated_at`
@@ -41,10 +45,10 @@ description: Design schemas and migrations when persistent data structures chang
 
 ### Migration Rules
 - **One migration per logical change** (don't mix table creation with data backfill)
-- **Migrations MUST be reversible**: every `up` must have a corresponding `down`
+- **Reversible by default**: every `up` has a `down`, unless the project ADR picks forward-only (`engineering_guardrails.md` §12.3)
 - **Never modify a shipped migration**: create a new migration instead
 - **Data migrations separate from schema migrations**: schema first, data second
-- **Test rollback**: after writing migration, verify `down` works cleanly
+- **Test rollback** (reversible strategy): verify `down` works cleanly
 
 ### Query Patterns
 - Use parameterized queries / ORM bindings — NEVER string concatenation for SQL
@@ -71,7 +75,7 @@ During /implement:
 - [ ] Migration file created (not manual SQL against DB)
 - [ ] Foreign keys have indexes
 - [ ] NOT NULL and DEFAULT constraints set appropriately
-- [ ] Migration tested: up → verify → down → verify → up
+- [ ] Migration tested: up → verify → down → verify → up (if reversible)
 - [ ] No raw SQL string concatenation (use parameterized queries)
 
 During /review:
@@ -81,21 +85,13 @@ During /review:
 - [ ] Backward compatibility: old code can still function until deployed together
 - [ ] Sensitive data columns identified (for encryption/hashing per security guardrails)
 
-## Heading-Scoped Read Note
-
-For phase-entry loading, read only:
-- `When to Apply`
-- `Checklist`
-
-Load `Conventions`, `Anti-Patterns`, and `References` on full read or cache miss only.
-
 ## Anti-Patterns
 
 - **Schema via ORM only**: Relying on ORM auto-sync without migration files. No rollback, no history, no review.
 - **God table**: One table with 30+ columns. Normalize or split by domain.
 - **Missing indexes on FK**: Every foreign key needs an index. Databases don't add them automatically (except some).
 - **String-typed everything**: Using VARCHAR for dates, numbers, booleans. Use proper types.
-- **No migration rollback**: Writing `up` without `down`. You will need to rollback someday.
+- **No migration rollback**: `up` without `down` under a reversible strategy.
 - **Mixing DDL and DML**: Schema changes and data backfill in the same migration. Split them.
 - **SELECT * in production code**: Fetching all columns when you need two. Wastes memory and bandwidth.
 - **Trusting application-only validation**: No DB constraints means bad data WILL get in eventually.

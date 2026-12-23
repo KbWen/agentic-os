@@ -40,17 +40,10 @@ You may skip the doc fetch ONLY when:
 2. **You just fetched the same page in this session** — reuse the result, don't re-fetch
 3. **The project has local documentation** that covers the exact API (e.g., inline JSDoc, typed interfaces) — cite the local source
 4. **Non-code changes** — static text, CSS values, image assets, comments, or documentation edits that don't invoke framework APIs
-5. **Trivial config changes** — changing a port number, toggling a boolean flag, or updating an environment variable value where the key is already established and working
-6. **Well-known, stable APIs** — APIs that have been unchanged for 3+ major versions and are universally understood (e.g., `express.Router()`, `useState()`) — but if in ANY doubt, fetch anyway
 
 #### Platform Awareness
 
-Not all platforms support WebFetch/WebSearch:
-- **Claude Code**: Full support — use WebFetch and WebSearch as described
-- **Codex CLI / sandbox environments**: No web access — use training knowledge but MUST add caveat: `// TODO: verify against official docs — AI training data used`
-- **Antigravity / custom runtimes**: Check platform capabilities at session start. If web tools are available, use them. If not, apply Codex fallback behavior.
-
-The AI MUST self-detect platform capabilities at `/implement` entry. Do NOT attempt WebFetch if the tool is unavailable — fail gracefully, not noisily.
+Decide by the tools this session actually has, not by the product name: if a web fetch/search tool is present and permitted, use it as described; if it is absent, denied or fails, use training knowledge and add the caveat `// TODO: verify against official docs — AI training data used`, record what was and was not checked, and follow Failure Handling. Check at the first lookup in any phase.
 
 ## Doc URL Registry
 

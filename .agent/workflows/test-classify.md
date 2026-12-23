@@ -16,7 +16,7 @@ Read-only protocol. Determines what testing is required based on task classifica
 | Task Classification | Test Depth | Evidence Format | Test Skeleton Required? |
 | --- | --- | --- | --- |
 | `tiny-fix` | Inline assertion | diff + 1-line verification statement | No |
-| `quick-win` | Before/after check | diff + before/after behavior statement | No (but recommended) |
+| `quick-win` | Before/after check | diff + before/after behavior from a run, or the named reason no runner exercises it | No (but recommended) |
 | `feature` | Unit + integration | test output + verifiable demo steps | Yes (`/test-skeleton`) |
 | `architecture-change` | Unit + integration + migration + rollback | test output + migration plan + rollback verification | Yes (`/test-skeleton`) |
 | `hotfix` | Regression + root cause | root cause analysis + fix verification + retro | No (but regression test required) |

@@ -18,14 +18,16 @@
 
 Agentic OS 的每個任務都遵循階段式工作流。階段越多，Token 消耗越高：
 
-| 分類 | 典型 Token 成本 | 階段 |
-|:---|---:|:---|
-| `tiny-fix` | ~2,000–5,000 | 分類 → 執行 → 證據 |
-| `quick-win` | ~15,000–17,000 | Bootstrap → Plan → Implement → Ship |
-| `feature` | ~30,000–60,000 | 完整 7 階段生命週期 |
-| `architecture-change` | ~50,000–65,000 | 完整生命週期 + ADR + 全部技能 |
+| 分類 | 階段 |
+|:---|:---|
+| `tiny-fix` | 分類 → 執行 → 證據 |
+| `quick-win` | Bootstrap → Plan → Implement → Ship |
+| `feature` | 完整 7 階段生命週期 |
+| `architecture-change` | 完整生命週期 + ADR + 全部技能 |
 
-**核心洞察**：最大的成本來源是**任務分類錯誤**。一個 Typo 修正被歸類為 `feature`，會浪費 3 萬以上 Token 在不必要的計畫、審查與測試階段。
+實際成本請看你的 host 提供的用量報告；抄寫下來的 token 數字很快就會過時。
+
+**核心洞察**：最大的成本來源是**任務分類錯誤**。一個 Typo 修正被歸類為 `feature`，會把 Token 浪費在不必要的計畫、審查與測試階段。
 
 ### 如何正確分類
 
@@ -34,7 +36,7 @@ Agentic OS 的每個任務都遵循階段式工作流。階段越多，Token 消
 ```
 ❌ "修正日期格式的 bug"                    → AI 可能歸類為 feature
 ✅ "修正日期格式的 bug（tiny-fix）"         → AI 走快速通道
-✅ "這是 quick-win：加上分頁功能"           → AI 跳過 guardrails，省下 ~3,500 tokens
+✅ "這是 quick-win：加上分頁功能"           → AI 跳過 guardrails
 ```
 
 ---
@@ -70,7 +72,7 @@ Agentic OS 會根據任務類型自動啟動技能。某些技能消耗較高：
 
 3. 此檔案已在 **.gitignore** 中 — 僅影響你個人的環境。
 
-> **注意**：`verification-before-completion` 和 `auth-security` 是**受保護的技能**，無法被停用。這是刻意設計——它們對安全至關重要。
+> **注意**：`auth-security` 是**受保護的技能**，無法被停用。這是刻意設計——它對安全至關重要。5 道閘門的完成前檢查不是技能，而是寫在 `.agent/workflows/shared-contracts.md`，所以沒有可停用的對象。
 
 ---
 
@@ -101,13 +103,15 @@ Agentic OS 已經在 `.agent/config.yaml` 中設定了自動限制：
 
 ---
 
-## 4. 善用 Provider 快取（雙模策略）
+## 4. 沿用上下文，避免重複讀取
 
-現代 LLM 供應商（Anthropic Claude、Google Gemini、OpenAI）會自動快取穩定的 Prompt 前綴，提供高達 90% 的折扣。你不需要做任何設定——但你可以最大化效益：
+供應商快取取決於模型與執行環境；多讀一次檔案並不保證命中快取。
 
-- **全新 Session**：對於獨立的 `tiny-fix` 任務，Agent 會跳過讀取 Guardrails。這能直接省下約 3,500 Base Tokens，因為沒有舊快取可以利用。
-- **進行中的 Session（混合任務）**：如果目前的 Session 在前面的回合已經讀取過 Guardrails，後續回合**不要跳過它**。保持前綴一致能觸發大幅度的快取折扣，這比跳過它而導致 Cache Miss 還要便宜得多。
-- **不要在對話中重複貼上治理文件。** 它們已經在 Context 中了。
+- **全新上下文**：依任務分類的讀取要求與既有豁免執行。
+- **進行中的上下文**：沿用已載入且適用的指令；不要只為快取折扣重新讀取 Guardrails。
+- **恢復上下文**：必要資訊不可用或可能過時時，遵循既有恢復與 Read-Once 規則。各階段必要讀取、安全規則、驗證與交接要求維持不變。
+
+正式讀取規範見 [Context Budget](https://github.com/KbWen/agentic-os/blob/main/.agentcortex/docs/guides/context-budget.md)。快取節省須有實測依據。
 
 ---
 
@@ -140,7 +144,7 @@ Agentic OS 已經強制執行這個規則（參見 `AGENTS.md §Response Brevity
 
 ### 小任務自動跳過 Guardrails
 
-對於 `tiny-fix` 和 `quick-win`，完整的 `engineering_guardrails.md`（~14KB，~3,500 tokens）**已經被設計為跳過**。核心規則已嵌入在 `AGENTS.md §Core Directives` 中。
+對於 `tiny-fix` 和 `quick-win`，完整的 `engineering_guardrails.md` **已經被設計為跳過**。核心規則已嵌入在 `AGENTS.md §Core Directives` 中。
 
 ---
 

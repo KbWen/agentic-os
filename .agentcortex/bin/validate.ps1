@@ -1332,7 +1332,7 @@ if (Test-Path -Path $worklogDir -PathType Container) {
             }
             if ($LASTEXITCODE -eq 0 -and $curBranch -and $curBranch -ne 'HEAD') {
                 # F10 (2026-07-11 receipt-integrity audit): apply the canonical
-                # Work Log key normalization (bootstrap.md:123-131) in full —
+                # Work Log key normalization (bootstrap.md §1 step 2) in full —
                 # (1) chars outside [a-zA-Z0-9._-] -> '-', (2) collapse '-'
                 # runs, (3) strip leading/trailing '-'/'.', (4) lowercase,
                 # (5) truncate to 100 chars. Previously this only replaced '/'
@@ -2352,7 +2352,8 @@ if (Test-Path -Path $currentStatePath -PathType Leaf) {
     if ($csContent -match '(?ms)\*\*ADR Index\*\*:(.*?)(?=\n-\s*\*\*|\n##|\z)') {
         $adrIndexSection = $Matches[1]
     }
-    $indexedAdrPaths = @([regex]::Matches($adrIndexSection, '(?m)^\s*-\s+(\S.*?\.md)') | ForEach-Object { $_.Groups[1].Value.Trim() })
+    # Same rule as validate.sh: any ADR path in the section, also on the header line, in backticks or in a link (#254).
+    $indexedAdrPaths = @([regex]::Matches($adrIndexSection, '[^\s`(]+\.md') | ForEach-Object { $_.Value } | Where-Object { $_ -match 'ADR-' })
     $diskAdrFiles = @()
     foreach ($adrGlob in @('docs/adr/ADR-*.md', '.agentcortex/adr/ADR-*.md')) {
         $adrDir = Join-NormalPath $root ($adrGlob -replace '/ADR-\*\.md', '')
@@ -2812,7 +2813,9 @@ if ($specMissingFrontmatter -gt 0) {
     Add-Result -Level 'SKIP' -Message 'docs/specs/ status frontmatter -- no governed specs present (meta/_* and .gitkeep.md excluded)'
 }
 
-# ACX phase shim skill-existence check (parity with validate.sh)
+# ACX phase shim skill-resolution check (parity with validate.sh): an agentic-os
+# skill named under skills: must exist at .claude/skills/<name>/SKILL.md, the only
+# project path Claude Code resolves skills: from (backlog #249).
 $agentsDir = Join-NormalPath $root '.claude/agents'
 if (Test-Path -Path $agentsDir -PathType Container) {
     $shimSkillErrors = 0
@@ -2830,9 +2833,9 @@ if (Test-Path -Path $agentsDir -PathType Container) {
                     $skillName = $Matches[1].Trim()
                     $skillDir = Join-NormalPath $root ".agent/skills/$skillName"
                     if (Test-Path -Path $skillDir -PathType Leaf) {
-                        $skillBody = Join-NormalPath $root ".agents/skills/$skillName/SKILL.md"
+                        $skillBody = Join-NormalPath $root ".claude/skills/$skillName/SKILL.md"
                         if (-not (Test-Path -Path $skillBody -PathType Leaf)) {
-                            Write-Output "  shim skill missing SKILL.md: $skillName (referenced in $($shim.Name))"
+                            Write-Output "  shim skill not resolvable by Claude Code: $skillName (referenced in $($shim.Name); no .claude/skills/$skillName/SKILL.md)"
                             $shimSkillErrors++
                         }
                     }
@@ -2843,7 +2846,7 @@ if (Test-Path -Path $agentsDir -PathType Container) {
     if ($shimCount -eq 0) {
         Add-Result -Level 'SKIP' -Message 'acx phase shim skill check -- no acx-*.md shims found in .claude/agents/'
     } elseif ($shimSkillErrors -gt 0) {
-        Add-Result -Level 'FAIL' -Message "acx phase shim skill references are broken: $shimSkillErrors missing SKILL.md"
+        Add-Result -Level 'FAIL' -Message "acx phase shim skill references are broken: $shimSkillErrors not resolvable from .claude/skills/"
     } else {
         Add-Result -Level 'PASS' -Message "acx phase shim skill references are all valid ($shimCount shims checked)"
     }
@@ -2942,10 +2945,53 @@ if ($stWarnCount -gt 0) {
 }
 
 Write-Output ''
-# Brownfield: an unmerged entry-file sidecar is why the AGENTS.md checks above fail.
-$entryPending = @('AGENTS.md', 'CLAUDE.md', 'GEMINI.md') | Where-Object { Test-Path -LiteralPath (Join-NormalPath $root "$_.acx-incoming") -PathType Leaf }
-if (@($entryPending).Count -gt 0) {
-    Write-Output "NOTE: governance is not active: $(@($entryPending) -join ' ') still hold your own version and the framework's is in <file>.acx-incoming. Merge each sidecar into its file, then re-run; AGENTS.md-related FAILs above come from this."
+# Do the entry files load the framework's rules? Twin of _acx_entry_state in validate.sh:
+# prints rules (names the routing index), import (pulls in AGENTS.md) or none.
+function Get-EntryState {
+    param([string]$Path)
+    # Always UTF-8, as the tools read it: ReadAllText would also decode UTF-16.
+    $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($Path)).TrimStart([char]0xFEFF)
+    if ($text.Contains('.agent/workflows/routing.md')) { return 'rules' }
+    $fence = ''
+    $width = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $m = [regex]::Match($line, '^[ \t]*(`{3,}|~{3,})(.*)$')
+        if ($m.Success) {
+            $run = $m.Groups[1].Value
+            $rest = $m.Groups[2].Value
+            if ($fence) {
+                if ($run[0] -eq $fence[0] -and $run.Length -ge $width -and $rest.Trim() -eq '') { $fence = '' }
+                continue
+            }
+            if ($run[0] -eq '~' -or -not $rest.Contains('`')) { $fence = "$($run[0])"; $width = $run.Length; continue }
+        }
+        if ($fence) { continue }
+        # Drop code spans: a backtick run up to the next run of the same length.
+        $line = [regex]::Replace($line, '(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)', '`')
+        if ($line -cmatch '(^|[ \t])@(\./)?AGENTS\.md([ \t]|$)') { return 'import' }
+    }
+    return 'none'
+}
+
+$entryNotice = @()
+$entryAgents = Join-NormalPath $root 'AGENTS.md'
+if ((Test-Path -LiteralPath $entryAgents -PathType Leaf) -and (Get-EntryState $entryAgents) -ne 'rules') {
+    if (Test-Path -LiteralPath "$entryAgents.acx-incoming" -PathType Leaf) {
+        $entryNotice += '  AGENTS.md (every tool): merge AGENTS.md.acx-incoming into it. Copy the ACX:SAFETY-FLOOR block word for word.'
+    } else {
+        $entryNotice += '  AGENTS.md (every tool): rename your file, re-run deploy, then add your text to the new AGENTS.md. Keep its ACX:SAFETY-FLOOR block word for word.'
+    }
+}
+foreach ($entryPair in @('CLAUDE.md (Claude Code)', 'GEMINI.md (Gemini)')) {
+    $entryFile = Join-NormalPath $root ($entryPair -split ' ')[0]
+    if ((Test-Path -LiteralPath $entryFile -PathType Leaf) -and (Get-EntryState $entryFile) -eq 'none') {
+        $entryNotice += "  ${entryPair}: Add this line to it: @AGENTS.md"
+    }
+}
+if ($entryNotice.Count -gt 0) {
+    Write-Output 'NOTE: governance is not active yet. These files are your own version and load none of the rules:'
+    $entryNotice | ForEach-Object { Write-Output $_ }
+    if ($entryNotice[0].StartsWith('  AGENTS.md')) { Write-Output '  The AGENTS.md FAILs above come from this.' }
 }
 Write-Output "Summary: pass=$($script:PassCount) warn=$($script:WarnCount) fail=$($script:FailCount) skip=$($script:SkipCount)"
 if ($script:FailCount -gt 0) {

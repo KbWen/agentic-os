@@ -13,16 +13,16 @@ Hard completion gate for non-`tiny-fix` tasks. Transitions `TESTED → HANDEDOFF
 
 ## 1. Trigger Conditions
 
-- Non-`tiny-fix`, Non-`quick-win`, Non-`hotfix`: MUST execute before pause, end, or handoff. AI should remind the user if this step is missing (see §10.6 Completion Guard).
+- Non-`tiny-fix`, Non-`quick-win`, Non-`hotfix`: MUST execute before `/ship`, and when the user asks to hand over. AI should remind the user if this step is missing (see §10.6 Completion Guard).
 - `hotfix`: Exempt from formal handoff (fast-path to `/ship` per `engineering_guardrails.md §10.2`); MUST provide evidence (diff + behavior verification).
-- `quick-win`: Exempt from formal handoff, but AI SHOULD offer a brief `/retro`.
+- `quick-win`: Exempt from formal handoff, but suggest `/retro` only per `engineering_guardrails.md` §10.6.
 - `tiny-fix`: Exempt, but MUST retain minimal evidence.
 
 ## 1a. Phase Verification
 
-**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `handoff` is legal. If illegal, STOP. Otherwise update `Current Phase: handoff`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable).
+**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `handoff` is legal. If illegal, STOP. Otherwise update `Current Phase: handoff`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
 
-**Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, the agent MUST commit or `git stash` the WIP before completing handoff, then record the resulting SHA or stash ref in the Resume Block. Handing off with un-anchored WIP leaves the next agent unable to scope resume work via `git diff <checkpoint>..HEAD`.
+**Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, or `git status --porcelain` lists changes of this task, the agent MUST commit the WIP, or stash it with a unique tag (`git stash push -u -m <tag>`), before completing handoff, then record the resulting commit or stash SHA in the Resume Block (capture and restore by SHA: `implement.md §Mid-Execution Guard`).
 
 **Interrupted handoff resume**: If the Work Log already contains a `## Resume` block from a prior partial handoff execution, DO NOT re-run from scratch. Instead:
 1. Read the existing `## Resume` block and the `## Phase Summary` handoff line.
@@ -148,7 +148,7 @@ Thresholds are defined in `.agent/config.yaml` §worklog. If either is hit (`max
 1. Keep `## Session Info`, latest `## Resume`, latest `## Known Risk`, and the latest N delta entries (see `keep_recent_entries` in config).
 2. Move older details to `.agentcortex/context/archive/work/<worklog-key>-<YYYYMMDD>.md` (append, never overwrite; create it and the `archive/work/` subdir if absent). This is **compaction overflow** of a still-active log — NOT final archival. A *completed* log is archived by `/ship §3` to the **root** of `archive/` (`<worklog-key>-<YYYYMMDD>.md`); the recovery breadcrumb in `bootstrap.md` resolves that root location, not this subdir.
 3. Add one line in current log: `Compacted: [date], archive: [path]`.
-4. Protected sections MUST remain in the active Work Log and MUST NOT be summarized, folded, or rewritten: `## Gate Evidence`, `## Skill Notes`, `## Conflict Resolution`, `## Evidence`, latest `## Resume`, `## Session Info`.
+4. Protected sections MUST remain in the active Work Log and MUST NOT be summarized, folded, or rewritten: `## Gate Evidence`, `## Skill Notes`, `## Conflict Resolution`, `## Evidence`, latest `## Resume`, `## Session Info`. Moving a completed phase's `## Evidence` entries verbatim under step 2, leaving a pointer line, is not a rewrite; `## Gate Evidence` receipts never move.
 
 ## 7. Token & Efficiency Reflection
 

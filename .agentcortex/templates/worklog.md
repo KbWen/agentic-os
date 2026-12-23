@@ -37,7 +37,7 @@ usage: Used by /bootstrap workflow when creating a new Work Log at .agentcortex/
 
 ## Task Description
 
-> 1-3 sentences: what is being done and why.
+> Start with `User request (verbatim):` — the user's own words for the request and every constraint they stated (quote, do not summarize). Then 1-3 sentences: what is being done and why.
 
 none
 

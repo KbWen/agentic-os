@@ -22,12 +22,6 @@
       "kind": "skill",
       "user_disableable": true
     },
-    "verification-before-completion": {
-      "load_policy": "phase-entry",
-      "cost_risk": "medium",
-      "kind": "skill",
-      "user_disableable": false
-    },
     "systematic-debugging": {
       "load_policy": "on-failure",
       "cost_risk": "high",
@@ -145,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "37c98997"
+      "content_hash": "d32435d3"
     },
     {
       "id": "test-driven-development",
@@ -166,26 +160,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "762ab7b7"
-    },
-    {
-      "id": "verification-before-completion",
-      "kind": "skill",
-      "phase_scope": [
-        "implement",
-        "test",
-        "ship"
-      ],
-      "detect_by": {
-        "classification": [
-          "quick-win",
-          "feature",
-          "architecture-change",
-          "hotfix"
-        ]
-      },
-      "load_policy": "phase-entry",
-      "content_hash": "de3689a7"
+      "content_hash": "545ee58b"
     },
     {
       "id": "systematic-debugging",
@@ -214,7 +189,7 @@
         ]
       },
       "load_policy": "on-failure",
-      "content_hash": "9bee4d30"
+      "content_hash": "50bb5804"
     },
     {
       "id": "red-team-adversarial",
@@ -237,7 +212,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "22dddc01"
+      "content_hash": "059ba49a"
     },
     {
       "id": "api-design",
@@ -249,6 +224,8 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
           "architecture-change",
           "hotfix"
@@ -261,7 +238,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "d1f9e506"
+      "content_hash": "f29a7cce"
     },
     {
       "id": "database-design",
@@ -274,6 +251,8 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
           "architecture-change",
           "hotfix"
@@ -286,7 +265,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "89110bff"
+      "content_hash": "5eb5cb7b"
     },
     {
       "id": "frontend-patterns",
@@ -298,8 +277,11 @@
       ],
       "detect_by": {
         "classification": [
+          "tiny-fix",
+          "quick-win",
           "feature",
-          "architecture-change"
+          "architecture-change",
+          "hotfix"
         ],
         "scope_signals": [
           "ui component",
@@ -309,7 +291,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "f52af629"
+      "content_hash": "2d5869a3"
     },
     {
       "id": "auth-security",
@@ -338,7 +320,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "86f2a11d"
+      "content_hash": "833963b2"
     },
     {
       "id": "doc-lookup",
@@ -364,7 +346,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "2be5eb09"
+      "content_hash": "a0081622"
     },
     {
       "id": "dispatching-parallel-agents",
@@ -444,7 +426,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "22df0570"
+      "content_hash": "37c02235"
     },
     {
       "id": "production-readiness",
@@ -469,7 +451,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "18e63ee1"
+      "content_hash": "14b089e6"
     }
   ]
 }

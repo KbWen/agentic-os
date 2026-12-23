@@ -18,6 +18,7 @@ If you are an AI assisting in this repository:
 2. **Feature Branches**: Use descriptive `codex/<task-name>` branch names for framework work in this repo.
 3. **PR Standards**: Every Pull Request should include a clear "Problem/Solution" summary and verification evidence.
 4. **Language**: All internal documentation, rules, and commit messages must be in **English** for maximum cross-model compatibility.
+5. **AI-Assisted PRs**: [`docs/ai-contributors.md`](docs/ai-contributors.md) covers how to submit work written with an AI agent.
 
 ## 📚 Root Document Roles
 

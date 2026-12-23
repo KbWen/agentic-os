@@ -138,5 +138,5 @@ Load numbered principle sections (`## 1`–`## 4`), `Common Rationalizations`, `
 
 - Source: [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT declared upstream; no root LICENSE artifact; provenance asserted)
 - Simplification enrichment: [addyosmani/agent-skills — code-simplification](https://github.com/addyosmani/agent-skills) (MIT)
-- Complements: `/plan` (Think Before Coding), `verification-before-completion` (Goal-Driven Execution)
+- Complements: `/plan` (Think Before Coding), the shared-contracts 5-Gate (Goal-Driven Execution)
 - Guardrails: `.agent/rules/engineering_guardrails.md` §7 Scope Discipline

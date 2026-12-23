@@ -212,8 +212,10 @@ Stash only your own change and re-run in place instead, then compare the result 
 rather than the totals:
 
 ```bash
-git stash push -- path/to/changed-file && bash .agentcortex/bin/validate.sh > after.txt
+git stash push -m "acx-delta-<ISO-time>" -- path/to/changed-file && bash .agentcortex/bin/validate.sh > after.txt
 ```
+
+The stash stack is shared by every worktree and session, so restore by SHA, never a bare `pop`: find yours with `git stash list --format='%H %gs'`, then `git stash apply <sha>` and drop that entry (re-find its `stash@{n}` by the tag). No `-u` or Drift Log entry is needed here: only the named tracked file is stashed, and it is restored in the same sequence.
 
 An identical result-line set proves a zero delta far better than an identical count does.
 
@@ -249,7 +251,7 @@ facts still matter if you meet one on an older branch:
 Skill activation is decided by the AI reading **`routing.md §3`** (the phrase table) and the
 table embedded in **`bootstrap.md §3.6`** (semantic conditions, no phrases). The third surface,
 `trigger-registry.yaml` `detect_by.intent_patterns`, is read by **nothing at runtime**:
-`bootstrap.md:363` states outright that bootstrap does not depend on the registry;
+`bootstrap.md §3.6` states outright not to read the registry at bootstrap;
 `resolve_runtime_contract.py` — the only CLI reaching `values_match` with a caller-supplied
 list — has zero callers in `.agent/`, `.github/` or `validate.sh`; and
 `validate_trigger_metadata.py`'s parity check passes `manual_skills: []`.
@@ -276,6 +278,10 @@ Cost: PR #437's handback generalised from Claude Code to every host, concluded t
 consumes this surface, and was refuted by a Codex reviewer reading its own skill catalog. The
 rule above cuts both ways - name the host, and the evidence for that host, before claiming a
 surface is or is not consumed.
+
+## 17. Run the local full suite with `--dist worksteal`
+
+`python -m pytest tests/ci/ tests/guard/ .agentcortex/tests/ -n 8 --dist worksteal` — the default `--dist load` leaves workers idle; `worksteal` was about 25% faster (replay of measured test times). CI shards with pytest-split instead.
 
 ## Adding to this file
 

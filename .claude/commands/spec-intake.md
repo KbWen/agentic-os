@@ -16,5 +16,5 @@ The user's spec input is: $ARGUMENTS
 - If single-feature: proceed directly to spec generation.
 - Generate `docs/specs/<feature>.md` with quality assessment.
 - Flag inferred items for user confirmation.
-- After spec is frozen, proceed to bootstrap automatically.
+- After the user approves the spec and it is frozen, continue to `/bootstrap` in the same turn (§5).
 - End response with ⚡ ACX.

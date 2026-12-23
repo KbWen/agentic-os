@@ -8,7 +8,7 @@ Date: 2026-04-17
 > **Two version axes — do not conflate.** "Runtime v5" throughout this file is this
 > anti-drift *engine spec's* own generation number; the canonical Antigravity runtime
 > **contract** version is **Runtime v1** (see `AGENTS.md §Agentic OS Runtime v1`). The
-> framework release version (v1.8.36) is tracked separately in `CHANGELOG.md`.
+> framework release version (v1.9.0) is tracked separately in `CHANGELOG.md`.
 Scope: **Antigravity environments** (token-generation agents where shell exit codes don’t halt execution)
 
 ### Why v5 exists
@@ -67,7 +67,6 @@ flowchart LR
         CL{"Classifier<br/>tiny-fix / quick-win /<br/>hotfix / feature / arch-change"}:::decision
         ESC["Escalation Check<br/>rollback + upgrade if scope grows"]:::rt
         GATE["Gate Engine<br/>Minimal Gate Block"]:::rt
-        HS["Handshake (High Risk Only)<br/>PROCEED-PLAN / PROCEED-SHIP /<br/>PROCEED-IMPLEMENT"]:::rt
         SM["State Machine<br/>Plan→Implement→Review→Ship→Learn"]:::rt
         STOP["STOP<br/>wait for user"]:::entry
         U2(["Done fast path"]):::entry
@@ -120,11 +119,11 @@ flowchart LR
     %% ==========================================
     %% /bootstrap special path
     %% ==========================================
-    ESC -->|"/bootstrap"| W4 --> STOP
+    ESC -->|"/bootstrap alone"| W4 --> STOP
     STOP -->|"Next: /plan or tiny-fix"| IR
 
     %% ==========================================
-    %% tiny-fix fast path (skip gate/handshake/worklog)
+    %% tiny-fix fast path (skip gate/worklog)
     %% ==========================================
     ESC -->|"tiny-fix"| CODE
     ESC -->|"tiny-fix"| U2
@@ -140,14 +139,11 @@ flowchart LR
     GATE -->|"FAIL"| WL --> STOP
     STOP -->|"User fixes missing → rerun"| IR
 
-    %% Gate PASS splits: handshake only for high-risk
-    GATE -->|"PASS + feature/arch-change"| HS
+    %% Gate PASS: continue to the next legal phase
+    GATE -->|"PASS + feature/arch-change"| W1
     GATE -->|"PASS + quick-win/hotfix"| SM
-
-    %% Handshake actions
-    HS -->|"PROCEED-PLAN"| W1
-    HS -->|"PROCEED-IMPLEMENT"| CODE
-    HS -->|"PROCEED-SHIP"| W3
+    W1 -->|"spec approved by user"| SM
+    SM -->|"user asks for /ship"| W3
 
     %% Workflow outputs
     W1 --> SPECS
@@ -217,53 +213,15 @@ This keeps the agent inside a deterministic “verify first” path.
 
 ---
 
-## 3) Two-Turn Handshake (High-risk only)
+## 3) Continue or stop
 
-Your workflows already separate phases (plan vs implement), but Antigravity can still “overrun” in a single response.
-Runtime v5 adds a **user-controlled continuation token**.
-
-Handshake applies only to:
-
-* `feature`
-* `architecture-change`
-
-### 3.1 Plan handshake
-
-After a passing gate for `/plan` high-risk tasks:
-
-> Gate passed. Reply **PROCEED-PLAN** to continue.
-
-Then STOP.
-
-**When user replies `PROCEED-PLAN`:**
-
-* produce **plan only** (no code), consistent with `/plan` “NO CODING YET”.
-
-### 3.2 Implement handshake (prevents Plan→Implement drift)
-
-After plan is approved and Work Log contains a plan section:
-
-> Gate passed. Reply **PROCEED-IMPLEMENT** to continue.
-
-Requirement:
-
-* Must cite Work Log plan section (path + heading) before writing code.
-
-### 3.3 Ship handshake
-
-After a passing gate for `/ship` high-risk tasks:
-
-> Gate passed. Reply **PROCEED-SHIP** to continue.
-
-Then STOP.
+When to continue and when to stop: `AGENTS.md` Runtime v1 items 6-7; no `PROCEED-*` reply is needed. Before writing code, cite the Work Log plan section (path + heading).
 
 ---
 
-## 4) /bootstrap Hard Stop (Antigravity specific)
+## 4) After /bootstrap
 
-* `/bootstrap` outputs **bootstrap-report only**, then STOP.
-* Next step must be `/plan` (or tiny-fix).
-* **No code output** is allowed immediately after bootstrap.
+* No code inside bootstrap. The next phase follows in the same turn (`AGENTS.md` Runtime v1 item 6).
 
 ---
 
@@ -302,7 +260,7 @@ Runtime v5 clarifies the minimum:
 
 ## 8) Sentinel Check (Injection Diagnostic)
 
-**Canonical sentinel: `⚡ ACX`** (defined in `AGENTS.md §Agentic OS Runtime v1` rule 11).
+**Canonical sentinel: `⚡ ACX`** (defined in `AGENTS.md §Agentic OS Runtime v1` rule 9).
 
 Every response MUST end with `⚡ ACX`. If this marker is missing, the prompt injection is broken or truncated. `validate.sh`/`validate.ps1` accept the emoji form `⚡ ACX` or the plain `ACX` tag when auditing Work Log Phase Summaries.
 
@@ -313,11 +271,11 @@ Every response MUST end with `⚡ ACX`. If this marker is missing, the prompt in
 In Antigravity, for any high-risk task:
 
 1. Gate YAML printed first
-2. PASS → waits for PROCEED token
-3. PROCEED-PLAN → plan only (no code)
-4. PROCEED-IMPLEMENT → code changes (scoped)
+2. PASS → the next legal phase in the same turn (`AGENTS.md` Runtime v1 items 6-7)
+3. `feature` / `architecture-change`: spec approved by the user before the plan
+4. code changes (scoped)
 5. evidence recorded
-6. PROCEED-SHIP → ship package + SSoT update
+6. `/ship` when the user asks: ship package + SSoT update
 
 If any required artifact is missing, output MUST be limited to:
 

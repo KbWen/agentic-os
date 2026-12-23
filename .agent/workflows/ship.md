@@ -34,11 +34,8 @@ missing: []
   - Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
-- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing handoff references or missing evidence still require `verdict: fail`.
-- If classification is `feature` or `architecture-change`:
-  - If the user explicitly requested shipping, proceed directly after gate pass.
-  - Only ask for an extra confirmation if ship entry was inferred rather than explicitly requested, or if a separate high-impact choice appears inside `/ship` (for example, concurrent-state merge risk or knowledge-consolidation diff preview).
-- `quick-win` / `hotfix`: proceed directly after gate pass.
+- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
+- `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
 
@@ -78,19 +75,19 @@ Scan Work Log `## Phase Summary` + the plan block for `Confidence:`. If `<80%` w
 
 ## Quick-win / Hotfix Knowledge Nudge (advisory)
 
-**Scope**: `quick-win` / `hotfix` only. Infer `<affected module>`/`<domain>` from (a) Work Log Task Description keywords, then (b) top-level changed-file paths (`src/auth/*` → `auth`); if unclear, ask the user which domain (list existing `docs/architecture/*.log.md` names, or `new:<name>`) — never guess silently.
+**Scope**: `quick-win` / `hotfix` only. Infer `<affected module>`/`<domain>` from (a) Work Log Task Description keywords, then (b) top-level changed-file paths (`src/auth/*` → `auth`); if unclear, name no domain.
 
-After evidence is recorded, prompt once per ship (not re-prompted on retry): *"Did this fix change how `<affected module>` works in a non-obvious way? If yes, consider one timestamped line in `docs/architecture/<domain>.log.md` — no spec required."* On yes: append a minimal L2 entry (date, branch, 1-line decision/constraint); if the file is missing, create it only on explicit (yes/no) confirmation. On no: skip silently. Never a gate — it only surfaces the option.
+Only when the fix changed how the module works in a non-obvious way, close with one suggestion and do not wait: *"Worth one line in `docs/architecture/<domain>.log.md`: <the decision or constraint>?"* If the user agrees, append a minimal L2 entry (date, branch, 1-line decision/constraint), creating the file if missing. Never a gate.
 
 ## Observability Readiness Check (feature / architecture-change only)
 
 **Scope**: This check applies ONLY to `feature` and `architecture-change` classifications. `tiny-fix`, `quick-win`, and `hotfix` are exempt.
 
-Before ship, verify the delivered code meets production observability requirements:
+Before ship, verify the delivered code meets production observability requirements (method: `.agents/skills/production-readiness/SKILL.md`):
 
-1. **Error boundary defined**: all error-handling paths use a production-observable logger (per §5.2a). No debug-only logging as sole error path.
-2. **Log sink documented**: Work Log records where errors are reported (e.g., "Sentry via `Logger.error()`", "stdout → CloudWatch", or "Crashlytics via `FirebaseCrashlytics.recordError()`"). If the project has no production logging infrastructure yet, document that as a Known Risk.
-3. **Rollback telemetry**: rollback plan (per §12.5) includes how operators will know the rollback succeeded (e.g., error rate returns to baseline, health check passes).
+1. **Error boundary defined**: audit every `catch` / error-handling block in changed files — each uses a production-observable logger (per §5.2a), not debug-only (`debugPrint`, `console.log`, `print`) as the sole error path.
+2. **Log sink documented**: Work Log `## Observability` records where errors are reported (e.g., "Sentry via `Logger.error()`", "stdout → CloudWatch", or "Crashlytics via `FirebaseCrashlytics.recordError()`"). If the project has no production logging infrastructure yet, document that as a Known Risk.
+3. **Rollback telemetry**: rollback plan (per §12.5) states how operators detect the rollback is needed AND that it succeeded (alert / dashboard / health check / error rate back to baseline).
 
 This is an advisory check — missing observability readiness produces a warning, not a hard fail. The warning MUST be recorded in the Work Log under `## Known Risk`.
 
@@ -111,13 +108,13 @@ This is an advisory check in this batch — missing trace produces a warning, no
 
 Before evaluating entry conditions, apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading). Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then enforce:
 
-**IF `verification-before-completion` is active (MANDATORY for non-tiny-fix):**
+**Always (non-tiny-fix; 5-Gate contract, not a skill):**
 Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)). If ANY gate fails → `verdict: fail`. Do NOT proceed to Entry Conditions.
 Phase-specific: Evidence = specific commands, outputs, versions; Communication Gate = include constraints that remain.
 
 **Pre-merge / pre-PR closure (always applies before /ship):**
 1. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
-2. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else `verdict: fail`)
+2. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else `verdict: fail`); with no test runner, the manual-trace fallback recorded at `/test` stands
 3. Verify documentation, migration scripts, configuration changes are all committed
 4. Select closure option and state it explicitly:
    - **Merge now**: Verification complete, risks acceptable
@@ -126,11 +123,7 @@ Phase-specific: Evidence = specific commands, outputs, versions; Communication G
    - **Archive/Close**: Requirement canceled or strategy changed
 Entering "Merge now" is PROHIBITED if evidence is insufficient.
 
-**Production observability check (always applies for feature / architecture-change):**
-- Audit every `catch` / error-handling block in changed files: Logger MUST be production-observable (`Logger.error()`, crash reporter, structured stdout) — NOT debug-only (`debugPrint`, `console.log`, `print`).
-- Document the error sink in Work Log `## Observability` (e.g., `Sentry via Logger.error()` / `Crashlytics` / `stdout → CloudWatch`). If no production logging infrastructure exists, log this as Known Risk.
-- Rollback plan MUST answer: how operators detect the rollback is needed AND that it succeeded (alert / dashboard / health check).
-- Full body: `.agents/skills/production-readiness/SKILL.md`.
+**Production observability check**: §Observability Readiness Check above (feature / architecture-change; advisory); no separate pass.
 
 ## Entry Conditions (HARD)
 
@@ -176,7 +169,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
 ## State Update & Archival
 
-1. **Ship Guard (§11.1)**: Before writing, check if `current_state.md` has been modified since this task started. If modified by another session, warn user and request confirmation before merging. Use **additive merge**, never full overwrite.
+1. **Ship Guard (§11.1)**: Before writing, if `current_state.md` changed since this task started (`Update Sequence` ≠ Work Log `SSoT Sequence`), warn and get user confirmation before merging. Use **additive merge**, never full overwrite.
 2. **SSoT Update & Ship History**:
 - Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy outside the repo, then:
 
@@ -186,20 +179,22 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
   ```
 
 - **No-Python fallback** (all SSoT writes here incl. §8 heartbeat): direct write + Drift Log entry (AGENTS.md §Write Isolation).
+- **Cancelled specs**: drop the index lines of specs with `status: cancelled`.
 - **Spec Index Cap**: on the `check_ssot_caps.py` over-cap WARN, move the oldest `shipped` **index lines** into the single `## Spec Index Archive` section at the bottom of `current_state.md`, keeping cap-many inline (over-folding re-WARNs). Spec bodies stay in `docs/specs/` — moving one makes the entry a phantom and FAILs.
 - MUST add the completion record at the **top** of the `## Ship History` section — immediately after the `## Ship History` header, newest-first (the most recent ship is the first entry; older entries follow below): insert it right after the header in the copy and write it with the template above. **Do NOT use `--mode append`**: it is `O_APPEND` (writes at file-end), which drops the entry at the *bottom* — the oldest position — silently breaking newest-first ordering. **Note**: The Work Log `SSoT Sequence` header field is a bootstrap-time snapshot and is NOT incremented at ship — do not attempt to update it.
-- Use the format:
+- Index lines carry no description: `- <path> - <title>, [<status> <date>]` (Spec Index and ADR Index; an ADR line keeps its `· applies_to:`).
+- Use the format, at most two short lines under the heading:
 
   ```markdown
   ### Ship-<branch_name>-<YYYY-MM-DD>
-  - Feature shipped: [summary]
-  - Tests: Pass
+  - Shipped: [what a user gets]
+  - Ref: [PR, or the archived log path from step 3]
   ```
 
 - NEVER edit, reorder, or delete previous entries in the `## Ship History`.
 - If Ship History exceeds 10 entries, archive older entries to `.agentcortex/context/archive/ship-history-YYYY.md` and keep only the latest 10 in `current_state.md`.
 - **Relative-link depth hazard**: content copied from `current_state.md` (depth 2) into `archive/` (depth 3) shifts `../` links one level shallow — broken links are CI-caught; M8 also WARNs. **Strip/convert them to plain text or absolute URLs before committing archived content.**
-2b. **Decision Disposition** (all tiers except `tiny-fix`; skip if `## Decisions` absent/empty): append one marker per entry — `→ promoted: ADR-<id>` (project-wide impact, new precedent, or reversal → author/amend that ADR + its Index line this ship) / `→ consolidated: L2 <domain>` (the ship L2 entry) / `→ local`. `→ local` is illegal for an entry naming an `ADR-<n>` or reversing a durable decision — use promoted/consolidated. Populate step-3 `decisions[]` with each entry's title. Headless: self-mark; `check_decision_disposition` WARNs on unmarked logs and ADR-naming locals.
+2b. **Decision Disposition** (all tiers except `tiny-fix`; skip if `## Decisions` absent/empty): append one marker per entry — `→ promoted: ADR-<id>` (project-wide impact, new precedent, or reversal → author that ADR, or change it with the user's OK, + its Index line this ship) / `→ consolidated: L2 <domain>` (the ship L2 entry) / `→ local`. `→ local` is illegal for an entry naming an `ADR-<n>` or reversing a durable decision — use promoted/consolidated. Populate step-3 `decisions[]` with each entry's title. Headless: self-mark; `check_decision_disposition` WARNs on unmarked logs and ADR-naming locals.
 3. **Move** (not copy) `.agentcortex/context/work/<worklog-key>.md` to `.agentcortex/context/archive/<worklog-key>-<YYYYMMDD>.md` (the **root** of `archive/`, if task complete) — delete the `work/` original, else the validator WARNs "shipped work logs still in active work/ directory". This is **final archival** of the whole log — distinct from `/handoff §6` compaction, which offloads stale detail of a *still-active* log into the `archive/work/` subdir. Never overwrite an archive: check the target first (`mv` overwrites silently; `mv -n` exits 0 without moving). If it exists — a reused key such as `main`, same day — use `<worklog-key>--2-<YYYYMMDD>.md` (`--3-`, …). Record the resulting filename in the `INDEX.jsonl` `log` field below.
     - Do NOT duplicate `/retro`-promoted Global Lessons during ship. `/retro` owns structured Global Lesson promotion.
     - **Archive Index Update**: After archiving, append a structured record to `.agentcortex/context/archive/INDEX.jsonl`. The archive index is a hash-chained audit log — every append MUST add `prev_sha` (computed by the helper) so the chain stays intact. Use:
@@ -220,7 +215,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
    - If Pending features remain, output: "Backlog: [N] features remaining. Next session can run `/spec-intake` §8a to continue."
    - Update `current_state.md` **Active Backlog** field to `docs/specs/_product-backlog.md` (if not already set). This is the only mechanism that persists backlog awareness across sessions via SSoT.
 5. **Raw Intake Cleanup**: If `docs/specs/_product-backlog.md` exists and ALL features from the current intake are `Shipped` or `Cancelled`, delete any remaining `docs/specs/_raw-intake*.md` files. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.
-6. Freeze Artifacts: Ensure all produced Specs/ADRs have YAML frontmatter `status: frozen`. If missing, add it before commit.
+6. Freeze Artifacts: Ensure all produced Specs have YAML frontmatter `status: frozen`. If the field is missing, add it before commit; a `draft` needs the user's approval first, unless it was unfrozen under guardrails §4.2 and the user approved that change.
    - **Skip non-freezable statuses**: Documents with `status: living` (e.g., `_product-backlog.md`) or `status: raw` (e.g., `_raw-intake.md`) MUST NOT be frozen. These are tracking/temporary artifacts, not spec deliverables.
    - **Spec Freshness**: If implementation DIFFERS from any referenced spec's AC, MUST update the spec to match actual behavior before freezing. Append `[Updated: <date>]` to the corresponding Spec Index entry in `current_state.md`.
    - **Shipped Frontmatter** (AC-27): After freezing, set `status: shipped` on all referenced specs that are being completed in this branch. This signals to future `/bootstrap` sessions to prefer Domain Doc L1 over these specs as design authority.
@@ -246,7 +241,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
       <copy each [DECISION] / [TRADEOFF] / [CONSTRAINT] entry verbatim>
       ```
-   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview to the user before writing. Require user confirmation before proceeding (consistent with existing `/ship` confirmation gate).
+   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview before writing. No wait when every entry is word for word from the spec the user approved; otherwise require user confirmation.
    d. Append the entry block to `docs/architecture/<primary_domain>.log.md` (L2, append-only — NEVER modify or delete existing entries).
    e. For each `secondary_domain` in the spec's `secondary_domains` list: append a cross-reference pointer only to that domain's L2 — no content duplication:
       ```markdown
@@ -270,10 +265,10 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 ## Post-Ship Lifecycle Suggestions (Advisory)
 
 > **Output format**: Single line appended to ship chat block. Emit ONLY triggered items. **Never blocks.**
-> **Template**: `Next: /retro · /<other-workflow> (<trigger reason>) — skip all?`
+> **Template**: `Next: /retro · /<other-workflow> (<trigger reason>)`
 
 Trigger conditions (check silently; emit only matches):
-- Always → `/retro`
+- The task produced a repeatable lesson → `/retro`
 - Ship commit touches `docs/specs/` or `docs/architecture/` → `/sync-docs (docs changed)`
 - Ship commit touches `.agent/`, `AGENTS.md`, or `.agentcortex/` → `/govern-docs (governance changed)`
 

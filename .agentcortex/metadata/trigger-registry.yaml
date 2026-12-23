@@ -96,34 +96,6 @@ entries:
       Use stable kernel behavior and allow manual skill activation.
     evidence_contract_ref: .agent/workflows/test.md
 
-  - id: verification-before-completion
-    kind: skill
-    canonical_ref: .agent/skills/verification-before-completion
-    mirror_ref: .agents/skills/verification-before-completion/agents/openai.yaml
-    detail_ref: .agents/skills/verification-before-completion/SKILL.md
-    platforms: [claude, codex, antigravity]
-    phase_scope: [implement, test, ship]
-    trigger_priority: hard
-    user_disableable: false
-    detect_by:
-      classification: [quick-win, feature, architecture-change, hotfix]
-      intent_patterns: []
-      scope_signals: []
-      failure_signals: []
-      phase_conditions: [completion-claim]
-    load_policy: phase-entry
-    cost_type: output
-    cost_risk: medium
-    runtime_anchor:
-      - ".agent/workflows/shared-contracts.md#Verification Before Completion (5-Gate Sequence)"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
-      - ".agent/workflows/test.md#Step 4b"
-      - ".agent/workflows/ship.md#Skill-Aware Ship Checks"
-    block_if_missed: true
-    fallback_behavior: >
-      Load stable kernel workflow and require evidence gates.
-    evidence_contract_ref: .agent/workflows/ship.md
-
   - id: systematic-debugging
     kind: skill
     canonical_ref: .agent/skills/systematic-debugging
@@ -187,13 +159,13 @@ entries:
     detail_ref: .agents/skills/api-design/SKILL.md
     detail_ref_headings:
       default: ["## When to Apply", "## Checklist"]
-      implement: ["## When to Apply", "## Conventions", "## Checklist"]
+      implement: ["## Project rules", "## When to Apply", "## Conventions", "## Checklist"]
     platforms: [claude, codex, antigravity]
     phase_scope: [implement, review, test]
     trigger_priority: contextual
     user_disableable: true
     detect_by:
-      classification: [feature, architecture-change, hotfix]
+      classification: [tiny-fix, quick-win, feature, architecture-change, hotfix]
       intent_patterns: ["API 設計", "endpoint conventions", "REST design"]
       scope_signals: [api endpoint, route, controller, request validation]
       failure_signals: []
@@ -218,13 +190,13 @@ entries:
     detail_ref: .agents/skills/database-design/SKILL.md
     detail_ref_headings:
       default: ["## When to Apply", "## Checklist"]
-      implement: ["## When to Apply", "## Conventions", "## Checklist"]
+      implement: ["## Project rules", "## When to Apply", "## Conventions", "## Checklist"]
     platforms: [claude, codex, antigravity]
     phase_scope: [plan, implement, review, test]
     trigger_priority: contextual
     user_disableable: true
     detect_by:
-      classification: [feature, architecture-change, hotfix]
+      classification: [tiny-fix, quick-win, feature, architecture-change, hotfix]
       intent_patterns: ["資料庫設計", "schema design", "migration safety"]
       scope_signals: [migration, schema, table, index]
       failure_signals: []
@@ -249,13 +221,13 @@ entries:
     detail_ref: .agents/skills/frontend-patterns/SKILL.md
     detail_ref_headings:
       default: ["## When to Apply", "## Checklist"]
-      implement: ["## When to Apply", "## Conventions", "## Checklist"]
+      implement: ["## Project rules", "## When to Apply", "## Conventions", "## Checklist"]
     platforms: [claude, codex, antigravity]
     phase_scope: [implement, review, test]
     trigger_priority: contextual
     user_disableable: true
     detect_by:
-      classification: [feature, architecture-change]
+      classification: [tiny-fix, quick-win, feature, architecture-change, hotfix]
       intent_patterns: ["前端模式", "component patterns", "UI conventions"]
       scope_signals: [ui component, page, client state, form handling]
       failure_signals: []
@@ -280,7 +252,7 @@ entries:
     detail_ref: .agents/skills/auth-security/SKILL.md
     detail_ref_headings:
       default: ["## When to Apply", "## Relationship to Security Guardrails", "## Checklist"]
-      implement: ["## When to Apply", "## Conventions", "## Checklist"]
+      implement: ["## Project rules", "## When to Apply", "## Conventions", "## Checklist"]
     platforms: [claude, codex, antigravity]
     phase_scope: [plan, implement, review, test]
     trigger_priority: hard

@@ -5,23 +5,13 @@
 
 - **Project Intent**: [Describe your project in one line]
 - **Project Name**: (set by /app-init)
-- **Core Guardrails**:
-  - Correctness first: No claim of completion without evidence.
-  - Small & reversible: Prioritize small, reversible changes; avoid unauthorized refactoring.
-  - Document-first: Core logic or structural changes require a Spec/ADR first.
-  - Handoff gate: Non-`tiny-fix` tasks must produce a traceable handoff summary.
-- **System Map**:
-  - Global SSoT: `.agentcortex/context/current_state.md`
-  - Task Isolation: `.agentcortex/context/work/<worklog-key>.md`
-  - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
-  - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Last Updated**: (updated by /ship)
-- **Last Verified**: (updated by /bootstrap on each session start — staleness indicator)
 - **Update Sequence**: 0
 - **ADR Index**: (none yet)
 - **Active Backlog**: (none yet)
 - **Spec Index** (project specs at `docs/specs/`):
-  - (none yet — use `/spec-intake` or `/spec` to create new specs)
+  - (none shipped yet — use `/spec-intake` or `/spec` to create new specs)
+  - Approved specs that are not shipped are not listed here. Before changing behaviour, find them: `grep -rl "^status: frozen" docs/specs`
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -37,13 +27,6 @@
   - `codex-cli`: [OPTIONAL] Codex CLI delegation. See `.agent/workflows/codex-cli.md`.
   - `claude-cli`: [OPTIONAL] Claude CLI delegation. See `.agent/workflows/claude-cli.md`.
   - `ask-local`: [OPTIONAL] Local-model (OpenAI-compatible endpoint) delegation. See `.agent/workflows/ask-local.md`.
-- **References**:
-  - `AGENTS.md`
-  - `.agent/rules/engineering_guardrails.md`
-  - `.agent/rules/state_machine.md`
-  - `.agentcortex/docs/CODEX_PLATFORM_GUIDE.md`
-  - `.agentcortex/docs/guides/token-governance.md` *(manual-only)*
-  - `.agentcortex/docs/guides/context-budget.md` *(manual-only)*
 
 > [!NOTE]
 > This file is the Single Source of Truth for global project context only.

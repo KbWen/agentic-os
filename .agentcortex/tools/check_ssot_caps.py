@@ -17,7 +17,7 @@ rotation procedure:
 ADVISORY-ONLY contract (mirrors the run_python_check / Invoke-PythonCheck
 WARN-tier wiring used by the downstream-capabilities and safety-nucleus
 checks): this tool ALWAYS exits 0 so the validator never FAILs on an
-over-cap count. The finding is surfaced in the validator's indented output;
+over-cap count. It also warns when the whole file exceeds 20 KB. The finding is surfaced in the validator's indented output;
 a genuine over-cap state is fixed by the documented rotation, not by the
 validator. Capability-by-presence: a missing SSoT file exits 0 silently.
 
@@ -37,6 +37,8 @@ from pathlib import Path
 # file or key is absent (downstream / zero-config) so the tool degrades safely.
 DEFAULT_SHIP_HISTORY_CAP = 10
 DEFAULT_SPEC_INDEX_CAP = 30
+# Whole-file advisory: the entry caps do not bound how long each entry is.
+SIZE_WARN_BYTES = 20 * 1024
 
 SHIP_HISTORY_HEADER = "## Ship History"
 SHIP_ENTRY_RE = re.compile(r"^### Ship-")
@@ -196,7 +198,7 @@ def main() -> int:
         )
 
     # Over-fold guard. The archive section holds OVERFLOW only: collapsing more
-    # than the overflow hollows out the live index that `bootstrap.md §2a` and
+    # than the overflow hollows out the live index that `bootstrap.md §1 step 2a` and
     # the `context-budget.md` scoped readers rely on to find relevant specs, and
     # it silences this very cap (count_spec_index reads the live block only, so a
     # fully-folded index reports 0/cap and can never WARN again). ship.md says
@@ -208,6 +210,14 @@ def main() -> int:
             f"`## Spec Index Archive`; the archive holds overflow only. Restore the "
             f"{min(spec_cap - spec_count, spec_archive_count)} newest archived "
             f"entries inline per ship.md §State Update & Archival (Spec Index Cap)."
+        )
+
+    size = len(text.encode("utf-8"))
+    if size > SIZE_WARN_BYTES:
+        findings.append(
+            f"WARN: current_state.md is {size} bytes (advisory limit {SIZE_WARN_BYTES}) "
+            f"and is read at the start of tasks; keep new index lines and Ship History "
+            f"entries to the short formats in ship.md §State Update & Archival."
         )
 
     if findings:

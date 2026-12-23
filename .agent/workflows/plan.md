@@ -7,7 +7,7 @@ tasks:
 
 # /plan
 
-> Canonical state & transitions: `Ref: .agent/rules/state_machine.md`
+> Canonical state & transitions: `.agent/rules/state_machine.md` (only when a transition is unclear)
 
 NO CODING YET. Planning phase ONLY.
 
@@ -27,15 +27,13 @@ verdict: pass|fail
 missing: []
 ```
 
-- If `verdict: fail` → output ONLY the gate block with populated `missing` list. STOP.
+- If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
+- **Frozen specs**: search for them (e.g. `grep -rlE "^status: (draft|frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs; conflicts per `AGENTS.md §Project Rules`. A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
+- `feature` / `architecture-change` with a spec still at `status: draft` → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
 - **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `plan` is legal. If illegal, STOP. Otherwise update `Current Phase: plan`.
-- If classification is `feature` or `architecture-change`:
-  - If the user explicitly requested planning or gave an unambiguous request that already implies this phase, proceed directly to plan output in the same turn.
-  - Only ask for an extra confirmation if phase entry was inferred rather than explicitly requested, or if planning surfaces a separate high-impact decision that needs human choice.
-- If classification is `quick-win` or `hotfix`:
-  - Proceed directly to plan output.
+- After the gate passes, output the plan in the same turn.
 
 ## Gate Receipt
 
@@ -50,14 +48,14 @@ If `verdict: fail`, the receipt records the failure and missing items. This make
 ## Pre-Conditions (Existing)
 
 - **Spec Gate**: If task classification is `feature` or `architecture-change`:
-  - MUST have a corresponding `docs/specs/<feature>.md` with `status: draft` or `status: frozen`.
+  - MUST have a corresponding `docs/specs/<feature>.md` with `status: frozen`; a `draft` goes through the approval step above first.
   - If no spec exists: STOP. Output: "⚠️ No specification found. Run `/spec` first."
 - `tiny-fix`, `quick-win`, and `hotfix` are EXEMPT from this gate.
 
 ## Pre-Plan Advisory Suggestions (Advisory — never blocks)
 
 > **Output format**: Single compact line. Emit ONLY when ≥1 condition triggers; emit NOTHING otherwise. Full reasoning goes to Drift Log, not chat.
-> **Template**: `Advisory: <item1> · <item2> · <item3> — reply skip/accept-<n>`
+> **Template**: `Advisory: <item1> · <item2> · <item3>`
 
 Trigger conditions (check silently; emit only matches):
 - Classification `feature` or `architecture-change` + no `/brainstorm` or `/research` phase in Work Log → `/brainstorm (no exploration)`
@@ -101,7 +99,7 @@ If the plan depends on a repo-external library, external API, package manager ch
 Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading) for all skills listing `/plan` in their phases. Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then apply planning-specific constraints from those skills when shaping steps, verification, and rollback.
 
 **Plan structure (always applies during /plan):**
-- Required fields: Goals & Non-goals, Blast Radius (files/modules), Step-by-step (2–5 minute granularity), Verification commands + expected results, Risks & Rollback plans.
+- Required fields: Goals & Non-goals, Blast Radius (files/modules), Step-by-step, Verification commands + expected results, Risks & Rollback plans.
 - Keep every step independently verifiable and revertible. Small reversible steps before larger ones. No scope crossing without confirmation.
 
 **IF `database-design` is active:**
@@ -120,19 +118,14 @@ Apply the shared `Phase Output Compression` contract from `shared-contracts.md �
 Target Files: <comma list>
 Steps:
   1. <action> — verify: <1-line method>
-  2. [P] <action> — verify: <1-line method>     # [P] = parallelizable with prior steps
-  3. [P] <action> — verify: <1-line method>
-  4. <action> — verify: <1-line method>         # depends on 2 & 3
+  2. <action> — verify: <1-line method>
   ...
 Risk+Rollback: <1-line risk> / <1-line rollback>
 AC Coverage: AC-1→step-N, AC-2→step-M, ...
 Non-goals: <comma list or "none">
-Confidence: <N>% — <rationale if <90%, else "high">
-Mode: Normal | Fast Lane
+Confidence: <N>% — <assumption if ≤90%, else "high">
 ⚡ ACX
 ```
-
-**`[P]` parallel marker** (optional, per spec-kit pattern): prefix any step with `[P]` if it has no data dependency on the immediately prior step and may be executed in parallel by `/implement`. Steps without `[P]` are treated as sequential. Use sparingly — only mark `[P]` when independence is obvious from the step descriptions; ambiguity defaults to sequential. `/implement` MAY batch tool calls for `[P]` runs to save turns.
 
 > **Confidence field** (Ref: `engineering_guardrails.md` §4.1): Always output the number. If `<80%`, this gate is auto-fail — STOP and clarify. `80–90%` means state the assumption explicitly on this line. `>90%` may render as `Confidence: 95% — high` without extended rationale. This keeps the gate auditable in the Work Log even when confidence is high.
 
@@ -150,7 +143,7 @@ Rules:
 - MUST identify at least 1 Risk + viable Rollback.
 - List ONLY files being modified (Prevent scope creep).
 - MUST explicitly cite documentation (e.g., `Ref: docs/specs/auth.md`).
-- **Frozen Spec Pre-Check**: For each target file, check whether a corresponding `docs/specs/*.md` file exists on disk with `status: frozen` in its frontmatter (do NOT rely on a `[Frozen]` Spec Index tag — frozen specs are not yet indexed pre-ship under ADR-010). **Own-spec exemption**: the spec THIS plan implements is frozen by design (§4.2) — no unfreeze to implement it; editing that spec file itself routes via §Spec Feedback Loop. If a target file falls under a DIFFERENT frozen spec, warn immediately: "⚠️ [file] is governed by Frozen Spec [spec-name]. Unfreeze required before proceeding. Approve? (yes/no)"
+- Implementing this task's own frozen spec needs no unfreeze (§4.2); editing that spec file routes via §Spec Feedback Loop.
 
 ## Spec Feedback Loop
 
@@ -163,7 +156,7 @@ Rules:
 
 ## Work Log Update (Mandatory)
 
-After plan is approved, AI MUST append to the current Work Log:
+After the plan is written, AI MUST append to the current Work Log:
 
 ```markdown
 ## Known Risk
@@ -179,20 +172,18 @@ This block persists across sessions. On resume, /bootstrap reads it immediately.
 
 ## Token Budget Checkpoint
 
-- Plan MUST include `Mode: Normal` or `Mode: Fast Lane`.
-- If task is small but output balloons, MUST switch to `Fast Lane` using summarization next turn.
 - Detailed rules: `Ref: .agentcortex/docs/guides/token-governance.md`.
 
 ## Phase Summary Update
 
-After plan is approved, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
+After the plan is written, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
 
 ```
-- plan: [1-line summary — key decisions, target files count, mode Normal/Fast Lane] | Confidence: <N>% — <high | 1-line rationale>
+- plan: [1-line summary — key decisions, target files count] | Confidence: <N>% — <high | 1-line rationale>
 ```
 
 ## State Transition
 
 - Upon passing gates, state transitions from `PLANNED` to `IMPLEMENTABLE`.
 - Automatically offer `/test-skeleton` in the same turn.
-- Do not emit an extra "gate passed, waiting" line when the user already asked for planning; output the gate block and plan back-to-back.
+- Output the gate block and the plan back-to-back, with no "gate passed, waiting" line.

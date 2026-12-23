@@ -14,6 +14,6 @@ runtime_anchor: ["AGENTS.md#Skill Activation Triggers", ".agent/workflows/bootst
 
 Full instructions: `.agents/skills/database-design/SKILL.md`.
 
-- **Trigger**: Auto — when task touches DB schema or data access (feature/architecture-change/hotfix)
+- **Trigger**: Auto — when task touches DB schema or data access (all classifications)
 - **Runtime anchor**: bootstrap recommends it, then `/implement`, `/review`, and `/test` enforce migration and schema safety checks
 - **Token note**: Read cost is low; the expensive part is migration verification, rollback checks, and database-focused test evidence

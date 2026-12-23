@@ -18,14 +18,16 @@
 
 Every task in Agentic OS follows a phase-based workflow. The more phases, the more tokens consumed:
 
-| Classification | Typical Token Cost | Phases |
-|:---|---:|:---|
-| `tiny-fix` | ~2,000–5,000 | Classify → Execute → Evidence |
-| `quick-win` | ~15,000–17,000 | Bootstrap → Plan → Implement → Ship |
-| `feature` | ~30,000–60,000 | Full 7-phase lifecycle |
-| `architecture-change` | ~50,000–65,000 | Full lifecycle + ADR + all skills |
+| Classification | Phases |
+|:---|:---|
+| `tiny-fix` | Classify → Execute → Evidence |
+| `quick-win` | Bootstrap → Plan → Implement → Ship |
+| `feature` | Full 7-phase lifecycle |
+| `architecture-change` | Full lifecycle + ADR + all skills |
 
-**Key insight**: The single biggest cost driver is **task misclassification**. A typo fix classified as `feature` wastes 30K+ tokens on unnecessary planning, review, and testing phases.
+For actual cost, read your host's usage report; copied token figures go stale.
+
+**Key insight**: The single biggest cost driver is **task misclassification**. A typo fix classified as `feature` wastes tokens on unnecessary planning, review, and testing phases.
 
 ### How to Classify Correctly
 
@@ -34,7 +36,7 @@ When you give your AI agent a task, be explicit:
 ```
 ❌ "Fix the date format bug"              → AI may classify as feature
 ✅ "Fix the date format bug (tiny-fix)"   → AI takes the fast path
-✅ "This is a quick-win: add pagination"  → AI skips guardrails, saves ~3,500 tokens
+✅ "This is a quick-win: add pagination"  → AI skips guardrails
 ```
 
 ---
@@ -70,7 +72,7 @@ Agentic OS auto-activates skills based on task type. Some skills are heavy:
 
 3. This file is **gitignored** — it's personal to your environment.
 
-> **Note**: `verification-before-completion` and `auth-security` are **protected** and cannot be disabled. This is by design — they are safety-critical.
+> **Note**: `auth-security` is **protected** and cannot be disabled. This is by design — it is safety-critical. The 5-gate completion check is not a skill: it lives in `.agent/workflows/shared-contracts.md`, so there is nothing to disable.
 
 ---
 
@@ -101,13 +103,15 @@ Or manually move old entries from `current_state.md` into `.agentcortex/context/
 
 ---
 
-## 4. Leverage Provider Context Caching (Dual-Mode Strategy)
+## 4. Reuse Context without Duplicate Reads
 
-Modern LLM providers (Anthropic Claude, Google Gemini, OpenAI) automatically cache stable prompt prefixes, offering massive discounts (up to 90% off). You don't need to configure this, but you can maximize its benefit:
+Provider caching depends on your model and host; an extra file read does not guarantee a cache hit.
 
-- **Fresh Sessions**: For standalone `tiny-fix` tasks, the agent skips reading guardrails. This saves ~3,500 base tokens outright since there's no prior cache to leverage.
-- **Active Sessions (Mixed-Task)**: If your session already loaded guardrails earlier, **do not skip them** in subsequent turns. Keeping the prompt prefix identical triggers a massive cache discount, which is cheaper than breaking the cache by skipping them.
-- **Don't re-paste governance docs** mid-conversation. They're already in context.
+- **Fresh context**: Follow the task classification's reading requirements and existing exemptions.
+- **Ongoing context**: Reuse applicable instructions already loaded. Do not reread Guardrails solely to obtain a cache discount.
+- **Recovery**: Follow existing recovery and Read-Once rules when context is unavailable or may be stale. Required phase-entry reads, safety rules, verification, and handoff remain unchanged.
+
+See [Context Budget](https://github.com/KbWen/agentic-os/blob/main/.agentcortex/docs/guides/context-budget.md) for the canonical reading guidance. Report cache savings only when measured.
 
 ---
 
@@ -140,7 +144,7 @@ If the AI is reading files outside these budgets, it's a **Token Leak** — flag
 
 ### Skip Guardrails for Small Tasks
 
-For `tiny-fix` and `quick-win`, the full `engineering_guardrails.md` (~14KB, ~3,500 tokens) is **already skipped** by design. The essential rules are embedded in `AGENTS.md §Core Directives`.
+For `tiny-fix` and `quick-win`, the full `engineering_guardrails.md` is **already skipped** by design. The essential rules are embedded in `AGENTS.md §Core Directives`.
 
 ---
 

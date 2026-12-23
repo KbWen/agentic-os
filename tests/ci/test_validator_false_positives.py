@@ -1178,6 +1178,30 @@ def test_handoff_implement_reverse_edge_not_illegal_ps1() -> None:
         )
 
 
+@requires_powershell
+@requires_windows
+@pytest.mark.slow
+def test_handoff_ship_skip_review_still_illegal_ps1() -> None:
+    """Negative control: the PS1 reverse edge must preserve the M10 stale-review guard."""
+    with tempfile.TemporaryDirectory() as td:
+        target = _deploy_for_validator_fixture(Path(td))
+        _write_worklog(
+            target,
+            "feature-reverse-edge-bad.md",
+            classification="feature",
+            phase="ship",
+            gates=(
+                "bootstrap", "plan", "implement", "review", "test", "handoff",
+                "implement", "ship",
+            ),
+            resume="- State: fixture\n\n### Read Map (for next agent)\n- x\n\n### Skip List\n- x\n\n### Context Snapshot (<= 200 tokens)\nx",
+        )
+        out = _run_validate_ps1(target)
+        assert ILLEGAL_PROGRESSION_MARK in out, (
+            f"[ps1] implement->ship after reverse edge must stay illegal (stale review):\n{out[-800:]}"
+        )
+
+
 # ---------------------------------------------------------------------------
 # NOT-READY re-review remediation hint: a feature log that goes
 # bootstrap/plan/implement PASS -> review NOT READY -> review PASS with NO
@@ -1615,7 +1639,7 @@ none
 
 # --- F10: canonical Work Log key normalization ------------------------------
 #
-# bootstrap.md:123-131 canonical algorithm: (1) chars outside [a-zA-Z0-9._-]
+# bootstrap.md §1 step 2 canonical algorithm: (1) chars outside [a-zA-Z0-9._-]
 # -> '-', (2) collapse '-' runs, (3) strip leading/trailing '-'/'.',
 # (4) lowercase, (5) truncate to 100 chars. Branch "Feat/Add##Auth-" exercises
 # steps 1 (slash + double-hash -> dashes), 2 (collapse), 3 (trailing-dash
@@ -2319,3 +2343,17 @@ def test_233_test_gate_results_body_is_required_ps1(case: str) -> None:
         out = _run_validate_ps1(_tgr_fixture(td, body))
     assert (AC6_FAIL_MSG in out) == must_fail, out[-1500:]
     assert ("[Test Gate Results absent or empty]" in out) == must_fail, out[-1500:]
+
+
+def test_no_early_leaving_reader_behind_a_pipe_under_pipefail() -> None:
+    """`printf "$list" | grep -q x` under `set -o pipefail` answers "not found" now and then:
+    grep leaves at the first match, printf gets SIGPIPE, and the pipeline fails. Under load
+    that was about 1 in 400 lookups, so an indexed spec or an ignore pattern was reported as missing (2026-12-23).
+    A here-string (`grep -q x <<< "$list"`) has no writer to kill."""
+    for script in (ROOT / ".agentcortex" / "bin").glob("*.sh"):
+        text = script.read_text(encoding="utf-8")
+        if "pipefail" not in text:
+            continue
+        hits = [f"{script.name}:{n}: {line.strip()}" for n, line in enumerate(text.splitlines(), 1)
+                if re.search(r"\|\s*grep\s+(-\S+\s+)*-\w*q", line) and not line.lstrip().startswith("#")]
+        assert not hits, "\n".join(hits)

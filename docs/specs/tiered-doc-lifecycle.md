@@ -1,5 +1,5 @@
 ---
-status: draft
+status: cancelled
 title: Tiered Document Lifecycle Engine
 source: external
 source_doc: _product-backlog.md
@@ -9,6 +9,8 @@ secondary_domains: []
 ---
 
 # Tiered Document Lifecycle Engine
+
+> Cancelled 2026-12-22, never built. The Spec Index and Ship History caps shipped separately; what remains is the cost of reading state at task start, backlog #251.
 
 ## Goal
 

@@ -318,7 +318,7 @@ a time.
 routing_actions:
   - finding: "Scaffold sidecars regenerate without an upstream change; the live SSoT is sidecar'd from its template on every deploy (backlog #201)"
     target_doc: "docs/architecture/document-governance.log.md"
-    status: pending
+    status: merged
     owner: "unassigned"
   - finding: "Review PROVEN rows accept non-discriminating proofs; a red-team counterexample does not reopen them (backlog #203)"
     target_doc: "docs/architecture/governance.log.md"
@@ -329,6 +329,8 @@ routing_actions:
     status: merged
     owner: "fix/gate-evidence-tooling"
 ```
+
+Backlog #201 was folded into #193 and shipped with it on 2026-12-22 (`docs/specs/install-result-honesty.md`).
 
 Probe hygiene: all deployments, agent sessions and reproductions ran in a
 scratch directory outside the repository; nothing from them was committed.

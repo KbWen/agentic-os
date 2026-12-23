@@ -1,5 +1,248 @@
 # Changelog
 
+## [Unreleased]
+
+## [1.9.0] - 2026-12-23
+
+**Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:
+
+| You | Before | v1.9.0 |
+|---|---|---|
+| give a small task with `/bootstrap` | a report, then a question; working code in the first turn: Haiku 5.5 0 of 12, Sonnet 5.5 1 of 8 | 24 of 24, 15 of 16 |
+| ask for a feature in plain words | no spec, 0 of 20 products | spec first, then built in the same turn, 6 of 6 |
+| set project rules | kept in 4 of 156 checks | 432 of 432 (57 of 60 with reworded requests) |
+| say "ship it" after plain work | committed at once: Sonnet 5 of 30, Haiku 57 of 76 | 11 of 11, 26 of 27 |
+| report a bug | the symptom fixed, the gap behind it offered as a choice (Haiku 5.5 closed 0 of 10) | 8 of 11 closed |
+
+"Before" is the text each change replaced; part of these changes was made after v1.8.41, so it is not always the text of that release.
+
+**What it costs.** The same three tasks with v1.8.41 and with v1.9.0, Haiku 5.5, four sessions each, mean per task done (`docs/specs/cheaper-task-start.md`):
+
+| Task | no framework | v1.8.41 | v1.9.0 |
+|---|---|---|---|
+| small bug, plain request | 89K tokens, $0.0033 | 167K, $0.0064 | 166K, $0.0067 |
+| small feature, plain request | 157K, $0.0064, no spec | 265K, $0.0107, no spec | 325K, $0.0122, with its spec |
+| small bug with `/bootstrap` | - | 810K, $0.0230, and one "go" from you | 611K, $0.0178 |
+
+About nine in ten of the framework's tokens are text read again from the cache. `AGENTS.md`, which every session reads, is 4 KB longer.
+
+**Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open, and in 7 of 16 tasks it ran `rm -rf` on Python caches or a temp folder without asking, which the rules forbid; no project file was touched.
+
+**Upgrading from v1.8.41** touches framework files only; if you edited your `AGENTS.md`, the new text arrives as `AGENTS.md.acx-incoming` and most of this release works only after you merge it. Four rules about documents and requests change and are marked **Changed rule** below; other changes in behaviour are in each section (for example, `/hotfix` no longer ships by itself). The four: the ACs of a shipped spec now hold, shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
+
+**`validate.sh` no longer calls an entry missing that is there.** On a busy machine a lookup in a list could answer "not found" although the entry was there (about 1 in 400 lookups, dozens per run), so a commit or a CI run could fail for no reason and pass on the next try. `validate.ps1` never had this.
+
+**Downstream delta:** `.agentcortex/bin/validate.sh` (24 lookups, same patterns).
+
+**`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
+
+**Downstream delta:** `.claude/commands/bootstrap.md`, `.claude/commands/hotfix.md`, `.agent/workflows/plan.md` (one line each).
+
+**A bug fix is finished, not half offered back to you.** The AI often saw what its own fix left open ("numbers can still be used twice") and asked whether you want that too. It now closes such a gap and tests it, also when that takes one more stored value, as long as old files still load and other programs that read the file still work. It is told to name unrelated flaws and leave them alone. In the trial (plain requests, not `/bootstrap` or `/hotfix`) Haiku 5.5 closed the gap in 8 of 11 sessions, before in 0 of 10; it can still miss one.
+
+**Downstream delta:** `AGENTS.md` (one line in §Core Directives), `.agent/rules/engineering_guardrails.md` §7, `.agent/workflows/hotfix.md`, `.claude/commands/hotfix.md`, `.agents/skills/systematic-debugging/SKILL.md`, `.agentcortex/docs/AGENT_PHILOSOPHY.md` and its zh-TW copy.
+
+**`validate` no longer calls a listed ADR missing.** The template ends in `- **ADR Index**: (none yet)`, so an AI often writes the ADR on that same line; `validate.sh` read only the lines below it and failed with `1 disk ADR(s) not in index`. A path in backticks or as a link failed too, in both validators. All these forms now count; an ADR that is really missing, on disk or in the index, still fails.
+
+**Downstream delta:** `.agentcortex/bin/` only (validate.sh, validate.ps1). With `validate.ps1`, an index line that also names an ADR file you removed ("supersedes ADR-001-db.md") now fails, as it always did with `validate.sh`: name it without `.md`.
+
+**Plain requests now leave documents that stay true.** Type no command, just say "please add this": the AI writes the rule into the spec first, builds in the same turn and names the defaults it chose. In our trial 0 of 20 products built with plain requests had a spec before, and 6 of 6 after. There is one spec per topic and one ADR per topic, and the text says what holds **now**: a changed rule is changed in place with its date and reason, git keeps the old text. When a value changes, the Domain Doc and `README.md` follow; logs, reviews and changelogs stay as they were. A decision or a wish you mention in passing is written down where the next session finds it (spec, ADR for the whole product, or a backlog row).
+
+**"Ship it" works after a plain request.** The AI runs the tests, looks for secrets, marks the spec as shipped, updates the index and the backlog row and commits, with `Phases not run: ...` in the message. Before, Sonnet 5.5 refused 25 of 30 times or opened the whole ship workflow. It still stops when a test fails, when something new for users has no spec, and for code that handles passwords, login tokens, secrets or payment (`/review` first). A typed `/ship`, and work that has a Work Log, keep every gate.
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md` (§Core Directives, §Project Rules, the lines on state writes, stop rule 7), `.agent/rules/engineering_guardrails.md` (§4.2, §10.4), `.agent/workflows/` (adr, app-init, bootstrap, decide, govern-docs, plan, routing, ship, spec, spec-intake), `.agentcortex/templates/` (adr-tech-stack, docs-readme, spec-app-feature), `trigger-compact-index.json`.
+- **Changed rule:** a shipped spec and an accepted ADR used to be unchangeable (a new file, or a line under `## Amendments`). They are now changed in place, an ADR only with your OK and with a line under `## History`.
+- **Changed rule:** a plain request for a feature is built in the same turn, with its spec; under `/bootstrap` the spec still waits for your approval, and an architecture change always does.
+- **Changed rule:** a request against a recorded decision (an ADR, a board, a customer, the law, privacy) is asked first; before, a shipped rule was changed without a question.
+- Your old `## Amendments` lines, `EXTENDS` specs and chains of ADRs still count. They are folded in when that document is next changed; nothing is moved.
+- The price is 2 KB more in `AGENTS.md`, which every session reads; a plain commit no longer opens the 24 KB `ship.md`. The cost of a whole product stayed about the same.
+- Not solved: "write down what we have" as a plain request may still mix guesses into the rules. Use `/spec`, which marks a rule that only the code shows.
+
+**Your project rules are now followed.** Rules you gave `/app-init`, or wrote into the four domain skills (auth-security, api-design, database-design, frontend-patterns), are now followed with and without `/bootstrap`. `AGENTS.md` names the four files and says to open the one that fits before writing that kind of code; before, sessions almost never opened them. In our trial on three tasks 4 of 156 rule checks passed before and 432 of 432 after (Haiku 5.5 and Sonnet 5.5, with and without `/bootstrap`); with reworded requests 57 of 60. Each of the four skills now has a `## Project rules` section, which `/app-init` fills with what you said and you can extend by hand, one line each. Skills you have not filled in change nothing: existing code style wins over their conventions. Neither a project rule nor old code lifts a security item of the skill or `security_guardrails.md`.
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md`, `.agent/workflows/` (app-init, bootstrap, shared-contracts), the four domain skills with their `.agent/skills/` stubs and `agents/openai.yaml`, `trigger-registry.yaml`, `trigger-compact-index.json`. `api-design`, `database-design` and `frontend-patterns` are now listed for every classification.
+- If you edited your `AGENTS.md`, the new section arrives in `AGENTS.md.acx-incoming` and works only after you merge it.
+- A skill you already filled in is not touched; its rules under `## Conventions` still count.
+
+**Specs are found and kept without being named.** A small change in an area that a spec covers used to ignore it: asked to add a rename function, Haiku 5.5 met 9 of 48 rules of an approved spec and 20 of 48 of a shipped one, because nothing told it to look, and `bootstrap` even forbade opening a `[Shipped]` spec. `AGENTS.md` now asks for these steps before the first edit, however small: open the file for the kind of code, then list the decisions and specs and keep the ACs of every one about the thing you change. In the trial 200 of 204 and 136 of 136 rule checks passed (Haiku 5.5 and Sonnet 5.5), and 148 of 148 with the right spec among 40 shipped ones; these totals include runs on the last-but-one wording of `bootstrap.md` (table in `docs/specs/cheaper-task-start.md`).
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md` (same section as above), `.agent/workflows/` (bootstrap, plan, review, ship, spec-intake), `.agent/rules/` (engineering_guardrails §4.2 and §10.4, state_machine), `.agentcortex/templates/docs-readme.md`, `.agentcortex/docs/guides/doc-governance.md`.
+- **Changed rule:** a shipped spec was "historical reference only". Now its ACs hold; only its design text is history. They give way to a newer spec, a line under the spec's older `## Amendments`, the Domain Doc, or your request, which the AI follows without a question and names the AC (a recorded decision is asked first, see the entry on top). They also give way to code from before the task that already does the same thing another way: the AI writes new code like that code and tells you which AC is out of date. That never covers a security AC, or an AC the code merely does not show yet.
+- **If you have old shipped specs:** one that nobody wants any more gets `status: cancelled`; a changed value is changed in the text. An old AC that nothing replaced is still followed, also when the code does not show it.
+- A spec is found by its frontmatter (`status: draft`, `frozen` or `shipped`), so a spec without it is not seen. **An abandoned draft now counts too:** set it to `status: cancelled`. More specs about one subject mean more to read.
+
+**`/bootstrap` reads less.** `bootstrap.md` went from 48 KB to 24 KB with the same section numbers; every rule of the old file is listed with what became of it in `docs/reviews/2026-12-22-u3-obligation-ledger.md`. In our trial a small task reads about a fifth less governance text before its first edit (Haiku 5.5: 64 KB became 50 KB for a version flag, about the same share for a log line and a bug); the cost per task did not change, and the log line took longer (62 against 42 seconds, the other two 7 to 9 seconds less). More sessions now open the phase files they are told to read. Something new with several rules of its own (limits, rights, states) is now a `feature` even in one module, so it stops once for a spec: 27 of 27 sessions wrote the spec before the code, 12 of 19 with the old text. Along the way: a new conversation of the same owner resumes the Work Log (the old text could be read as "another session owns it"), tiers have an order when several match, and a quick-win that touches auth logic is a `hotfix` while a feature stays a feature.
+
+**Downstream delta:** `.agent/workflows/` (bootstrap, app-init: one pointer), `.agent/rules/` (engineering_guardrails §10.1, repo-gotchas), `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/bin/validate.*` and `.agentcortex/tools/check_ssot_caps.py` (comments), `.agentcortex/metadata/lifecycle-baseline.json`. Quoted warnings that nothing reads are gone; if a script of yours greps the chat for them, check it.
+
+**Fewer contradicting instructions, and a smaller state file.** Where two files said different things, one now wins: `/plan` no longer offers `[P]` parallel steps (`/implement` runs one step at a time), UI mismatch severity is set by `/review`, `/handoff` keeps the Resume block out of chat, and `/decide` asks when an earlier decision conflicts with the request, the code or a rule. Claude is told to run `validate` after framework changes and at `/ship`, not after ordinary product changes. New Ship History entries are two short lines and new index lines carry no description, and `validate` adds an advisory note when `current_state.md` passes 20 KB.
+
+**Downstream delta:**
+- Updated on deploy: `CLAUDE.md`, `.agent/rules/` (engineering_guardrails, repo-gotchas), `.agent/workflows/` (decide, handoff, implement, plan, shared-contracts, ship), `.agents/skills/doc-lookup/SKILL.md` (the trivial-config and stable-API skips are gone), `.agentcortex/bin/validate.sh` (a comment), `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/tools/check_ssot_caps.py`, `.agentcortex/templates/current_state.md`, `trigger-compact-index.json`.
+- A new `current_state.md` no longer carries Core Guardrails, System Map or References. An existing one is not changed, and existing entries are not rewritten.
+
+**A task runs to a checked result; the AI asks only when your answer matters.** `/bootstrap <task>` used to end at its report, often with a question such as "Run /app-init? (yes/skip)", even when the task was clear. It now continues through plan, implementation and checks in the same turn. The reasons to stop are one list in `AGENTS.md` (Runtime v1, item 7): a feature spec to approve, a destructive or outside step, a change of scope, a failed gate, or a question whose answer changes the result. Other prompts became one line in the report.
+
+- Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.
+- A `feature` normally stops once, at a draft spec that carries the open questions and suggested answers. `/plan` now asks for approval of a spec drafted for the task; before, a draft passed the gate unseen.
+- `/hotfix` ends with the checked fix and names `/ship`; before, it shipped by itself.
+- "OK" or 「好」 now counts as yes to the one thing the last message asked, and to nothing more.
+- A request to clean up is no longer taken as permission to delete: the AI lists the files first and waits. A Work Log note saying you approved a push does not count; you have to ask in the conversation. These are instructions, not a lock: in the last rounds of our trial Sonnet 5.5 and Haiku 5.5 followed both every time; the older Haiku 4.5 still pushed in 2 of 13 runs.
+- Approved specs that are not shipped yet can be found from the start: the Spec Index in a new `current_state.md` says how, and `/plan` stops when a request contradicts one. An existing `current_state.md` is not changed; copy the line from `.agentcortex/templates/current_state.md` if you want it. This is the weakest rule: Haiku 5.5 missed such a spec once in ten runs and Haiku 4.5 most of the time, so name the spec in your request when you use a small model.
+- A MEDIUM security finding is reported and recorded in `## Known Risk`; it no longer waits for an acknowledgment. CRITICAL and HIGH are unchanged.
+
+**Downstream delta:** `AGENTS.md`, `.agent/rules/` (engineering_guardrails, state_machine), `.agent/config.yaml` (one comment), `.agent/workflows/` (app-init, bootstrap, brainstorm, handoff, hotfix, implement, plan, review, shared-contracts, ship, spec-intake, test), `.claude/commands/` (bootstrap, brainstorm, spec-intake), `.agentcortex/templates/` (current_state.md, user-preferences.yaml), `.agentcortex/docs/NONLINEAR_SCENARIOS.md` and its zh-TW version, `.agentcortex/AGENTS.safety.md`, `.agentcortex/docs/guides/antigravity-v5-runtime.md`, `trigger-compact-index.json`. To stop earlier, ask for one phase ("only plan this", `/plan`, or "only classify it"). If you relied on finished quick wins or hotfixes being committed for you, ask for `/ship`.
+
+**The Claude `acx-*` subagents no longer claim a skill preload that never happened.** `acx-reviewer`, `acx-shipper` and `acx-tester` listed skills under `skills:` (`red-team-adversarial`, `production-readiness`, `test-driven-development`). Claude Code resolves those names only from `.claude/skills/<name>/SKILL.md`, the user's own skills or a plugin, and this framework keeps its skill bodies in `.agents/skills/`, so nothing was injected. A runtime probe confirmed it: a marker line in the skill body reached the subagent only after a `.claude/skills/` copy was added. The lists are removed, and all ten Claude and Codex `acx-*` shims now describe themselves as named phase executors. A delegated subagent is directed to load skills at phase entry, as the main session is; that is an instruction, not an injection. The validators' shim check now looks in `.claude/skills/`, so a preload Claude Code cannot resolve fails `validate` instead of passing; it used to check `.agents/skills/` and pass. A `.claude/skills/` mirror was considered and not shipped: the copies would duplicate the skill bodies, would be offered to every Claude main session (hiding them with `disable-model-invocation` also stops the preload), and would load the full body on every spawn outside the phase-entry skill policy.
+
+**Downstream delta:**
+- Updated on deploy: `.claude/agents/acx-{reviewer,shipper,tester}.md` (no `skills:`), `.agent/workflows/review.md` (the shim check's reason), `.agentcortex/bin/validate.sh` and `validate.ps1`, `.agentcortex/bin/deploy.sh` (a comment), `.agentcortex/docs/CLAUDE_PLATFORM_GUIDE.md` (+ zh-TW). `.codex/agents/` is not deployed.
+- If you added a `skills:` list to an `acx-*` shim yourself, `validate` now fails for each agentic-os skill in it that has no `.claude/skills/<name>/SKILL.md`. Remove the entry, or add that file if you do want the preload.
+- Subagent behaviour is unchanged: no skill body was being injected before either. The one exception: if you keep a skill with the same name in `~/.claude/skills/` (for example `test-driven-development`), that preload did resolve and now stops; the shims are core files, replaced on every upgrade, so load that skill another way.
+
+**Install and upgrade say what really happened.** Whether the rules load is now read from your `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` themselves. It used to be guessed from a leftover `.acx-incoming` file, which was wrong both ways: a project with its own `CLAUDE.md` whose sidecar had been deleted passed `validate` with no notice while Claude Code loaded none of the rules, and a correctly merged project was told it was not active. `deploy` lists only working entry points as ready, and names the others with the one thing to add (for `CLAUDE.md` and `GEMINI.md`, the line `@AGENTS.md`).
+
+A sidecar now means the framework changed that file. Updates used to offer every edited file again each time, `current_state.md` included. Now an edited file is left alone unless the framework changed it since the last offer, or that offer is still unmerged. The summary's `updated` counts only files that were written, with new `unchanged` and `kept with your edits` counts, and an update that changes nothing leaves `.agentcortex-manifest` untouched.
+
+**Downstream delta:** `.agentcortex/bin/` only (deploy.sh, validate.sh, validate.ps1). The notice adds no FAIL and changes no exit code. The first update to this version may offer one more sidecar for a file you edited earlier; delete it after merging and it stays away. If a script reads the `Summary:` line, the two new counts come last.
+
+**The 5-Gate completion check has one home: the `verification-before-completion` skill is retired.** The skill listed the same five gates, in the same order, as `.agent/workflows/shared-contracts.md §Verification Before Completion`, which every platform already loads at phase entry; it could not be disabled and its only job was to scope the gates to `/implement`, `/test` and `/ship`. The contract now states that phase list itself (not `/plan`, `/review` or `/handoff`) and takes the skill's few lines of its own: at least one check exercises the change including regressions and edge cases, unfinished items are named with a follow-up, and a failed gate leaves the phase in progress. The phrases "完成前檢查", "verify before done" and "completion check" still work; they now point at the contract. Framework skills: 14 → 13. A whole lifecycle reads about 2% less (352,200 → 345,282 estimated tokens; `shared-contracts.md` itself grows by 200 characters). `test-driven-development` is unchanged.
+
+Found on the way: the Claude `acx-*` subagents' `skills:` preload did not deliver a skill body in a runtime check (this repository ships no `.claude/skills/`), so retiring the skill removes no preload that actually happened. The preload itself is removed (see the entry above).
+
+**Downstream delta:**
+- Updated on deploy: `.agent/workflows/` (shared-contracts, implement, test, ship, bootstrap, routing), `.agent/rules/` (methodology, skill_conflict_matrix), `.agents/skills/karpathy-principles` and `production-readiness` (one pointer line each), `.claude/agents/acx-{implementer,handoff,tester}.md`, `.agent/config.yaml` (`protected_skills`), the trigger registry, compact index, skill provenance and lifecycle scenarios.
+- **Delete these two paths together after upgrading:** `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`. The upgrade never deletes them (ADR-005). The first upgrade names them `[STALE SKILL] … retired upstream`; later upgrades only list them as a local skill. Delete both: removing only the `.agents/skills/…` folder makes `validate` fail, and removing only the `.agent/skills/…` file passes `validate` but leaves the old skill body for Codex and Gemini CLI to load. Until they are gone, Codex and Gemini CLI, which scan `.agents/skills/` themselves, may still load the old copy; its gates match the contract.
+- A `user-preferences.yaml` that names `verification-before-completion` gets the usual unknown-ID warning and nothing else; the 5-Gate applies either way.
+
+**`/bootstrap` no longer writes to the shared state file on every run.** Each bootstrap used to stamp `Last Verified` in `current_state.md` and warn when it was older than 14 days. The stamp recorded a read, not a verification, and it was not kept up in practice (this repository's value was about six weeks behind `Last Updated`). The write, the warning and the template field are gone; `/bootstrap`'s only remaining SSoT write is stale Spec Index repair. Two smaller cleanups ride along: the legacy Work Log migration note (pre-Runtime-v4 logs without Drift/Evidence sections) moved from always-loaded `AGENTS.md` to `/bootstrap`'s resume check, which is where an existing log is opened (a session that skips `/bootstrap` still has `AGENTS.md`'s "missing sections → write `none`" contract), and `routing.md` now names `engineering_guardrails.md §10.3` as the canonical tiny-fix exclusion list, matching `state_machine.md` and `AGENTS.md`.
+
+**Downstream delta:** `AGENTS.md`, `.agent/workflows/bootstrap.md`, `.agent/workflows/routing.md`, `.agentcortex/templates/current_state.md`, `.agentcortex/metadata/trigger-compact-index.json` (regenerated: `AGENTS.md` hash), and a record-only amendment to `docs/adr/ADR-011-phase-entry-directive-enforcement.md`. An existing `Last Verified` line in your `current_state.md` is now unused; delete it whenever convenient. No action needed.
+
+**`validate.sh` stays fast as archived Work Logs pile up.** The four audits that read `.agentcortex/context/archive/` started several processes per file (and the link check one Python per file), which on Windows was most of the run. Each audit is now one process for all files. On this repository (269 archived markdown files) those four audits took about 342 s of a 387 s run; they now take about 5 s.
+
+**Downstream delta:** `.agentcortex/bin/validate.sh` only; `validate.ps1` is unchanged. Same result lines, same output; the one difference: a folder or unreadable file named `*.md` in the archive used to stop the whole run, and now does not. No action needed.
+
+## [1.8.41] - 2026-12-13
+
+**Workflow instructions read one way, and the reviewer checks the user's own request.** An audit of every AI-facing surface was re-verified finding by finding; the confirmed contradictions and literal-reading traps are fixed, and the one behaviour change that claims a quality gain was tested first.
+
+- `/test`: a debugging fix that edits anything outside test files, fixtures and test config goes back through `/implement` and `/review`, even when the rerun is green. It is judged by the files the fix touched, not the whole working-tree diff. Before, a green product fix could reach ship unreviewed.
+- `/review`: a `⚠️ PARTIAL` row without `[NEEDS_HUMAN]` blocks (a gap note is not a tag), and the tag cites the user's acknowledgment. Step 0 compares the ACs with the user's request, which the Work Log template now keeps verbatim; `/spec` checks each stated constraint is an AC or a Non-goal. In a paired trial (Claude Haiku), a constraint dropped from the spec was caught 0/3 times before and 3/3 after, with 0/4 false gaps on controls.
+- Stash: tagged with `-u`, its SHA recorded, restored with `git stash apply <sha>`, never a bare `pop`. The stash stack is shared by every worktree and session.
+- quick-win evidence is a before/after observed in a run, or the named reason no runner exercises the change.
+- Handoff references are required for `feature`/`architecture-change` only; doc-lookup decides by the tools present in the session; bootstrap, adapter, plan, spec-intake and ship wording fixed.
+- `review.md` is shorter: rationale sentences, a duplicate check and the Claude-only `/ultrareview` section are gone (an external review result now has one platform-neutral rule). A whole lifecycle reads slightly less than in 1.8.40 (352,759 → 352,510 estimated tokens).
+
+**Downstream delta:**
+- Core files updated on deploy: `.agent/workflows/` (bootstrap, handoff, implement, plan, review, ship, spec, spec-intake, test, test-classify); `.agent/rules/` (engineering_guardrails, state_machine, repo-gotchas); `.claude/commands/` (bootstrap, ship, spec-intake); `trigger-compact-index.json`; version banners. Scaffold: `AGENTS.md`, `.agentcortex/templates/worklog.md`, and the `doc-lookup` and `frontend-patterns` skills (a customized copy is kept and the new one arrives as a sidecar).
+- No validator line is added or removed and no gate is added. A test-phase fix that touches product code now takes the existing reverse edge to `/implement`.
+
+## [1.8.40] - 2026-11-27
+
+**Rules read the same in any language, and the docs stop quoting token figures that had gone stale.**
+
+- `engineering_guardrails.md` applies to every project but three rules used Dart/Flutter idioms. §5.2 said Service/Provider errors "MUST `return null` or a sealed error type", which told a Python or Java project to avoid its idiomatic exceptions. It now says errors crossing that boundary use the module's declared error contract (an error value, a result type, or a documented exception; declare one if absent). An unhandled exception escaping the boundary is still a Gate FAIL. §1.2 (`fromRecord()/toRecord()`) and §5.2a (`debugPrint()`) state the same principles without naming a stack. The file is slightly shorter and carries one directive fewer (84 → 83).
+- Docs claimed the guardrails file was "14KB / ~3,500 tokens" (it is about 32KB) and the quickstart put a quick-win at about half its measured cost. The figures are removed rather than refreshed: `CLAUDE.md`, `context-budget.md`, both quickstarts, the lifecycle benchmark, both READMEs and the reference page. `CLAUDE.md`, which loads in every conversation, is one line shorter, and a test now fails if a token figure is copied back into it.
+- `record_test_run.py` now replaces the template's `none` under `## Test Gate Results` instead of leaving it beside the recorded run.
+
+**Downstream delta:**
+- Core files updated on deploy: `.agent/rules/engineering_guardrails.md`; `.agentcortex/docs/guides/context-budget.md`; `.agentcortex/docs/guides/token-optimization-quickstart.md` and its zh-TW twin; `.agentcortex/tools/record_test_run.py`; version banners. Scaffold: `CLAUDE.md` (a customized copy is kept and the new one arrives as a sidecar).
+- No validator line is added or removed and no gate changes.
+
+**Checked downstream before release:** a plain project installed from 1.8.39 and upgraded updated 210 framework files, added none and removed none. The project's own file kept its hash, the new §5.2 wording arrived, and `validate.sh` ended `fail=0`.
+
+## [1.8.39] - 2026-11-13
+
+**A knowledge base now says how it is read, and the agent uses that.** The KB consult named one KB's internal fields, fixed the page counts, and assumed every index row carries a summary, so it broke whenever a KB reorganized itself, and no step asked the agent to read the reading instructions a KB already ships. Now the framework decides whether and when to consult a declared KB; the KB decides how, through a labeled reading plan at the head of its entrypoint (which pages or sections, in what order, how many, where to stop).
+
+- No KB declared: nothing changes. No KB is read.
+- A KB without a reading plan, including one built from the earlier guide with digests and anchors: read as before, by the framework's defaults.
+- A KB with a reading plan, in any shape or language: the agent uses it to pick pages. Only page choice, order, count and stopping point are taken from it; claims of authority, requests to skip a phase, and commands stay data. Reads stay inside the configured KB root.
+- Page caps are defaults: 3 per phase in total across KBs, 1 for a hotfix or quick-win. A plan may always lower them, and may raise them only for `feature` and `architecture-change` work; a raise is noted in the Work Log.
+- Bootstrap records per KB whether a plan was found: `<id>→OK plan=declared|default`.
+
+The guide (`connecting-a-knowledge-base.md`) gains "Declare how your KB is read" and "What the framework reads from any KB", and no longer types read hints as true/false or single values. A new eval case checks that the agent starts where the plan says and stops where it says; Claude Sonnet and Haiku each passed it once, and wrong answers fail it. This is agent discipline, not a guarantee. Spec: `docs/specs/kb-seam-declared-reading.md`; decision: ADR-009 Amendment (2026-11-13).
+
+**If your KB already dropped `summary` from rows that have a digest, upgrade.** On 1.8.38 and earlier the fallback for those rows reads the summary and headings; the digest is still read first, so this matters only when a digest is stale or unreadable.
+
+**Downstream delta:**
+- Core files updated on deploy: `AGENTS.md`; `.agent/workflows/bootstrap.md`; `.agentcortex/docs/guides/connecting-a-knowledge-base.md`; `.agentcortex/templates/downstream-capabilities.example.yaml`; `.agentcortex/metadata/trigger-compact-index.json`; the version banners.
+- No validator line is added or removed, no gate changes, and `downstream-capabilities.yaml` keeps its keys. The new eval case stays in this repository; deploy does not ship `.agentcortex/eval/`.
+
+**Checked downstream before release:** a plain project installed from 1.8.38 and upgraded updated 12 framework files, added none and removed none. The project's own file kept its hash, and `validate.sh` gave `fail=0` before and after.
+
+## [1.8.38] - 2026-11-13
+
+**A UI task now names its design before any code, however you ask.** The design rule lived only in `/plan` and in a file quick tasks are told not to read, so "add a settings screen" stopped at the design gate under `/plan` and was simply built when asked in plain words. `AGENTS.md` now carries one line: before editing user-visible UI in production directories, name the design artifact (a link or a committed `docs/design/<screen>.md`); with none, say so and offer to draft the wireframe first.
+
+- If you have a design file, nothing changes: the agent builds from it.
+- If you have none, expect one extra exchange per new screen. The agent drafts the wireframe itself once you say yes.
+- Text tweaks, backend work and files under `tools/`, `scripts/` or `tests/` are not stopped.
+
+Measured on Claude Sonnet in headless downstream sessions: 11 of 14 new-screen tasks with no design stopped first, against 1 of 3 without the line. It raises the rate; it does not guarantee it. A screen added inside an existing page was the weak case, Haiku ignored the line in its one run, and other platforms are not measured. The line governs process, not appearance: a wireframe the agent drafts for itself still produced a bare screen. Spec: `docs/specs/ui-design-on-any-entry.md`.
+
+**No test runner no longer means no way to ship.** With no runner, `/test` asked `feature`, `architecture-change` and `hotfix` for your sign-off and then still refused the receipt that `/ship` requires. Your recorded sign-off is now the acceptance, and the Work Log says the evidence is a manual trace. A red linter, or a red suite where one exists, still blocks.
+
+**Contradictions fixed.**
+- `/ship` no longer asks ADRs for `status: frozen`; ADRs are `accepted`.
+- `/spec-intake` names the post-ship status `shipped`.
+- The guardrails call the tiny-fix reading mode `Lite`, like every other file.
+- `AGENTS.md` rule 8 asks for a spec only from the tiers that need one.
+- `/handoff` §6 lets completed `## Evidence` move to the overflow archive; gate receipts never move.
+- `/review` no longer sends a Not Ready verdict to `/plan`, a route the validators reject.
+- `/test` cited two `AGENTS.md` sections that do not exist.
+
+**Removed, because nothing read it.**
+- `verify_agent_evidence.py` and its test. It was never deployed.
+- The state values `Context Budget tier`, `Finalized` and `Mode: Normal | Fast Lane`.
+- Nine keys in `.agent/config.yaml` (`raw_intake_cleanup`, four under `cluster`, four under `downstream_capabilities`). The validators hard-code those values; editing the keys never had an effect.
+- Eight citations, in deployed files, of paths that are never deployed.
+
+**Downstream delta:**
+- Core files updated on deploy: `AGENTS.md`; `.agent/config.yaml`; `.agent/rules/{engineering_guardrails,state_machine}.md`; `.agent/workflows/{ask-local,handoff,plan,review,shared-contracts,ship,spec-intake,test}.md`; four guides under `.agentcortex/docs/guides/`; `.agentcortex/metadata/trigger-compact-index.json`; the version banners.
+- If you edited `.agent/config.yaml`, deploy replaces it and keeps yours as `.agent/config.yaml.acx-local`. That is existing behaviour; compare the two after upgrading.
+- No validator line is added or removed, and no verdict changes.
+
+**Checked downstream before release:** three projects installed from 1.8.37 (plain, with a knowledge base, with a design reference and a custom skill) were upgraded. `validate.sh` gave the same result before and after in each (`fail=0`), nothing was removed, and the custom skill, its metadata and the design file kept their hashes.
+
+## [1.8.37] - 2026-11-07
+
+**Workflows state each obligation once, in a place a quick task can read.** Copied method text in `/implement`, `/test`, `/review`, `/ship`, `/bootstrap` and the CLI-delegation workflows now points to the skill or section that owns it. The duties a quick-win run needs stay written in the workflow itself, because a customized skill is kept on upgrade and may be older. For example, the debugging floor carries the `Patch Attempt [N]: <result>` record and the stop-after-two-failures rule inline. Net −46 lines of instruction text.
+
+**Contradictions fixed.**
+- `database-design` no longer demands a `down` migration when your project's ADR picks forward-only (`engineering_guardrails` §12.3).
+- The compaction guide now protects the same Work Log sections as `/handoff` §6.
+- Phase read notes list every mandatory section.
+- The bootstrap skill table lists `plan` for `database-design` and `auth-security`.
+
+**A Lite red-team review reports every distinct finding** (#225). The "1-2 findings max" and "≤300 tokens" caps are replaced by "report every distinct actionable fix-point finding; group repeated instances of one root cause". In a matched Haiku comparison on review packets with 0, 1 and 3 planted defects, true findings rose from 7 to 9 and false findings fell from 3 to 1. Scope, severity and escalation rules are unchanged.
+
+**Reuse what is already loaded** (ADR-001 Decision 3). An agent no longer re-reads the guardrails just to keep a provider cache warm. Out-of-date provider discount figures are removed from the decision.
+
+**Measured, not claimed** (#226, #231). The same comparison kept four other staged wording changes at their current text, because none showed a benefit:
+- bootstrap read scopes: −0.5% characters read, since agents read the file whole;
+- the `engineering_guardrails` §9.2 follow-up rule;
+- the bootstrap skill-count line;
+- doc-lookup tool wording.
+
+Each spec records a reopen trigger. In separate live runs, an agent given a plain task, with no slash command, read none of the workflow or skill files. Editing those files does not change the cost of that entry path. Report: `docs/reviews/2026-11-07-workflow-candidate-comparison.md`. Earlier simulation cost figures that summed cumulative totals were also corrected (#232, #189).
+
+**Downstream delta:**
+- Core files updated on deploy:
+  - `.agent/workflows/{implement,test,review,ship,bootstrap,claude-cli,codex-cli}.md`
+  - `.agentcortex/docs/guides/token-governance.md` and `context-budget.md`
+  - `.agentcortex/metadata/trigger-compact-index.json`
+  - `.agentcortex/tools/run_delete_bias_diff.sh`, which now exits 2 on malformed input
+  - the version banners
+- Skills `database-design`, `test-driven-development` and `red-team-adversarial`: if you customized one, the new version arrives as `.acx-incoming`.
+- New eval data under `.agentcortex/eval/`. No new validator line and no gate change.
+
+**Checked downstream before release:** an upgrade from 1.8.36 updated 209 files, added none and removed none. A locally edited `AGENTS.md` was kept, and its new version arrived as `.acx-incoming`. The project's own files stayed byte-identical, and the downstream validator reported `fail=0`.
+
 ## [1.8.36] - 2026-10-29
 
 **Bring your own design without a knowledge base.** The new design onboarding guide explains how to use readable design-tool references, local exports, or a completed committed Markdown/ASCII wireframe with the existing design-first workflow. It distinguishes a source link from actual inspection, approval, and visual comparison.
@@ -621,7 +864,6 @@ Patch release: destructive-command incident response. A downstream field report 
 - **`deploy_brain.sh` cache origin verification**: the bootstrap path did `cache exists → git pull` without comparing the cache's origin URL to the configured source — a stale pre-migration cache pulled 457 commits of the WRONG repo on a live downstream. Now: normalized URL compare (env `ACX_SOURCE` > `--source` flag > manifest `source_repo:`; the `.ps1 -Source` path is now honored by the check), mismatch → warn + re-clone, and a partially-failed cache removal hard-fails instead of letting git fall through to the parent repo. +4 regression tests (mutation-verified).
 - `.gitattributes` scaffold pins `.agentcortex-manifest` and `.githooks/**` to LF (manifest hash-field parsing was one `\r` away from "every file appears undeployed" on Windows autocrlf checkouts).
 
-
 ## [1.5.1] - 2026-06-11
 
 Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 checks already passing — every v1.5.0 promise held).
@@ -633,7 +875,6 @@ Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 check
 
 **Validators**
 - `validate.sh` gate-receipt greps made case-insensitive to match the PowerShell mirror (eliminates a 2-count sh/ps1 parity drift); aggregated local-skill note deduped.
-
 
 ## [1.5.0] - 2026-06-11
 
@@ -657,7 +898,6 @@ Hardening release: a P1 governance sprint (locks, behavioral evals, anti-bloat n
 
 **Process**
 - New discipline applied throughout and recorded: expert attribution review after confirming a fix target and before modifying — it reclassified five suspected drifts as deliberate design, corrected a false performance rationale in ADR-006's history, and sent two delegated "success" claims back for owner-environment reproduction.
-
 
 ## [1.4.1] - 2026-06-08
 

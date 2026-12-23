@@ -75,7 +75,7 @@ Three parts work before you wire up anything:
 
 - **A standalone credential gate.** `scan_credentials.py` scans the files you give it, a staged diff (`--staged`) or a commit range (`--range`), with redacted output — the demo above. Two lines from the installer's output make it your pre-commit hook.
 - **Memory that survives a new session.** Each task keeps a work log of decisions, evidence and gate receipts, and `/handoff` writes a resume block, so the next session or agent picks up from the log instead of the chat.
-- **14 expert checklists, attached by task type** — an auth-security pass on login code, forward-only checks on a migration. The list is under *What you get*.
+- **13 expert checklists, attached by task type** — an auth-security pass on login code, forward-only checks on a migration. The list is under *What you get*.
 
 ## Rules vs. enforcement
 
@@ -135,10 +135,10 @@ The full set of paths, by classification:
 | **Skills that auto-attach by phase** | The workflow puts the right checklist in front of the agent by task type — TDD on a feature, an auth-security pass on login code — so you don't wire skills by hand. Guidance, not gates. |
 | **Memory that survives handoffs** | Decisions and evidence live in one source-of-truth state file, so they carry across sessions and agents instead of resetting with the chat. |
 | **Cross-platform** | One set of governance files works across every major AI coding agent — the same rules whichever one you run. |
-| **Token-efficient by design** | Governance scales to risk: a tiny-fix skips the heavy guardrails (~5,000 tokens), so you're not paying frontier-model rates to fix a typo. |
+| **Token-efficient by design** | Governance scales to risk: a tiny-fix skips the heavy guardrails, so you're not paying frontier-model rates to fix a typo. |
 
 <details>
-<summary><strong>The 14 skills the workflow auto-attaches by task type</strong></summary>
+<summary><strong>The 13 skills the workflow auto-attaches by task type</strong></summary>
 
 The workflow attaches these by classification, so the relevant checklist is in front of the agent at the right phase — an auth-security pass when it touches login code, forward-only checks on a migration. They're structured guidance, not machine gates (the gates are the hooks, validator, and CI above); what they remove is the manual wiring.
 
@@ -155,7 +155,6 @@ The workflow attaches these by classification, so the relevant checklist is in f
 | Subagent-Driven Development | multi-module tasks | Multi-agent coordination |
 | Karpathy Principles | all coding tasks | Behavioral guardrails against common LLM coding mistakes |
 | Production Readiness | feature, architecture-change | Pre-ship observability: error sinks, log strategy, rollback telemetry |
-| Verification Before Completion | /ship | 5-gate check: Scope → Quality → Evidence → Risk → Communication |
 | Git Worktrees | parallel branches | Worktree isolation workflows |
 | Doc Lookup | documentation needed | Documentation retrieval strategy |
 

@@ -14,4 +14,3 @@ Bootstrap reads this matrix once when it writes `Recommended Skills`.
 | --- | --- | --- | --- |
 | dispatching-parallel-agents | test-driven-development | partial-conflict | Prefer TDD on the critical path; parallel dispatch is limited to isolated subproblems or verification tasks. |
 | dispatching-parallel-agents | systematic-debugging | partial-conflict | Parallel work can collect observations, but the hypothesis -> verify loop stays sequential in one owner session. |
-| karpathy-principles | verification-before-completion | compatible | Karpathy "Goal-Driven Execution" complements 5-Gate Sequence. Karpathy provides behavioral prompts; verification provides procedural gates. |

@@ -30,10 +30,10 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 TARGET="${TARGET:-.}"
-TARGET="${TARGET%/}"
+while [ "$TARGET" != "${TARGET%/}" ]; do TARGET="${TARGET%/}"; done
 
 MANIFEST_FILE="$TARGET/.agentcortex-manifest"
-ACX_VERSION="1.8.36"
+ACX_VERSION="1.9.0"
 
 # --- Self-deploy guard ---
 TARGET_ABS="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
@@ -53,6 +53,9 @@ COUNT_NEW=0
 COUNT_REMOVED=0
 COUNT_CORE_OVERWRITTEN=0
 COUNT_KEPT=0
+COUNT_UNCHANGED=0
+COUNT_KEPT_EDITS=0
+KEPT_EDITS_NAMES=""
 
 # --- SHA256 utility (cross-platform) ---
 compute_sha256() {
@@ -194,16 +197,112 @@ record_deployed() {
 # records here instead of hashing per-file.  process_queue flushes it.
 _DEPLOY_QUEUE_TMP=""
 
-# --- Clean old .acx-incoming sidecars ---
-clean_acx_incoming() {
-    local count=0
+# --- .acx-incoming sidecars (ADR-005 amendment 2026-12-22, #201) ---
+# A sidecar still present when the run starts is an offer the adopter has not dealt with.
+# It is listed first and removed only after every file was processed, so a run that stops
+# part-way keeps it.
+PENDING_SIDECARS_TMP=""
+OFFERED_SIDECARS_TMP=""
+list_pending_sidecars() {
+    local f
     while IFS= read -r -d '' f; do
-        rm -f "$f"
-        count=$((count + 1))
+        printf '%s\n' "${f#"$TARGET"/}" >> "$PENDING_SIDECARS_TMP"
     done < <(find "$TARGET" -name '*.acx-incoming' -print0 2>/dev/null || true)
+}
+
+sidecar_was_pending() {
+    grep -qxF -- "$1.acx-incoming" "$PENDING_SIDECARS_TMP"
+}
+
+# offer_sidecar <src> <rel>. No CP_FLAG: -n would leave an outdated offer in place.
+offer_sidecar() {
+    local sidecar="$TARGET/$2.acx-incoming"
+    if [ -L "$sidecar" ]; then rm -f "$sidecar"; fi
+    cp -f "$1" "$sidecar"
+    printf '%s\n' "$2.acx-incoming" >> "$OFFERED_SIDECARS_TMP"
+    COUNT_SKIPPED=$((COUNT_SKIPPED + 1))
+}
+
+remove_settled_sidecars() {
+    local rel count=0
+    while IFS= read -r rel; do
+        if ! grep -qxF -- "$rel" "$OFFERED_SIDECARS_TMP"; then
+            rm -f "$TARGET/$rel"
+            count=$((count + 1))
+        fi
+    done < "$PENDING_SIDECARS_TMP"
     if [ "$count" -gt 0 ]; then
         echo "  Cleaned $count old .acx-incoming sidecar(s)"
     fi
+}
+
+# --- Do the entry files load the framework's rules? (same code in deploy.sh and validate.sh) ---
+# Prints rules (names the routing index), import (pulls in AGENTS.md) or none. An @import
+# inside a code span or fenced block is text, not an import:
+# https://code.claude.com/docs/en/memory. validate.ps1 Get-EntryState is the twin.
+_acx_entry_state() {
+    if grep -qF '.agent/workflows/routing.md' "$1"; then
+        echo rules
+        return 0
+    fi
+    LC_ALL=C awk '
+        function run(s, c,   k) { k = 0; while (c != "" && substr(s, k + 1, 1) == c) k++; return k }
+        function closing(s, n,   p, k) {
+            p = 1
+            while (p <= length(s)) {
+                if (substr(s, p, 1) != "`") { p++; continue }
+                k = run(substr(s, p), "`")
+                if (k == n) return p
+                p += k
+            }
+            return 0
+        }
+        {
+            line = $0
+            sub(/\r$/, "", line)
+            if (NR == 1) sub(/^\357\273\277/, "", line)
+            body = line
+            sub(/^[ \t]+/, "", body)
+            c = substr(body, 1, 1)
+            n = run(body, c)
+            rest = substr(body, n + 1)
+            if (fence != "") {
+                if (c == fence && n >= width && rest ~ /^[ \t]*$/) fence = ""
+                next
+            }
+            if (n >= 3 && (c == "~" || (c == "`" && index(rest, "`") == 0))) { fence = c; width = n; next }
+            text = ""
+            while ((i = index(line, "`")) > 0) {
+                text = text substr(line, 1, i - 1)
+                line = substr(line, i)
+                n = run(line, "`")
+                rest = substr(line, n + 1)
+                j = closing(rest, n)
+                text = text "`"
+                line = j ? substr(rest, j + n) : rest
+            }
+            if ((" " text line " ") ~ /[ \t]@(\.\/)?AGENTS\.md[ \t]/) { found = 1; exit }
+        }
+        END { print (found ? "import" : "none") }
+    ' "$1"
+}
+
+# _acx_entry_notice <project root>: one line per entry file that loads none of the rules.
+_acx_entry_notice() {
+    local root="$1" pair name
+    if [ -f "$root/AGENTS.md" ] && [ "$(_acx_entry_state "$root/AGENTS.md")" != rules ]; then
+        if [ -f "$root/AGENTS.md.acx-incoming" ]; then
+            echo "  AGENTS.md (every tool): merge AGENTS.md.acx-incoming into it. Copy the ACX:SAFETY-FLOOR block word for word."
+        else
+            echo "  AGENTS.md (every tool): rename your file, re-run deploy, then add your text to the new AGENTS.md. Keep its ACX:SAFETY-FLOOR block word for word."
+        fi
+    fi
+    for pair in "CLAUDE.md (Claude Code)" "GEMINI.md (Gemini)"; do
+        name="${pair%% *}"
+        if [ -f "$root/$name" ] && [ "$(_acx_entry_state "$root/$name")" = none ]; then
+            echo "  $pair: Add this line to it: @AGENTS.md"
+        fi
+    done
 }
 
 # --- Copy the framework version over an existing file ---
@@ -286,11 +385,13 @@ _deploy_file_now() {
                 [ "$dst_hash" != "$src_hash" ] && locally_modified=true
             fi
             # Skip cp when src and dst already identical (raw bytes match) — pure no-op.
-            if [ "$src_hash" != "$dst_hash" ]; then
+            if [ "$src_hash" = "$dst_hash" ]; then
+                COUNT_UNCHANGED=$((COUNT_UNCHANGED + 1))
+            else
                 local backed_up=false
                 if $locally_modified; then
                     # A backup MUST always overwrite a stale .acx-local. Unlike
-                    # .acx-incoming (cleaned each run by clean_acx_incoming), the
+                    # .acx-incoming (settled ones are cleaned each run), the
                     # .acx-local backup persists, so a pre-existing one + a user-set
                     # CP_FLAG=-n/-i would make `cp` silently skip — losing the newest
                     # local edits. Remove first so the backup always lands.
@@ -310,8 +411,8 @@ _deploy_file_now() {
                     echo "  [OVERWRITE] $rel (core force-updated; your local edits backed up to $rel.acx-local)"
                     COUNT_CORE_OVERWRITTEN=$((COUNT_CORE_OVERWRITTEN + 1))
                 fi
+                COUNT_UPDATED=$((COUNT_UPDATED + 1))
             fi
-            COUNT_UPDATED=$((COUNT_UPDATED + 1))
         else
             # Scaffold/wrapper: check if user modified
             if [ -z "$old_manifest_hash" ]; then
@@ -321,9 +422,8 @@ _deploy_file_now() {
                 # sidecar when content differs from the framework version —
                 # never silently overwrite scaffold-tier user content.
                 if [ "$src_hash" != "$dst_hash" ]; then
-                    cp ${CP_FLAG:+"$CP_FLAG"} "$src" "$dst.acx-incoming"
+                    offer_sidecar "$src" "$rel"
                     echo "  [SKIP] $rel (pre-existing/migrated; new version at $rel.acx-incoming — merge manually or ask AI agent to merge)"
-                    COUNT_SKIPPED=$((COUNT_SKIPPED + 1))
                     # Record the upstream baseline, never the preserved user hash.
                     # Otherwise the next deploy treats unchanged user bytes as
                     # framework-unmodified and overwrites them without a sidecar.
@@ -331,30 +431,32 @@ _deploy_file_now() {
                     return 0
                 fi
                 # Same content — no-op; record the matching hash for future runs.
-                COUNT_UPDATED=$((COUNT_UPDATED + 1))
+                COUNT_UNCHANGED=$((COUNT_UNCHANGED + 1))
             else
                 if [ "$dst_hash" = "$old_manifest_hash" ]; then
                     # User didn't modify — safe to update.
                     # Skip cp when src already matches dst (pure no-op copy).
-                    if [ "$src_hash" != "$dst_hash" ] \
-                        && ! _cp_framework_version "$src" "$dst" "$src_hash" "$do_chmod" "$dst_hash"; then
+                    if [ "$src_hash" = "$dst_hash" ]; then
+                        COUNT_UNCHANGED=$((COUNT_UNCHANGED + 1))
+                    elif _cp_framework_version "$src" "$dst" "$src_hash" "$do_chmod" "$dst_hash"; then
+                        COUNT_UPDATED=$((COUNT_UPDATED + 1))
+                    else
                         _record_kept "$tier" "$rel" "$old_manifest_hash"
                         return 0
                     fi
-                    COUNT_UPDATED=$((COUNT_UPDATED + 1))
+                elif [ "$src_hash" = "$dst_hash" ]; then
+                    # User modified but result is same as new version — no action needed
+                    COUNT_UNCHANGED=$((COUNT_UNCHANGED + 1))
+                elif [ "$src_hash" != "$old_manifest_hash" ] || sidecar_was_pending "$rel"; then
+                    # User modified, and the framework changed the file since it was last
+                    # offered (the baseline), or that offer is still unmerged. The offered
+                    # version is recorded below as the new baseline.
+                    offer_sidecar "$src" "$rel"
+                    echo "  [SKIP] $rel (locally modified; new version at $rel.acx-incoming)"
                 else
-                    # User modified — skip and write sidecar
-                    if [ "$src_hash" != "$dst_hash" ]; then
-                        cp ${CP_FLAG:+"$CP_FLAG"} "$src" "$dst.acx-incoming"
-                        echo "  [SKIP] $rel (locally modified; new version at $rel.acx-incoming)"
-                        COUNT_SKIPPED=$((COUNT_SKIPPED + 1))
-                        # Keep the OLD manifest hash so next deploy still detects modification
-                        record_deployed "$tier" "$rel" "$old_manifest_hash"
-                        return 0
-                    else
-                        # User modified but result is same as new version — no action needed
-                        COUNT_UPDATED=$((COUNT_UPDATED + 1))
-                    fi
+                    # User modified and nothing new to merge: leave it alone.
+                    COUNT_KEPT_EDITS=$((COUNT_KEPT_EDITS + 1))
+                    KEPT_EDITS_NAMES="$KEPT_EDITS_NAMES $rel"
                 fi
             fi
         fi
@@ -363,9 +465,8 @@ _deploy_file_now() {
         # For scaffold/wrapper tiers, preserve the user's file and write a sidecar so nothing is clobbered.
         if [ "$tier" != "core" ]; then
             if [ "$src_hash" != "$dst_hash" ]; then
-                cp ${CP_FLAG:+"$CP_FLAG"} "$src" "$dst.acx-incoming"
+                offer_sidecar "$src" "$rel"
                 echo "  [SKIP] $rel (pre-existing; new version at $rel.acx-incoming — merge manually or ask AI agent to merge)"
-                COUNT_SKIPPED=$((COUNT_SKIPPED + 1))
                 # Record the upstream baseline, never the preserved user hash.
                 # Otherwise the next deploy treats unchanged user bytes as
                 # framework-unmodified and overwrites them without a sidecar.
@@ -624,7 +725,9 @@ for raw in lines:
 
 DEPLOYED_FILES_TMP="$(mktemp)"
 _DEPLOY_QUEUE_TMP="$(mktemp)"
-trap 'rm -f "$DEPLOYED_FILES_TMP" "$_DEPLOY_QUEUE_TMP" "${_src_list_tmp:-}" "${_dst_list_tmp:-}" "${_xlat_tmp:-}" "${TMP_STRIPPED_GITIGNORE:-}" "${TMP_NORMALIZED_GITIGNORE:-}" "${GITIGNORE:-}.tmp"' EXIT
+PENDING_SIDECARS_TMP="$(mktemp)"
+OFFERED_SIDECARS_TMP="$(mktemp)"
+trap 'rm -f "$DEPLOYED_FILES_TMP" "$_DEPLOY_QUEUE_TMP" "$PENDING_SIDECARS_TMP" "$OFFERED_SIDECARS_TMP" "${_src_list_tmp:-}" "${_dst_list_tmp:-}" "${_xlat_tmp:-}" "${TMP_STRIPPED_GITIGNORE:-}" "${TMP_NORMALIZED_GITIGNORE:-}" "${GITIGNORE:-}.tmp"' EXIT
 
 SOURCE_COMMIT="$(get_source_commit)"
 IS_UPDATE=false
@@ -632,8 +735,7 @@ IS_UPDATE=false
 if [ -f "$MANIFEST_FILE" ]; then
     IS_UPDATE=true
     echo "Updating Agentic OS v${ACX_VERSION} (${SOURCE_COMMIT}) in $TARGET..."
-    # A dry run changes nothing: pending sidecars are the adopter's unmerged offers.
-    $DRY_RUN || clean_acx_incoming
+    list_pending_sidecars
 else
     echo "Installing Agentic OS v${ACX_VERSION} (${SOURCE_COMMIT}) to $TARGET..."
 fi
@@ -1136,7 +1238,7 @@ if [ -d "$REPO_ROOT/.claude/commands" ]; then
     done
 fi
 
-# --- Deploy: .claude/agents (core — acx-* sub-agent shims for native skill injection) ---
+# --- Deploy: .claude/agents (core — acx-* named phase-executor sub-agent shims) ---
 if [ -d "$REPO_ROOT/.claude/agents" ]; then
     mkdir -p "$TARGET/.claude/agents"
     for f in "$REPO_ROOT"/.claude/agents/*.md; do
@@ -1552,7 +1654,15 @@ fi
     echo "---"
     sort -k2 "$DEPLOYED_FILES_TMP"
 } > "$MANIFEST_FILE.tmp"
-mv "$MANIFEST_FILE.tmp" "$MANIFEST_FILE"
+# Nothing but deployed_at differs: keep the tracked file as it is, so an update that changed
+# nothing leaves no diff. CR-insensitive, because Git may have checked it out as CRLF (#202).
+_acx_manifest_body() { grep -v '^deployed_at:' "$1" | tr -d '\r'; }
+if [ -f "$MANIFEST_FILE" ] && [ "$(_acx_manifest_body "$MANIFEST_FILE.tmp")" = "$(_acx_manifest_body "$MANIFEST_FILE")" ]; then
+    rm -f "$MANIFEST_FILE.tmp"
+else
+    mv "$MANIFEST_FILE.tmp" "$MANIFEST_FILE"
+fi
+remove_settled_sidecars
 
 # ============================================================
 # Summary
@@ -1566,9 +1676,15 @@ if $IS_UPDATE; then
     _kept_note=""
     if [ "$COUNT_KEPT" -gt 0 ]; then _kept_note=" / ${COUNT_KEPT} kept by CP_FLAG"; fi
     if [ "$COUNT_CORE_OVERWRITTEN" -gt 0 ]; then
-        echo "Summary: ${COUNT_UPDATED} updated (${COUNT_CORE_OVERWRITTEN} locally-modified core force-updated) / ${COUNT_SKIPPED} skipped${_kept_note} / ${COUNT_NEW} new / ${COUNT_REMOVED} removed"
+        echo "Summary: ${COUNT_UPDATED} updated (${COUNT_CORE_OVERWRITTEN} locally-modified core force-updated) / ${COUNT_SKIPPED} skipped${_kept_note} / ${COUNT_NEW} new / ${COUNT_REMOVED} removed / ${COUNT_UNCHANGED} unchanged / ${COUNT_KEPT_EDITS} kept with your edits"
     else
-        echo "Summary: ${COUNT_UPDATED} updated / ${COUNT_SKIPPED} skipped${_kept_note} / ${COUNT_NEW} new / ${COUNT_REMOVED} removed"
+        echo "Summary: ${COUNT_UPDATED} updated / ${COUNT_SKIPPED} skipped${_kept_note} / ${COUNT_NEW} new / ${COUNT_REMOVED} removed / ${COUNT_UNCHANGED} unchanged / ${COUNT_KEPT_EDITS} kept with your edits"
+    fi
+    # Named, because sidecars are gitignored: in another clone this line is the only trace
+    # of an offer nobody merged.
+    if [ "$COUNT_KEPT_EDITS" -gt 0 ]; then
+        echo "  Kept with your edits:$KEPT_EDITS_NAMES"
+        echo "  To see the framework's version of one, rename your file and re-run deploy."
     fi
 else
     echo "Installed ${TOTAL_DEPLOYED} files."
@@ -1578,20 +1694,11 @@ if [ "$COUNT_SKIPPED" -gt 0 ]; then
     echo "⚠ Skipped files detected — your existing files were preserved."
     echo "  New versions are saved as *.acx-incoming sidecars."
     echo ""
-    echo "  → Manual merge:  diff each pair, keep your content + adopt framework updates, then re-run deploy."
+    echo "  → Manual merge:  diff each pair, keep your content + adopt framework updates, then delete the sidecar."
     echo "  → AI-assisted:   ask your AI agent — \"merge each *.acx-incoming into its target, preserving project-specific content and adopting framework updates, then delete the sidecars\""
-fi
-# An entry file kept as the project's own copy means agents load none of the framework's
-# rules: say so plainly instead of leaving it to the generic merge hint above.
-_acx_entry_pending=""
-for _f in AGENTS.md CLAUDE.md GEMINI.md; do
-    [ -f "$TARGET/$_f.acx-incoming" ] && _acx_entry_pending="$_acx_entry_pending $_f"
-done
-if [ -n "$_acx_entry_pending" ]; then
-    echo ""
-    echo "!! GOVERNANCE IS NOT ACTIVE YET:${_acx_entry_pending} kept your own version."
-    echo "   Agents read these files, so none of the framework's rules apply until each"
-    echo "   <file>.acx-incoming is merged into it. validate.sh fails until then."
+    if [ -f "$TARGET/AGENTS.md.acx-incoming" ]; then
+        echo "  → In AGENTS.md, copy the ACX:SAFETY-FLOOR block word for word: validate compares it."
+    fi
 fi
 if $_acx_old_gitattributes && ! grep -qE "$_ACX_OLD_GITATTRIBUTES_RE" "$TARGET/.gitattributes"; then
     echo ""
@@ -1609,13 +1716,39 @@ if [ "$COUNT_CORE_OVERWRITTEN" -gt 0 ]; then
     echo "  AGENTS.override.md (governance) or custom-* skills, not by editing core in place."
 fi
 echo ""
+# Only what really loads the rules is ready. The Antigravity and Codex files and an @import
+# all lead to AGENTS.md, so they are as ready as it is.
+_acx_agents_ready=false
+if [ "$(_acx_entry_state "$TARGET/AGENTS.md")" = rules ]; then _acx_agents_ready=true; fi
+_acx_entry_ready() {
+    case "$(_acx_entry_state "$TARGET/$1")" in
+        rules) return 0 ;;
+        import) $_acx_agents_ready ;;
+        *) return 1 ;;
+    esac
+}
 echo "Platform Entry Points Ready:"
-echo "   .antigravity/rules.md  -> Google Antigravity"
-echo "   codex/rules/           -> Codex Web/App"
-echo "   CLAUDE.md              -> Claude (manual entry)"
-echo "   GEMINI.md              -> Gemini (manual entry)"
-echo "   AGENTS.md              -> Cross-platform entry"
+if $_acx_agents_ready; then
+    echo "   .antigravity/rules.md  -> Google Antigravity"
+    echo "   codex/rules/           -> Codex Web/App"
+fi
+if _acx_entry_ready CLAUDE.md; then echo "   CLAUDE.md              -> Claude (manual entry)"; fi
+if _acx_entry_ready GEMINI.md; then echo "   GEMINI.md              -> Gemini (manual entry)"; fi
+if $_acx_agents_ready; then echo "   AGENTS.md              -> Cross-platform entry"; fi
 echo "   .agentcortex/bin/      -> Canonical Agentic OS implementations"
+_acx_notice="$(_acx_entry_notice "$TARGET")"
+if [ -n "$_acx_notice" ]; then
+    echo ""
+    echo "!! GOVERNANCE IS NOT ACTIVE YET: these files are your own version and load none of the rules."
+    echo "$_acx_notice"
+    if ! $_acx_agents_ready; then
+        _acx_waiting=".antigravity/rules.md, codex/rules/"
+        for _f in CLAUDE.md GEMINI.md; do
+            if [ "$(_acx_entry_state "$TARGET/$_f")" = import ]; then _acx_waiting="$_f, $_acx_waiting"; fi
+        done
+        echo "  Waiting for AGENTS.md, nothing to change in them: $_acx_waiting"
+    fi
+fi
 echo ""
 echo "Git:"
 echo "   Framework files are git-tracked (available in worktrees and branches)."

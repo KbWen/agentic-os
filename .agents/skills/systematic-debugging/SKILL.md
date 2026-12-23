@@ -7,7 +7,7 @@ description: Use when investigating a bug, test failure, flaky test, unexpected 
 
 ## Overview
 
-The core of systematic debugging is: **understand first, then fix**. When encountering a bug, clarify symptoms, reproduction conditions, and blast radius. Draw hypotheses, verify them with experiments to isolate the root cause, and only then submit a minimal, verifiable fix.
+The core of systematic debugging is: **understand first, then fix**. When encountering a bug, clarify symptoms, reproduction conditions, and blast radius. Draw hypotheses, verify them with experiments to isolate the root cause, and only then fix it.
 
 ## Ironclad Rules
 
@@ -44,7 +44,7 @@ The core of systematic debugging is: **understand first, then fix**. When encoun
 
 ### Phase 4: Fix
 
-- Implement a Minimal Fix.
+- Implement a minimal fix that leaves no gap you can name.
 - Add a Regression Test.
 - Verify: The original error disappears AND existing behavior is not broken.
 
@@ -53,4 +53,4 @@ The core of systematic debugging is: **understand first, then fix**. When encoun
 - Modifying code before reproducing the issue.
 - Modifying too many files at once, failing to locate the effective fix point.
 - Treating "accidental passes" as root cause resolved.
-- Lacking regression tests, causing similar issues to happen again.
+- Lacking regression tests.

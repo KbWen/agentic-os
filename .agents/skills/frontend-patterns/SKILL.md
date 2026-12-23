@@ -7,15 +7,19 @@ description: Apply frontend conventions when components, pages, forms, or client
 
 # Frontend Patterns
 
+## Project rules
+
+None yet. `/app-init` or you add them here, one line each; from then on they are binding and win over `## Conventions`. Until then the existing code wins over `## Conventions`.
+
 ## When to Apply
 
-- **Classification**: feature, architecture-change (if touching UI)
+- **Classification**: ALL classifications that touch UI
 - **Phase**: /implement (component design & build), /review (pattern compliance), /test (UI state coverage)
 - **Trigger**: Task involves creating or modifying UI components, pages, routes, or client-side state
 
 ## Conventions
 
-> **Customize after /app-init**: Replace these generic conventions with your project's ADR and framework-specific patterns.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
 
 ### Component Structure
 - One component per file
@@ -75,7 +79,7 @@ During /implement:
 - [ ] No business logic in components (extract to hooks or services)
 - [ ] No hardcoded strings (use constants or i18n keys)
 - [ ] Accessible: semantic HTML, aria labels on interactive elements, keyboard navigation
-- [ ] Responsive: works on mobile viewport (unless spec explicitly excludes mobile)
+- [ ] Responsive: works on mobile viewport with the primary action reachable at that width (unless spec explicitly excludes mobile)
 - [ ] No direct API calls in components (use service layer)
 
 During /review:
@@ -84,14 +88,6 @@ During /review:
 - [ ] No sensitive data stored in localStorage/client state
 - [ ] Route guards for authenticated pages
 - [ ] Loading indicators for async operations
-
-## Heading-Scoped Read Note
-
-For phase-entry loading, read only:
-- `When to Apply`
-- `Checklist`
-
-Load `Conventions`, `Anti-Patterns`, and `References` on full read or cache miss only.
 
 ## Anti-Patterns
 

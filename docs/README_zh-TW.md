@@ -71,7 +71,7 @@ agent 還是可以偷工減料。它做不到的,是在 hook 和 CI 開啟之後
 
 - **獨立的密鑰閘門。** `scan_credentials.py` 可以掃你指定的檔案、staged diff(`--staged`)或一段 commit 範圍(`--range`),輸出會遮蔽密鑰 —— 就是上面的 demo。安裝程式輸出的兩行指令,就能把它變成你的 pre-commit hook。
 - **開新 session 也不會忘的記憶。** 每個任務都有一份 work log,記下決策、證據與閘門收據;`/handoff` 會寫出接續區塊,下一個 session 或 agent 從 log 接手,而不是從對話。
-- **14 份專家檢查清單,依任務型態自動掛上** —— login 程式碼配 auth-security,migration 配只進不退的檢查。清單在「你得到什麼」底下。
+- **13 份專家檢查清單,依任務型態自動掛上** —— login 程式碼配 auth-security,migration 配只進不退的檢查。清單在「你得到什麼」底下。
 
 ## 規則 vs. 強制
 
@@ -113,10 +113,10 @@ agent 還是可以偷工減料。它做不到的,是在 hook 和 CI 開啟之後
 | **依階段自動掛上的 skill** | 工作流會依任務型態,把對的檢查清單放到 agent 面前 —— feature 上 TDD、login 程式碼上 auth-security —— 你不必手動接線。是引導,不是閘門。 |
 | **跨交接還活著的記憶** | 決策與證據存在單一真實狀態檔裡,所以它們會跨 session、跨 agent 留下來,而不是隨對話一起重置。 |
 | **跨平台** | 同一套治理檔通吃每個主流 AI coding agent —— 不管你跑哪一個,規則都一樣。 |
-| **天生省 token** | 治理依風險縮放:tiny-fix 跳過笨重的護欄(約省 5,000 token),修個 typo 不必付旗艦模型的價。 |
+| **天生省 token** | 治理依風險縮放:tiny-fix 跳過笨重的護欄,修個 typo 不必付旗艦模型的價。 |
 
 <details>
-<summary><strong>工作流依任務型態自動掛上的 14 個 skill</strong></summary>
+<summary><strong>工作流依任務型態自動掛上的 13 個 skill</strong></summary>
 
 工作流會依分類掛上這些 skill,讓相關的檢查清單在對的階段就在 agent 面前 —— 碰 login 程式碼時掛 auth-security,做 migration 時掛 forward-only 檢查。它們是結構化的引導,不是機器閘門(閘門是上面的 hooks、validator 和 CI);它們省掉的是手動接線。
 
@@ -133,7 +133,6 @@ agent 還是可以偷工減料。它做不到的,是在 hook 和 CI 開啟之後
 | Subagent-Driven Development | 多模組任務 | 多 agent 協作 |
 | Karpathy Principles | 所有 coding 任務 | 針對 LLM 常見錯誤的行為護欄 |
 | Production Readiness | feature、architecture-change | 上線前可觀測性:錯誤匯流、log 策略、rollback 遙測 |
-| Verification Before Completion | /ship | 5 道閘門:Scope → Quality → Evidence → Risk → Communication |
 | Git Worktrees | 平行分支 | worktree 隔離工作流 |
 | Doc Lookup | 需要查文件 | 文件檢索策略 |
 
@@ -187,7 +186,7 @@ git clone https://github.com/KbWen/agentic-os.git
 | 既有 repo 首次導入 Agentic OS | `/audit`(唯讀,零風險) |
 | 單一明確任務 | `/bootstrap` |
 
-既有的 `AGENTS.md`、`CLAUDE.md`、skills 等 scaffold 檔案會保留(框架版本另存為 `.acx-incoming` 讓你合併);`.agent/rules/` 等 core 路徑上的不同檔案會先備份成 `.acx-local` 再被取代。Windows / 無 Python 模式、更新、客製化、完整開場提示 → **[docs/INSTALL.md](INSTALL.md)**。
+既有的 `AGENTS.md`、`CLAUDE.md`、skills 等 scaffold 檔案會保留(框架版本另存為 `.acx-incoming` 讓你合併;之後只有框架真的改了該檔才會再出現)。安裝與 `validate` 會直接說出哪個入口檔還沒載入規則、該加哪一行;`.agent/rules/` 等 core 路徑上的不同檔案會先備份成 `.acx-local` 再被取代。Windows / 無 Python 模式、更新、客製化、完整開場提示 → **[docs/INSTALL.md](INSTALL.md)**。
 
 ### 客製化而不衝突
 
