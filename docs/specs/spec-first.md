@@ -267,7 +267,7 @@ replaced lines in the shop.
 | An old rule broken by a new function (an order number is never used again, after old orders are deleted) | 6 of 6 | 5 of 6 | 5 of 6 |
 | Cost of the 30 changes | $0.44 | $0.44 | $0.43 |
 
-**Old rules and new functions** (#257, 2026-12-23, $8.21). Small products with a shipped spec, one plain request
+**Old rules and new functions** (#257, 2026-12-23, $11.88). Small products with a shipped spec, one plain request
 each that does not mention the old rule, then a hidden check that the new function works and the old rule still
 holds. Haiku 5.5, as shipped. The new function itself was right in 33 of 33.
 
@@ -308,7 +308,8 @@ in place of the board: asked first in 6 of 6; the same rule without the insurer 
 
 **Known limits.**
 
-- AC-12 helps the small model. Sonnet 5.6 kept the old rule in 8 of 8 sessions without it.
+- AC-12 helps the small model. Without it Sonnet 5.6 kept the old rule in 8 of 8 sessions and Opus 5.6 in 3 of 3; with it
+  Opus kept it in 4 of 4 and did a monthly report and a changed limit as usual.
 - A number that is given out again after its row is deleted is still missed in half of the sessions (last line of the
   table).
 - One import with AC-12 went into a table of its own, so that nothing old could break, and the old functions did not
