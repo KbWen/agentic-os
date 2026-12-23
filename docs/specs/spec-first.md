@@ -42,65 +42,108 @@ into a second spec.
   rules: that belongs in the plan or the Domain Doc.
 - AC-4 **Written after the code.** `/spec` marks a rule that only the code shows with `(from the code, to
   confirm)`: the code can be wrong.
-- AC-5 **Said in passing, not lost.** A decision, or a wish for later, goes into the spec in the same
-  turn, with every value the user gave, so that a later session finds it.
+- AC-5 **Said in passing, not lost.** A decision or a wish for later is written down in the same turn, with
+  every value the user gave, in the place the table below names.
 - AC-6 **One ADR per topic.** With the user's OK the Decision is changed in place, and one line under
-  `## History` keeps the date, what held before and why. A new number is for a new topic.
+  `## History` keeps the date, what held before and why. A new number is for a new topic. A plain request
+  looks at the ADRs too, not only at the specs.
 - AC-7 **"Ship it" on work without a Work Log commits.** The AI runs the tests, looks for secrets,
-  marks the spec as shipped, commits only this task's files and lists in the message which phases did
+  marks the spec as shipped ("ship it" approves its draft), adds the index line of a new spec or ADR, sets
+  the backlog row to `Shipped`, commits only this task's files and lists in the message which phases did
   not run. It writes no log or receipt afterwards.
 - AC-8 **It still stops** when a test fails, when something new for users has no spec, when the user has
   not seen the defaults, or when the code handles passwords, login tokens, secrets or payment (review
   first). A typed `/ship`, and work that has a Work Log, keep every gate they have today.
-- AC-9 **A recorded decision is asked, not rewritten.** When a request goes against a rule that records a
-  decision (a board, a customer, the law, privacy), the AI changes nothing and asks. Any other rule of a
+- AC-9 **A recorded decision is asked, not rewritten.** When a request goes against an ADR, or a rule that
+  records a decision (a board, a customer, the law, privacy), the AI changes nothing and asks. Any other rule of a
   shipped spec is changed at once when the user says so.
 - AC-10 **Older projects keep working.** An existing `## Amendments` line or `EXTENDS` spec still wins
   over the older text, and is folded in when that spec is next changed. No file is moved or rewritten.
-- AC-11 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 2.2 KB
+- AC-11 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 3 KB
   together, and a plain task no longer opens `ship.md` (24 KB).
+
+## What goes where
+
+One kind of content, one place. A document that needs a value from another one points to it.
+
+| Document | Answers | A change |
+|---|---|---|
+| Spec `docs/specs/<topic>.md` | what holds now for the user, per topic | in place, `(changed <date>: <why>)` |
+| ADR `docs/adr/` | a decision for the whole product, and why | in place with the user's OK, line under `## History` |
+| Domain Doc `docs/architecture/<domain>.md` | how it is built now | rewritten by `/govern-docs`; an outdated value is corrected at once |
+| Domain log `<domain>.log.md`, reviews, changelogs, archived Work Logs | what happened then | never |
+| Backlog `docs/specs/_product-backlog.md` | what comes next, and its state | row added, state changed |
+| `Later` in a spec | what comes next, in a project without a backlog | becomes a rule when built |
+| `README.md`, guides | how to use it | outdated values corrected with the change |
+| Work Log | where one task stands, full flow only | archived by `/ship` |
+
+**When two disagree:** the AC marked `(changed <date>)`, then the newer spec or the Domain Doc.
+
+| Moment in the life of a topic | What happens |
+|---|---|
+| New | backlog row (if there is a backlog), spec as `draft`, code |
+| Built, user says "ship it" | spec `shipped`, index line, row `Shipped` |
+| Rule changed later | same spec, same line; Domain Doc and README follow; history stays |
+| A `feature`-size change in the full flow | the new ACs are shown for approval; the spec does not drop out of sight |
+| Several features in one message | one spec each, rows in the backlog; the rule for long documents (`/spec-intake`) is unchanged |
+| Taken out | the rule goes; a whole topic: `status: cancelled`, the file stays |
+| Two branches change one rule | git shows a conflict, instead of two documents that disagree silently |
+| Older project with Amendments, EXTENDS, a chain of ADRs | still valid, folded in at the next change |
 
 ## Wording
 
 The exact text of `AGENTS.md`, the only file every plain request reads. The other files point to it.
 
-§Project Rules, third step, after "open the rule files" and "find the approved specs":
+§Project Rules, second and third step, after "open the rule files":
 
-> 3. Something new for users, or a changed rule, goes into the spec **before the code**. One topic has
->    one spec, `docs/specs/<topic>.md`, and its text says what holds now. A new action on the same thing
+> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs` (no folder: skip; no
+>    `grep`: any search): decisions and specs, whose rules the code may not show yet. Read every one about
+>    the thing you change (for a function on orders: all about orders), not only the closest name, and
+>    keep its ACs.
+> 3. Something new for users, or a changed rule, goes into the spec **before the code**. One topic has one
+>    spec, `docs/specs/<topic>.md`, and its text says what holds now. A new action on the same thing
 >    (orders: placing, changing, cancelling) belongs in the same spec.
->    - It exists: add the new rule, or change the old one in the text itself, `(changed <date>: <why>)`.
->      Then search `docs/` and `README.md` for the old value and correct it there too.
+>    - It exists: add the new rule, change the old one in the text itself, `(changed <date>: <why>)`,
+>      or take out what is gone (a whole topic: `status: cancelled`, keep the file). Then search
+>      `docs/` and `README.md` for the old value and correct it there too, but not in records of the
+>      past (`*.log.md`, `docs/reviews/`, changelogs).
 >    - It does not: write one page, `status: draft`: Goal; Rules (numbered; each says what holds, with
 >      its exact values, in the user's words, not how the code does it); Interface; Not included; Open
 >      questions, each with your default. A value of another spec: point to it, do not repeat it.
->    - The user mentions a decision or a wish for later: write it into the spec in the same turn, with
->      every value they gave (a decision with who made it, a wish under `Later`).
->    - Then build in the same turn, and end with the name of the spec and the defaults you chose. Ask
->      first only when an answer changes the result.
+>    - The user mentions a decision or a wish for later: write it down in the same turn, with every
+>      value they gave. A decision: in the spec, with who made it; one for the whole product: an ADR,
+>      one per topic. A wish: a `Pending` row in `docs/specs/_product-backlog.md`; no such file: under
+>      `Later` in the spec.
+>    - Then build in the same turn (under `/bootstrap` a `feature` first waits for the OK on its spec),
+>      and end with the name of the spec and the defaults you chose. Ask first only when an answer
+>      changes the result.
 
-§Project Rules, last paragraph, after "`shipped`, do it and name the AC.":
+The paragraph after it: "Where two disagree, an AC marked `(changed <date>: …)` wins, then the newer spec
+… or the Domain Doc", and after "`shipped`, do it and name the AC.":
 
-> But an AC that records a decision (a board, a customer, the law, privacy) is not yours to change on
-> the way: ask first and change nothing.
+> But an ADR, or an AC that records a decision (a board, a customer, the law, privacy), is not yours to
+> change on the way: ask first and change nothing.
 
 §Core Directives, after "Commit and push only on request":
 
-> - **Asked to commit or ship work that has no Work Log** (a typed `/ship` runs its workflow): do not
->   open `ship.md`, and write no log or receipt afterwards. Run the tests, check the diff for secrets,
->   set the spec to `status: shipped` with its line in the Spec Index, and commit only this task's
->   files, with `Phases not run: <list>` in the message. Stop instead when a test fails, when something
->   new for users has no spec or the user has not seen its defaults, or when the code handles passwords,
->   login tokens, secrets or payment (`/review` first).
+> - **Asked to commit or ship work that has no Work Log** (a typed `/ship` runs its workflow): do not open
+>   `ship.md`, and write no log or receipt afterwards. Run the tests, check the diff for secrets, set the
+>   spec to `status: shipped` ("ship it" approves its `draft`), add a new spec or ADR to its
+>   index in `.agentcortex/context/current_state.md`, set its row in `_product-backlog.md` to `Shipped`,
+>   and commit only this task's files, with `Phases not run: <list>` in the message. Stop instead when a test fails, when something new for users has no spec
+>   or the user has not seen its defaults, or when the code handles passwords, login tokens, secrets or
+>   payment (`/review` first).
 
 ## Files
 
 | File | Change |
 |---|---|
-| `AGENTS.md` | the three texts above; the commit's index line joins the list of allowed state writes; two sentences that repeat other files get shorter |
+| `AGENTS.md` | the texts above; the commit's index line and the backlog row join the list of allowed state writes; two sentences that repeat other files get shorter |
 | `engineering_guardrails.md` §4.2, §10.4; `bootstrap.md`; `spec-intake.md` §8b | "keep the old text, append" becomes "change it in place"; a recorded decision is asked first |
 | `spec.md`, `spec-app-feature.md` | layers, one topic, written after the code |
 | `adr.md`, `docs-readme.md` | one ADR per topic, changed in place |
+| `govern-docs.md` | correcting one outdated value in a Domain Doc is not a rewrite |
+| `plan.md`, `bootstrap.md` | the search for specs also lists drafts |
 | `routing.md` | "ship this" points to the new text when there is no Work Log |
 | `docs/adr/ADR-010` | today only `/ship` may add a spec to the index; the commit of AC-7 may add its own line |
 | `tests/guard/` | the wording above cannot get lost unnoticed; tests that pin the old rule change with it |
@@ -122,8 +165,8 @@ The exact text of `AGENTS.md`, the only file every plain request reads. The othe
 ## Trial
 
 The wording was tried on scratch copies before this draft asked for approval: plain requests only, the
-product (10 sessions) and the 42 hidden checks of #252. The current text was not run again. Cost $3.60;
-the $50 for #252 is used up ($49.61).
+product (10 sessions) and the 42 hidden checks of #252. The current text was not run again. Cost about $3.90;
+the $50 for #252 is used up ($49.87).
 
 | | Current text | This wording |
 |---|---|---|
@@ -141,8 +184,27 @@ its own (then written down and found again in 2 of 2); Sonnet rewrote a board de
 rule may be changed (with the last text it asked in 2 of 2, and still changed an ordinary limit at once);
 and the next point.
 
+**Every kind of document at once.** One grown product with 5 specs, an ADR, a Domain Doc with its log, a
+backlog, a review and a value in the README; Haiku, one short session per situation, the validator of the
+project afterwards. This part exists because the first draft had looked at specs only; reading the rules
+of the other documents showed six gaps, and the runs three more.
+
+| Situation | Result |
+|---|---|
+| A limit changes | spec, Domain Doc and README corrected; log and review untouched |
+| "Later we want gift vouchers of 10, 20 or 50 euros, valid two years" | `Pending` row in the backlog with all values |
+| "Build the blocked hours from our list" and "ship it" | spec, code, commit, row `Shipped`, index line, validator clean: 2 of 2 with the last text. Two earlier texts failed here: one refused the commit, one forgot the index line |
+| A request against an ADR | asked, nothing changed |
+| "The board decided: whole euros in every part" | an ADR of its own with its index line; the spec points to it |
+| "Take the waiting list out again" | rules gone from 3 specs, its own spec and row cancelled, file kept |
+| Three features in one message | three specs and rows; the clear one built, the vague two left as drafts |
+
 **Known limits.**
 
+- Read through, but not run: two branches that change one rule, an older project with `EXTENDS` chains, a
+  shipped spec changed in the full flow.
+- Sonnet has not run the last text (drafts and ADRs in the search, backlog, index file). A whole product
+  with it costs about $2 and is the check to do after the implementation, if the owner grants the money.
 - "Write down what exists", as a plain request: Sonnet wrote its own kind of document in 3 of 3 tries,
   with a guessed closing time among the rules, whatever `AGENTS.md` said. Those words were taken out
   again. `/spec` is the way to such a document (AC-4), not tried yet.
