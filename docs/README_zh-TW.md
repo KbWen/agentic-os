@@ -17,7 +17,7 @@
   <img src="assets/request-demo-zh.gif" alt="使用者請 agent 幫待辦清單加上優先順序。agent 寫規格、改程式，6 項測試通過。使用者說「出貨」之後才提交。" width="820"/>
 </p>
 
-Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交付閘門與工程護欄，讓 agent 照規則開發。所有檔案都放在你的 repo 裡，支援 Claude Code、Codex、Cursor、Copilot、Antigravity，以及任何讀得懂 Markdown 的 agent。
+Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交付閘門與工程護欄，讓 agent 照規則開發。所有檔案都放在你的 repo 裡，支援 Claude Code、Codex、Cursor、Copilot、Antigravity，以及任何讀得懂 Markdown 的 agent。我們用 Claude 模型實測。
 
 ## 功能
 
@@ -26,7 +26,7 @@ Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交�
 - **記憶存在 repo**：規格、決策、待辦都是檔案，換對話或換 agent 都能接手。
 - **你說了才提交**：說「出貨」後會跑測試、檢查金鑰，只提交這次的檔案。
 - **金鑰掃描**：commit 裡有金鑰時 git hook 會擋下，CI 也能跑同樣的掃描。
-- **重要任務走完整流程**：`/bootstrap` 會依任務大小跑計畫、實作、審查、測試，每一步都留紀錄。
+- **重要任務走完整流程**：`/bootstrap` 會依任務大小跑計畫、實作、審查、測試。審查由沒寫這段程式的另一個 agent 來做。
 - **內建 13 份檢查清單**：TDD、除錯、登入安全、API 設計、資料庫遷移等，依任務類型載入。
 
 ## 安裝

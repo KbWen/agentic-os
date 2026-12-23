@@ -1,4 +1,4 @@
-# Testing Protocol v1.9.1
+# Testing Protocol v1.10.0
 
 > **This document guides the AI Agent to produce high-quality, trustworthy, and defensive test code.**
 

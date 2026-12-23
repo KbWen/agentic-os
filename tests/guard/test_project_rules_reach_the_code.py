@@ -70,7 +70,7 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
     specs, write = specs.split("\n3. ", 1)
     assert "however small" in intro and "all three" in intro
     assert files.count("SKILL.md") == 4
-    assert specs.startswith('Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs`')
+    assert specs.startswith('Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs; cat .agentcortex/context/private/downstream-capabilities.yaml`')  # git does not list this file
     # docs/specs/spec-first.md: before this step existed, 0 of 20 products built with plain requests had a spec
     for clause in (
         "goes into the spec **before the code**",

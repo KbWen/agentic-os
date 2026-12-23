@@ -17,7 +17,7 @@
   <img src="docs/assets/request-demo.gif" alt="A user asks for priorities in a todo list. The agent writes the spec, changes the code and passes 7 tests. After 'Ship it' it commits." width="820"/>
 </p>
 
-Agentic OS is a governance-first layer for AI coding agents: rules, workflows and checks that live in your repo. It works with Claude Code, Codex, Cursor, Copilot, Antigravity and any agent that reads Markdown.
+Agentic OS is a governance-first layer for AI coding agents: rules, workflows and checks that live in your repo. It works with Claude Code, Codex, Cursor, Copilot, Antigravity and any agent that reads Markdown. We test it on Claude models.
 
 ## Features
 
@@ -26,7 +26,7 @@ Agentic OS is a governance-first layer for AI coding agents: rules, workflows an
 - **Memory in the repo.** Specs, decisions and the backlog are files, so a new session or another agent can pick up the work.
 - **Commits when you say so.** "Ship it" runs the tests, checks for secrets and commits only this task's files.
 - **Secret scanning.** A git hook blocks a commit that contains a key; the same scan can run in CI.
-- **Full workflow for important work.** `/bootstrap` takes a task through plan, implement, review and test, as far as its size needs, and keeps a record of each step.
+- **Full workflow for important work.** `/bootstrap` takes a task through plan, implement, review and test, as far as its size needs. A second agent that did not write the code does the review.
 - **13 built-in checklists.** TDD, debugging, auth security, API design, database migrations and more, loaded by task type.
 
 ## Install
