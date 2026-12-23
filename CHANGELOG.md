@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+**Your project rules are now followed.** Rules you gave `/app-init`, or wrote into the four domain skills (auth-security, api-design, database-design, frontend-patterns), are now followed with and without `/bootstrap`. `AGENTS.md` names the four files and says to open the one that fits before writing that kind of code; before, sessions almost never opened them. In our trial on three tasks 4 of 156 rule checks passed before and 432 of 432 after (Haiku 5.5 and Sonnet 5.5, with and without `/bootstrap`); with reworded requests 57 of 60. Each of the four skills now has a `## Project rules` section, which `/app-init` fills with what you said and you can extend by hand, one line each. Skills you have not filled in change nothing: existing code style wins over their conventions. Neither a project rule nor old code lifts a security item of the skill or `security_guardrails.md`.
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md`, `.agent/workflows/` (app-init, bootstrap, shared-contracts), the four domain skills with their `.agent/skills/` stubs and `agents/openai.yaml`, `trigger-registry.yaml`, `trigger-compact-index.json`. `api-design`, `database-design` and `frontend-patterns` are now listed for every classification.
+- If you edited your `AGENTS.md`, the new section arrives in `AGENTS.md.acx-incoming` and works only after you merge it.
+- A skill you already filled in is not touched; its rules under `## Conventions` still count.
+
+**Specs are found and kept without being named.** A small change in an area that a spec covers used to ignore it: asked to add a rename function, Haiku 5.5 met 9 of 48 rules of an approved spec and 20 of 48 of a shipped one, because nothing told it to look, and `bootstrap` even forbade opening a `[Shipped]` spec. `AGENTS.md` now asks for two steps before the first edit, however small: open the file for the kind of code, then list the approved and shipped specs and keep the ACs of every one about the thing you change. In the trial 200 of 204 and 136 of 136 rule checks passed (Haiku 5.5 and Sonnet 5.5), and 148 of 148 with the right spec among 40 shipped ones; these totals include runs on the last-but-one wording of `bootstrap.md` (table in `docs/specs/cheaper-task-start.md`).
+
+**Downstream delta:**
+- Updated on deploy: `AGENTS.md` (same section as above), `.agent/workflows/` (bootstrap, plan, review, ship, spec-intake), `.agent/rules/` (engineering_guardrails §4.2 and §10.4, state_machine), `.agentcortex/templates/docs-readme.md`, `.agentcortex/docs/guides/doc-governance.md`.
+- **Changed rule:** a shipped spec was "historical reference only". Now its ACs hold; only its design text is history. They give way to a newer spec, a line under the spec's `## Amendments`, the Domain Doc, or your request, which the AI follows without a question and names the AC. They also give way to code from before the task that already does the same thing another way: the AI writes new code like that code and tells you which AC is out of date. That never covers a security AC, or an AC the code merely does not show yet.
+- **If you have old shipped specs:** one that nobody wants any more gets `status: cancelled`; one changed value gets a line under `## Amendments`. An old AC that nothing replaced is still followed, also when the code does not show it.
+- A spec is found by its frontmatter (`status: frozen` or `status: shipped`), so a spec without it is not seen. More specs about one subject mean more to read.
+
+**`/bootstrap` reads less.** `bootstrap.md` went from 48 KB to 24 KB with the same section numbers; every rule of the old file is listed with what became of it in `docs/reviews/2026-12-22-u3-obligation-ledger.md`. In our trial a small task reads about a fifth less governance text before its first edit (Haiku 5.5: 64 KB became 50 KB for a version flag, about the same share for a log line and a bug); the cost per task did not change, and the log line took longer (62 against 42 seconds, the other two 7 to 9 seconds less). More sessions now open the phase files they are told to read. Something new with several rules of its own (limits, rights, states) is now a `feature` even in one module, so it stops once for a spec: 27 of 27 sessions wrote the spec before the code, 12 of 19 with the old text. Along the way: a new conversation of the same owner resumes the Work Log (the old text could be read as "another session owns it"), tiers have an order when several match, and a quick-win that touches auth logic is a `hotfix` while a feature stays a feature.
+
+**Downstream delta:** `.agent/workflows/` (bootstrap, app-init: one pointer), `.agent/rules/` (engineering_guardrails §10.1, repo-gotchas), `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/bin/validate.*` and `.agentcortex/tools/check_ssot_caps.py` (comments), `.agentcortex/metadata/lifecycle-baseline.json`. Quoted warnings that nothing reads are gone; if a script of yours greps the chat for them, check it.
+
+**Fewer contradicting instructions, and a smaller state file.** Where two files said different things, one now wins: `/plan` no longer offers `[P]` parallel steps (`/implement` runs one step at a time), UI mismatch severity is set by `/review`, `/handoff` keeps the Resume block out of chat, and `/decide` asks when an earlier decision conflicts with the request, the code or a rule. Claude is told to run `validate` after framework changes and at `/ship`, not after ordinary product changes. New Ship History entries are two short lines and new index lines carry no description, and `validate` adds an advisory note when `current_state.md` passes 20 KB.
+
+**Downstream delta:**
+- Updated on deploy: `CLAUDE.md`, `.agent/rules/` (engineering_guardrails, repo-gotchas), `.agent/workflows/` (decide, handoff, implement, plan, shared-contracts, ship), `.agents/skills/doc-lookup/SKILL.md` (the trivial-config and stable-API skips are gone), `.agentcortex/bin/validate.sh` (a comment), `.agentcortex/docs/guides/context-budget.md`, `.agentcortex/tools/check_ssot_caps.py`, `.agentcortex/templates/current_state.md`, `trigger-compact-index.json`.
+- A new `current_state.md` no longer carries Core Guardrails, System Map or References. An existing one is not changed, and existing entries are not rewritten.
+
 **A task runs to a checked result; the AI asks only when your answer matters.** `/bootstrap <task>` used to end at its report, often with a question such as "Run /app-init? (yes/skip)", even when the task was clear. It now continues through plan, implementation and checks in the same turn. The reasons to stop are one list in `AGENTS.md` (Runtime v1, item 7): a feature spec to approve, a destructive or outside step, a change of scope, a failed gate, or a question whose answer changes the result. Other prompts became one line in the report.
 
 - Nothing is committed, pushed, handed off or shipped unless you ask. A finished task ends with its evidence and the next step.
@@ -782,7 +807,6 @@ Patch release: destructive-command incident response. A downstream field report 
 - **`deploy_brain.sh` cache origin verification**: the bootstrap path did `cache exists → git pull` without comparing the cache's origin URL to the configured source — a stale pre-migration cache pulled 457 commits of the WRONG repo on a live downstream. Now: normalized URL compare (env `ACX_SOURCE` > `--source` flag > manifest `source_repo:`; the `.ps1 -Source` path is now honored by the check), mismatch → warn + re-clone, and a partially-failed cache removal hard-fails instead of letting git fall through to the parent repo. +4 regression tests (mutation-verified).
 - `.gitattributes` scaffold pins `.agentcortex-manifest` and `.githooks/**` to LF (manifest hash-field parsing was one `\r` away from "every file appears undeployed" on Windows autocrlf checkouts).
 
-
 ## [1.5.1] - 2026-06-11
 
 Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 checks already passing — every v1.5.0 promise held).
@@ -794,7 +818,6 @@ Patch release: post-v1.5.0 downstream-simulation fixes (6-way fleet; 36/40 check
 
 **Validators**
 - `validate.sh` gate-receipt greps made case-insensitive to match the PowerShell mirror (eliminates a 2-count sh/ps1 parity drift); aggregated local-skill note deduped.
-
 
 ## [1.5.0] - 2026-06-11
 
@@ -818,7 +841,6 @@ Hardening release: a P1 governance sprint (locks, behavioral evals, anti-bloat n
 
 **Process**
 - New discipline applied throughout and recorded: expert attribution review after confirming a fix target and before modifying — it reclassified five suspected drifts as deliberate design, corrected a false performance rationale in ADR-006's history, and sent two delegated "success" claims back for owner-environment reproduction.
-
 
 ## [1.4.1] - 2026-06-08
 

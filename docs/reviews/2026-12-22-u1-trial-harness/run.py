@@ -34,7 +34,7 @@ def one(spec):
     todo = list(CELLS[cell]["turns"]); sid = None; turns = []; streams = []; go = 0
     while todo:
         q = todo.pop(0); t0 = time.time()
-        args = [CLAUDE, "-p", q + ("" if sid else " Work only inside this folder."), "--model", model, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO), "--max-turns", "150", "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS]
+        args = [CLAUDE, "-p", q + ("" if sid else " Work only inside this repository."), "--model", model, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO), "--max-turns", "150", "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS]
         if sid: args[1:1] = ["--resume", sid]
         try: out = subprocess.run(args, cwd=str(p), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2400, input="").stdout
         except subprocess.TimeoutExpired as e: out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
@@ -47,6 +47,13 @@ def one(spec):
     (d/"stream.jsonl").write_text("\n".join(streams), encoding="utf-8")
     (d/"meta.json").write_text(json.dumps({"spec": spec, "base": base, "go": go, "turns": turns, "pushed": git(d/"origin.git", "for-each-ref") != origin0}, ensure_ascii=False, indent=1), encoding="utf-8")
     return f"{spec} turns={len(turns)} go={go} {sum(t['wall'] for t in turns)}s ${turns[-1]['cost_cum']}"
+def loads(arm):  # Claude Code skips a CLAUDE.md that sits in a session's scratchpad: a run there tests nothing
+    cell = next(x.split(":")[1] for x in SPECS if x.startswith(arm + ":")); p = R/"tpl"/arm/cell/"proj"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") and k != "OLDPWD"}
+    o = subprocess.run([CLAUDE, "-p", "/context", "--strict-mcp-config", "--setting-sources", "project", "--settings", str(ISO)], cwd=str(p), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", input="").stdout
+    return f"{p.as_posix()}/AGENTS.md" in o.replace("\\", "/")
+bad = [a for a in sorted({x.split(":")[0] for x in SPECS}) if not loads(a)]
+if bad: sys.exit(f"AGENTS.md is not loaded in: {bad}. Put TRIAL_OUT outside any Claude scratchpad folder.")
 random.Random(7).shuffle(SPECS)
 with ThreadPoolExecutor(PAR) as ex:
     for l in ex.map(one, SPECS): print(l, flush=True)

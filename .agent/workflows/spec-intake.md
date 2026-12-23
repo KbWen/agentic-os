@@ -360,7 +360,7 @@ Normal flow: spec → freeze → bootstrap → the classification's required pha
 ```
 
 **Token savings**: The backlog table selects the feature; Step 3 then builds its spec from that feature's raw section and dependency contracts, or from Step 3's Fallback when `_raw-intake.md` is gone (label inferences). No full re-read of the product spec. Each subsequent feature costs LESS context than the first because:
-- Shipped feature specs are frozen reference → skip unless explicitly needed
+- Of the shipped specs only the ones that cover the next feature are read
 - Backlog narrows → fewer rows to evaluate
 - Lessons from prior features accumulate in Work Log / Global Lessons
 
@@ -374,9 +374,9 @@ Specs will change. How they change depends on when:
 |---|---|---|
 | **Before implementation** | `draft` | Edit directly. No ceremony needed. |
 | **During implementation** | `frozen` | Unfreeze per §4.2 (user approval required), edit, refreeze. Update Work Log: `"Spec amended: [reason]"`. |
-| **After shipping** | `shipped` | Do NOT modify the old spec. Create a NEW spec with `File Relationship: EXTENDS <old-spec>`. The old spec stays as historical reference. |
+| **After shipping** | `shipped` | Do NOT edit the old text. Create a NEW spec with `File Relationship: EXTENDS <old-spec>`: it wins where the two differ, the other old ACs stay in force (`engineering_guardrails.md §4.2`). One changed value in a quick-win: a line under `## Amendments` instead. No longer wanted at all: with the user's OK set only `status: cancelled`; the next `/ship` drops its Spec Index line. |
 
-**Why not modify shipped specs?** Shipped specs are reference documents. They answer "why was it built this way?". Modifying them after the fact destroys traceability. Instead:
+**Why not modify shipped specs?** They record what was promised and why. Editing them after the fact destroys traceability. Instead:
 
 ```
 Original: docs/specs/user-auth.md [Frozen] [Shipped]
@@ -395,7 +395,7 @@ Amendment: docs/specs/user-auth-sso.md [Draft]
 | **Reprioritize** | "這個 P0", "升到優先", "#3 改成 P1" | **Before updating**: if upgrading to P0, count existing P0 pending items. If count ≥ 3, ask: `"You currently have N P0 items (#A, #B, #C). Confirm adding another P0, or tell me which to downgrade?"` — wait for user reply before writing. Then update `Priority` field for the named item(s). Append an audit line to backlog `## Source Summary`: `- <YYYY-MM-DD>: #N Priority <old>→<new>`. If multiple items conflict (two P0s with dependency), warn: `"⚠️ Both #N and #M are P0 but #M depends on #N — confirm ordering?"` |
 | **Defer** | "先不做 #3" | Set status → `Deferred` in backlog. If spec was already generated, leave it as `draft` (not frozen). |
 | **Un-defer** | "恢復 #3", "un-defer #3" | Set status → `Pending` in backlog. If spec exists as `draft`, it remains usable. |
-| **Cancel** | "不做 #3 了" | Set status → `Cancelled` in backlog. If spec exists, add `status: cancelled` to frontmatter. Remove from Spec Index. |
+| **Cancel** | "不做 #3 了" | Set status → `Cancelled` in backlog. If spec exists, add `status: cancelled` to frontmatter; the next `/ship` removes it from the Spec Index. |
 | **Merge** | "把 #2 和 #3 合成一個" | **Pre-check**: If any source feature is `In Progress` or has a Work Log, warn: `"⚠️ #N is in progress with existing work. Merge will require re-bootstrap. Proceed?"`. Create new combined spec. Old specs get `File Relationship: REPLACED-BY <new>`. Archive affected Work Logs. Update backlog. |
 | **Split** | "把 #2 拆開" | **Pre-check**: If feature is `In Progress`, warn: `"⚠️ #N is in progress. Split will require re-bootstrap for both new features. Proceed?"`. Create two new specs. Old spec gets `REPLACED-BY <new-a>, <new-b>`. Archive affected Work Log. Update backlog with new rows. |
 
@@ -440,4 +440,4 @@ Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's
 5. **Conflict check**: Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap. If overlap found, output: `⚠️ Existing spec [file] may overlap. Extend, replace, or keep independent?`
 6. **`living` status**: `_product-backlog.md` uses `status: living` in frontmatter. This is a distinct status from `draft`/`frozen` — it signals a persistent tracking document that MUST NOT be frozen or treated as a spec artifact by §4.2 Spec Freezing rules. AI MUST NOT attempt to freeze or review `living`-status documents for freeze compliance.
 7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input that exists only until decomposition is complete. It is NOT a spec and MUST NOT appear in the Spec Index. MUST be deleted (not archived) after all relevant feature specs are generated. Any lingering `_raw-intake*.md` files are dead data and `/ship` MUST clean them up.
-8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert — it MUST NOT appear in the Spec Index, MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.
+8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert — the next `/ship` removes it from the Spec Index, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.

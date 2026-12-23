@@ -33,7 +33,7 @@ Define the **maximum read scope** per task classification to prevent agents from
 | SHOULD | `.agentcortex/context/work/<worklog-key>.md` | `## Resume` block only (if exists) |
 | SKIP | `engineering_guardrails.md`, ADRs, all guides, archived logs, unrelated specs | — |
 
-> **Why skip guardrails?** Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §7 quick-win classification. The full guardrails file adds tokens with no additional value for contained, single-module changes.
+> **Why skip guardrails?** Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 step 7 quick-win rules. The full guardrails file adds tokens with no additional value for contained, single-module changes.
 > **Context Reuse Note**: Reuse applicable guardrails already loaded in this context. Do not read them again solely for caching. Existing Read-Once exceptions and phase-entry reading contracts still apply.
 
 **Max file reads: 3-5**

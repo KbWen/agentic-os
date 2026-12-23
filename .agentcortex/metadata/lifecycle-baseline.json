@@ -5,22 +5,22 @@
   "slack_default": 0.1,
   "baselines": {
     "quick-win-single-module": {
-      "current_total_tokens": 28726
+      "current_total_tokens": 22191
     },
     "feature-core-logic-tdd": {
-      "current_total_tokens": 57995
+      "current_total_tokens": 51319
     },
     "feature-api-auth-db": {
-      "current_total_tokens": 71872
+      "current_total_tokens": 65317
     },
     "hotfix-debug-loop": {
-      "current_total_tokens": 46459
+      "current_total_tokens": 39956
     },
     "architecture-multi-agent": {
-      "current_total_tokens": 85025
+      "current_total_tokens": 78531
     },
     "post-review-feedback-loop": {
-      "current_total_tokens": 55313
+      "current_total_tokens": 55276
     }
   },
   "aggregate": {

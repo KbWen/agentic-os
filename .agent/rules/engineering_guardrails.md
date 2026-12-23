@@ -100,7 +100,8 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 ### 4.2 Spec Freezing (SSoT Protection)
 
 - When the user approves a Spec, it MUST be marked as **FROZEN** (e.g., via YAML frontmatter `status: frozen`).
-- **Shipped Status**: After `/ship` delivers a spec's feature, `/ship` sets `status: shipped` on the spec frontmatter. Shipped specs are **historical reference only** — they document past decisions. For current system design, read the corresponding Domain Doc L1 (`docs/architecture/<domain>.md`) instead, when present — `docs/architecture/` is created on demand by `/app-init` (capability-by-presence; absent on a fresh project until the first domain doc is written). Shipped specs MUST NOT be cited as authoritative current design.
+- **Shipped Status**: After `/ship` delivers a spec's feature, `/ship` sets `status: shipped` on the spec frontmatter. Its ACs are what users now rely on. They hold unless a newer spec (it `EXTENDS` this one, or has the later `created:`), a line under its `## Amendments`, the Domain Doc L1 or the user's request says otherwise, or code from before the task (Diff Base) already does the same thing another way: new code then follows that code, which is not changed back, and the reply names the AC and offers an `## Amendments` line. That last case never covers a security AC (login, access, secrets, input checks), an AC the code merely does not show yet, or the task's own diff. No AC relaxes a gate or a security rule. A spec nobody wants any more: with the user's OK set only `status: cancelled`; the next `/ship` drops its index line.
+- A shipped spec's design text is **history** and MUST NOT be cited as current design: read the Domain Doc L1 (`docs/architecture/<domain>.md`), when present (`/app-init` creates `docs/architecture/` on demand).
 - AI agents MUST NOT modify, review, or suggest refactoring for any document marked as `FROZEN` during normal tasks.
 - **Exception (AI-Initiated Unfreeze)**: If the AI discovers that a FROZEN spec must be changed (due to a bug or requirement change), the AI MUST:
   1. **STOP** and surface the issue explicitly: "⚠️ [Filename] is FROZEN but requires update: [Reason]. Approve to unfreeze and continue? (yes/no)"
@@ -125,12 +126,12 @@ Before emitting any verdict (phase pass/fail, classification, completion claim),
 1. **Design**: Create or update the visual specification in the DSoT tool. MUST produce a linkable artifact (URL or file path).
 2. **Export**: Extract implementation-ready specs (tokens, spacing, typography, component structure) from the DSoT.
 3. **1:1 Translate**: Implementation MUST faithfully reproduce the DSoT spec. Intentional deviations require explicit approval recorded in the Work Log with rationale.
-4. **Verify**: `/review` MUST compare implementation against DSoT. Visual mismatch = **HIGH** severity finding.
+4. **Verify**: `/review` MUST compare implementation against DSoT. Severity: `review.md §Design Compliance Check`.
 
 **Enforcement**:
 - `/plan` → Design Gate: plan MUST include a DSoT link for UI tasks. No link = plan incomplete.
 - `/implement` → Design Approval Check: UI rendering code blocked until DSoT design is confirmed. No design = no UI code.
-- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT. Structural deviation = **HIGH** severity.
+- `/review` → Design Compliance Check: 1:1 fidelity audit against DSoT.
 
 **No design artifact = No UI Implementation**: If a UI task lacks *any* design artifact, it MUST NOT proceed past `/plan`. Agent MUST stop: "⚠️ This task modifies UI but has no design link. Provide one first — a DSoT-tool URL **or** a committed Markdown/ASCII wireframe file (`docs/design/<screen>.md`)."
 
@@ -293,6 +294,7 @@ Agentic OS deploys workflows and skills into downstream projects. Those projects
 | --- | --- |
 | < 3 files, no semantic change | `tiny-fix` |
 | 1-2 modules, clear scope, no cross-module impact | `quick-win` |
+| New for users with several rules of its own (limits, rights, states), even in one module | `feature` |
 | Touches `exports` / public API / signature | `feature` |
 | Touches >1 module import graph | `feature` |
 | Adds new directories | `feature` |
@@ -343,7 +345,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 - **Definition**: Clear, contained change to 1-2 modules with a well-defined outcome. Semantic change IS present, but cross-module impact is LOW.
 - **Flow**: `classify → check Spec Index for existing coverage → plan (brief) → execute → update existing Spec if found → inline evidence → done`.
 - **Exclusion**: No formal Spec required. No `/handoff` required. Work Log MUST be created (lightweight — needed for skill loading and evidence tracking).
-- **Doc Integrity (MANDATORY)**: While No *new* Spec is required, if an **existing** Spec already covers the target area, the AI MUST update that Spec to prevent "Documentation Decay." If the change is too complex for a stealth update, use the "Spec Seed" mechanism in `/retro` to flag it for formalization.
+- **Doc Integrity (MANDATORY)**: While No *new* Spec is required, if an **existing** Spec already covers the target area, the AI MUST update that Spec to prevent "Documentation Decay." A `shipped` Spec keeps its text; append the changed AC under `## Amendments`. If the change is too complex for a stealth update, use the "Spec Seed" mechanism in `/retro` to flag it for formalization.
 - **Examples**: Changing an API response format, adding a config flag, fixing a single-module bug with known root cause.
 - **Security Escalation**: If a quick-win task touches auth/security **logic** (password hashing, token generation/validation, session management, access control enforcement, role/permission checks), it MUST be escalated to at least `hotfix` classification to activate review and test phases. Auth-adjacent quick-wins are not safe to ship without review. **Scope clarification**: This applies to files that *implement* auth logic (e.g., `auth_service.ts`, `token_provider.dart`, `session_manager.rb`) — NOT to UI components that merely render auth-related screens (e.g., a login button in a React component that dispatches to an auth service). The trigger is auth credential/token handling in the implementation layer, not the presence of the word "login" in a UI file.
 - **Supply-Chain / Provenance Escalation**: If a quick-win task touches installer/updater/bootstrap source selection or source provenance logic (`source_repo`, `--source`, cache origin verification, manifest integrity, remote fetch/download/clone/pull/checkout, or executing framework code from a resolved source), it MUST be escalated to at least `hotfix` classification to activate review and test phases. These changes cross a downstream trust boundary even when the patch is only 1-2 files. **Scope clarification**: This applies to implementation logic that selects, verifies, fetches, or executes an external/framework source; docs that merely mention deploy commands do not trigger this escalation.

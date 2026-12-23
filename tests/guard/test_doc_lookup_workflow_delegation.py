@@ -38,10 +38,13 @@ class TestDocLookupWorkflowDelegation(unittest.TestCase):
         for expected in (
             "standard-library-only", "same page fetched this session",
             "local typed source covering the exact API", "non-code changes without framework APIs",
-            "trivial-config", "stable-API",
+            "permits skipping lookup only for",
         ):
             self.assertIn(expected, clause)
-        self.assertIn("do not apply", clause)
+        # The skill must not allow skips the workflow forbids.
+        skips = self.read(SKILL).split("#### When You May Skip", 1)[1].split("#### Platform Awareness", 1)[0]
+        for removed in ("Trivial config", "stable APIs"):
+            self.assertNotIn(removed, skips)
         for expected in (
             "Before any framework/library API use", "signature", "parameter names",
             "return type", "defaults", "against official docs", "Ref: [URL]", "in the Work Log",

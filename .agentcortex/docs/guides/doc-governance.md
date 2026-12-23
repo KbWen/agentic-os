@@ -20,7 +20,7 @@ authority: extracted from AGENTS.md (2026-05-07) to keep AGENTS.md within token 
 |---|---|---|---|
 | Domain Doc (L1 Synthesis) | `docs/architecture/<domain>.md` | `living` | `/govern-docs` |
 | Domain Doc (L2 Decision Log) | `docs/architecture/<domain>.log.md` | `living` | `/ship` |
-| Feature Spec | `docs/specs/<feature>.md` | `draft→frozen→shipped` | `/spec`, `/ship` |
+| Feature Spec | `docs/specs/<feature>.md` | `draft→frozen→shipped` (or `cancelled`) | `/spec`, `/ship` |
 | ADR | `docs/adr/ADR-NNN-<name>.md` | `accepted` | `/adr` |
 | Product Backlog | `docs/specs/_product-backlog.md` | `living` | `/spec-intake` |
 | Guide | `docs/guides/<topic>.md` | `living` | varies |

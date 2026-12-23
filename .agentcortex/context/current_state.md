@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2026-12-22T16:47:51Z
-- **Update Sequence**: 238
+- **Last Updated**: 2026-12-23T01:43:49Z
+- **Update Sequence**: 239
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -28,36 +28,36 @@
   - docs/adr/ADR-011-phase-entry-directive-enforcement.md — ADR-011: Phase-Entry Surfaces Carry Only Enforcement-Backed Directives (end §13 grandfathering on the 4 phase-entry surfaces; NONE-tier resolves to delete-observability-only/merge/add-enforcement/keep-honest-unenforced; cap-at-today directive-count ratchet test = durable drift instrument; sentinel KEEP/KEEP), accepted 2026-07-19, amended 2026-12-22 (one stop list) · applies_to: AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md, 2026-07-19-phase-entry-directive-enumeration.md
 - **Active Backlog**: `docs/specs/_product-backlog.md` (canonical — row counts live there, not here: a hand-carried figure went stale within three days and was caught only by external audit, 2026-08-13; Kind/Labels/Priority columns active 2026-05-06)
 - **Spec Index** (shipped specs at `docs/specs/`; drafts/research tracked in `_product-backlog.md`):
-  - docs/specs/validator-strangler-policy.md — Validator Python-Core Strangler Policy, [Shipped 2026-06-11] (ADR-006)
-  - docs/specs/downstream-adaptability-optimization.md — Downstream Adaptability Optimization (capability declaration seam + portable safety floor), [Shipped 2026-06-14, PR #238] (ADR-007 + ADR-008)
-  - docs/specs/knowledge-source-seam.md — Knowledge-Source Consumption Seam (Stage 1: present-only opt-in `knowledge_sources` consume seam), [Shipped 2026-06-20] (ADR-009)
-  - docs/specs/kb-seam-hardening.md — KB-Seam Hardening + Dogfood (`${ACX_KB_PATH}` resolution + path trust model [no guard] + 1 injection-decline eval + §6.1 vocab pin), [Shipped 2026-06-21] (ADR-009 follow-up)
-  - docs/specs/frozen-spec-lifecycle.md — Frozen-Spec Lifecycle Fix (narrow Spec-Index-completeness validator to skip draft/frozen/cancelled; require-in-index only for shipped/living; reconcile spec.md↔spec-intake.md; plan.md reads disk status), [Shipped 2026-06-22] (ADR-010)
-  - docs/specs/kb-seam-accelerator-consumption.md — KB-Seam Accelerator Consumption (consume OPTIONAL schema-v4 manifest fields: kb_version fingerprint in §1b health, approx_tokens budgeting + candidate-pool applicability in §3.6, UNREADABLE covers malformed, delete dead kb_path_env, adopter guide; graceful for absent/BYO-no-manifest), [Shipped 2026-06-23] (ADR-009 follow-up)
-  - docs/specs/dev-flow-hardening.md — Development Flow Hardening (downstream state isolation, gate/evidence honesty, CI/security enforcement truth, demonstration over green gates), [Shipped 2026-06-30] (AC-1..AC-13, PRs #299-#303)
-  - docs/specs/governance-self-audit-workflow.md — Governance Self-Audit Workflow (/govern-audit: report-only, verified-findings + disposition funnel + routing_actions), [Shipped 2026-07-02] (backlog #104, PR #311)
-  - docs/specs/local-model-delegation.md — Local-Model Delegation Entry (/ask-local optional module + codex --oss variant; junior-executor patch contract, §8.2 reused unchanged), [Shipped 2026-07-04] (backlog #115, PR #316)
-  - docs/specs/decision-capture-hardening.md — Decision-Capture Hardening (ship 2b disposition markers + decide.md §5 truth-rewrite + worklog-template §Decisions + WARN-tier check_decision_disposition.py: Signal A undisposed / A2 ADR-naming locals, cutoff-grandfathered, non-clearing remediation), [Shipped 2026-07-16] (backlog #138, audit F1)
-  - docs/specs/directive-enforcement-audit.md — Phase-Entry Directive Enforcement Audit + Prune (112-row semantic tier census T1=39/T2=21/T3=0/NONE=52 + keep-honest-unenforced honest labels + 2 false-gate-advertisement deletions + 3 duplicate merges + cap-at-today directive-count ratchet test), [Shipped 2026-07-19] (backlog #69, issue #176, ADR-011)
-  - docs/specs/deploy-enforcement-onboarding.md — Deploy-End Enforcement Onboarding (surfacing half: reframe deploy.sh end output into a "TURN ON ENFORCEMENT" block surfacing the 3 already-shipped on-ramps — run-now self-check · pre-commit hook activation with bash+PowerShell forms + hooksPath-clobber caveat · honestly-scoped CI floor; secret scanning attributed to the hook, not validate.sh; reach-mechanism for the non-reader split to a follow-on), [Shipped 2026-07-21] (backlog #120)
-  - docs/specs/conflicting-directive-scan.md — Conflicting-Directive Scan + Resolution (2nd audit axis: do directives contradict each other, vs ADR-011's enforcement-backing axis; 8 findings after a roundtable refuted 9 of the first draft's 11 — two of those fixes would have silently disabled live checks), [Shipped 2026-07-26] (backlog #145, ADR-011 amendment)
-  - docs/specs/skill-trigger-accuracy-eval.md — Skill Trigger-Accuracy Eval Suite (46 cases over 14/14 skills; source-only runner delegating to the shipped resolver; cross-skill collision rule), [Shipped 2026-09-01] (backlog #165, issue #398) [Scope: measures a data contract — `detect_by.intent_patterns` has no runtime consumer] [Updated: 2026-12-22: 45 cases over 13/13 skills after verification-before-completion retired]
-  - docs/specs/kb-seam-anchor-neutrality.md — KB-Seam Anchor Neutrality (anchors declared by the KB in `digest.anchors`, never hard-coded; digest `sha` check with page fallback; additive `schema_version` on JSON entrypoints, markdown index readable=OK; visible UNREADABLE line; off-clean-main WARN; literal path default), [Shipped 2026-09-28] (ADR-009 amendment; follow-ups backlog #217, #218)
-  - docs/specs/brownfield-first-install-preservation.md — Brownfield First-Install Preservation (a first install backs a differing core file up to `.acx-local` before replacing it, names it, and stops nonzero on a failed backup or an existing `.acx-local`), [Shipped 2026-10-05, PR #461] (backlog #188, ADR-005 amendment; follow-ups #220, #221)
-  - docs/specs/archive-name-collisions.md — Archive Name Collisions: the archive directory is the file type (D4 resolves an INDEX `log` in the archive root and reports did-not-run as WARN, no Python as SKIP; archived-Work-Log Phase-Summary scan reads the root only; same-day `<worklog-key>--N-<YYYYMMDD>.md`; INDEX duplicate-`log` guard with identical-retry no-op), [Shipped 2026-10-06, PR #464] (backlog #186; follow-ups #222, #223)
-  - docs/specs/kb-plain-entry.md — Declared KB on the plain-task entry (present-only startup line in AGENTS.md + CLAUDE.md; consult the KB before planning/reviewing a change in a KB-routed domain; no /bootstrap needed; AC-5 amended by owner: one routing check + one related page on uncovered tasks), [Shipped 2026-10-20] (backlog #234)
-  - docs/specs/numeric-output-cap-evaluation.md — Numeric Output-Cap Evaluation (red-team Lite finding cap replaced by every distinct fix-point finding; global/template caps kept), [Shipped 2026-11-07] (backlog #225; owner-adopted C1)
-  - docs/specs/context-sensitive-instruction-evaluation.md — Context-Sensitive Instruction Evaluation (M4/M7/M9 measured, baselines retained; M3/M5 kept), [Shipped 2026-11-07] (backlog #226)
-  - docs/specs/bootstrap-read-scope-optimization.md — Bootstrap Read-Scope Optimization (evaluated; baseline retained, −0.5% reads), [Shipped 2026-11-07] (backlog #231)
-  - docs/specs/test-evidence-freshness.md — Test Evidence Freshness (record_test_run.py: suite run without a shell, exit + code fingerprint in Test Gate Results; validate/ship FAIL on a failed run before a PASS receipt or code changed after the run once shipped; opt-in; stale/failed caught, forged not), [Shipped 2026-10-20] [Updated: 2026-10-20 — AC-5 tested-tier WARN when no run is recorded]
-  - docs/specs/state-surface-cleanup.md — State-Surface Cleanup (unread state values, nine dead config keys and an unconsumed tool removed; lifecycle contradictions fixed; no-test-runner sign-off counts as acceptance), [Shipped 2026-11-13] (backlog #245, #179, #154, #110)
-  - docs/specs/ui-design-on-any-entry.md — UI Design on Any Entry (one AGENTS.md line: name the design artifact before editing production UI; measured, raises the rate without guaranteeing it), [Shipped 2026-11-13]
-  - docs/specs/kb-seam-declared-reading.md — KB-Seam Declared Reading (a labeled reading plan at the head of the KB entrypoint picks pages/sections, order, count and stop; framework keeps whether/when and the safety floor; caps are defaults; `plan=declared|default` recorded; T2 eval case), [Shipped 2026-11-13] (ADR-009 amendment)
-  - docs/specs/guardrails-stack-neutral-wording.md — Guardrails Stack-Neutral Wording (§1.2 conversions, §5.2 declared error contract incl. documented exceptions, §5.2a sink named by property; Gate FAIL kept; directive count 84→83), [Shipped 2026-11-27] (backlog #227)
-  - docs/specs/instruction-quality-pass.md — Instruction Quality Pass (Codex audit F1–F15 verified, 17 wording fixes across workflows/rules/adapters/skills; user's verbatim request reaches spec + fresh reviewer, measured by a paired trial; tagged stash + apply-by-SHA; quick-win evidence from a run), [Shipped 2026-12-13]
-  - docs/specs/retire-verification-before-completion.md — Retire verification-before-completion (5-Gate stated once in shared-contracts with an explicit phase list; skill package, registry entry and skill preloads removed; trigger phrases kept), [Shipped 2026-12-22] [Updated: 2026-12-22: AC-7 one-side-delete wording matched to observed behaviour]
-  - docs/specs/install-result-honesty.md — Install and Upgrade Results Say What Really Happened (whether the rules load is read from the entry files; sidecars only when the framework changed a file; `updated` counts writes; notice, never FAIL), [Shipped 2026-12-22]
-  - docs/specs/remove-needless-stops.md — Ask Only When the Answer Matters (one closed stop list in AGENTS.md; a request runs to a checked result; commit, push and ship only when asked; draft specs need approval), [Shipped 2026-12-22] (backlog #125, ADR-011 amendment)
+  - docs/specs/downstream-adaptability-optimization.md - Downstream Adaptability Optimization, [Shipped 2026-06-14]
+  - docs/specs/knowledge-source-seam.md - Knowledge-Source Consumption Seam, [Shipped 2026-06-20]
+  - docs/specs/kb-seam-hardening.md - KB-Seam Hardening + Dogfood, [Shipped 2026-06-21]
+  - docs/specs/frozen-spec-lifecycle.md - Frozen-Spec Lifecycle Fix, [Shipped 2026-06-22]
+  - docs/specs/kb-seam-accelerator-consumption.md - KB-Seam Accelerator Consumption, [Shipped 2026-06-23]
+  - docs/specs/dev-flow-hardening.md - Development Flow Hardening, [Shipped 2026-06-30]
+  - docs/specs/governance-self-audit-workflow.md - Governance Self-Audit Workflow, [Shipped 2026-07-02]
+  - docs/specs/local-model-delegation.md - Local-Model Delegation Entry, [Shipped 2026-07-04]
+  - docs/specs/decision-capture-hardening.md - Decision-Capture Hardening, [Shipped 2026-07-16]
+  - docs/specs/directive-enforcement-audit.md - Phase-Entry Directive Enforcement Audit + Prune, [Shipped 2026-07-19]
+  - docs/specs/deploy-enforcement-onboarding.md - Deploy-End Enforcement Onboarding, [Shipped 2026-07-21]
+  - docs/specs/conflicting-directive-scan.md - Conflicting-Directive Scan + Resolution, [Shipped 2026-07-26]
+  - docs/specs/skill-trigger-accuracy-eval.md - Skill Trigger-Accuracy Eval Suite, [Shipped 2026-09-01]
+  - docs/specs/kb-seam-anchor-neutrality.md - KB-Seam Anchor Neutrality, [Shipped 2026-09-28]
+  - docs/specs/brownfield-first-install-preservation.md - Brownfield First-Install Preservation, [Shipped 2026-10-05]
+  - docs/specs/archive-name-collisions.md - Archive Name Collisions, [Shipped 2026-10-06]
+  - docs/specs/kb-plain-entry.md - Declared KB on the plain-task entry, [Shipped 2026-10-20]
+  - docs/specs/numeric-output-cap-evaluation.md - Numeric Output-Cap Evaluation, [Shipped 2026-11-07]
+  - docs/specs/context-sensitive-instruction-evaluation.md - Context-Sensitive Instruction Evaluation, [Shipped 2026-11-07]
+  - docs/specs/bootstrap-read-scope-optimization.md - Bootstrap Read-Scope Optimization, [Shipped 2026-11-07]
+  - docs/specs/test-evidence-freshness.md - Test Evidence Freshness, [Shipped 2026-10-20]
+  - docs/specs/state-surface-cleanup.md - State-Surface Cleanup, [Shipped 2026-11-13]
+  - docs/specs/ui-design-on-any-entry.md - UI Design on Any Entry, [Shipped 2026-11-13]
+  - docs/specs/kb-seam-declared-reading.md - KB-Seam Declared Reading, [Shipped 2026-11-13]
+  - docs/specs/guardrails-stack-neutral-wording.md - Guardrails Stack-Neutral Wording, [Shipped 2026-11-27]
+  - docs/specs/instruction-quality-pass.md - Instruction Quality Pass, [Shipped 2026-12-13]
+  - docs/specs/retire-verification-before-completion.md - Retire verification-before-completion, [Shipped 2026-12-22]
+  - docs/specs/install-result-honesty.md - Install and Upgrade Results Say What Really Happened, [Shipped 2026-12-22]
+  - docs/specs/remove-needless-stops.md - Ask Only When the Answer Matters, [Shipped 2026-12-22]
+  - docs/specs/cheaper-task-start.md - Project Rules That Are Followed, and a Cheaper Task Start, [Shipped 2026-12-23]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -115,6 +115,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-pensive-mayer-mzu7zx-2026-12-23
+- Shipped: **the project's own rules and approved specs are followed without being named, and a small `/bootstrap` task reads about a fifth less.** Something new with rules of its own now gets a spec first.
+- Ref: `.agentcortex/context/archive/claude-pensive-mayer-mzu7zx-20261223.md`; results and two missed targets in `docs/specs/cheaper-task-start.md`.
+
 ### Ship-fix-claude-agent-skills-preload-2026-12-22
 - Quick-win shipped: **the Claude `acx-*` subagents no longer claim a skill preload that never happened.** Claude Code resolves a subagent's `skills:` only from `.claude/skills/`, the user's own skills or a plugin; this repo keeps bodies in `.agents/skills/`, so nothing was injected (canary probe). The lists are removed, the ten Claude and Codex shims, the platform guide (+ zh-TW) and `review.md` say what runs, and both validators FAIL a preload that Claude Code cannot resolve.
 - Review: independent reviewer, PASS with six fixes, all applied. A `.claude/skills/` mirror was rejected (duplicate bodies, exposed to every main session).
@@ -158,23 +162,20 @@
 - Review: fresh reviewer NOT READY (`/test` `git diff --stat` would see the implement diff and loop; 3 lows), all fixed; re-review PASS. The full suite then caught the lifecycle aggregate at 356,276 (> 355k): additions paid by deleting rationale prose and the stale Claude-only `/ultrareview` section (now a platform-neutral rule), aggregate 352,759 → 352,510; delta re-review PASS.
 - Tests: full suite 1160 pass, 4 fails diagnosed and fixed (index regen, token payback, 2 local timing); affected suites recorded 760 pass / 0 fail; validate.ps1 + validate.sh no new FAIL. Backlog: 8 rows merged or closed, #248 added (raw intake lifetime). SSoT 229->230; Ship History rotated at cap 10.
 
-### Ship-chore-release-v1.8.40-2026-11-27
-- Release contents: **v1.8.40** packages #228 (stale token figures removed from CLAUDE.md and the docs; the CLAUDE.md pin now forbids them), #227 (stack-neutral §1.2/§5.2/§5.2a, directive count 84→83) and the `record_test_run.py` template-placeholder fix.
-- Evidence: version-consistency 2 passed; `.agentcortex/tests` 244 + `tests` incl. slow 920 passed, 2 skipped; plain 1.8.39 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream validate fail=0. SSoT 228->229; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
-  - docs/specs/deletion-first-add-gate.md — Deletion-First Norm + ADD-Gate Signal Tiering, [Shipped 2026-06-10] (backlog #65, issue #166)
-  - docs/specs/governance-eval-harness.md — Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10] (backlog #45, issue #151)
-  - docs/specs/skill-research-integration.md — External Skill Research & Integration (Phase A only), [Shipped 2026-04-14] [Updated: 2026-12-22: status corrected from draft]
-  - docs/specs/worklog-lock-blocking.md — Hard Work Log Lock (advisory → blocking), [Shipped 2026-06-10] (backlog #17, issue #147)
-  - docs/specs/worklog-lock-auto-recovery.md — Work Log Lock Auto-Recovery, [Shipped 2026-06-08] (issue #188)
-  - docs/specs/spec-drift-linter.md — Spec Drift Linter (advisory AC coverage vs git diff), [Shipped 2026-06-04] (backlog #50, issue #156)
-  - docs/specs/multi-agent-review-guidelines.md — Multi-Agent Review Guidelines and Contributor Adapters, [Shipped 2026-06-04] (backlog #56, issue #162)
-  - docs/specs/ci-security-scanning.md — CI Security Scanning (Semgrep + TruffleHog + dependency audit), [Shipped 2026-05-11] (backlog #20) [Updated: 2026-07-01 — AC-5 first-party SHA-pin] [Updated: 2026-09-07 — AC-5 scanner-digest/wrapper bump-drift instrument, PR #425]
-  - docs/specs/lock-unification.md — Guarded Governance Writes implementation spec, [Shipped 2026-04-25] (ADR-002)
-  - docs/specs/audit-chain-tamper-evidence.md — Audit-Chain Tamper-Evidence Hardening (C1 truncation + C2 migrate), [Shipped 2026-05-29] (ADR-003 amendment, backlog #42)
-  - docs/specs/handoff-trigger-policy.md — Handoff-Trigger Policy: turn-count → context-occupancy + phase-boundary (cross-platform, advisory), [Shipped 2026-05-31] (ADR-001 domain)
-  - docs/specs/downstream-fork-accommodation.md — Downstream Fork/Clone Accommodation (override layer activation + deploy skill-sidecar tiering + README fork stance + custom/* namespace), [Shipped 2026-06-03] (ADR-004 + ADR-005)
-  - docs/specs/skill-runtime-modernization.md — Skill Runtime Modernization (14/14 discovery + resolver/deploy compatibility), [Shipped 2026-07-28]
-  - docs/specs/pre-commit-local-validation.md — Pre-commit Local Validation Hook, [Shipped 2026-06-08] (issue #192)
+  - docs/specs/validator-strangler-policy.md - Validator Python-Core Strangler Policy, [Shipped 2026-06-11]
+  - docs/specs/deletion-first-add-gate.md - Deletion-First Norm + ADD-Gate Signal Tiering, [Shipped 2026-06-10]
+  - docs/specs/governance-eval-harness.md - Governance Behavioral Eval Harness + DELETE-bias Diff, [Shipped 2026-06-10]
+  - docs/specs/skill-research-integration.md - External Skill Research & Integration, [Shipped 2026-04-14]
+  - docs/specs/worklog-lock-blocking.md - Hard Work Log Lock, [Shipped 2026-06-10]
+  - docs/specs/worklog-lock-auto-recovery.md - Work Log Lock Auto-Recovery, [Shipped 2026-06-08]
+  - docs/specs/spec-drift-linter.md - Spec Drift Linter, [Shipped 2026-06-04]
+  - docs/specs/multi-agent-review-guidelines.md - Multi-Agent Review Guidelines and Contributor Adapters, [Shipped 2026-06-04]
+  - docs/specs/ci-security-scanning.md - CI Security Scanning, [Shipped 2026-05-11]
+  - docs/specs/lock-unification.md - Guarded Governance Writes implementation spec, [Shipped 2026-04-25]
+  - docs/specs/audit-chain-tamper-evidence.md - Audit-Chain Tamper-Evidence Hardening, [Shipped 2026-05-29]
+  - docs/specs/handoff-trigger-policy.md - Handoff-Trigger Policy: turn-count → context-occupancy + phase-boundary, [Shipped 2026-05-31]
+  - docs/specs/downstream-fork-accommodation.md - Downstream Fork/Clone Accommodation, [Shipped 2026-06-03]
+  - docs/specs/skill-runtime-modernization.md - Skill Runtime Modernization, [Shipped 2026-07-28]
+  - docs/specs/pre-commit-local-validation.md - Pre-commit Local Validation Hook, [Shipped 2026-06-08]

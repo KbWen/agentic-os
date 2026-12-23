@@ -40,8 +40,6 @@ You may skip the doc fetch ONLY when:
 2. **You just fetched the same page in this session** — reuse the result, don't re-fetch
 3. **The project has local documentation** that covers the exact API (e.g., inline JSDoc, typed interfaces) — cite the local source
 4. **Non-code changes** — static text, CSS values, image assets, comments, or documentation edits that don't invoke framework APIs
-5. **Trivial config changes** — changing a port number, toggling a boolean flag, or updating an environment variable value where the key is already established and working
-6. **Well-known, stable APIs** — APIs that have been unchanged for 3+ major versions and are universally understood (e.g., `express.Router()`, `useState()`) — but if in ANY doubt, fetch anyway
 
 #### Platform Awareness
 

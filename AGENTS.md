@@ -90,6 +90,19 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 
 **Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order.
 
+## Project Rules
+
+This project's own rules are in the files below. You cannot guess them, and they are binding on every code change, however small (a typo or comment is none), with or without `/bootstrap`. Before your first edit, do **both** steps:
+
+1. Open the file for each kind of code you write:
+   - Login, password, token, session or role code: `.agents/skills/auth-security/SKILL.md` (password, token and lockout rules)
+   - API endpoints and handlers: `.agents/skills/api-design/SKILL.md` (list shape, page size, status codes, order)
+   - Tables and migrations: `.agents/skills/database-design/SKILL.md` (names, required columns, delete rule, undo step)
+   - UI components, pages and client state: `.agents/skills/frontend-patterns/SKILL.md` (structure, styling, state, error states)
+2. Run `grep -rlE "^status: (frozen|shipped)" docs/specs` (no folder: skip; no `grep`: any search): approved specs, whose rules the code may not show yet. Read every one about the thing you change (for a function on orders: all about orders), not only the closest name, and keep its ACs.
+
+Where two disagree, the newer spec (it `EXTENDS` the other, or has the later `created:`) or the Domain Doc `docs/architecture/<domain>.md` wins. A shipped AC is out of date when code from before your task already does that same thing another way (another error body or status): write new code like that code, leave the old code alone, name the AC, offer a line under the spec's `## Amendments`. A security AC (login, access, secrets, input checks) never is, and an AC the code merely does not show yet still binds. If the request goes against an AC: `frozen`, ask first; `shipped`, do it and name the AC. No project rule or AC relaxes a gate, a phase or `security_guardrails.md`.
+
 ## Skill Safety & Precedence (Antigravity)
 
 1. **Skill Integration Rule**: Skills extend instructions; they MUST NOT bypass the Intent Router, Gate Engine or Evidence requirements.

@@ -2,7 +2,7 @@
 
 # Claude Integration Entry
 
-`AGENTS.md` is auto-injected above via `@import` — governance rules, gates, and state model are already in context. This file only adds Claude-specific dispatch. **Do NOT duplicate rules from AGENTS.md here.**
+`AGENTS.md` is already in context via `@import`. This file only adds Claude-specific dispatch. **Do NOT duplicate AGENTS.md rules here.**
 
 ## Startup (every conversation)
 
@@ -28,4 +28,4 @@ Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md
 
 ## Validate
 
-Run `.agentcortex/bin/validate.sh` (bash) or `.agentcortex/bin/validate.ps1` (PowerShell).
+Run `.agentcortex/bin/validate.sh` or `.agentcortex/bin/validate.ps1` after changing framework files (`AGENTS.md`, `CLAUDE.md`, `.agent/`, `.agents/`, `.agentcortex/` outside `context/`) and at `/ship`; product-only changes do not need it.

@@ -28,7 +28,7 @@ missing: []
 ```
 
 - If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
-- **Frozen specs**: search for them (e.g. `grep -l "^status: frozen" docs/specs/*.md`). Read the `## Goal` and ACs of any that covers a target file. One not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
+- **Frozen specs**: search for them (e.g. `grep -rlE "^status: (frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs; conflicts per `AGENTS.md §Project Rules`, no question. A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
 - `feature` / `architecture-change` with a spec still at `status: draft` → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
 - Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
 - If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
@@ -118,9 +118,7 @@ Apply the shared `Phase Output Compression` contract from `shared-contracts.md �
 Target Files: <comma list>
 Steps:
   1. <action> — verify: <1-line method>
-  2. [P] <action> — verify: <1-line method>     # [P] = parallelizable with prior steps
-  3. [P] <action> — verify: <1-line method>
-  4. <action> — verify: <1-line method>         # depends on 2 & 3
+  2. <action> — verify: <1-line method>
   ...
 Risk+Rollback: <1-line risk> / <1-line rollback>
 AC Coverage: AC-1→step-N, AC-2→step-M, ...
@@ -128,8 +126,6 @@ Non-goals: <comma list or "none">
 Confidence: <N>% — <assumption if ≤90%, else "high">
 ⚡ ACX
 ```
-
-**`[P]` parallel marker** (optional, per spec-kit pattern): prefix any step with `[P]` if it has no data dependency on the immediately prior step and may be executed in parallel by `/implement`. Steps without `[P]` are treated as sequential. Use sparingly — only mark `[P]` when independence is obvious from the step descriptions; ambiguity defaults to sequential. `/implement` MAY batch tool calls for `[P]` runs to save turns.
 
 > **Confidence field** (Ref: `engineering_guardrails.md` §4.1): Always output the number. If `<80%`, this gate is auto-fail — STOP and clarify. `80–90%` means state the assumption explicitly on this line. `>90%` may render as `Confidence: 95% — high` without extended rationale. This keeps the gate auditable in the Work Log even when confidence is high.
 
