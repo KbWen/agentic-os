@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-23
+
+**Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:
+
+| You | Before | v1.9.0 |
+|---|---|---|
+| give a small task with `/bootstrap` | a report, then a question; working code in the first turn: Haiku 5.5 0 of 12, Sonnet 5.5 1 of 8 | 24 of 24, 15 of 16 |
+| ask for a feature in plain words | no spec, 0 of 20 products | spec first, then built in the same turn, 6 of 6 |
+| set project rules | kept in 4 of 156 checks | 432 of 432 (57 of 60 with reworded requests) |
+| say "ship it" after plain work | committed at once: Sonnet 5 of 30, Haiku 57 of 76 | 11 of 11, 26 of 27 |
+| report a bug | the symptom fixed, the gap behind it offered as a choice (Haiku 5.5 closed 0 of 10) | 8 of 11 closed |
+
+"Before" is the text each change replaced; part of these changes was made after v1.8.41, so it is not always the text of that release.
+
+**What it costs.** The same three tasks with v1.8.41 and with v1.9.0, Haiku 5.5, four sessions each, mean per task done (`docs/specs/cheaper-task-start.md`):
+
+| Task | no framework | v1.8.41 | v1.9.0 |
+|---|---|---|---|
+| small bug, plain request | 89K tokens, $0.0033 | 167K, $0.0064 | 166K, $0.0067 |
+| small feature, plain request | 157K, $0.0064, no spec | 265K, $0.0107, no spec | 325K, $0.0122, with its spec |
+| small bug with `/bootstrap` | - | 810K, $0.0230, and one "go" from you | 611K, $0.0178 |
+
+About nine in ten of the framework's tokens are text read again from the cache. `AGENTS.md`, which every session reads, is 4 KB longer.
+
+**Limits.** Small programs, Claude models only; Codex and Gemini were not measured. Haiku can still overlook a frozen spec or leave a gap open, and in 7 of 16 tasks it ran `rm -rf` on Python caches or a temp folder without asking, which the rules forbid; no project file was touched.
+
+**Upgrading from v1.8.41** touches framework files only; if you edited your `AGENTS.md`, the new text arrives as `AGENTS.md.acx-incoming` and most of this release works only after you merge it. Four rules about documents and requests change and are marked **Changed rule** below; other changes in behaviour are in each section (for example, `/hotfix` no longer ships by itself). The four: the ACs of a shipped spec now hold, shipped specs and accepted ADRs are corrected in place, a plain feature request is built in the same turn, and a request against a recorded decision is asked first. The retired skill `verification-before-completion` stays in your project until you delete `.agent/skills/verification-before-completion` and `.agents/skills/verification-before-completion/`.
+
+**`validate.sh` no longer calls an entry missing that is there.** On a busy machine a lookup in a list could answer "not found" although the entry was there (about 1 in 400 lookups, dozens per run), so a commit or a CI run could fail for no reason and pass on the next try. `validate.ps1` never had this.
+
+**Downstream delta:** `.agentcortex/bin/validate.sh` (24 lookups, same patterns).
+
 **`/bootstrap` no longer sends every task to `state_machine.md`.** The Claude command file asked for that 6.5 KB file before the work started, although `bootstrap.md` holds what a small task needs from it. `/hotfix` had the same line.
 
 **Downstream delta:** `.claude/commands/bootstrap.md`, `.claude/commands/hotfix.md`, `.agent/workflows/plan.md` (one line each).
@@ -12,7 +44,7 @@
 
 **`validate` no longer calls a listed ADR missing.** The template ends in `- **ADR Index**: (none yet)`, so an AI often writes the ADR on that same line; `validate.sh` read only the lines below it and failed with `1 disk ADR(s) not in index`. A path in backticks or as a link failed too, in both validators. All these forms now count; an ADR that is really missing, on disk or in the index, still fails.
 
-**Downstream delta:** `.agentcortex/bin/` only (validate.sh, validate.ps1).
+**Downstream delta:** `.agentcortex/bin/` only (validate.sh, validate.ps1). With `validate.ps1`, an index line that also names an ADR file you removed ("supersedes ADR-001-db.md") now fails, as it always did with `validate.sh`: name it without `.md`.
 
 **Plain requests now leave documents that stay true.** Type no command, just say "please add this": the AI writes the rule into the spec first, builds in the same turn and names the defaults it chose. In our trial 0 of 20 products built with plain requests had a spec before, and 6 of 6 after. There is one spec per topic and one ADR per topic, and the text says what holds **now**: a changed rule is changed in place with its date and reason, git keeps the old text. When a value changes, the Domain Doc and `README.md` follow; logs, reviews and changelogs stay as they were. A decision or a wish you mention in passing is written down where the next session finds it (spec, ADR for the whole product, or a backlog row).
 
@@ -40,7 +72,7 @@
 - Updated on deploy: `AGENTS.md` (same section as above), `.agent/workflows/` (bootstrap, plan, review, ship, spec-intake), `.agent/rules/` (engineering_guardrails §4.2 and §10.4, state_machine), `.agentcortex/templates/docs-readme.md`, `.agentcortex/docs/guides/doc-governance.md`.
 - **Changed rule:** a shipped spec was "historical reference only". Now its ACs hold; only its design text is history. They give way to a newer spec, a line under the spec's older `## Amendments`, the Domain Doc, or your request, which the AI follows without a question and names the AC (a recorded decision is asked first, see the entry on top). They also give way to code from before the task that already does the same thing another way: the AI writes new code like that code and tells you which AC is out of date. That never covers a security AC, or an AC the code merely does not show yet.
 - **If you have old shipped specs:** one that nobody wants any more gets `status: cancelled`; a changed value is changed in the text. An old AC that nothing replaced is still followed, also when the code does not show it.
-- A spec is found by its frontmatter (`status: frozen` or `status: shipped`), so a spec without it is not seen. More specs about one subject mean more to read.
+- A spec is found by its frontmatter (`status: draft`, `frozen` or `shipped`), so a spec without it is not seen. **An abandoned draft now counts too:** set it to `status: cancelled`. More specs about one subject mean more to read.
 
 **`/bootstrap` reads less.** `bootstrap.md` went from 48 KB to 24 KB with the same section numbers; every rule of the old file is listed with what became of it in `docs/reviews/2026-12-22-u3-obligation-ledger.md`. In our trial a small task reads about a fifth less governance text before its first edit (Haiku 5.5: 64 KB became 50 KB for a version flag, about the same share for a log line and a bug); the cost per task did not change, and the log line took longer (62 against 42 seconds, the other two 7 to 9 seconds less). More sessions now open the phase files they are told to read. Something new with several rules of its own (limits, rights, states) is now a `feature` even in one module, so it stops once for a spec: 27 of 27 sessions wrote the spec before the code, 12 of 19 with the old text. Along the way: a new conversation of the same owner resumes the Work Log (the old text could be read as "another session owns it"), tiers have an order when several match, and a quick-win that touches auth logic is a `hotfix` while a feature stays a feature.
 

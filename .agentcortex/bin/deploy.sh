@@ -33,7 +33,7 @@ TARGET="${TARGET:-.}"
 while [ "$TARGET" != "${TARGET%/}" ]; do TARGET="${TARGET%/}"; done
 
 MANIFEST_FILE="$TARGET/.agentcortex-manifest"
-ACX_VERSION="1.8.41"
+ACX_VERSION="1.9.0"
 
 # --- Self-deploy guard ---
 TARGET_ABS="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"

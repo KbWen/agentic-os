@@ -1150,12 +1150,12 @@ else
     '.claude-chat/' \
     '.antigravity/scratch/' \
     '# End Agentic OS Template - Downstream Ignore Defaults'; do
-    if ! printf '%s\n' "$DEPLOY_IGNORE_BLOCK" | grep -x -F -q -- "$pattern"; then
+    if ! grep -x -F -q -- "$pattern" <<< "$DEPLOY_IGNORE_BLOCK"; then
       printf '  deploy ignore block missing required pattern: %s\n' "$pattern"
       missing_patterns=$((missing_patterns + 1))
     fi
   done
-  if ! printf '%s\n' "$DEPLOY_IGNORE_BLOCK" | grep -F -q '.agentcortex/context/work/.gitkeep.md'; then
+  if ! grep -F -q '.agentcortex/context/work/.gitkeep.md' <<< "$DEPLOY_IGNORE_BLOCK"; then
     printf '  deploy ignore block missing .gitkeep.md negation pattern\n'
     missing_patterns=$((missing_patterns + 1))
   fi
@@ -1166,7 +1166,7 @@ else
     'deploy_brain.ps1' \
     'deploy_brain.cmd' \
     '.agentcortex-manifest'; do
-    if printf '%s\n' "$DEPLOY_IGNORE_BLOCK" | grep -x -F -q -- "$forbidden_downstream_pattern"; then
+    if grep -x -F -q -- "$forbidden_downstream_pattern" <<< "$DEPLOY_IGNORE_BLOCK"; then
       printf '  deploy ignore block must not include tracked file: %s\n' "$forbidden_downstream_pattern"
       missing_patterns=$((missing_patterns + 1))
     fi
@@ -1883,7 +1883,7 @@ PYEOF
         resume_body="$(<<< "$wl_content" sed -n '/^## Resume/,/^## /p')"
         missing_subsections=0
         for subsec in "Read Map" "Skip List" "Context Snapshot"; do
-          if ! printf '%s' "$resume_body" | grep -qiE "^###[[:space:]]+${subsec}"; then
+          if ! grep -qiE "^###[[:space:]]+${subsec}" <<< "$resume_body"; then
             missing_subsections=$((missing_subsections + 1))
           fi
         done
@@ -2075,12 +2075,12 @@ PYEOF
     # Extract gate evidence section lines (pipe-format receipts starting with "- Gate:")
     while IFS= read -r receipt_line; do
       # Each receipt must contain Verdict: (case-insensitive) and Classification: (case-insensitive)
-      if ! printf '%s' "$receipt_line" | grep -qiE '[Vv]erdict[[:space:]]*:'; then
+      if ! grep -qiE '[Vv]erdict[[:space:]]*:' <<< "$receipt_line"; then
         gate_schema_violations=$((gate_schema_violations + 1))
         gate_schema_violation_list="${gate_schema_violation_list}  malformed gate receipt (missing Verdict:) in ${wl_name}\n"
         break
       fi
-      if ! printf '%s' "$receipt_line" | grep -qiE '[Cc]lassification[[:space:]]*:'; then
+      if ! grep -qiE '[Cc]lassification[[:space:]]*:' <<< "$receipt_line"; then
         gate_schema_violations=$((gate_schema_violations + 1))
         gate_schema_violation_list="${gate_schema_violation_list}  malformed gate receipt (missing Classification:) in ${wl_name}\n"
         break
@@ -2088,7 +2088,7 @@ PYEOF
       # F7: Timestamp field must be present with a parseable ISO date (a full ISO
       # datetime like 2026-07-10T12:20:00Z is also accepted — the date-only regex
       # matches its leading YYYY-MM-DD).
-      if ! printf '%s' "$receipt_line" | grep -qiE 'Timestamp[[:space:]]*:[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}'; then
+      if ! grep -qiE 'Timestamp[[:space:]]*:[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}' <<< "$receipt_line"; then
         gate_schema_violations=$((gate_schema_violations + 1))
         gate_schema_violation_list="${gate_schema_violation_list}  malformed gate receipt (missing/unparseable Timestamp:) in ${wl_name}: ${receipt_line}\n"
         break
@@ -2579,7 +2579,7 @@ if [[ -f "$CURRENT_STATE" ]]; then
       for adr_file in "$adr_dir"/ADR-*.md; do
         [[ -f "$adr_file" ]] || continue
         rel_path="${adr_file#$ROOT/}"
-        if ! printf '%s' "$adr_index_section" | grep -qF "$rel_path"; then
+        if ! grep -qF "$rel_path" <<< "$adr_index_section"; then
           adr_missing_count=$((adr_missing_count + 1))
           adr_missing_list="$adr_missing_list  not indexed: $rel_path\n"
         fi
@@ -2638,7 +2638,7 @@ $(awk '!found && /^## Spec Index Archive/{found=1; next} found && /^##/{exit} fo
           continue
         fi
         rel_path="${spec_file#$ROOT/}"
-        if ! printf '%s' "$spec_index_section" | grep -qF "$rel_path"; then
+        if ! grep -qF "$rel_path" <<< "$spec_index_section"; then
           spec_missing_count=$((spec_missing_count + 1))
           spec_missing_list="$spec_missing_list  not indexed: $rel_path\n"
         fi
@@ -2678,7 +2678,7 @@ $(awk '!found && /^## Spec Index Archive/{found=1; next} found && /^##/{exit} fo
   # Active Backlog consistency
   PRODUCT_BACKLOG="$ROOT/docs/specs/_product-backlog.md"
   if [[ -f "$PRODUCT_BACKLOG" ]]; then
-    if printf '%s' "$cs_content" | grep -qE '^- \*\*Active Backlog\*\*:[[:space:]]*none'; then
+    if grep -qE '^- \*\*Active Backlog\*\*:[[:space:]]*none' <<< "$cs_content"; then
       record_result FAIL 'SSoT Active Backlog consistency: _product-backlog.md exists but SSoT Active Backlog is "none"'
       echo '  fix: set Active Backlog to `docs/specs/_product-backlog.md` in current_state.md via /ship'
     else
@@ -2720,9 +2720,9 @@ fi
 if [[ -f "$BACKLOG_FILE" ]]; then
   backlog_header="$(grep -m1 '|.*Feature.*|' "$BACKLOG_FILE" 2>/dev/null || true)"
   missing_cols=()
-  echo "$backlog_header" | grep -q 'Kind'     || missing_cols+=("Kind")
-  echo "$backlog_header" | grep -q 'Labels'   || missing_cols+=("Labels")
-  echo "$backlog_header" | grep -q 'Priority' || missing_cols+=("Priority")
+  grep -q 'Kind' <<< "$backlog_header"     || missing_cols+=("Kind")
+  grep -q 'Labels' <<< "$backlog_header"   || missing_cols+=("Labels")
+  grep -q 'Priority' <<< "$backlog_header" || missing_cols+=("Priority")
   if [[ ${#missing_cols[@]} -eq 0 ]]; then
     record_result PASS "backlog schema: Kind/Labels/Priority columns present"
 
@@ -2810,9 +2810,9 @@ if [[ -f "$BACKLOG_FILE" ]]; then
   # (1) YAML frontmatter required fields: title, created, status
   backlog_fm="$(awk 'NR==1 && /^---[[:space:]]*$/ {infm=1; next} infm && /^---[[:space:]]*$/ {exit} infm {print}' "$BACKLOG_FILE")"
   fm_missing=()
-  printf '%s\n' "$backlog_fm" | grep -qE '^title:'   || fm_missing+=("title")
-  printf '%s\n' "$backlog_fm" | grep -qE '^created:' || fm_missing+=("created")
-  printf '%s\n' "$backlog_fm" | grep -qE '^status:'  || fm_missing+=("status")
+  grep -qE '^title:' <<< "$backlog_fm"   || fm_missing+=("title")
+  grep -qE '^created:' <<< "$backlog_fm" || fm_missing+=("created")
+  grep -qE '^status:' <<< "$backlog_fm"  || fm_missing+=("status")
   if [[ ${#fm_missing[@]} -eq 0 ]]; then
     record_result PASS "backlog frontmatter: required fields (title, created, status) present"
   else
@@ -2823,9 +2823,9 @@ if [[ -f "$BACKLOG_FILE" ]]; then
   # (2) Feature Inventory structural columns: #, Status, Tier (complements Kind/Labels/Priority above)
   backlog_hdr="$(grep -m1 '|.*Feature.*|' "$BACKLOG_FILE" 2>/dev/null || true)"
   struct_missing=()
-  echo "$backlog_hdr" | grep -qE '\|[[:space:]]*#[[:space:]]*\|' || struct_missing+=("#")
-  echo "$backlog_hdr" | grep -q 'Status' || struct_missing+=("Status")
-  echo "$backlog_hdr" | grep -q 'Tier'   || struct_missing+=("Tier")
+  grep -qE '\|[[:space:]]*#[[:space:]]*\|' <<< "$backlog_hdr" || struct_missing+=("#")
+  grep -q 'Status' <<< "$backlog_hdr" || struct_missing+=("Status")
+  grep -q 'Tier' <<< "$backlog_hdr"   || struct_missing+=("Tier")
   if [[ ${#struct_missing[@]} -eq 0 ]]; then
     record_result PASS "backlog structure: #/Status/Tier columns present"
   else
@@ -2838,8 +2838,8 @@ if [[ -f "$BACKLOG_FILE" ]]; then
   # cell (Dependencies use —/#N/dates, Spec File holds paths, Feature holds prose).
   bad_status=""
   while IFS= read -r brow; do
-    echo "$brow" | grep -qE '^\|[[:space:]]*[0-9]+[[:space:]]*\|' || continue
-    if ! echo "$brow" | grep -qE '\|[[:space:]]*(Pending|In Progress|Shipped|Deferred|Cancelled)[[:space:]]*\|'; then
+    grep -qE '^\|[[:space:]]*[0-9]+[[:space:]]*\|' <<< "$brow" || continue
+    if ! grep -qE '\|[[:space:]]*(Pending|In Progress|Shipped|Deferred|Cancelled)[[:space:]]*\|' <<< "$brow"; then
       bnum="$(echo "$brow" | sed -E 's/^\|[[:space:]]*([0-9]+).*/\1/')"
       bad_status="${bad_status} #${bnum}"
     fi
@@ -3035,7 +3035,7 @@ if [[ -d "$ROOT/docs/specs" ]]; then
     status_val="$(awk '/^---/{if(n++) exit} /^status:/{print}' "$spec" | sed 's/status:[[:space:]]*//' | tr -d '\r' | xargs)"
     if [[ -z "$status_val" ]]; then
       spec_missing_frontmatter=$((spec_missing_frontmatter + 1))
-    elif ! printf '%s' "$status_val" | grep -qE "^(${VALID_SPEC_STATUSES})$"; then
+    elif ! grep -qE "^(${VALID_SPEC_STATUSES})$" <<< "$status_val"; then
       spec_bad_status=$((spec_bad_status + 1))
     fi
   done
@@ -3189,7 +3189,7 @@ for _st_spec in "$ROOT"/docs/specs/*.md; do
   # Condition 1: primary_domain contains "governance" (case-insensitive).
   # Use || true on grep to avoid set -e exit when grep finds no match.
   _st_domain="$(printf '%s' "$_st_fm" | grep -i '^primary_domain:' | head -1 | sed 's/^[^:]*:[[:space:]]*//' || true)"
-  if ! printf '%s' "$_st_domain" | grep -qi 'governance'; then
+  if ! grep -qi 'governance' <<< "$_st_domain"; then
     continue
   fi
   # Condition 2: created: >= 2026-06-10 (lexical). Missing = grandfathered, skip.
@@ -3206,7 +3206,7 @@ for _st_spec in "$ROOT"/docs/specs/*.md; do
     continue
   fi
   # Condition 4: no signal_tier: line present.
-  if printf '%s' "$_st_fm" | grep -q '^signal_tier:'; then
+  if grep -q '^signal_tier:' <<< "$_st_fm"; then
     continue
   fi
   _st_warn_files+=("$_st_base")

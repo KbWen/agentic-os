@@ -1,4 +1,4 @@
-# Agentic OS v1.8.41 — Model Selection Guide
+# Agentic OS v1.9.0 — Model Selection Guide
 
 > For human reference only — this file is not loaded into AI context.
 
