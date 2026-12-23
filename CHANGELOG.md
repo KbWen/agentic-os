@@ -39,7 +39,7 @@ The numbers for v1.10.0 come from three Haiku features and one Sonnet feature, a
 
 **The README says what we tested.** It works with any agent that reads Markdown; our trials run on Claude models, a few older ones on Codex (#240).
 
-**Limits.** Small programs, few runs. A plain request to Sonnet costs more at "commit it", $0.59 instead of $0.45 for the whole request: it now closes the record it opened, which v1.9.1 left for the next session. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 36 full flows `/ship` left the spec on `frozen` and reported it as shipped.
+**Limits.** Small programs, few runs. A plain request to Sonnet costs more at "commit it", $0.59 instead of $0.45 for the whole request: it now closes the record it opened, which v1.9.1 left for the next session. On a plain request Haiku sometimes builds a little more than you asked for: a tool on the shelf could be reserved too, in 3 of 18 sessions on v1.9.1 and 12 of 31 while we worked on this version. Few runs, no proof of a difference; read the defaults it names (#263). Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 36 full flows `/ship` left the spec on `frozen` and reported it as shipped.
 
 ## [1.9.1] - 2026-12-23
 

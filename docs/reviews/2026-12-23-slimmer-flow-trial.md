@@ -138,6 +138,12 @@ the command that lists the specs, and the example file has two lines above the b
 Without a declaration the command ends with one "No such file" line; the sessions went on as before. Declarations written earlier lack the two lines;
 the upgrade note says what to add.
 
+**A wish read too widely.** "Reserve a tool that is lent out": in a plain request Haiku also let members reserve a tool that
+stands on the shelf, in 3 of 18 sessions on v1.9.1 and in 12 of 31 on the texts of v1.10.0. By chance alone such a
+distance comes up about once in ten times, so it proves nothing, and no line of the change points to it; but it is no
+sign of getting better either (backlog #263). In 5 of the 8 specs looked at it stands among the defaults, where the
+user can object. All 25 features Haiku built under `/bootstrap` refused the free tool.
+
 ## What It Cost
 
-The trials cost about $47 of the $50. The estimate was $23; the rest went into repeats after the corrections above.
+The trials cost just under the $50. The estimate was $23; the rest went into repeats after the corrections above.
