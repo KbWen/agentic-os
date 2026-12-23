@@ -41,7 +41,7 @@ Skills auto-activate based on task classification and workflow phase:
 | Red Team / Adversarial | review, test | Classification-based security analysis |
 | API Design | API endpoints detected | Endpoint validation enforcement |
 | Auth Security | auth code detected | Hashing, tokens, rate limiting |
-| Database Design | migration detected | Forward-only ORM-aware migration safety |
+| Database Design | migration detected | Migrations with an undo step, ORM-aware |
 | Frontend Patterns | UI components | Component and state management patterns |
 | Parallel Agent Dispatching | complex tasks | Coordinated subagent execution |
 | Subagent-Driven Development | multi-module tasks | Multi-agent coordination |
@@ -56,6 +56,7 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 
 | Command | Purpose |
 |:---|:---|
+| `/app-init` | Set your stack, structure and project rules |
 | `/bootstrap <task>` | Classify the task, open its work log, and carry it through to a checked result; alone, it only prepares |
 | `/spec-intake` | Import and decompose external specs |
 | `/spec` | Define verifiable specifications |
@@ -72,6 +73,15 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 | `/retro` | Retrospective analysis |
 | `/decide` | Record key decisions with reasoning |
 | `/hotfix` | Emergency fix escalation |
+| `/help` | Show the current state and what can come next |
+| `/test-skeleton` | Test blueprint, no code |
+| `/test-classify` | Pick test depth for a task |
+| `/sync-docs` | Bring documents in line with the code |
+| `/govern-docs` | Rewrite a Domain Doc |
+| `/govern-audit` | Audit the framework's own rules and checks |
+| `/worktree-first` | Work in a separate git worktree |
+
+Optional modules hand a task to another tool: `/ask-local`, `/ask-openrouter`, `/codex-cli`, `/claude-cli`. `/write-plan` and `/execute-plan` are other names for `/plan` and `/implement`.
 
 ## Single source of truth (SSoT)
 

@@ -25,8 +25,8 @@ Minimum Check Recommendations:
 Use the canonical state machine:
 `Ref: .agent/rules/state_machine.md`
 
-- `/help`, `/commands`, `/test-skeleton`, and `/handoff` are Read-Only commands.
-- `/ship` is allowed only after `TESTED` state.
+- `/help`, `/commands` and `/test-skeleton` are Read-Only commands.
+- `/ship` comes after `TESTED`; a `quick-win` may ship right after `/implement`.
 
 ## Shared Recommendations
 
@@ -47,9 +47,9 @@ Codex <267193182+codex@users.noreply.github.com>
 
 When merging a Codex-authored PR, prefer a merge or rebase merge that preserves individual commit authors. If using squash merge, preserve a `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>` trailer in the final squash commit.
 
-## Handoff Hard Gate (Non-tiny-fix)
+## Handoff Hard Gate (feature, architecture-change)
 
-Before `/ship`, you must have a `/handoff`. Minimum reference requirements:
+Before `/ship`, you must have a `/handoff`; `quick-win` and `hotfix` are exempt. Minimum reference requirements:
 
 1. At least 1 `docs/` artifact.
 2. At least 1 code file path.
@@ -92,6 +92,6 @@ Handoff timing follows the cross-platform SSoT — `AGENTS.md §Context Pruning`
 - [ ] `/bootstrap` completed
 - [ ] `/plan` passed quality gate
 - [ ] `/implement` executed in `IMPLEMENTABLE` state
-- [ ] `/review` and `/test` completed
-- [ ] `/handoff` completed for non-tiny-fix tasks
+- [ ] `/review` and `/test` completed (optional for a `quick-win`)
+- [ ] `/handoff` completed for `feature` and `architecture-change`
 - [ ] `validate.sh` passed

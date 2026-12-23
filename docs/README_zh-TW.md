@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/request-demo-zh.gif" alt="使用者請 agent 幫待辦清單加上優先順序。agent 寫規格、改程式,6 項測試通過。使用者說「出貨」之後才提交。" width="820"/>
+  <img src="assets/request-demo-zh.gif" alt="使用者請 agent 幫待辦清單加上優先順序。agent 寫規格、改程式，6 項測試通過。使用者說「出貨」之後才提交。" width="820"/>
 </p>
 
 Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交付閘門與工程護欄，讓 agent 照規則開發。所有檔案都放在你的 repo 裡，支援 Claude Code、Codex、Cursor、Copilot、Antigravity，以及任何讀得懂 Markdown 的 agent。
@@ -23,10 +23,10 @@ Agentic OS 是一套給 AI coding agent 的治理框架，用工作流程、交�
 
 - **先寫規格再寫程式**：新功能會在 `docs/specs/` 寫一頁規格，之後有變更就改同一份。
 - **遵守專案規則**：登入、API、資料庫、UI 各有規則檔，agent 寫程式前會先讀對應的那份。
-- **記憶存在 repo**：規格、決定、待辦都是檔案，換對話或換 agent 都能接手。
-- **你說了才提交**：說「出貨」後會跑測試、檢查密鑰，只提交這次的檔案。
-- **密鑰掃描**：commit 裡有金鑰時 git hook 會擋下，CI 也能跑同樣的掃描。
-- **重要任務走完整流程**：`/bootstrap` 會依序計畫、實作、審查、測試，每一步都留紀錄。
+- **記憶存在 repo**：規格、決策、待辦都是檔案，換對話或換 agent 都能接手。
+- **你說了才提交**：說「出貨」後會跑測試、檢查金鑰，只提交這次的檔案。
+- **金鑰掃描**：commit 裡有金鑰時 git hook 會擋下，CI 也能跑同樣的掃描。
+- **重要任務走完整流程**：`/bootstrap` 會依任務大小跑計畫、實作、審查、測試，每一步都留紀錄。
 - **內建 13 份檢查清單**：TDD、除錯、登入安全、API 設計、資料庫遷移等，依任務類型載入。
 
 ## 安裝
@@ -37,9 +37,9 @@ bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # �
 bash agentic-os/installers/deploy_brain.sh /path/to/your-project             # 安裝
 ```
 
-專案裡已經有 `AGENTS.md` 或 `CLAUDE.md` 的話，你的會保留，新的會存在旁邊，檔名結尾是 `.acx-incoming`。兩份合併後規則才會載入，可以請 agent 幫你合併。
+專案裡已經有 `AGENTS.md` 或 `CLAUDE.md` 的話，你的會保留，新的會存在旁邊，檔名結尾是 `.acx-incoming`。兩份合併後規則才會載入，可以請 agent 幫你合併。其他同名的檔案（例如 `.claude/commands/review.md`）會先備份成 `.acx-local` 再換掉。
 
-Windows、更新、客製化而不衝突的做法，請看[安裝與使用](INSTALL.md)。
+Windows、更新和客製化，請看[安裝與使用](INSTALL.md)。
 
 ## 使用
 
@@ -70,19 +70,19 @@ Windows、更新、客製化而不衝突的做法，請看[安裝與使用](INST
 
 ## 開啟檢查
 
-安裝後預設是關閉的。開啟這個 git hook，每次 commit 前會掃描密鑰，並檢查規則檔是否完整：
+安裝後預設是關閉的。開啟這個 git hook，每次 commit 前會掃描金鑰，並檢查規則檔是否完整：
 
 ```bash
 cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
 chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 ```
 
-它會取代你現有的 hook。原本就有 `AGENTS.md` 的話要先合併，不然每次 commit 都會被擋。CI 的設定請看[安裝說明](INSTALL.md#turn-on-the-ci-floor-required-status-check)。
+它會取代你現有的 hook。原本就有 `AGENTS.md` 的話要先合併，不然每次 commit 都會被擋。Windows 指令看[安裝說明](INSTALL.md)，CI 看[這一節](INSTALL.md#turn-on-the-ci-floor-required-status-check)。
 
-不用安裝也能試跑掃描：`bash demo/run.sh`（Windows：`pwsh demo/run.ps1`）。
+不用安裝也能試跑掃描：`bash agentic-os/demo/run.sh`（Windows：`pwsh agentic-os/demo/run.ps1`）。
 
 <p align="center">
-  <img src="assets/demo-gate.gif" alt="真實的密鑰閘門：agent 把外洩的 aws_access_key_id 寫進 config.env，回報「Done」；scan_credentials.py 抓到它、遮住內容，擋下這次 commit。" width="820"/>
+  <img src="assets/demo-gate.gif" alt="真實的金鑰閘門：agent 把外洩的 aws_access_key_id 寫進 config.env，回報「Done」；scan_credentials.py 抓到它、遮住內容，擋下這次 commit。" width="820"/>
 </p>
 
 <details>
@@ -90,10 +90,10 @@ chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 
 | 失誤型態 | 誰擋下它 | 安裝後就生效？ |
 |:---|:---|:---|
-| 密鑰被 commit 進歷史 | `scan_credentials.py`（上面的 demo） | **否。** 開啟 pre-commit hook（兩行指令），或把掃描加進你的 CI |
-| 跳過某個階段、沒有證據 | `validate.sh` 讀 work trail，少了階段或證據就失敗 | **否。** 自己跑，或放進 pre-commit hook。work log 被 gitignore,CI 看不到它 |
+| 金鑰被 commit 進歷史 | `scan_credentials.py`（上面的 demo） | **否。** 開啟 pre-commit hook（兩行指令），或把掃描加進你的 CI |
+| 跳過某個階段、沒有證據 | `validate.sh` 讀 work trail，少了階段或證據就失敗 | **否。** 自己跑，或放進 pre-commit hook。work log 被 gitignore，CI 看不到它 |
 | 「測試通過」但根本沒測試 | 你的 CI 跑你真正的測試套件 | 只在你的 CI 有跑測試的地方 |
-| 測試記為通過之後程式碼又改了（或那次其實失敗） | `record_test_run.py` 實際跑測試，記下結束碼和程式碼指紋；`/ship` 會跑它的檢查，log 還在進行中時 `validate.sh` 也會：最後一次執行失敗卻有之後的 PASS 收據，或執行後程式碼又改了，就失敗 | **否。** 要透過它跑測試。它抓得到過期或失敗的紀錄，抓不到手打的 `Test run:` 行、記錄的指令其實不是你真正的測試，或 git 讀不了的工作樹（只發 WARN） |
+| 測試記錄為通過，之後程式又改了（或那次測試其實失敗） | `record_test_run.py` 會跑測試，記下結果和當時程式碼的指紋。測試失敗卻記成通過，或改了程式沒重測就出貨，`validate.sh` 會擋；出貨前只會警告 | **否。** 要用它來跑測試。手寫的 `Test run:` 紀錄，或跑的不是真正的測試，它抓不到 |
 | agent 無視工作流或 skill 檢查清單 | 沒有機器層的檢查 | 只是建議，跟 rules 檔一樣 |
 
 </details>

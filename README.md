@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/request-demo.gif" alt="A user asks for priorities in a to-do list. The agent writes the spec, changes the code and passes 7 tests. After 'Ship it' it commits." width="820"/>
+  <img src="docs/assets/request-demo.gif" alt="A user asks for priorities in a todo list. The agent writes the spec, changes the code and passes 7 tests. After 'Ship it' it commits." width="820"/>
 </p>
 
 Agentic OS is a governance-first layer for AI coding agents: rules, workflows and checks that live in your repo. It works with Claude Code, Codex, Cursor, Copilot, Antigravity and any agent that reads Markdown.
@@ -26,7 +26,7 @@ Agentic OS is a governance-first layer for AI coding agents: rules, workflows an
 - **Memory in the repo.** Specs, decisions and the backlog are files, so a new session or another agent can pick up the work.
 - **Commits when you say so.** "Ship it" runs the tests, checks for secrets and commits only this task's files.
 - **Secret scanning.** A git hook blocks a commit that contains a key; the same scan can run in CI.
-- **Full workflow for important work.** `/bootstrap` runs plan, implement, review and test, and keeps a record of each step.
+- **Full workflow for important work.** `/bootstrap` takes a task through plan, implement, review and test, as far as its size needs, and keeps a record of each step.
 - **13 built-in checklists.** TDD, debugging, auth security, API design, database migrations and more, loaded by task type.
 
 ## Install
@@ -37,7 +37,7 @@ bash agentic-os/installers/deploy_brain.sh --dry-run /path/to/your-project   # p
 bash agentic-os/installers/deploy_brain.sh /path/to/your-project             # install
 ```
 
-Already have an `AGENTS.md` or `CLAUDE.md`? Yours is kept, and the new one is saved next to it with the ending `.acx-incoming`. The rules load once the two are merged; you can ask your agent to do it.
+Already have an `AGENTS.md` or `CLAUDE.md`? Yours is kept, and the new one is saved next to it with the ending `.acx-incoming`. The rules load once the two are merged; you can ask your agent to do it. Other files of yours in the way, such as `.claude/commands/review.md`, are backed up as `.acx-local` and replaced.
 
 Windows, updates and customizing: [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -47,7 +47,7 @@ Open your agent in the project and tell it what you want.
 
 | To | Say |
 |:---|:---|
-| Add a feature, change a rule, fix a bug | It in your own words: "Add priorities to the to-do list" |
+| Add a feature, change a rule, fix a bug | It in your own words: "Add priorities to the todo list" |
 | Commit | "Ship it" |
 | Set your stack and project rules | `/app-init` |
 | Get an overview of an existing repo | `/audit` |
@@ -77,9 +77,9 @@ cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
 chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 ```
 
-It replaces hooks you already have. If you had your own `AGENTS.md`, merge it first, or every commit is blocked. For CI, see [the install guide](docs/INSTALL.md#turn-on-the-ci-floor-required-status-check).
+It replaces hooks you already have. If you had your own `AGENTS.md`, merge it first, or every commit is blocked. Windows commands are in [the install guide](docs/INSTALL.md), and so is [the CI job](docs/INSTALL.md#turn-on-the-ci-floor-required-status-check).
 
-Try the scan without installing anything: `bash demo/run.sh` (Windows: `pwsh demo/run.ps1`).
+Try the scan without installing anything: `bash agentic-os/demo/run.sh` (Windows: `pwsh agentic-os/demo/run.ps1`).
 
 <p align="center">
   <img src="docs/assets/demo-gate.gif" alt="Terminal recording of the real credential gate: an AI agent writes config.env containing a leaked aws_access_key_id and reports 'Done - config added.'; Agentic OS runs scan_credentials.py, which detects the credential with the value redacted, and the commit is BLOCKED — the agent said done, the machine said no. Reproduce with bash demo/run.sh." width="820"/>
@@ -93,7 +93,7 @@ Try the scan without installing anything: `bash demo/run.sh` (Windows: `pwsh dem
 | A secret committed to history | `scan_credentials.py` (shown above) | **No.** Enable the pre-commit hook (two lines) or add the scan to your CI |
 | A phase skipped with no evidence | `validate.sh` reads the work trail and fails on a missing phase or evidence | **No.** Run it yourself or in the pre-commit hook. Work logs are gitignored, so CI never sees them |
 | "Tests pass" with no tests | Your CI running your real suite | Only where your CI runs your tests |
-| Tests recorded as passing, then the code changed (or the run failed) | `record_test_run.py` runs the suite and records the exit code and a fingerprint of the code; `/ship` runs its check, and `validate.sh` fails while the log is active, if the latest run failed before a PASS receipt or the code changed after it | **No.** Run your tests through it. It catches stale or failed runs, not a hand-typed `Test run:` line, a recorded command that is not your real suite, or a tree git cannot read (a WARN) |
+| Tests recorded as passing, then the code changed (or the run failed) | `record_test_run.py` runs the suite and records the result with a fingerprint of the code. `validate.sh` fails when a PASS receipt follows a failed run, or when the task was shipped with code changed after the run; before that it warns | **No.** Run your tests through it. It cannot catch a hand-typed `Test run:` line or a command that is not your real suite |
 | The agent ignores the workflow or a skill checklist | Nothing machine-side | Advisory, the same as a rules file |
 
 </details>

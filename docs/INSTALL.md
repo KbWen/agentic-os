@@ -110,7 +110,7 @@ powershell -ExecutionPolicy Bypass -File .\.agentcortex\bin\validate.ps1 -NoPyth
 
 If you only want the governance templates (Markdown files) without running any tooling:
 
-1. Copy the `.agent/`, `.agents/`, and `AGENTS.md` files into your project
+1. Copy the `.agent/`, `.agents/`, and `AGENTS.md` files into your project, and your tool's entry file (`CLAUDE.md`, `GEMINI.md`)
 2. Optionally copy `.agentcortex/templates/current_state.md` to `.agentcortex/context/current_state.md` as your project-owned starting state
 3. No Python, Bash, or other tools are needed — all governance is plain Markdown
 
@@ -151,7 +151,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
           python-version: '3.x'   # without Python the validator degrades to advisory WARN
-      - name: Phase & evidence gate
+      - name: Framework integrity check   # phase evidence is checked locally: work logs are gitignored
         run: bash .agentcortex/bin/validate.sh
       - name: Credential scan (PR diff)
         if: github.event_name == 'pull_request'
@@ -214,7 +214,7 @@ However you adopt Agentic OS — **fork** the repo, or **clone + `deploy_brain.s
 
 | You want to… | Put it here | Why it survives upgrades |
 |---|---|---|
-| Add project governance (narrow/disable a directive) | `AGENTS.override.md` (project root) or `~/.agentcortex/AGENTS.override.md` (personal) | Loaded present-only at session start; framework never ships these files. MAY narrow/disable directives but **cannot** relax delivery gates. |
+| Add project governance (narrow/disable a directive) | `AGENTS.override.md` (project root) or `~/.agentcortex/AGENTS.override.md` (personal) | Loaded by `/bootstrap` when present; framework never ships these files. MAY narrow/disable directives but **cannot** relax delivery gates. |
 | Add your own skills | `.agents/skills/custom-<name>/SKILL.md` (+ `.agent/skills/custom-<name>` metadata) | `custom-*` is a reserved namespace the framework never ships → zero collision, never overwritten. **Survival is not activation:** an undeclared `custom-*` skill stays inert — it is never auto-recommended and cannot be pinned. To make it activatable, declare its id under `skills:` in `.agentcortex/context/private/downstream-capabilities.yaml` (opt-in, capped at `load_policy: on-match`; see [ADR-007](adr/ADR-007-downstream-capability-declaration-seam.md)). |
 | Set your project's rules (auth, API, database, UI) | `## Project rules` in `.agents/skills/{auth-security,api-design,database-design,frontend-patterns}/SKILL.md` | `/app-init` writes the ones you state; you can also add a line by hand, one rule each. |
 | Adjust skill activation (pin/exclude) | `.agentcortex/context/private/user-preferences.yaml` | Gitignored, personal, loaded by bootstrap. |

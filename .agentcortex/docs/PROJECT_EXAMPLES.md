@@ -11,11 +11,11 @@ This document provides ready-to-copy "Real Project Integration" examples to help
 
 ### Node.js Workflow
 
-1. Deploy Template:
+1. Install, with this repository cloned next to your project:
 
 ```bash
-./installers/deploy_brain.sh .
-./.agentcortex/bin/validate.sh
+bash ../agentic-os/installers/deploy_brain.sh .
+bash .agentcortex/bin/validate.sh
 ```
 
 1. Opening Prompt (Paste for the Agent):
@@ -34,11 +34,13 @@ Acceptance Criteria:
 1. Execute in order:
 
 - `/brainstorm`
+- `/spec`
 - `/plan`
 - `/test-skeleton` (TDD recommended: blueprints before implementation)
 - `/implement`
 - `/review`
 - `/test`
+- `/handoff`
 - `/ship`
 
 ### Node.js Recommended Commands
@@ -59,11 +61,11 @@ npm run lint
 
 ### Python Workflow
 
-1. Deploy Template:
+1. Install, with this repository cloned next to your project:
 
 ```bash
-./installers/deploy_brain.sh .
-./.agentcortex/bin/validate.sh
+bash ../agentic-os/installers/deploy_brain.sh .
+bash .agentcortex/bin/validate.sh
 ```
 
 1. Opening Prompt (Paste for the Agent):
@@ -88,6 +90,7 @@ Acceptance Criteria:
 - `/review`
 - `/test`
 - `/handoff`
+- `/ship`
 
 ### Python Recommended Commands
 
