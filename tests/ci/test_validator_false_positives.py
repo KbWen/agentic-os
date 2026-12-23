@@ -2151,8 +2151,8 @@ def test_f7_f9_source_parity_messages() -> None:
 # unqualified line remains ONLY for full-assurance runs. Byte-parallel in both
 # validators.
 #
-# Honest cross-platform note documented by test (c): validate.ps1's gate-
-# progression parser is NATIVE (runs without Python), so on the same malformed
+# Honest cross-platform note documented by test (c): validate.ps1 looks for the
+# receipts of the class natively (without Python), so on the same malformed
 # corpus ps1 FAILs where sh can only SKIP+label. ps1 is STRONGER here; this is
 # the honest statement, not a bug to erase (equalization is out of scope — see
 # backlog #113 scope note / #136 / #140).
@@ -2197,7 +2197,7 @@ def _run_validate_ps1_no_python(cwd: Path) -> str:
 
 def _write_shipped_feature_missing_middle_phases(target: Path) -> None:
     """The #113 malformed corpus: a feature-tier Work Log that claims completion
-    (ship PASS receipt) but skips review/test/handoff. Deterministic — only the
+    (ship PASS receipt) but skips review/test. Deterministic — only the
     middle gate receipts are absent; every other required section is well-formed.
     Full Python FAILs it (incomplete gate receipts); the bash --no-python fallback
     (M9) only catches ship-without-plan/implement, so it can only SKIP the check."""
@@ -2330,7 +2330,7 @@ def test_113_no_python_corpus_ps1_is_stronger_fails() -> None:
         _write_shipped_feature_missing_middle_phases(target)
         out = _run_validate_ps1_no_python(target)
         assert "Agentic OS integrity check failed" in out, (
-            "validate.ps1 -NoPython must FAIL the ship-without-review/test/handoff "
+            "validate.ps1 -NoPython must FAIL the ship-without-review/test "
             f"corpus (its native floor runs without Python):\n{out[-1000:]}"
         )
         assert "incomplete gate receipts" in out, (
