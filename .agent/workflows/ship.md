@@ -13,7 +13,7 @@ tasks:
 
 `feature`, `architecture-change`, `hotfix`: implement has its PASS, but review or test has none after it? Do not refuse. Read `review.md`, then `test.md`, do now what is missing, each by its own rules and with its own receipt, say so in one line, and go on here. A step that did not take place gets no PASS.
 
-- What this review or this test run finds, you fix so that the code does what the approved spec (no spec: the request) says. The fix is looked at as a second round (`review.md §What Blocks`), and the closing message shows it. A fix that would change a rule of the spec, or give the user something the spec does not say: stop and ask first.
+- What this review or this test run finds, you fix so that the code does what the approved spec (no spec: the request) says. Review the fix too (`review.md §What Blocks`), and show it in the closing message. A fix that would change a rule of the spec, or give the user something the spec does not say: stop and ask first.
 - `verdict: fail`, as before: a review or test that had already failed, with no new implement PASS after it; something you could not fix; and everything else that is missing below.
 
 ## Gate Engine (Turn 1 — Antigravity Hard Path)
