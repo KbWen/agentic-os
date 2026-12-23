@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**Lines that a later decision replaced get corrected, not only reported.** When an ADR or a newer spec had already replaced a sentence in an older spec or the README, the AI named it in its answer and left it there, so every later session met it again. It now corrects such a line together with the change it is making and names the document that decided it. A frozen spec, an ADR and a value that only the code changed are still only reported: those are yours to decide. In a trial with a shop that already had six weeks of history (Haiku 5.5, six shops, five changes each) a replaced rule was left in 6 of 6 specs before and in 1 of 6 now, replaced storage in 6 of 6 and now 1 of 6, the same line in the README in 6 of 6 and now 3 of 6; the frozen spec was not touched, and the cost did not change (`docs/specs/spec-first.md`, "Two months later").
+
+**Downstream delta:** `AGENTS.md` (one bullet in §Project Rules, step 3) and `.agentcortex/metadata/trigger-compact-index.json` (its hash).
+
 **`./installers/deploy_brain.sh` can be run, and the guides say what really happens.** The file had no execute permission, so the first command of the README and the install guide ended in `Permission denied` on Linux and macOS. It has it now, and the guides call it with `bash`, which works for v1.9.0 and older too. The README is much shorter and has a new GIF. Every command in the guides was then run once; what they said about the git hook, stale tests in `validate`, tasks that need `/handoff` and files replaced on install is corrected. The preview (`--dry-run`) no longer creates a target folder that does not exist.
 
 **Downstream delta:** `.agentcortex/bin/deploy.sh` (the preview) and documents in `.agentcortex/docs/` (README.md, README_zh-TW.md, CLAUDE_PLATFORM_GUIDE, CODEX_PLATFORM_GUIDE and PROJECT_EXAMPLES in both languages).
