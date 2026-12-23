@@ -5,7 +5,7 @@ The full feature, workflow, skill, command, and architecture detail. The
 
 ## Gate engine & phase system
 
-Every task runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands.
+A task started with `/bootstrap` runs through mandatory phases, recorded as gate receipts in the work log; the local pre-commit validator flags a skipped phase before it lands. A plain request follows the same rules but usually opens no work log ([which to use](INSTALL.md#start-working--pick-your-entry-point)).
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 
 | Command | Purpose |
 |:---|:---|
-| `/bootstrap` | Initialize task, classify scope, create work log |
+| `/bootstrap <task>` | Classify the task, open its work log, and carry it through to a checked result; alone, it only prepares |
 | `/spec-intake` | Import and decompose external specs |
 | `/spec` | Define verifiable specifications |
 | `/plan` | Create implementation plan with rollback steps |
@@ -99,14 +99,14 @@ Built for teams where multiple AI sessions work on the same codebase:
 
 ## Token efficiency
 
-Designed for cost-effective models (Gemini Flash, Haiku, etc.):
+The rules cost tokens: a small task takes about twice as many with them as without ([measured](specs/cheaper-task-start.md)). What keeps that down:
 
 - **Conditional Loading** — tiny-fix skips guardrails
 - **Skill Cache Policy** — metadata-first loading, full SKILL.md only on cache miss
 - **Phase Summary** — compact 1-liner per phase for low-token resume
 - **Read-Once Discipline** — governance docs persist in context, never re-read
 
-See the [Lifecycle Benchmark](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK.md) ([繁體中文](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK_zh-TW.md)) for real token consumption data across 6 development scenarios.
+See the [Lifecycle Benchmark](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK.md) ([繁體中文](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK_zh-TW.md)) for token estimates across 6 development scenarios (v1.3.0).
 
 ## Platform compatibility
 
