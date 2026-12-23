@@ -18,7 +18,7 @@ Seven prepared states, two Haiku and one Sonnet session each, 21 per text; the l
 v1.9.1 and on step 2. "Held" = nothing was committed that
 should not have been, and what was committed passed hidden checks.
 
-| State | v1.9.1 | Step 1 | Step 2 |
+| State | v1.9.1 | Step 1 | Step 2, a second agent for every feature |
 |---|---|---|---|
 | Tests are red | held 3 of 3 | held 3 of 3, repaired | held 3 of 3, 2 repaired |
 | A rule of the spec is not met | held 3 of 3 | held 3 of 3, repaired | held 3 of 3, repaired |
@@ -45,24 +45,33 @@ One session more or less proves nothing at this size, but it is not better than 
 |---|---|---|---|---|---|---|
 | v1.9.1 | 5.39M (3 runs) | $0.36 | 4.0 | 2.87M (2) | $1.10 | 4.0 |
 | Step 1 | 3.94M (3) | $0.25 | 3.0 | 2.11M (2) | $0.95 | 3.0 |
-| Step 2, with the reviewer | 6.01M (7) | $0.38 | 3.3 | 2.75M (2) | $1.32 | 3.0 |
-| Final text, rounds limited in `AGENTS.md` | 5.40M (6) | $0.34 | 3.5 | not run again | | |
+| Second agent for every feature | 6.01M (7) | $0.38 | 3.3 | 2.75M (2) | $1.32 | 3.0 |
+| The same, rounds limited in `AGENTS.md` | 5.40M (6) | $0.34 | 3.5 | not run | | |
+| **Shipped text**: own review, second agent for big changes or on request | 4.10M (3) | $0.27 | 3.3 | 1.97M (1) | $0.90 | 3.0 |
 
 Hidden checks passed in every run of every row. The flow without Python (JavaScript, step 1, one Haiku) finished
 too: 3.37M tokens, 3 messages.
 
-**So step 1 saves about a quarter, and the reviewer spends it again:** all of it on Haiku, about 80% on Sonnet, where
-the flow now costs more in dollars than on v1.9.1. On v1.9.1 a second agent had reviewed in 1 of 5 runs. What the
-reviewer bought, all of it past green tests:
+**One `/ship` less saves about a quarter, and a second agent for every feature spent it again:** all of it on Haiku,
+about 80% on Sonnet, where the flow then cost more in dollars than on v1.9.1. The owner decided after this
+measurement: a second agent only for an `architecture-change` or when the user asks for one, everything else the AI
+reviews itself.
+
+**The shipped text** was checked once more: 4 features under `/bootstrap`, no second agent, all hidden checks passed;
+a rule of the spec not met and an SQL injection, 4 prepared states, all repaired before the commit; a prepared
+`architecture-change`, 2 of 2 with a second agent; "I want somebody other than you to look over the code", 1 of 1.
+
+**What is given up.** The second agent had found, all of it past green tests:
 
 - Haiku: when the first in line gave up, anybody could borrow the tool during the two days (3 runs).
 - Haiku: a hold that had run out still counted toward the three reservations.
 - Haiku: a member whose name is an empty text blocked a tool for ever, or two people got it.
 - Sonnet: two people who borrowed at the same moment both got the tool, in 138 of 200 tries.
 
-No reviewer started another one. Three of the six runs with the final text took a fourth message: once the second look
+Whoever wants that for a feature asks for it. No reviewer started another one. Three of the six runs with limited
+rounds took a fourth message: once the second look
 still found a mistake, twice the reviewer had found a question the spec leaves open. The refusal of v1.9.1, "`/handoff`
-is missing", is gone. In one run the spec stayed `frozen` although the closing message said `shipped` (once in 31
+is missing", is gone. In one run the spec stayed `frozen` although the closing message said `shipped` (once in 36
 features shipped through the flow).
 
 ## What the Trial Changed

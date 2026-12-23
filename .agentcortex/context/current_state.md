@@ -118,7 +118,7 @@
 ## Ship History
 
 ### Ship-claude-release-1-10-0-1798031000-2026-12-23
-- Shipped: **v1.10.0**: `/ship` finishes a feature in one go and needs no `/handoff`, a second agent does the review, one tool checks the order of the steps in both validators, a declared knowledge base is opened for plain requests too. Three pull requests, one per step.
+- Shipped: **v1.10.0**: `/ship` finishes a feature in one go and needs no `/handoff`, a second agent reviews big changes or on request, one tool checks the order of the steps in both validators, a declared knowledge base is opened for plain requests too. Three pull requests, one per step.
 - Ref: `.agentcortex/context/archive/claude-slimmer-flow-1798026000-20261223.md`, `claude-independent-review-1798029000-20261223.md`, `claude-release-1-10-0-1798031000-20261223.md`; results in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
 
 ### Ship-claude-release-v1.9.0-1798006000-2026-12-23

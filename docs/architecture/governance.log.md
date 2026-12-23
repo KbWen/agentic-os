@@ -267,7 +267,8 @@ source_spec: docs/specs/slimmer-flow.md
 source_sha: 1b11c26
 - [DECISION] A handoff is for handing work over, not a step before every ship.
 - [DECISION] `/ship` does a missing review or test itself instead of refusing; its other stops stay.
-- [DECISION] The review is done by someone that did not write the code. The second round looks at the fixes.
+- [DECISION] The review of an architecture change, or on the user's request, is done by someone that did not write
+  the code; the second round looks at the fixes. Everything else the AI reviews itself (owner, 2026-12-23).
 - [CONSTRAINT] No duty is dropped without the owner's OK by name.
 - [TRADEOFF] The records command and the short files wait for Part 2, although they hold about half of the
   estimated saving: they carry most of the risk.

@@ -4,16 +4,16 @@
 
 ## [1.10.0] - 2026-12-23
 
-**Ask for `/ship` once, and let someone else do the review.** This release is about the full flow, `/bootstrap` to `/ship`. A feature took a second `/ship` every time, and most reviews were the AI reading its own work. Both are over.
+**Ask for `/ship` once, for a quarter fewer tokens.** This release is about the full flow, `/bootstrap` to `/ship`. A feature took a second `/ship` every time; that is over. Big changes get a second agent as reviewer.
 
 | One feature, `/bootstrap` to `/ship` | v1.9.1 | v1.10.0 |
 |---|---|---|
 | Messages you write | 4 | 3 or 4 |
-| Reviewed by someone who did not write the code | 1 of 5 runs | every time |
-| Tokens and cost, Haiku 5.5 | 5.4M, $0.36 | 5.4M, $0.34 |
-| Tokens and cost, Sonnet 5.6 | 2.9M, $1.10 | 2.8M, $1.32 |
+| Who reviews | the AI itself, a second agent in 1 of 5 runs | the AI itself, and it says so; a second agent for big changes or when you ask |
+| Tokens and cost, Haiku 5.5 | 5.4M, $0.36 | 4.1M, $0.27 |
+| Tokens and cost, Sonnet 5.6 | 2.9M, $1.10 | 2.0M, $0.90 |
 
-**It does not get cheaper.** One `/ship` less saves about a quarter of the tokens; the reviewer spends them again, and on Sonnet more than that in dollars. The fourth message, where there is one, is now about the work: a question your spec leaves open, or a mistake the reviewer still found. (Sonnet did not run again after the last change of wording.) A plain request stays the cheap way, and for small tasks we recommend it: over four requests it cost a twelfth of the full flow or less on Haiku and less than half on Sonnet. All numbers, with their small run counts, are in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
+The numbers for v1.10.0 come from three Haiku features and one Sonnet feature, all with their hidden checks passed. A plain request stays the cheap way, and for small tasks we recommend it: over four requests it cost a twelfth of the full flow or less on Haiku and less than half on Sonnet. All numbers, with their small run counts, are in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
 
 **Upgrading from v1.9.1** touches framework files only. If you edited your `AGENTS.md`, merge its `.acx-incoming` copy. If you declared a knowledge base, add two lines to your declaration (below).
 
@@ -39,7 +39,7 @@
 
 **The README says what we tested.** It works with any agent that reads Markdown; our trials run on Claude models, a few older ones on Codex (#240).
 
-**Limits.** Small programs, few runs. A plain request to Sonnet costs more at "commit it", $0.59 instead of $0.45 for the whole request: it now closes the record it opened, which v1.9.1 left for the next session. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 31 full flows `/ship` left the spec on `frozen` and reported it as shipped.
+**Limits.** Small programs, few runs. A plain request to Sonnet costs more at "commit it", $0.59 instead of $0.45 for the whole request: it now closes the record it opened, which v1.9.1 left for the next session. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 36 full flows `/ship` left the spec on `frozen` and reported it as shipped.
 
 ## [1.9.1] - 2026-12-23
 
