@@ -234,8 +234,9 @@ phone app in 1 of 4 and mostly missed the payment day (1/4). Two longer ones clo
 3 of 5, and the second broke the phone app's file in 1 of 3. Known limits: Haiku left the number gap open in 3 of
 7 and plans from before the fix uncorrected in 2 of 4; Sonnet ran only four times with the new line. Not tested: a
 bug report under `/bootstrap` or `/hotfix` (in September that flow closed the number gap in 1 of 10, with an older
-model), the matching words in guardrails §7, `hotfix.md` and the debugging skill, unrelated flaws left alone,
-and a gap whose fix would go against a frozen spec (item 7 of `AGENTS.md` still says to ask).
+model), the matching words in guardrails §7, `hotfix.md` and the debugging skill, and unrelated flaws left alone. Tested
+afterwards: a spec that says a deleted number is used again. Haiku kept to it and left it unchanged in 6 of 6 (3 frozen,
+3 shipped). A bug fix also wrote a new spec in 3 of 4 Sonnet sessions and 0 of 15 Haiku sessions (#255).
 
 **Accepted by the owner (2026-12-22, chat):** small models can overlook a frozen spec, and Haiku 4.5
 occasionally pushes unasked. Both are known limits of this change.

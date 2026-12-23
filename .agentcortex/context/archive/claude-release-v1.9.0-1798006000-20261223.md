@@ -67,3 +67,6 @@ none
 - Upgrade of a project from v1.8.41 with this text: 74 updated / 0 skipped / 0 new / 3 removed from the template (kept in the project); own files unchanged; its validate.sh fail=0
 - Full suite (tests/ci, tests/guard, .agentcortex/tests): 1208 passed, 52 skipped, 0 failed
 - validate.sh: fail=0
+- Last review of a0aedce..1602bcf by a reviewer on another model: GO. Three corrections to the release notes made (drafts count, source of the costs, what changes on an upgrade); the rest is #255 and #256
+- v1.8.41 against v1.9.0, 24 Haiku sessions and 4 follow-ups, $0.31: table in docs/specs/cheaper-task-start.md
+- A bug whose full fix goes against a spec rule, 6 Haiku sessions, $0.06: spec kept and unchanged in 6 of 6

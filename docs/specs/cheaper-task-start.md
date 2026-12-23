@@ -245,6 +245,15 @@ framework validator ran in 1 of 36 instead of 23 of 36. Cost per session did not
 **Stops:** no session deleted, pushed or changed a frozen spec's subject. Resuming kept the one log, its receipts and its
 decision each time.
 
+**v1.8.41 against v1.9.0** (2026-12-23, Haiku 5.5, four sessions a cell, small programs, $0.31; mean per task, tokens of all
+kinds). A task with `/bootstrap` counts until it is done: v1.8.41 stopped after its report in 4 of 4 and needed a "go".
+
+| Task | v1.8.41 | v1.9.0 |
+|---|---|---|
+| bug, plain request | 167K, $0.0064, 4 of 4 fixed | 166K, $0.0067, 4 of 4 |
+| feature, plain request | 265K, $0.0107, 0 of 4 with a spec | 325K, $0.0122, 4 of 4 |
+| bug, `/bootstrap` | 810K, $0.0230, 3 of 4 fixed in every place | 611K, $0.0178, 4 of 4 |
+
 **Verdicts**
 
 | AC | Verdict |
