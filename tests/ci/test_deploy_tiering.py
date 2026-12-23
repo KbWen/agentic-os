@@ -1151,6 +1151,16 @@ def test_deploy_fails_closed_when_gitattributes_template_missing() -> None:
 
 
 @requires_bash
+def test_dry_run_leaves_a_missing_target_missing(tmp_path: Path) -> None:
+    """The guides say the preview changes nothing; it used to create the target folder."""
+    target = tmp_path / "a" / "b"
+    result = _deploy_dry_run(target)
+    assert result.returncode == 0, result.stderr
+    assert "[DRY RUN]" in result.stdout
+    assert list(tmp_path.iterdir()) == []
+
+
+@requires_bash
 def test_dry_run_discloses_generated_current_state_artifact() -> None:
     with tempfile.TemporaryDirectory() as td:
         target = Path(td) / "proj"

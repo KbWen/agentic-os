@@ -870,7 +870,8 @@ elif $_acx_legacy_confirmed; then
 fi
 
 # --- Pre-deploy write permission check ---
-if [ ! -d "$TARGET" ]; then
+# A preview creates nothing, so a missing target stays missing there.
+if [ ! -d "$TARGET" ] && ! $DRY_RUN; then
     mkdir -p "$TARGET" 2>/dev/null || true
 fi
 if [ -e "$TARGET" ] && [ ! -d "$TARGET" ]; then
@@ -879,7 +880,7 @@ if [ -e "$TARGET" ] && [ ! -d "$TARGET" ]; then
     echo "Fix: provide a directory path, not a file." >&2
     exit 1
 fi
-if [ ! -w "$TARGET" ]; then
+if [ ! -w "$TARGET" ] && { [ -e "$TARGET" ] || ! $DRY_RUN; }; then
     echo "" >&2
     echo "ERROR: Target directory is not writable: $TARGET" >&2
     echo "Fix: check permissions or run with appropriate privileges." >&2
