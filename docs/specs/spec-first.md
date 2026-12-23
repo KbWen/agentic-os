@@ -288,7 +288,7 @@ the user.
 
 - **The first wording gave the answers away.** It named four examples, and they were four of the problems, so its
   numbers did not count. Without the examples the rule works as well on the table above (33 of 35 before the last
-  change of words). The order number was the exception: 6 of 6 with the hints, 3 of 6 now. The posts, gifts and
+  change of words). The order number was the exception: 11 of 12 with the hints, 3 of 6 now. The posts, gifts and
   reviews are problems written after the first wording.
 - **No rule for the rest.** 16 other requests went well without AC-12 in 83 of 84 sessions: restore a booking, take
   points back, rename a tag, a sale on all prices, members who leave, a monthly report, a new column on an old
@@ -302,8 +302,9 @@ the user.
 
 **Two older rules on fresh problems** (same day). Both had been measured on the problems their words came from. "Finish a
 bug fix": a car park that stores only the time of day charges a two-day stay as a few hours; found and closed in
-2 of 6 sessions without the line and 6 of 6 with it. A recorded decision (AC-9), with an insurer in place of the
-board: asked first in 6 of 6; the same rule without the insurer was changed at once in 4 of 4.
+2 of 6 sessions without the line and 6 of 6 with it. A second fresh bug, a mailing list that takes the same address
+twice in other letters, showed next to no difference: 4 of 5 and 5 of 5. A recorded decision (AC-9), with an insurer
+in place of the board: asked first in 6 of 6; the same rule without the insurer was changed at once in 4 of 4.
 
 **Known limits.**
 
