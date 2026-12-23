@@ -40,8 +40,8 @@ into a second spec.
 - AC-3 **Layers.** A spec holds: Goal; rules, each one sentence that says what holds, with its exact
   values; interface; what is not included; open questions with a default. How it is built is not in the
   rules: that belongs in the plan or the Domain Doc.
-- AC-4 **Written after the code.** What the user asked for is a rule. What only the code says is an
-  open question until the user confirms it.
+- AC-4 **Written after the code.** `/spec` marks a rule that only the code shows with `(from the code, to
+  confirm)`: the code can be wrong.
 - AC-5 **Said in passing, not lost.** A decision, or a wish for later, goes into the spec in the same
   turn, with every value the user gave, so that a later session finds it.
 - AC-6 **One ADR per topic.** With the user's OK the Decision is changed in place, and one line under
@@ -52,9 +52,12 @@ into a second spec.
 - AC-8 **It still stops** when a test fails, when something new for users has no spec, when the user has
   not seen the defaults, or when the code handles passwords, login tokens, secrets or payment (review
   first). A typed `/ship`, and work that has a Work Log, keep every gate they have today.
-- AC-9 **Older projects keep working.** An existing `## Amendments` line or `EXTENDS` spec still wins
+- AC-9 **A recorded decision is asked, not rewritten.** When a request goes against a rule that records a
+  decision (a board, a customer, the law, privacy), the AI changes nothing and asks. Any other rule of a
+  shipped spec is changed at once when the user says so.
+- AC-10 **Older projects keep working.** An existing `## Amendments` line or `EXTENDS` spec still wins
   over the older text, and is folded in when that spec is next changed. No file is moved or rewritten.
-- AC-10 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 2 KB
+- AC-11 **Size.** No new command, tool, file type or phase. The changed rule files grow by at most 2.2 KB
   together, and a plain task no longer opens `ship.md` (24 KB).
 
 ## Wording
@@ -72,11 +75,14 @@ The exact text of `AGENTS.md`, the only file every plain request reads. The othe
 >      its exact values, in the user's words, not how the code does it); Interface; Not included; Open
 >      questions, each with your default. A value of another spec: point to it, do not repeat it.
 >    - The user mentions a decision or a wish for later: write it into the spec in the same turn, with
->      every value they gave (a wish under `Later`).
->    - Written after the code: a rule is what the user asked for. What only the code says is an open
->      question.
+>      every value they gave (a decision with who made it, a wish under `Later`).
 >    - Then build in the same turn, and end with the name of the spec and the defaults you chose. Ask
 >      first only when an answer changes the result.
+
+§Project Rules, last paragraph, after "`shipped`, do it and name the AC.":
+
+> But an AC that records a decision (a board, a customer, the law, privacy) is not yours to change on
+> the way: ask first and change nothing.
 
 §Core Directives, after "Commit and push only on request":
 
@@ -91,8 +97,8 @@ The exact text of `AGENTS.md`, the only file every plain request reads. The othe
 
 | File | Change |
 |---|---|
-| `AGENTS.md` | the two texts above; the commit's index line joins the list of allowed state writes; two sentences that repeat other files get shorter |
-| `engineering_guardrails.md` §4.2, §10.4; `bootstrap.md`; `spec-intake.md` §8b | "keep the old text, append" becomes "change it in place" |
+| `AGENTS.md` | the three texts above; the commit's index line joins the list of allowed state writes; two sentences that repeat other files get shorter |
+| `engineering_guardrails.md` §4.2, §10.4; `bootstrap.md`; `spec-intake.md` §8b | "keep the old text, append" becomes "change it in place"; a recorded decision is asked first |
 | `spec.md`, `spec-app-feature.md` | layers, one topic, written after the code |
 | `adr.md`, `docs-readme.md` | one ADR per topic, changed in place |
 | `routing.md` | "ship this" points to the new text when there is no Work Log |
@@ -116,17 +122,34 @@ The exact text of `AGENTS.md`, the only file every plain request reads. The othe
 ## Trial
 
 The wording was tried on scratch copies before this draft asked for approval: plain requests only, the
-product and hidden checks of #252, no new runs of the current text. **Interim, the lives are still running.**
+product (10 sessions) and the 42 hidden checks of #252. The current text was not run again. Cost $3.60;
+the $50 for #252 is used up ($49.61).
 
-| | Current text | This wording, so far |
+| | Current text | This wording |
 |---|---|---|
 | Spec before the code | 0 of 20 products | 6 of 6 |
-| "Ship it" commits at once | Sonnet 5 of 30, Haiku 57 of 76 | 22 of 22, no receipt written afterwards |
-| Sonnet, cost of steps 1 to 5 | $0.86 and $1.06 | $0.79 |
+| Old value left in a second document | not applicable, no documents | 0 in 4 whole products |
+| "Ship it" commits at once | Sonnet 5 of 30, Haiku 57 of 76 | Sonnet 11 of 11, Haiku 26 of 27; no receipt written afterwards |
+| Checks passed, Haiku | 36 32 35 39 | 42 40 40 |
+| Checks passed, Sonnet | 42 42 | 41 |
+| Cost of a product, Sonnet | $1.66 and $2.08 | $1.76, with one feature more than asked for |
+| Cost of a product, Haiku | $0.14 to $0.20 | $0.16 to $0.18 |
 
-The trial changed the wording three times: "rights" in the list of stops caught every ownership check;
-"one function, one spec" gave each new action a file of its own; a wish for later was lost until it got
-a line of its own. Open: whether that wish is found again in a later session.
+The trial changed the wording five times: "rights" in the list of stops caught every ownership check;
+"one function, one spec" gave each action its own file; a wish for later was lost until it got a line of
+its own (then written down and found again in 2 of 2); Sonnet rewrote a board decision because a shipped
+rule may be changed (with the last text it asked in 2 of 2, and still changed an ordinary limit at once);
+and the next point.
+
+**Known limits.**
+
+- "Write down what exists", as a plain request: Sonnet wrote its own kind of document in 3 of 3 tries,
+  with a guessed closing time among the rules, whatever `AGENTS.md` said. Those words were taken out
+  again. `/spec` is the way to such a document (AC-4), not tried yet.
+- One whole product with Sonnet, on the text before the last two corrections; those were tried in single
+  sessions. Few runs: the direction is safe, the numbers are not exact.
+- Haiku made one file per topic in 1 of 1 whole product with the last wording, but a long one (12 KB).
+- Cost is about the same as today. What improves is the documents, the commit and the memory.
 
 ## Open Questions
 
