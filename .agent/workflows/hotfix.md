@@ -12,7 +12,7 @@ tasks:
 
 # Hotfix Workflow
 
-AI drives steps 1-5 in one go and ends with the checked fix. The goal is speed with safety — find the root cause, apply the smallest possible fix, and verify it works. Do not expand scope.
+AI drives steps 1-5 in one go and ends with the checked fix. The goal is speed with safety — find the root cause, apply the smallest fix that leaves no gap you can name (`AGENTS.md`, "Finish a bug fix"), and verify it works. Do not expand scope.
 
 ## 1. Research & Root Cause Analysis
 

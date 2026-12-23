@@ -44,7 +44,7 @@ The core of systematic debugging is: **understand first, then fix**. When encoun
 
 ### Phase 4: Fix
 
-- Implement a Minimal Fix.
+- Implement a minimal fix that leaves no gap you can name.
 - Add a Regression Test.
 - Verify: The original error disappears AND existing behavior is not broken.
 
