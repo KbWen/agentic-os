@@ -43,17 +43,24 @@ step 2. The misses have two causes, both older than this change (backlog #262).
 | v1.9.1 | 5.39M (3 runs) | $0.36 | 4.0 | 2.87M (2) | $1.10 | 4.0 |
 | Step 1 | 3.94M (3) | $0.25 | 3.0 | 2.11M (2) | $0.95 | 3.0 |
 | Step 2, with the reviewer | 5.52M (5) | $0.35 | 3.2 | 2.75M (2) | $1.32 | 3.0 |
+| Final text, rounds limited in `AGENTS.md` | 4.55M (4) | $0.27 | 3.25 | not run again | | |
 
 Hidden checks passed in every run of every row. The flow without Python (JavaScript, step 1, one Haiku) finished
 too: 3.37M tokens, 3 messages.
 
-**So step 1 saves about a quarter, and the reviewer spends it again.** What it bought, all of it past green tests:
+**So step 1 saves about a quarter, and the reviewer spends most of it again:** Haiku ends a little below v1.9.1,
+Sonnet above it in dollars. 
+What the reviewer bought, all of it past green tests:
 
 - Haiku: when the first in line gave up, anybody could borrow the tool during the two days (3 runs).
 - Haiku: a hold that had run out still counted toward the three reservations.
 - Sonnet: two people who borrowed at the same moment both got the tool, in 138 of 200 tries.
 
-The reviewer looked one to three times at a feature. No reviewer started another one.
+- Haiku: a member whose name is an empty text blocked a tool for ever, or two people got it.
+
+No reviewer started another one. In one of the last four runs the second look still found a mistake and `/ship`
+asked first: a fourth message. In another the spec stayed `frozen` although the closing message said `shipped`
+(once in the 27 flows of this trial).
 
 ## What the Trial Changed
 
@@ -61,11 +68,14 @@ The reviewer looked one to three times at a feature. No reviewer started another
   on v1.9.1 16 of 16 had waited. The gate now names that case: 32 of 32 waited.
 - **Haiku wrote a review PASS without opening `review.md`**, so nobody else had looked. One sentence in `AGENTS.md`:
   every later run started a reviewer.
+- **The rounds had no end for Haiku.** It often does not open `review.md`, where the limit stands, and sent a new
+  reviewer after every fix: four or five looks at 3 of 11 features. The limit now also stands in `AGENTS.md`: one,
+  two, two and three looks in the next four runs.
 - **Plain requests started a reviewer too** (Sonnet, 3 of 5 sessions, up to $0.83 instead of $0.46). The spec leaves
-  plain requests as they are, so the rule is bound to a typed command: 0 of 3, and `/bootstrap` still started one 2 of 2.
+  plain requests as they are, so the rule is bound to a typed command: 0 of 3, and `/bootstrap` started one in every run.
 - **"Please commit it." could leave the spec a `draft`.** It now counts as the OK, like "ship it": 8 of 8 `shipped`.
-- **Windows without Python** lost the check for a missing review or test. The CI caught it; a small check stays in
-  `validate.ps1` itself.
+- **Windows without Python** lost the check for a missing review or test. The CI caught it. `validate.ps1` keeps a check
+  of its own; over 88 logs it and the Python tool differ in two, both a matter of order.
 
 **A plain request with Sonnet got dearer at the commit.** Sonnet opens a Work Log for a feature by itself. On v1.9.1
 "commit it" committed and left that log open for the next session. Now it closes the log (spec, state file, archive):
@@ -115,4 +125,4 @@ the upgrade note says what to add.
 
 ## What It Cost
 
-The trials cost about $43 of the $50. The estimate was $23; the rest went into repeats after the four corrections above.
+The trials cost about $46 of the $50. The estimate was $23; the rest went into repeats after the corrections above.

@@ -1,15 +1,18 @@
 ---
-status: frozen
+status: shipped
 title: A Slimmer Flow from Request to Ship
 created: 2026-12-23
 classification: architecture-change
 primary_domain: governance
 backlog: 260
-adr: none yet (ADR-012 is written with step 1, see Rule 1)
+adr: docs/adr/ADR-012-handoff-is-for-handing-over.md
 signal_tier: T1
 ---
 
 # A Slimmer Flow from Request to Ship
+
+**Shipped: Part 1, in v1.10.0.** Results: [`docs/reviews/2026-12-23-slimmer-flow-trial.md`](../reviews/2026-12-23-slimmer-flow-trial.md).
+Part 2 is not built.
 
 Owner approved Part 1 (v1.10.0) on 2026-12-23, with the defaults below and a trial cap of $50. Part 2 is
 written down so that nothing is lost; it is not approved and gets its own approval, with the numbers of

@@ -2,11 +2,26 @@
 
 ## [Unreleased]
 
-**Ask for `/ship` once.** Until v1.9.1 the first `/ship` of a feature was always refused, because `/handoff` had not run; the user had to ask again. `/handoff` is now for what its name says: handing unfinished work to another session or person, at any point. `/ship` checks the document, the code and the Work Log itself and leaves nothing of the task uncommitted. If the review or the tests are missing, it does them in the same turn, says so, and shows what it corrected on the way. It still stops where a person has to decide: a spec nobody approved, a review that said NOT READY, a test it cannot get green, an open security finding, a log that somebody else is using (ADR-012, `docs/specs/slimmer-flow.md`).
+## [1.10.0] - 2026-12-23
+
+**Ask for `/ship` once, and let someone else do the review.** This release is about the full flow, `/bootstrap` to `/ship`. A feature took a second `/ship` every time, and most reviews were the AI reading its own work. Both are over.
+
+| One feature, `/bootstrap` to `/ship` | v1.9.1 | v1.10.0 |
+|---|---|---|
+| Messages you write | 4 | 3, now and then 4 |
+| Reviewed by someone who did not write the code | 1 of 5 runs | every time |
+| Tokens and cost, Haiku 5.5 | 5.4M, $0.36 | 4.6M, $0.27 |
+| Tokens and cost, Sonnet 5.6 | 2.9M, $1.10 | 2.8M, $1.32 |
+
+**It hardly gets cheaper.** One `/ship` less saves about a quarter of the tokens; the reviewer spends most of them again, and on Sonnet more than that in dollars. A plain request stays the cheap way, and for small tasks we recommend it: over four requests it cost a twelfth of the full flow on Haiku and less than half on Sonnet. All numbers, with their small run counts, are in `docs/reviews/2026-12-23-slimmer-flow-trial.md`.
+
+**Upgrading from v1.9.1** touches framework files only. If you edited your `AGENTS.md`, merge its `.acx-incoming` copy. If you declared a knowledge base, add two lines to your declaration (below).
+
+**`/ship` finishes the job.** Until v1.9.1 the first `/ship` of a feature was always refused, because `/handoff` had not run; the user had to ask again. `/handoff` is now for what its name says: handing unfinished work to another session or person, at any point. `/ship` checks the document, the code and the Work Log itself and leaves nothing of the task uncommitted. If the review or the tests are missing, it does them in the same turn, says so, and shows what it corrected on the way. It still stops where a person has to decide: a spec nobody approved, a review that said NOT READY, a test it cannot get green, an open security finding, a log that somebody else is using (ADR-012, `docs/specs/slimmer-flow.md`).
 
 **Downstream delta:** `AGENTS.md`, `.agent/workflows/` (ship, handoff, test, implement, bootstrap, hotfix, routing, spec-intake, worktree-first), `.agent/rules/` (state_machine, engineering_guardrails), the two templates, guides. Old Work Logs stay valid, with a handoff receipt or without. If you edited `AGENTS.md`, merge its `.acx-incoming` copy, or it keeps asking for the handoff.
 
-**The one who wrote the code no longer reviews it.** `/review` said "if you start a reviewer, it must be a fresh one", so most reviews were the AI reading its own work. For a `feature`, an `architecture-change` and a `hotfix` under a typed command it now starts a second agent that sees the change, the spec, the user's own words and the project's rules, and nothing about why the code looks as it does. A blocking finding has to name what it breaks, or an input and its wrong result. A second round goes to the same reviewer and looks at the fixes; after it the user is asked, with a default. A tool that cannot start a second agent reviews its own work and says so in the log and in the closing message. In the trials the reviewers found real mistakes that all tests had passed, such as a member who jumps the queue and one tool lent twice at the same moment. It has a price: a reviewed feature takes about as many tokens as on v1.9.1, so what `/ship` in one go saves is spent here. A plain request stays as it was and starts no reviewer (`docs/specs/slimmer-flow.md`, Rules 6 to 8; #261).
+**The one who wrote the code no longer reviews it.** `/review` said "if you start a reviewer, it must be a fresh one", so most reviews were the AI reading its own work. For a `feature`, an `architecture-change` and a `hotfix` under a typed command it now starts a second agent that sees the change, the spec, the user's own words and the project's rules, and nothing about why the code looks as it does. A blocking finding has to name what it breaks, or an input and its wrong result. A second round goes to the same reviewer and looks at the fixes; after it the user is asked, with a default. The limit also stands in `AGENTS.md`, because Haiku otherwise went up to five rounds. A tool that cannot start a second agent reviews its own work and says so in the log and in the closing message. In the trials the reviewers found real mistakes that all tests had passed, such as a member who jumps the queue and one tool lent twice at the same moment. It has a price: a reviewed feature takes about as many tokens as on v1.9.1, so what `/ship` in one go saves is spent here. A plain request stays as it was and starts no reviewer (`docs/specs/slimmer-flow.md`, Rules 6 to 8; #261).
 
 **Downstream delta:** `.agent/workflows/review.md`, one line in `AGENTS.md`.
 
@@ -17,6 +32,14 @@
 **The user's own notes stay until the last feature from them has shipped.** `/spec-intake` deleted them after the first spec, so every later feature was written from one line in the backlog (#248).
 
 **Downstream delta:** `.agent/workflows/spec-intake.md`, `.agent/workflows/ship.md` (step 5).
+
+**A knowledge base you declared is now opened for plain requests too.** The rule was there, but Haiku 5.5 often did not read the declaration and opened the page with the team's rule in 2 of 6 sessions. The command that lists your specs now prints the declaration as well, and the example file starts with two lines that say what to do with it: 22 of 22 sessions opened the page (#235).
+
+**Downstream delta:** `AGENTS.md` (§Project Rules, step 2), `.agentcortex/templates/downstream-capabilities.example.yaml`, `.agentcortex/docs/guides/connecting-a-knowledge-base.md`. **If you have a declaration:** copy the two comment lines above `knowledge_sources:` from the example into your `.agentcortex/context/private/downstream-capabilities.yaml`. Without them a plain request opened the page in 5 of 12 sessions.
+
+**The README says what we tested.** It works with any agent that reads Markdown; our trials run on Claude models only (#240).
+
+**Limits.** Small programs, few runs. A plain request to Sonnet costs more at "commit it", $0.59 instead of $0.45 for the whole request: it now closes the record it opened, which v1.9.1 left for the next session. Haiku still writes outdated version numbers into a new GitHub workflow without looking them up (0 of 6). After a `/handoff`, a new session that is only told "go on" can miss what the notes say (#262). In 1 of 27 full flows `/ship` left the spec on `frozen` and reported it as shipped.
 
 ## [1.9.1] - 2026-12-23
 
