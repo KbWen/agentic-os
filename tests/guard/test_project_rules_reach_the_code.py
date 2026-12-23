@@ -99,7 +99,7 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
         "mentions a decision or a wish for later: write it down in the same turn, with every value they gave",
         "one for the whole product: an ADR, one per topic",
         "a `Pending` row in `docs/specs/_product-backlog.md`; no such file: under `Later` in the spec",
-        "under `/bootstrap` a `feature` first waits for the OK on its spec",
+        "under `/bootstrap` a `feature`, and always an `architecture-change`, first waits for the OK on its spec)",
         "build in the same turn",
         "the defaults you chose",
     ):
@@ -109,7 +109,7 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
 def test_plain_work_is_committed_honestly_or_stopped() -> None:
     line = next(l for l in read("AGENTS.md").splitlines() if l.startswith("- **Asked to commit or ship work that has no Work Log**"))
     does, stops = line.split("Stop instead when", 1)
-    for clause in ("a typed `/ship` runs its workflow", "do not open `ship.md`", "no log or receipt afterwards", "Run the tests", "for secrets", "set a fully built spec to `status: shipped`", '"ship it" approves its `draft`', "add a new spec or ADR to its index in `.agentcortex/context/current_state.md`", "its row in `_product-backlog.md` to `Shipped`", "only this task's files", "`Phases not run: <list>`"):
+    for clause in ("a typed `/ship` runs its workflow", "do not open `ship.md`", "no log or receipt afterwards", "Run the tests", "for secrets", "set a fully built spec to `status: shipped`", '"commit it", like "ship it", approves its `draft`', "add a new spec or ADR to its index in `.agentcortex/context/current_state.md`", "its row in `_product-backlog.md` to `Shipped`", "only this task's files", "in a new session: name the changed files you take for it", "`Phases not run: <list>`"):
         assert clause in does, clause
     for clause in ("a test fails", "something new for users has no spec", "has not seen its defaults", "passwords, login tokens, secrets or payment (`/review` first)"):
         assert clause in stops, clause
@@ -119,7 +119,7 @@ def test_a_plain_commit_may_write_its_index_line_and_nothing_else() -> None:
     text = read("AGENTS.md")
     allowed = text.split("**Non-ship SSoT write exceptions (exhaustive list)**", 1)[1].split("\n\n", 1)[0]
     assert "A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR." in allowed
-    assert "work without a Work Log: `AGENTS.md §Core Directives`" in read(".agent/workflows/routing.md")
+    assert "work without a Work Log: the commit rule in `AGENTS.md §Core Directives` (an `AGENTS.md` without that rule: `/ship`)" in read(".agent/workflows/routing.md")
 
 
 def test_a_draft_waits_for_approval_in_the_full_flow() -> None:

@@ -215,6 +215,30 @@ function Invoke-PythonCheck {
     Show-IndentedOutput -Text $output
 }
 
+# Without Python: the steps a shipped Work Log has no PASS receipt for. Finds the class and the receipts
+# where check_gate_progression.py finds them. The order, a review without a fresh implement after
+# NOT READY and a reclassified log need that tool.
+function Get-MissingReceipts {
+    param([string]$Content)
+    $class = [regex]::Match($Content, '(?m)^(?:-[ \t]+(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*:[ \t]+|\|[ \t]*(?:\*\*)?[Cc]lassification(?:\*\*)?[ \t]*\|[ \t]*)`?([a-zA-Z][\w-]*)')
+    if (-not $class.Success) {
+        $front = [regex]::Match($Content, '(?s)\A\uFEFF?---[ \t]*\r?\n(.*?)\n---').Groups[1].Value
+        $class = [regex]::Match($front, '(?im)^classification[ \t]*:[ \t]*["''`]?([a-zA-Z][\w-]*)')
+    }
+    $steps = switch ($class.Groups[1].Value) {
+        'tiny-fix'  { @() }
+        'quick-win' { @('bootstrap', 'plan', 'implement') }
+        default     { @('bootstrap', 'plan', 'implement', 'review', 'test') }
+    }
+    if (-not $steps) { return }
+    # Receipts inside HTML comments or code fences do not count.
+    $plain = [regex]::Replace($Content, '(?s)<!--.*?-->', '')
+    $plain = [regex]::Replace($plain, '(?ms)^ {0,3}(?:`{3,}|~{3,}).*?^ {0,3}(?:`{3,}|~{3,})[^\n]*', '')
+    $evidence = [regex]::Match($plain, '(?ms)^## Gate Evidence.*?(?=^## |\z)').Value
+    if ($evidence -notmatch '(?mi)^(?:`?- )?gate:[ \t]*ship[ \t]*\|') { return }
+    $steps | Where-Object { $evidence -notmatch ('(?mi)^(?:`?- )?gate:[ \t]*' + $_ + '[ \t]*\|(?:[^\r\n]*\|)?[ \t]*verdict:[ \t]*PASS[ \t`]*(?:\||\r?$)') }
+}
+
 # Windows PowerShell 5.1 turns a redirected native stderr line into a terminating
 # error under $ErrorActionPreference = 'Stop' (pwsh 7 does not), so a git probe that
 # is expected to fail -- not a repo, no origin remote, an unresolvable SHA, a detached
@@ -1285,40 +1309,6 @@ if (Test-Path -Path $worklogDir -PathType Container) {
     $adrCoverageUndocumented = 0
     $currentBranchGateFail = 0
     $currentBranchGateFailList = New-Object System.Collections.Generic.List[string]
-    # Legal phase transitions for gate evidence validation (classification-aware)
-    # quick-win / unknown: implement can go directly to ship (fast path)
-    $legalDefault = @{
-        'bootstrap' = @('plan')
-        'plan'      = @('implement')
-        'implement' = @('review','test','ship')
-        'review'    = @('implement','test','ship')
-        'test'      = @('ship','implement')
-        'handoff'   = @('ship','retro')
-        'ship'      = @()
-    }
-    # feature / architecture-change: must go through review+test+handoff; no shortcuts
-    $legalStrict = @{
-        'bootstrap' = @('plan')
-        'plan'      = @('implement')
-        'implement' = @('review','test')
-        'review'    = @('implement','test')
-        'test'      = @('handoff','implement')
-        # 'implement' = HANDEDOFF->IMPLEMENTING reverse edge (state_machine.md §Allowed
-        # Transitions: "ship Entry Condition fail; code change required"); the loop must
-        # then re-run review->test->handoff, still enforced by the stale-review check.
-        'handoff'   = @('ship','retro','implement')
-        'ship'      = @()
-    }
-    # hotfix: must review+test but handoff is optional (goes test->ship directly)
-    # plan is always required per engineering_guardrails.md §10.2 — no implement shortcut
-    $legalHotfix = @{
-        'bootstrap' = @('plan')
-        'plan'      = @('implement')
-        'implement' = @('review','test')
-        'review'    = @('implement','test')
-        'test'      = @('ship','implement')
-        'ship'      = @()
-    }
     # AC-6: resolve current-branch worklog key once (slash→dash normalization).
     $curKey = ''
     try {
@@ -1365,17 +1355,6 @@ if (Test-Path -Path $worklogDir -PathType Container) {
                 $isCurrentBranch = $true
             }
         }
-        # Select legal-transition dict based on classification (accept list and table form)
-        $wlClassForGates = ''
-        $wlClassForGatesMatch = [regex]::Match($content, '(?m)^-\s+(?:\*\*)?[Cc]lassification(?:\*\*)?\s*:\s+`?([a-zA-Z][\w-]*)`?')
-        if (-not $wlClassForGatesMatch.Success) {
-            $wlClassForGatesMatch = [regex]::Match($content, '(?m)^\|\s*(?:\*\*)?[Cc]lassification(?:\*\*)?\s*\|\s*`?([a-zA-Z][\w-]*)')
-        }
-        if ($wlClassForGatesMatch.Success) { $wlClassForGates = $wlClassForGatesMatch.Groups[1].Value.ToLower() }
-        $legalTransitions = if ($wlClassForGates -in @('feature','architecture-change')) { $legalStrict }
-                            elseif ($wlClassForGates -eq 'hotfix') { $legalHotfix }
-                            elseif ($wlClassForGates -in @('quick-win','tiny-fix')) { $legalDefault }
-                            else { $legalStrict }  # H1 fail-closed: unknown → strictest transitions
         $createdDate = ''
         # Accept list (bold-optional, backtick-optional) OR table form — the
         # template emits plain/backtick, not bold; a bold-only parser disabled the
@@ -1495,181 +1474,12 @@ if (Test-Path -Path $worklogDir -PathType Container) {
                 $gateEvidenceMissingList.Add("  $($wl.Name): ## Gate Evidence has no receipt line")
             }
         } else {
-            # Parse gate receipts: only PASS verdicts are forward transitions;
-            # NOT READY / FAIL receipts are reverse edges and must be excluded.
-            # supporting workflows are out-of-band — exclude to avoid false illegal-transition flags.
-            # H4: count STRUCTURED reclassification records in Drift Log (count-based, not position-based)
-            # Requires: Reclassif* <sep> ... -> — rejects prose mentions like "considered but rejected"
-            $reclassifyCount = 0
-            $inDrift = $false
-            foreach ($line in ($content -split "\r?\n")) {
-                if ($line -match '^## Drift Log') { $inDrift = $true; continue }
-                if ($inDrift -and $line -match '^## ') { break }
-                if ($inDrift) {
-                    $rm = [regex]::Match($line, '\bReclassif\w*\s*[:\-]\s*([\w-]+)\s*->\s*([\w-]+)')
-                    if ($rm.Success -and $rm.Groups[1].Value.ToLower() -ne $rm.Groups[2].Value.ToLower()) { $reclassifyCount++ }
-                }
-            }
-            $resetsUsed = 0
-            # T48/T154/T175/T178/T241/T181/T242/T243: section-scoped gate parsing with full
-            # fence/comment injection protection. T244: tracking runs on EVERY line.
-            # T247: masked receipt tracking in main loop (replaces post-loop raw-rescan
-            # which had false-positives on lone-## inside fences and multiple-section
-            # ambiguity, and false-negatives on indented receipts inside fences).
-            $receiptRe = '(?i)^(?:`?- )?gate:\s*\w+\s*\|'
-            # Inside fences lines may be indented; allow leading whitespace for masked-receipt detection
-            $maskedReceiptRe = '(?i)^\s*(?:`?- )?gate:\s*\w+\s*\|'
-            $inGateEvidenceSection = $false
-            $gateEvidenceSeen = $false
-            $maskedReceiptInSection = $false  # T247
-            $inCodeFence = $false
-            $inHtmlComment = $false
-            $gateLines = [System.Collections.Generic.List[string]]::new()
-            foreach ($line in ($content -split "\r?\n")) {
-                $wasInFence = $inCodeFence
-                if ($line -match '^ {0,3}(`{3,}|~{3,})') { $inCodeFence = -not $inCodeFence }
-                $wasInComment = $inHtmlComment
-                foreach ($cm in [regex]::Matches($line, '<!--|-->')) { $inHtmlComment = ($cm.Value -eq '<!--') }
-                $masked = ($wasInFence -or $inCodeFence) -or ($wasInComment -or $inHtmlComment)
-                if ($line -match '^## Gate Evidence' -and -not $gateEvidenceSeen -and -not $inCodeFence -and -not $inHtmlComment) { $inGateEvidenceSection = $true; $gateEvidenceSeen = $true; continue }
-                if ($inGateEvidenceSection -and $line -match '^## ' -and -not $masked) { $inGateEvidenceSection = $false; continue }
-                if ($inGateEvidenceSection) {
-                    if ($masked) {
-                        if ($line -match $maskedReceiptRe) { $maskedReceiptInSection = $true }
-                    } else {
-                        $gateLines.Add($line)
-                    }
-                }
-            }
-            # T243: fail-closed if heading exists but was suppressed (fence/comment blocked recognition)
-            if (-not $gateEvidenceSeen) {
-                if (($content -split "\r?\n") | Where-Object { $_ -match '^## Gate Evidence' }) {
-                    Write-Output 'incomplete:gate-evidence-suppressed (unclosed fence or HTML comment above ## Gate Evidence -- validate manually)'
-                    $gateProgressionIllegal++; continue
-                }
-            }
-            # T245: fail-closed if fence/comment left unclosed INSIDE Gate Evidence
-            if ($inCodeFence -or $inHtmlComment) {
-                Write-Output 'incomplete:unterminated-fence-or-comment (unclosed code fence or HTML comment in ## Gate Evidence -- validate manually)'
-                $gateProgressionIllegal++; continue
-            }
-            # T247: no unmasked receipt but at least one was masked — targeted error
-            $unmaskedReceipt = $gateLines | Where-Object { $_ -match $receiptRe } | Select-Object -First 1
-            if ($gateEvidenceSeen -and -not $unmaskedReceipt -and $maskedReceiptInSection) {
-                Write-Output 'incomplete:receipts-in-fence (Gate Evidence has receipt-format lines but all are inside code fences or HTML comments -- move receipts out of code blocks)'
-                $gateProgressionIllegal++; continue
-            }
-            $gateList = [System.Collections.Generic.List[string]]::new()
-            $hasShipReceipt = $false  # H3: track ANY ship receipt regardless of verdict
-            $reviewNotReady = $false  # track pending re-review after NOT READY reverse edge
-            $hadNotReady = $false  # sticky: a review NOT READY reverse edge occurred (for remediation hint)
-            $nrIndex = 0  # gates recorded after the latest review NOT READY start here
-            foreach ($line in $gateLines) {
-                $gm = [regex]::Match($line, '(?i)^(?:`?- )?gate:\s*(\w+)\s*\|')
-                if ($gm.Success) {
-                    $gPhase = $gm.Groups[1].Value.ToLower()
-                    # H3: record ship presence BEFORE verdict filter
-                    if ($gPhase -eq 'ship') { $hasShipReceipt = $true }
-                    # supporting workflows are out-of-band
-                    if ($gPhase -in @('retro','research','brainstorm','decide','audit','govern-audit')) { continue }
-                    if ($line -match '(?i)\|[^|]*Verdict:\s*PASS(\s*\||$)') {
-                        # PASS: clear pending re-review flag if this is review
-                        if ($gPhase -eq 'review') { $reviewNotReady = $false }
-                        # H4: Reclassification reset — one reset per structured drift record
-                        if ($gPhase -eq 'bootstrap' -and $gateList.Count -gt 0 -and $reclassifyCount -gt $resetsUsed) {
-                            $gateList.Clear()
-                            $nrIndex = 0
-                            $resetsUsed++
-                        }
-                        $gateList.Add($gPhase)
-                    } else {
-                        # NOT READY / FAIL review: discard preceding implement (reverse-edge pop)
-                        if ($gPhase -eq 'review') {
-                            if ($gateList.Count -gt 0 -and $gateList[$gateList.Count - 1] -eq 'implement') {
-                                $gateList.RemoveAt($gateList.Count - 1)
-                            }
-                            # The latest review verdict wins, also after a review PASS. Recorded gates
-                            # are never deleted (that would hide an illegal edge logged before this
-                            # point); the re-review requirement covers the gates recorded after it.
-                            $reviewNotReady = $true
-                            $hadNotReady = $true  # remember for the re-review remediation hint below
-                            $nrIndex = $gateList.Count
-                        }
-                    }
-                }
-            }
-            $gates = @($gateList)
-            # Completeness check first — valid even with 1 gate (avoids early-return bypass)
-            $gateSet = @{}
-            foreach ($g in $gates) { $gateSet[$g] = $true }
-            # H3: completeness triggers on ANY ship receipt, not just PASS ones
-            if ($hasShipReceipt -or $gateSet.ContainsKey('ship')) {
-                if ($wlClassForGates -in @('feature','architecture-change')) {
-                    $requiredPhases = @('bootstrap','plan','implement','review','test','handoff')
-                } elseif ($wlClassForGates -eq 'hotfix') {
-                    $requiredPhases = @('bootstrap','plan','implement','review','test')
-                } elseif ($wlClassForGates -eq 'quick-win') {
-                    # H1: quick-win has real required phases — not an empty set
-                    $requiredPhases = @('bootstrap','plan','implement')
-                } elseif ($wlClassForGates -eq 'tiny-fix') {
-                    # tiny-fix is exempt from gate ceremony (AGENTS.md §tiny-fix fast path)
-                    $requiredPhases = @()
-                } else {
-                    # H1: fail-closed for unknown/misspelled classification — treat as feature
-                    $requiredPhases = @('bootstrap','plan','implement','review','test','handoff')
-                }
-                $missingPhases = $requiredPhases | Where-Object { -not $gateSet.ContainsKey($_) }
-                if ($missingPhases) {
-                    Write-Output "  incomplete gate receipts in $($wl.Name): missing $($missingPhases -join ',')"
+            # Gate order is checked once, after this loop, by check_gate_progression.py.
+            if (-not $script:PythonCommand) {
+                $missingReceipts = @(Get-MissingReceipts $content)
+                if ($missingReceipts.Count -gt 0) {
+                    Write-Output "  [fallback] incomplete gate receipts in $($wl.Name): missing $($missingReceipts -join ',')"
                     $gateProgressionIllegal++
-                }
-            }
-            # NOT READY reverse-edge check: re-review was skipped after NOT READY
-            # An empty slice needs the guard: $a[4..3] is a DESCENDING range in PowerShell.
-            $afterNotReady = if ($nrIndex -lt $gates.Count) { @($gates[$nrIndex..($gates.Count - 1)]) } else { @() }
-            if ($reviewNotReady -and ($afterNotReady | Where-Object { $_ -in @('test','handoff','ship') })) {
-                $badNext = ($afterNotReady | Where-Object { $_ -in @('test','handoff','ship') } | Select-Object -First 1)
-                Write-Output "  illegal gate progression in $($wl.Name): NOT_READY-review->$badNext (re-review skipped after NOT READY)"
-                $gateProgressionIllegal++
-            }
-            # Progression check requires 2+ gates; tiny-fix has no required phase sequence
-            if ($gates.Count -ge 2 -and $wlClassForGates -ne 'tiny-fix') {
-                for ($i = 1; $i -lt $gates.Count; $i++) {
-                    $prev = $gates[$i - 1]
-                    $curr = $gates[$i]
-                    $allowed = $legalTransitions[$prev]
-                    if (($null -ne $allowed) -and ($curr -notin $allowed)) {
-                        if ($curr -eq 'review' -and $hadNotReady) {
-                            # NOT-READY re-review reached PASS with no fresh implement PASS in
-                            # between (the reverse edge popped the prior implement, so ${prev}->review
-                            # is now the illegal edge). Still a FAIL — but name the exact remedy.
-                            Write-Output "  illegal gate progression in $($wl.Name): ${prev}->review (NOT READY re-review: add a fresh 'Gate: implement | Verdict: PASS' receipt for the fix BEFORE the re-review PASS -- review.md §Reverse Transition)"
-                        } else {
-                            Write-Output "  illegal gate progression in $($wl.Name): ${prev}->${curr}"
-                        }
-                        $gateProgressionIllegal++
-                        break
-                    }
-                }
-            }
-            # M10: stale-review — if most recent implement follows most recent review,
-            # test/handoff/ship without re-review = governance gap (test.md §reverse-edge)
-            # quick-win and tiny-fix treat review as optional — no re-review required.
-            # Unknown/H1 fail-closed classifications follow feature rules, so M10 applies.
-            if ($wlClassForGates -notin @('quick-win','tiny-fix')) {
-                $lastReviewIdx = -1
-                $lastImplIdx   = -1
-                for ($i = 0; $i -lt $gates.Count; $i++) {
-                    if ($gates[$i] -eq 'review')    { $lastReviewIdx = $i }
-                    if ($gates[$i] -eq 'implement') { $lastImplIdx   = $i }
-                }
-                if ($lastReviewIdx -ge 0 -and $lastImplIdx -gt $lastReviewIdx) {
-                    $postImpl = if ($lastImplIdx + 1 -lt $gates.Count) { $gates[($lastImplIdx + 1)..($gates.Count - 1)] } else { @() }
-                    $badNext = $postImpl | Where-Object { $_ -in @('test','handoff','ship') } | Select-Object -First 1
-                    if ($badNext) {
-                        Write-Output "  illegal gate progression in $($wl.Name): implement-after-review->$badNext (stale review — re-review required)"
-                        $gateProgressionIllegal++
-                    }
                 }
             }
         }
@@ -1701,10 +1511,9 @@ if (Test-Path -Path $worklogDir -PathType Container) {
         if (($wlClass -eq 'feature' -or $wlClass -eq 'architecture-change') `
             -and ($content -match '(?i)Gate:\s*implement') `
             -and (-not $tgrRecorded)) {
-            # AC-6: current-branch at handoff/ship → escalate to FAIL; historical → WARN.
-            # Use gate-receipt presence only here ($wlPhaseForResume is set later in this loop iteration).
-            $atHandoffOrShip = ($content -match '(?i)Gate:\s*(handoff|ship)\s*\|[^|\r\n]*Verdict:\s*PASS')
-            if ($isCurrentBranch -and $atHandoffOrShip) {
+            # AC-6: current-branch at ship → escalate to FAIL; otherwise WARN. A handoff may come before /test (slimmer-flow.md Rule 1).
+            $atShip = ($content -match '(?i)Gate:\s*ship\s*\|[^|\r\n]*Verdict:\s*PASS')
+            if ($isCurrentBranch -and $atShip) {
                 $currentBranchGateFail++
                 $currentBranchGateFailList.Add("  [Test Gate Results absent or empty] $($wl.Name)")
             } else {
@@ -1763,9 +1572,8 @@ if (Test-Path -Path $worklogDir -PathType Container) {
             }
         }
         # Finding 5 (MEDIUM): Handoff Resume Block completeness — required only
-        # once feature/architecture-change work reaches handoff/ship. The Work Log
-        # template's pre-handoff `Resume: none` placeholder is valid, and quick-win
-        # / hotfix paths are exempt from /handoff.
+        # when a feature/architecture-change log was handed over. Ship needs no
+        # handoff (slimmer-flow.md Rule 1), so `Resume: none` is valid at ship too.
         $wlPhaseForResume = ''
         $phaseM = [regex]::Match($content, '(?m)^-\s+\*?\*?Current Phase\*?\*?:\s*`?([A-Za-z][\w-]*)')
         if (-not $phaseM.Success) {
@@ -1773,8 +1581,8 @@ if (Test-Path -Path $worklogDir -PathType Container) {
         }
         if ($phaseM.Success) { $wlPhaseForResume = $phaseM.Groups[1].Value.ToLower() }
         $resumeRequired = (($wlClass -eq 'feature' -or $wlClass -eq 'architecture-change') -and
-            (($wlPhaseForResume -in @('handoff', 'ship')) -or
-             ($content -match '(?i)Gate:\s*(handoff|ship)\s*\|[^|\r\n]*Verdict:\s*PASS')))
+            (($wlPhaseForResume -eq 'handoff') -or
+             ($content -match '(?i)Gate:\s*handoff\s*\|[^|\r\n]*Verdict:\s*PASS')))
         if ($resumeRequired) {
             if ($content -notmatch '(?m)^## Resume') {
                 # AC-6: Resume section entirely absent when required.
@@ -1855,10 +1663,12 @@ if (Test-Path -Path $worklogDir -PathType Container) {
     if ($legacyGateEvidenceMissing -gt 0) {
         Add-Result -Level 'WARN' -Message "legacy work logs missing gate evidence receipts: $legacyGateEvidenceMissing (created before $legacyGateEvidenceCutoff)"
     }
+    # ADR-006: order of gate receipts, one implementation for both validators.
+    if ($worklogs.Count -gt 0) {
+        Invoke-PythonCheck -Label 'gate evidence phase progression' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_gate_progression.py') -Arguments @('--root', $root)
+    }
     if ($gateProgressionIllegal -gt 0) {
-        Add-Result -Level 'FAIL' -Message "work logs with illegal gate phase progression: $gateProgressionIllegal"
-    } elseif ($worklogs.Count -gt 0 -and $gateEvidenceMissing -eq 0 -and $legacyGateEvidenceMissing -eq 0) {
-        Add-Result -Level 'PASS' -Message 'gate evidence phase progression is legal'
+        Add-Result -Level 'FAIL' -Message "shipped work logs with missing gate receipts: $gateProgressionIllegal"
     }
     if ($phaseSummaryMissing -gt 0) {
         Add-Result -Level 'WARN' -Message "work logs missing Phase Summary section: $phaseSummaryMissing"
@@ -3001,8 +2811,8 @@ if ($script:FailCount -gt 0) {
 
 # (#113) Reduced-assurance labeling (byte-parallel with validate.sh).
 # $script:PythonCommand is $null under -NoPython or when python is unavailable.
-# validate.ps1's gate-progression parser is native and still runs here, but the
-# python-only checks (spec-drift lint, eval coverage, token lifecycle, ...) did
+# A shipped log is still held to the receipts of its class, but the python-only
+# checks (order of the steps, spec-drift lint, eval coverage, ...) did
 # NOT — so a FAIL==0 run is still reduced-assurance and the top-line must say so.
 # Labeling only — exit stays 0 (not a new gate).
 if (-not $script:PythonCommand) {

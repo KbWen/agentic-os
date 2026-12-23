@@ -133,7 +133,8 @@ Added `test_handoff_ship_skip_review_still_illegal_ps1` beside the legal PowerSh
 reverse-edge control. It seeds a deployed temporary fixture with
 `bootstrap → plan → implement → review → test → handoff → implement → ship` and asserts
 that the real `validate.ps1` output retains `illegal gate progression`, matching the
-existing Bash negative control. The 2026-11-06 native host run passed all three targeted
+existing Bash negative control. (Changed 2026-12-23: `handoff` is no step of the order any more, ADR-012; the
+case still fails, because the code changed after its review.) The 2026-11-06 native host run passed all three targeted
 PS/Bash integration checks
 (the new PS1 negative case, the existing PS1 legal reverse-edge control, and the Bash
 negative control). This verification adds no runtime behavior and changes neither an

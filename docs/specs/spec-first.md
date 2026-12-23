@@ -52,9 +52,10 @@ into a second spec.
   `## History` keeps the date, what held before and why. A new number is for a new topic. A plain request
   looks at the ADRs too, not only at the specs.
 - AC-7 **"Ship it" on work without a Work Log commits.** The AI runs the tests, looks for secrets,
-  marks the spec as shipped ("ship it" approves its draft), adds the index line of a new spec or ADR, sets
-  the backlog row to `Shipped`, commits only this task's files and lists in the message which phases did
-  not run. It writes no log or receipt afterwards.
+  marks the spec as shipped ("commit it", like "ship it", approves its draft; changed 2026-12-23: a small
+  model left it a draft after "commit it"), adds the index line of a new spec or ADR, sets the
+  backlog row to `Shipped`, commits only this task's files and lists in the message which phases did not run.
+  It writes no log or receipt afterwards.
 - AC-8 **It still stops** when a test fails, when something new for users has no spec, when the user has
   not seen the defaults, or when the code handles passwords, login tokens, secrets or payment (review
   first). A typed `/ship`, and work that has a Work Log, keep every gate they have today.
@@ -157,7 +158,7 @@ The paragraph after it:
 
 > - **Asked to commit or ship work that has no Work Log** (a typed `/ship` runs its workflow): do
 >   not open `ship.md`, and write no log or receipt afterwards. Run the tests, check the diff for
->   secrets, set a fully built spec to `status: shipped` ("ship it" approves its `draft`) and its
+>   secrets, set a fully built spec to `status: shipped` ("commit it", like "ship it", approves its `draft`) and its
 >   row in `_product-backlog.md` to `Shipped`, add a new spec or ADR to its index in
 >   `.agentcortex/context/current_state.md`, and commit only this task's files, with `Phases not
 >   run: <list>` in the message. Stop instead when a test fails, when something new for users has no

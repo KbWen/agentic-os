@@ -875,6 +875,96 @@ def test_ac6_current_branch_arch_change_at_handoff_no_resume_fails_sh() -> None:
 
 @pytest.mark.slow
 @requires_bash
+def test_ship_without_handoff_needs_no_resume_block_sh() -> None:
+    """slimmer-flow.md Rule 1: no handoff receipt and no `handoff` phase, so
+    `## Resume: none` is fine at ship, also on the current branch."""
+    with tempfile.TemporaryDirectory() as td:
+        target = _deploy_with_git_branch(Path(td), "feat/no-handoff")
+        _write_worklog(
+            target,
+            "feat-no-handoff.md",
+            classification="feature",
+            phase="ship",
+            gates=("bootstrap", "plan", "implement", "review", "test", "ship"),
+            include_test_results=True,
+        )
+        out = _run_validate(target)
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+        assert _resume_warn_count(out) in (0, None), out[-1500:]
+        assert "incomplete gate receipts" not in out, out[-1500:]
+        assert "[PASS] gate evidence phase progression" in out, out[-1500:]
+
+
+MID_IMPLEMENT_RESUME = """- State: implement
+- Completed: plan
+- Next: finish the second function
+- Context: two of three functions are written
+
+### Read Map
+- src/app.py -> full
+
+### Skip List
+- README.md
+
+### Context Snapshot
+Half done."""
+
+
+def _handoff_before_test(td: Path) -> Path:
+    """slimmer-flow.md Rule 1: work can be handed over before anybody has tested it."""
+    target = _deploy_with_git_branch(td, "feat/half-done")
+    _write_worklog(
+        target,
+        "feat-half-done.md",
+        classification="feature",
+        phase="implement",
+        gates=("bootstrap", "plan", "implement", "handoff"),
+        resume=MID_IMPLEMENT_RESUME,
+        test_results_body="none",
+    )
+    return target
+
+
+@pytest.mark.slow
+@requires_bash
+def test_handoff_before_test_does_not_ask_for_test_results_sh() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = _run_validate(_handoff_before_test(Path(td)))
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+        assert "[PASS] gate evidence phase progression" in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_windows
+@requires_bash
+@requires_powershell
+def test_handoff_before_test_does_not_ask_for_test_results_ps1() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        out = _run_validate_ps1(_handoff_before_test(Path(td)))
+        assert AC6_FAIL_MSG not in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_bash
+def test_no_python_fallback_fails_ship_without_plan_sh() -> None:
+    with tempfile.TemporaryDirectory() as td:
+        target = _deploy_for_validator_fixture(Path(td))
+        _write_worklog(
+            target,
+            "no-plan.md",
+            classification="quick-win",
+            phase="ship",
+            gates=("bootstrap", "implement", "ship"),
+        )
+        out = subprocess.run(
+            [bash, str(target / ".agentcortex" / "bin" / "validate.sh"), "--no-python"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(target),
+        ).stdout
+        assert "[FAIL] work logs shipped without plan/implement gate: 1" in out, out[-1500:]
+
+
+@pytest.mark.slow
+@requires_bash
 def test_ac6_historical_worklog_at_handoff_no_resume_still_warns_sh() -> None:
     """AC-6: when there is NO git repo (historical / offline fixture), an
     architecture-change worklog at handoff with no Resume must still emit WARN
@@ -1311,14 +1401,14 @@ def test_not_ready_re_review_hint_ps1() -> None:
 
 
 def test_not_ready_re_review_hint_source_parity() -> None:
-    """Source parity (fast, no shell): both validators carry the identical
-    NOT-READY remediation hint text + the review.md §Reverse Transition cite."""
-    sh = (ROOT / ".agentcortex" / "bin" / "validate.sh").read_text(encoding="utf-8")
-    ps1 = (ROOT / ".agentcortex" / "bin" / "validate.ps1").read_text(encoding="utf-8")
-    for src, label in ((sh, "validate.sh"), (ps1, "validate.ps1")):
-        assert NOT_READY_HINT in src, f"{label} missing NOT-READY remediation hint"
-        assert NOT_READY_HINT_REMEDY in src, f"{label} missing remedy phrasing"
-        assert "review.md §Reverse Transition" in src, f"{label} missing review.md §Reverse Transition cite"
+    """One implementation (slimmer-flow.md Rule 12): the hint lives in the gate
+    tool, and both validators call it."""
+    tool = (ROOT / ".agentcortex" / "tools" / "check_gate_progression.py").read_text(encoding="utf-8")
+    tool = tool.replace('"\n                        "', "")  # join the wrapped string literal
+    assert NOT_READY_HINT in tool and "review.md §Reverse Transition" in tool
+    assert "receipt for the fix BEFORE the " in tool
+    for validator in (VALIDATE_SH, VALIDATE_PS1):
+        assert "check_gate_progression.py" in validator.read_text(encoding="utf-8"), validator.name
 
 
 # ---------------------------------------------------------------------------
@@ -1461,8 +1551,7 @@ def test_gate_receipt_diagnostics_source_parity() -> None:
     sh = (ROOT / ".agentcortex" / "bin" / "validate.sh").read_text(encoding="utf-8")
     ps1 = (ROOT / ".agentcortex" / "bin" / "validate.ps1").read_text(encoding="utf-8")
     for src, label in ((sh, "validate.sh"), (ps1, "validate.ps1")):
-        assert "The latest review verdict wins" in src, label
-        assert "Recorded gates" in src and "are never deleted" in src, label
+        assert "check_gate_progression.py" in src, label  # holds the verdict rules
         assert "PYTHONIOENCODING" in src, f"{label}: Python tools must print UTF-8 (#211)"
         assert RECEIPT_LINE_HINT in src, label
         assert "## Gate Evidence has no receipt line" in src, label
@@ -2062,8 +2151,8 @@ def test_f7_f9_source_parity_messages() -> None:
 # unqualified line remains ONLY for full-assurance runs. Byte-parallel in both
 # validators.
 #
-# Honest cross-platform note documented by test (c): validate.ps1's gate-
-# progression parser is NATIVE (runs without Python), so on the same malformed
+# Honest cross-platform note documented by test (c): validate.ps1 looks for the
+# receipts of the class natively (without Python), so on the same malformed
 # corpus ps1 FAILs where sh can only SKIP+label. ps1 is STRONGER here; this is
 # the honest statement, not a bug to erase (equalization is out of scope — see
 # backlog #113 scope note / #136 / #140).
@@ -2108,7 +2197,7 @@ def _run_validate_ps1_no_python(cwd: Path) -> str:
 
 def _write_shipped_feature_missing_middle_phases(target: Path) -> None:
     """The #113 malformed corpus: a feature-tier Work Log that claims completion
-    (ship PASS receipt) but skips review/test/handoff. Deterministic — only the
+    (ship PASS receipt) but skips review/test. Deterministic — only the
     middle gate receipts are absent; every other required section is well-formed.
     Full Python FAILs it (incomplete gate receipts); the bash --no-python fallback
     (M9) only catches ship-without-plan/implement, so it can only SKIP the check."""
@@ -2213,8 +2302,8 @@ def test_113_corpus_fails_under_full_python_sh() -> None:
 def test_113_no_python_clean_reduced_assurance_ps1() -> None:
     """(c-parity) On a CLEAN log, validate.ps1 -NoPython surfaces the same
     reduced-assurance top-line as validate.sh — python-only checks (spec drift,
-    eval coverage, token lifecycle) did not run even though ps1's gate parser is
-    native. Byte-identical label."""
+    eval coverage, token lifecycle) did not run even though ps1 keeps a
+    native floor. Byte-identical label."""
     with tempfile.TemporaryDirectory() as td:
         target = _deploy_for_validator_fixture(Path(td))
         _write_clean_shipped_quickwin(target)
@@ -2233,7 +2322,7 @@ def test_113_no_python_clean_reduced_assurance_ps1() -> None:
 @requires_powershell
 def test_113_no_python_corpus_ps1_is_stronger_fails() -> None:
     """(c) On the SAME #113 corpus, validate.ps1 -NoPython FAILs where validate.sh
-    can only SKIP — ps1's gate-progression parser is native and still runs. This
+    can only SKIP: ps1 keeps a native floor (the receipts of the class). This
     documents ps1 as STRONGER on a no-Python host (the honest cross-platform
     statement); full sh<->ps1 verdict equalization is out of scope for #113."""
     with tempfile.TemporaryDirectory() as td:
@@ -2241,8 +2330,8 @@ def test_113_no_python_corpus_ps1_is_stronger_fails() -> None:
         _write_shipped_feature_missing_middle_phases(target)
         out = _run_validate_ps1_no_python(target)
         assert "Agentic OS integrity check failed" in out, (
-            "validate.ps1 -NoPython must FAIL the ship-without-review/test/handoff "
-            f"corpus (native parser runs without Python):\n{out[-1000:]}"
+            "validate.ps1 -NoPython must FAIL the ship-without-review/test "
+            f"corpus (its native floor runs without Python):\n{out[-1000:]}"
         )
         assert "incomplete gate receipts" in out, (
             f"the ps1 FAIL must name the incomplete gate receipts:\n{out[-1000:]}"

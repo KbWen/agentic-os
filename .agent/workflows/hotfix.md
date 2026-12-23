@@ -53,7 +53,7 @@ Work Log must contain: root cause description, fix rationale, reproduction test 
 
 End after step 5: report the fix and its evidence, and name `/ship` as the next step. Being urgent is not a request to ship (`AGENTS.md §Core Directives`, commit and push only on request).
 
-When the user asks, run `/ship`. Its Gate Receipt Audit expects PASS receipts for **bootstrap, plan, implement, review, test** — steps 1–4 write them when run canonically; if one is missing, re-run that phase (never hand-write a receipt). Ships from `TESTED` only; `/handoff` exempt (§10.2).
+When the user asks, run `/ship`. Its Gate Receipt Audit expects PASS receipts for **bootstrap, plan, implement, review, test** — steps 1–4 write them when run canonically; if one is missing, re-run that phase (never hand-write a receipt). A missing review or test: `ship.md §Finish What Is Missing`. Ships from `TESTED` only.
 
 ## 7. Optional: Cloud PR Auto-Fix (Claude Code CLI only)
 

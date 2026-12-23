@@ -24,7 +24,7 @@ AGENTS_PATH = ROOT / "AGENTS.md"
 # Canonical state order from `## Defined States` (line 5 of state_machine.md).
 EXPECTED_ORDER = [
     "INIT", "BOOTSTRAPPED", "CLASSIFIED", "SPECIFIED", "PLANNED",
-    "IMPLEMENTABLE", "IMPLEMENTING", "REVIEWED", "TESTED", "HANDEDOFF", "SHIPPED",
+    "IMPLEMENTABLE", "IMPLEMENTING", "REVIEWED", "TESTED", "SHIPPED",
 ]
 TERMINAL_STATE = "SHIPPED"
 
@@ -102,9 +102,7 @@ class StateMachineContractTests(unittest.TestCase):
             ("IMPLEMENTABLE", "IMPLEMENTING"),
             ("IMPLEMENTING", "REVIEWED"),
             ("REVIEWED", "TESTED"),
-            ("TESTED", "HANDEDOFF"),
-            ("HANDEDOFF", "SHIPPED"),
-            ("TESTED", "SHIPPED"),           # fast-path quick-win/hotfix
+            ("TESTED", "SHIPPED"),
         }
         missing = required - self.edges
         self.assertFalse(missing, f"missing required forward edges: {sorted(missing)}")
@@ -113,8 +111,7 @@ class StateMachineContractTests(unittest.TestCase):
     def test_required_reverse_edges_present(self) -> None:
         required = {
             ("REVIEWED", "IMPLEMENTING"),    # NOT READY review verdict
-            ("TESTED", "IMPLEMENTING"),      # tests stay red
-            ("HANDEDOFF", "IMPLEMENTING"),   # ship entry-condition fail
+            ("TESTED", "IMPLEMENTING"),      # tests stay red, or ship entry-condition fail
             ("IMPLEMENTING", "CLASSIFIED"),  # mid-execution scope creep
             ("IMPLEMENTABLE", "CLASSIFIED"), # pre-implementation scope creep
         }
@@ -147,11 +144,10 @@ class StateMachineContractTests(unittest.TestCase):
     # --- cross-file consistency with AGENTS.md ---------------------------
     def test_agents_md_ship_paths_match_state_machine(self) -> None:
         """AGENTS.md vNext ship-path claims MUST be backed by edges in state_machine.md."""
-        # AGENTS.md: feature/arch-change -> TESTED->HANDEDOFF->SHIPPED; quick-win/hotfix -> TESTED->SHIPPED
-        self.assertIn("TESTED→HANDEDOFF→SHIPPED", self.agents)
+        # ADR-012: every class ships from TESTED; a handoff is no state on the way
+        self.assertNotIn("HANDEDOFF", self.agents)
         self.assertIn("TESTED→SHIPPED", self.agents)
-        self.assertIn(("TESTED", "HANDEDOFF"), self.edges)
-        self.assertIn(("HANDEDOFF", "SHIPPED"), self.edges)
+        self.assertFalse([e for e in self.edges if "HANDEDOFF" in e])
         self.assertIn(("TESTED", "SHIPPED"), self.edges)
 
 

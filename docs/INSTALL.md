@@ -328,6 +328,6 @@ With `/bootstrap` the AI classifies your task and follows the required phases au
 You: /bootstrap Add pagination to the user list API
 
 AI: Classification: feature
-    → Required: Bootstrap → Spec → Plan → Implement → Review → Test → Handoff → Ship
+    → Required: Bootstrap → Spec → Plan → Implement → Review → Test → Ship
     → Loading skills: API Design, Test-Driven Development
 ```

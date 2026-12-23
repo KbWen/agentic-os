@@ -52,8 +52,8 @@ def problems(texts: dict) -> list:
         found.append("delete rule does not ask for the file list")
     if "end the turn and wait for user confirmation" not in agents:
         found.append("destructive step does not wait")
-    if "then ends before `/handoff` or `/ship`, naming that next step" not in agents:
-        found.append("a finished task does not end before handoff and ship")
+    if "then ends before `/ship`, naming that next step" not in agents:
+        found.append("a finished task does not end before ship")
     if "## 6. Ship (only when the user asks)" not in texts[".agent/workflows/hotfix.md"]:
         found.append("hotfix ships unasked")
     if "End after step 5: report the fix" not in texts[".agent/workflows/hotfix.md"] or "never hand-write a receipt" not in texts[".agent/workflows/hotfix.md"]:
@@ -95,7 +95,7 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "(f) a workflow makes the step the user's decision", "(f) other"),
     ("AGENTS.md", "irreversible, paid,", "irreversible,"),
     ("AGENTS.md", "end the turn and wait for user confirmation", "continue"),
-    ("AGENTS.md", "then ends before `/handoff` or `/ship`, naming that next step", "then ships"),
+    ("AGENTS.md", "then ends before `/ship`, naming that next step", "then ships"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/hotfix.md", "## 6. Ship (only when the user asks)", "## 6. Ship"),
     (".agent/workflows/hotfix.md", "AI drives steps 1-5 in one go", "AI drives this end-to-end"),

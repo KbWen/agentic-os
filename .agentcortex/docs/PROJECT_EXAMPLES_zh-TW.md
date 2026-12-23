@@ -40,7 +40,6 @@ bash .agentcortex/bin/validate.sh
 - `/implement`
 - `/review`
 - `/test`
-- `/handoff`
 - `/ship`
 
 ### 建議驗證命令
@@ -89,7 +88,6 @@ bash .agentcortex/bin/validate.sh
 - `/implement`
 - `/review`
 - `/test`
-- `/handoff`
 - `/ship`
 
 ### 建議驗證命令

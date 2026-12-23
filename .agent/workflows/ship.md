@@ -9,6 +9,13 @@ tasks:
 
 > Canonical gate: `Ref: .agent/rules/state_machine.md`
 
+## Finish What Is Missing (before the gate)
+
+`feature`, `architecture-change`, `hotfix`: implement has its PASS, but review or test has none after it? Do not refuse. Read `review.md`, then `test.md`, do now what is missing, each by its own rules and with its own receipt, say so in one line, and go on here. A step that did not take place gets no PASS.
+
+- What this review or this test run finds, you fix so that the code does what the approved spec (no spec: the request) says. Review the fix and show it in the closing message. A fix that would change a rule of the spec, or give the user something the spec does not say: stop and ask first.
+- `verdict: fail`, as before: a review or test that had already failed, with no new implement PASS after it; something you could not fix; and everything else that is missing below.
+
 ## Gate Engine (Turn 1 — Antigravity Hard Path)
 
 **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `ship` is legal. If illegal, STOP. Otherwise update `Current Phase: ship`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh it.
@@ -23,7 +30,7 @@ checks:
   worklog_exists: yes|no
   spec_exists: yes|no|na
   state_ok: yes|no
-  handoff_ok: yes|no|na
+  references_ok: yes|no|na   # ship:[doc=<path>][code=<path>][log=<path>]
 verdict: pass|fail
 missing: []
 ```
@@ -34,7 +41,7 @@ missing: []
   - Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>
   ```
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
-- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required handoff references (feature / architecture-change) or missing evidence still require `verdict: fail`.
+- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required references (feature / architecture-change) or missing evidence still require `verdict: fail`.
 - `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
@@ -52,13 +59,12 @@ Scan Work Log `## Known Risk` for "rollback"/"revert"; if absent, output `"⚠�
 ### Gate Receipt Audit (/ship only)
 
 Scan Work Log `## Gate Evidence` for receipts from required prior phases:
-- `feature` / `architecture-change`: bootstrap, plan, implement, review, test, handoff receipts required
+- `feature` / `architecture-change` / `hotfix`: bootstrap, plan, implement, review, test receipts required
 - `quick-win`: bootstrap, plan, implement receipts required
-- `hotfix`: bootstrap, plan, implement, review, test receipts required (plan is mandatory per §10.2)
 
 **Direct-file-access platforms** (Work Log readable): a missing required receipt for `feature`/`architecture-change` is a hard **`verdict: fail`** (also enforced by `validate.sh`). Output: `"FAIL: Missing required gate receipt for: [phase]."`
 **No-file-access platforms** (Codex Web, API-only): **reduced-assurance mode** — paste the `## Gate Evidence` section into chat for manual verification. Output: `"[reduced assurance] Gate receipt for [phase] not verified from file."`
-`quick-win`/`hotfix`: a missing required receipt is also a hard **`verdict: fail`** — both validators count it in the FAIL-tier gate-progression counter against the sets above. The fast-paths omit `/handoff`, not receipts.
+`quick-win`/`hotfix`: a missing required receipt is also a hard **`verdict: fail`** (`check_gate_progression.py`, run by both validators).
 
 ### Confidence Trace Audit (/ship only)
 
@@ -112,13 +118,13 @@ Before evaluating entry conditions, apply the Phase-Entry Skill-Loading Protocol
 Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)). If ANY gate fails → `verdict: fail`. Do NOT proceed to Entry Conditions.
 Phase-specific: Evidence = specific commands, outputs, versions; Communication Gate = include constraints that remain.
 
-**Pre-merge / pre-PR closure (always applies before /ship):**
-1. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
-2. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else `verdict: fail`); with no test runner, the manual-trace fallback recorded at `/test` stands
-3. Verify documentation, migration scripts, configuration changes are all committed
+**Pre-merge / pre-PR closure (once the Entry Conditions below hold):**
+1. Commit this task's files by name, spec, documents, migrations and configuration included
+2. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
+3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else `verdict: fail`); with no test runner, the manual-trace fallback recorded at `/test` stands
 4. Select closure option and state it explicitly:
    - **Merge now**: Verification complete, risks acceptable
-   - **Open PR**: Requires reviewer or cross-team sync
+   - **Open PR**: Requires reviewer or cross-team sync. Its text: context, scope, validation, risks, questions for the reviewer
    - **Keep branch**: Has remaining work; keep active
    - **Archive/Close**: Requirement canceled or strategy changed
 Entering "Merge now" is PROHIBITED if evidence is insufficient.
@@ -128,8 +134,8 @@ Entering "Merge now" is PROHIBITED if evidence is insufficient.
 ## Entry Conditions (HARD)
 
 1. Current state is `TESTED`. Exception: `quick-win` MAY ship from `IMPLEMENTING` when inline evidence is present (fast-path per `state_machine.md`). `hotfix` MUST reach `TESTED` first — it is NOT eligible for the implement fast-path.
-2. `feature` and `architecture-change` MUST have completed `/handoff`. `quick-win` and `hotfix` are exempt from `/handoff` (per engineering_guardrails.md §10.4).
-3. When `/handoff` is required, references MUST meet minimums (doc + code + work log).
+2. `feature` and `architecture-change`: the references are named, at least one document, one code file and the Work Log. A spec among them is approved, not `draft` (exception: step 6 below).
+3. Nothing stays behind: every file in `git status --porcelain` is this task's and goes into the commit by name, or you name it to the user and leave it alone.
 4. **Security Gate**: No unresolved CRITICAL/HIGH security findings in Work Log (per `.agent/rules/security_guardrails.md` §6). If found, `verdict: fail`, `missing: ["security: N unresolved CRITICAL/HIGH findings"]`.
 
 If ANY condition fails, MUST reject `/ship` and output missing list.
@@ -146,6 +152,7 @@ Changes: <1-line delta summary>
 Evidence: Ref: Work Log §Evidence
 SSoT: updated | skipped (reason)
 Risk: <1-line or "none">
+Done here: <review/test run by /ship, code it changed> (omit when none)
 Archive: <path> | <pending>
 ⚡ ACX
 ```
@@ -171,7 +178,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
 1. **Ship Guard (§11.1)**: Before writing, if `current_state.md` changed since this task started (`Update Sequence` ≠ Work Log `SSoT Sequence`), warn and get user confirmation before merging. Use **additive merge**, never full overwrite.
 2. **SSoT Update & Ship History**:
-- Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy outside the repo, then:
+- Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy outside the repo, in a new temporary folder of its own (another session may use the same fixed name), then:
 
   ```bash
   python .agentcortex/tools/guard_context_write.py snapshot --path .agentcortex/context/current_state.md  # prints sha256
@@ -214,7 +221,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
    - If ALL features are now `Shipped` or `Deferred`/`Cancelled`, output: "🎉 Product backlog complete. All features shipped or resolved."
    - If Pending features remain, output: "Backlog: [N] features remaining. Next session can run `/spec-intake` §8a to continue."
    - Update `current_state.md` **Active Backlog** field to `docs/specs/_product-backlog.md` (if not already set). This is the only mechanism that persists backlog awareness across sessions via SSoT.
-5. **Raw Intake Cleanup**: If `docs/specs/_product-backlog.md` exists and ALL features from the current intake are `Shipped` or `Cancelled`, delete any remaining `docs/specs/_raw-intake*.md` files. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.
+5. **Raw Intake Cleanup**: `docs/specs/_raw-intake*.md` hold the user's own words. Delete such a file when ALL features from it are `Shipped` or `Cancelled` (no backlog: when its one feature ships), not before. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.
 6. Freeze Artifacts: Ensure all produced Specs have YAML frontmatter `status: frozen`. If the field is missing, add it before commit; a `draft` needs the user's approval first, unless it was unfrozen under guardrails §4.2 and the user approved that change.
    - **Skip non-freezable statuses**: Documents with `status: living` (e.g., `_product-backlog.md`) or `status: raw` (e.g., `_raw-intake.md`) MUST NOT be frozen. These are tracking/temporary artifacts, not spec deliverables.
    - **Spec Freshness**: If implementation DIFFERS from any referenced spec's AC, MUST update the spec to match actual behavior before freezing. Append `[Updated: <date>]` to the corresponding Spec Index entry in `current_state.md`.
@@ -252,7 +259,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
 8. **SSoT Heartbeat Update** (AC-25): As the final step of State Update & Archival, increment the `Update Sequence` by 1 in `current_state.md` and set `Last Updated` to the current ISO timestamp. This runs after all other ship writes (SSoT, archive, backlog, freeze, knowledge consolidation) are complete. Use guard_context_write.py for this write.
 
-9. **Lock Release**: After archival completes, MUST attempt to release the Work Log lock (the branch is closed; a lingering lock only false-blocks the next session on this key until staleness):
+9. **Last commit and Lock Release**: commit the records by name; `git status --porcelain` then lists nothing of this task. After that, MUST attempt to release the Work Log lock (the branch is closed; a lingering lock only false-blocks the next session on this key until staleness):
 
    ```bash
    python .agentcortex/tools/recover_worklog_lock.py release \

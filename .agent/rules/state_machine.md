@@ -2,9 +2,9 @@
 
 ## Defined States
 
-`INIT` -> `BOOTSTRAPPED` -> `CLASSIFIED` -> [`SPECIFIED`] -> `PLANNED` -> `IMPLEMENTABLE` -> `IMPLEMENTING` -> `REVIEWED` -> `TESTED` -> [`HANDEDOFF`] -> `SHIPPED`
+`INIT` -> `BOOTSTRAPPED` -> `CLASSIFIED` -> [`SPECIFIED`] -> `PLANNED` -> `IMPLEMENTABLE` -> `IMPLEMENTING` -> `REVIEWED` -> `TESTED` -> `SHIPPED`
 
-(`HANDEDOFF` is required for `feature` / `architecture-change`; skipped for `quick-win` / `hotfix`.)
+(`/handoff` is no state: it may run at any point and the work goes on from the state it was in. `HANDEDOFF` in an older log reads as `TESTED`.)
 
 ## Allowed Transitions
 
@@ -21,13 +21,11 @@ AI MUST self-enforce this phase order. Users may trigger transitions via slash c
 - `IMPLEMENTABLE` --(begin implementation)--> `IMPLEMENTING`
 - `IMPLEMENTING` --(review pass)--> `REVIEWED`
 - `REVIEWED` --(test pass)--> `TESTED`
-- `TESTED` --(handoff executed, `feature`/`architecture-change` only)--> `HANDEDOFF`  [Writes `Current Phase: handoff` and gate receipt. Required before SHIPPED for these tiers.]
-- `HANDEDOFF` --(ship executed)--> `SHIPPED`
-- `TESTED` --(ship executed, `quick-win`/`hotfix` only)--> `SHIPPED`  [fast-path: handoff exempt for these tiers]
-- `IMPLEMENTING` --(evidence provided, `quick-win` only)--> `SHIPPED`  [fast-path: skip REVIEWED/TESTED/HANDEDOFF; `quick-win` only — `hotfix` MUST go through REVIEWED + TESTED]
+- `TESTED` --(ship executed)--> `SHIPPED`  [`/ship` does a missing review or test first: `ship.md §Finish What Is Missing`]
+- `IMPLEMENTING` --(evidence provided, `quick-win` only)--> `SHIPPED`  [fast-path: skip REVIEWED/TESTED; `quick-win` only — `hotfix` MUST go through REVIEWED + TESTED]
 - `REVIEWED` --(defects found; code change required)--> `IMPLEMENTING`  [Reverse: "Not Ready" verdict. Record reason in Work Log `## Drift Log`; update `Current Phase: implement`.]
 - `TESTED` --(tests red, or a product-code fix)--> `IMPLEMENTING`  [Reverse: suite stays red after debugging, or the debugging fix itself touches paths outside test files/fixtures/test config even with a green rerun. Record reason in `## Drift Log`; update `Current Phase: implement`.]
-- `HANDEDOFF` --(ship Entry Condition fail; code change required)--> `IMPLEMENTING`  [Reverse: e.g. unresolved CRITICAL security finding at ship gate. Record reason in `## Drift Log`; re-run review → test → handoff to re-enter HANDEDOFF before ship.]
+- `TESTED` --(ship Entry Condition fail; code change required)--> `IMPLEMENTING`  [Reverse: e.g. unresolved CRITICAL security finding at ship gate. Record reason in `## Drift Log`; re-run review → test before ship.]
 - `IMPLEMENTING` --(scope creep detected; reclassification required)--> `CLASSIFIED`  [Reverse transition for Mid-Execution Guard. Required actions BEFORE this transition: (a) stash uncommitted code with a unique tag and record its SHA (procedure: `implement.md §Mid-Execution Guard`); (b) record the original classification + rollback reason in Work Log `## Drift Log`; (c) clear `Frozen: true` and set `Classification: CLASSIFIED` in Work Log header; (d) re-enter `/bootstrap §0–§3` to re-classify at the higher tier; (e) re-run all gates from the new classification's required path. NOT a free downgrade — pure re-traversal. See `.agent/workflows/implement.md §Mid-Execution Guard`.]
 - `IMPLEMENTABLE` --(scope creep detected pre-implementation)--> `CLASSIFIED`  [Same as above but no stash needed; just re-bootstrap.]
 
@@ -52,11 +50,11 @@ These rules override the initial classification. AI MUST apply them during `/boo
 
 ## Hard Gates
 
-- `feature` and `architecture-change` MUST complete a handoff phase before `SHIPPED`. Required references:
-  1. ✅ `.agentcortex/` artifact path
+- `feature` and `architecture-change` MUST name these references at `/ship`:
+  1. ✅ document path
   2. ✅ modified code path
   3. Resolved active work log path (`.agentcortex/context/work/<worklog-key>.md`)
-- `quick-win` and `hotfix` are exempt from `/handoff` but MUST provide evidence (diff + behavior verification) and MUST keep a Work Log whose `## Gate Evidence` carries the required receipts — `quick-win`: bootstrap, plan, implement; `hotfix`: those plus review, test. A missing receipt is a validator FAIL, not a WARN.
+- `quick-win` and `hotfix` MUST provide evidence (diff + behavior verification) and MUST keep a Work Log whose `## Gate Evidence` carries the required receipts — `quick-win`: bootstrap, plan, implement; `hotfix`: those plus review, test. A missing receipt is a validator FAIL, not a WARN.
 - `tiny-fix` allows fast-path but MUST provide minimal evidence (diff + one-line verification).
 
 ## Legacy State Mapping (Migration)

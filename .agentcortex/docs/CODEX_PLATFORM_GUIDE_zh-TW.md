@@ -47,9 +47,9 @@ Codex <267193182+codex@users.noreply.github.com>
 
 合併 Codex-authored PR 時，優先使用會保留 individual commit authors 的 merge 或 rebase merge。若使用 squash merge，請在最終 squash commit 保留 `Co-authored-by: Codex <267193182+codex@users.noreply.github.com>` trailer。
 
-## Handoff Hard Gate（feature、architecture-change）
+## Ship References Hard Gate（feature、architecture-change）
 
-在 `/ship` 之前，必須先有 `/handoff`（`quick-win` 和 `hotfix` 不用），且 References 最低要求：
+`/ship` 必須列出以下 References（`quick-win` 和 `hotfix` 不用），不需要先做 `/handoff`：
 
 1. 至少 1 個 `docs/` 文件。
 2. 至少 1 個 code file path。
@@ -93,5 +93,5 @@ Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔
 - [ ] `/plan` 已通過 quality gate
 - [ ] `/implement` 在 `IMPLEMENTABLE` 才執行
 - [ ] `/review` 與 `/test` 已完成（`quick-win` 可省略）
-- [ ] `feature` 與 `architecture-change` 已完成 `/handoff`
+- [ ] `feature` 與 `architecture-change` 已列出 References
 - [ ] `validate.sh` 已通過

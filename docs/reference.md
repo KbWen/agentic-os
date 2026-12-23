@@ -16,9 +16,9 @@ flowchart LR
 |:---|:---|
 | **tiny-fix** | Classify → Execute → Evidence → Done |
 | **quick-win** | Bootstrap → Plan → Implement → Evidence → Ship |
-| **feature** | Bootstrap → Spec → Plan → Implement → Review → Test → Handoff → Ship |
+| **feature** | Bootstrap → Spec → Plan → Implement → Review → Test → Ship |
 | **hotfix** | Bootstrap → Research → Plan → Implement → Review → Test → Ship |
-| **architecture-change** | Bootstrap → ADR → Spec → Plan → Implement → Review → Test → Handoff → Ship |
+| **architecture-change** | Bootstrap → ADR → Spec → Plan → Implement → Review → Test → Ship |
 
 ## Engineering guardrails
 
@@ -64,7 +64,7 @@ The 5-gate completion check (Scope → Quality → Evidence → Risk → Communi
 | `/implement` | Execute code changes (gate-protected) |
 | `/review` | Logic, security, and scope audit |
 | `/test` | Verify with minimal necessary tests |
-| `/handoff` | Resumable state summary for next session |
+| `/handoff` | Hand unfinished work to another session or person |
 | `/ship` | Consolidate evidence, update SSoT, merge |
 | `/adr` | Architecture Decision Record |
 | `/brainstorm` | Rapid solution exploration |

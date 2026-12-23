@@ -58,7 +58,7 @@ Before processing any input, glob `docs/specs/_research-*.md`:
    - Step 2a (Decomposition): read relevant sections of `_raw-intake.md`
    - Step 3 (Feature Spec Generation): read ONLY the section of `_raw-intake.md` relevant to the selected feature
 
-4. **After decomposition is complete** (Feature Inventory saved to `_product-backlog.md` and at least one feature spec generated), `_raw-intake.md` MUST be deleted. It has served its purpose — the structured specs are now the SSoT. `/ship` MUST verify `_raw-intake.md` does not exist for the current intake; if it does, delete it before archival. Previously archived `_raw-intake-<date>.md` files MUST also be deleted by `/ship` once all features from that intake are Shipped or Cancelled.
+4. **Keep it until the last feature from it has shipped.** `_raw-intake.md` (and a renamed `_raw-intake-<date>.md`) holds the user's own words; a backlog row is one line. `/ship` step 5 deletes the file when all its features are Shipped or Cancelled.
 
 **Why this matters**:
 - Conversation context stays lean: only the Feature Inventory table needs to be in active conversation, not the full spec
@@ -145,11 +145,11 @@ When the spec is large, read from `docs/specs/_raw-intake.md` (NOT from conversa
 
 ## 3. Feature Spec Generation
 
-Read ONLY the relevant section of `docs/specs/_raw-intake.md` for the selected feature (use offset/limit or targeted search — do NOT re-read the entire file).
+Read ONLY the relevant section of `docs/specs/_raw-intake.md` (an older intake: `_raw-intake-<date>.md`) for the selected feature (use offset/limit or targeted search — do NOT re-read the entire file).
 
 **Cross-feature content dependency**: If the selected feature has dependencies (per Feature Inventory), also read the dependency's frozen spec for API contracts, data schemas, or interface definitions that the current feature must conform to. Read only the `## API / Data Contract` and `## Constraints` sections of the dependency spec — do NOT read the full file. Mark fields derived from dependency specs as `[FROM-DEPENDENCY: <spec-name>]`.
 
-**Fallback (if `_raw-intake.md` was deleted)**: This happens during continuation (§8a) when the original raw spec was cleaned up after the first feature. In this case, generate the feature spec from: (1) `_product-backlog.md` Feature Inventory row + Source Summary, (2) any shipped feature specs as style reference, (3) dependency specs for API/contract alignment, (4) targeted questions if critical details are missing. Mark all non-obvious fields as `[INFERRED]`.
+**Fallback (if `_raw-intake.md` was deleted)**: This happens during continuation (§8a) when an older version of this framework deleted the raw spec after the first feature. In this case, generate the feature spec from: (1) `_product-backlog.md` Feature Inventory row + Source Summary, (2) any shipped feature specs as style reference, (3) dependency specs for API/contract alignment, (4) targeted questions if critical details are missing. Mark all non-obvious fields as `[INFERRED]`.
 
 **Template Selection**: Before generating, resolve the project-customized template:
 1. **Read `Project Name` from SSoT**: If `current_state.md` contains `- **Project Name**: <value>` and the value is not `(set by /app-init)` or empty, use that value as `<project>`. Check `.agentcortex/templates/spec-app-feature-<project>.md`.
@@ -430,5 +430,5 @@ Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's
 4. **Backlog is living**: `_product-backlog.md` is never frozen. It is updated throughout the product lifecycle.
 5. **Conflict check**: Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap. Same topic: change that spec (§8b).
 6. **`living` status**: `_product-backlog.md` uses `status: living` in frontmatter. This is a distinct status from `draft`/`frozen` — it signals a persistent tracking document that MUST NOT be frozen or treated as a spec artifact by §4.2 Spec Freezing rules. AI MUST NOT attempt to freeze or review `living`-status documents for freeze compliance.
-7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input that exists only until decomposition is complete. It is NOT a spec and MUST NOT appear in the Spec Index. MUST be deleted (not archived) after all relevant feature specs are generated. Any lingering `_raw-intake*.md` files are dead data and `/ship` MUST clean them up.
+7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input, kept until its last feature has shipped (§1a step 4). It is NOT a spec and MUST NOT appear in the Spec Index. `/ship` step 5 deletes it (no archive).
 8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert — the next `/ship` removes it from the Spec Index, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.

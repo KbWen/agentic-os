@@ -15,7 +15,7 @@ usage: Used by /bootstrap workflow when creating a new Work Log at .agentcortex/
 - Created Date: `<YYYY-MM-DD>`
 - Owner: `<session-id or username>`
 - Guardrails Mode: `<Full | Quick | Lite>`
-- Current Phase: `<bootstrap | plan | implement | review | test | handoff | ship>`
+- Current Phase: `<bootstrap | plan | implement | review | test | ship>`
 - Diff Base SHA: `<git-sha or none>` <!-- immutable: set once on first /implement -->
 - Checkpoint SHA: `<git-sha or none>` <!-- mutable: refresh each commit -->
 - Recommended Skills: `<comma-separated skill IDs or none>`
@@ -54,7 +54,6 @@ none
 | implement | pending | — | — |
 | review | pending | — | — |
 | test | pending | — | — |
-| handoff | pending | — | — |
 | ship | pending | — | — |
 
 ---
@@ -167,7 +166,7 @@ none
 
 ## Resume
 
-> Populated by /handoff for feature/architecture-change tasks. Required: `State`, `Completed`, `Next`, `Context` fields; then `### Read Map`, `### Skip List`, `### Context Snapshot`; optionally `### Backlog Status`. validate.sh enforces the three `###` headings. Leave as `none` until /handoff runs.
+> Populated by /handoff, only when work is handed over. Required: `State`, `Completed`, `Next`, `Context` fields; then `### Read Map`, `### Skip List`, `### Context Snapshot`; optionally `### Backlog Status`. The validators ask for the three `###` headings once a handoff receipt is there. Otherwise leave `none`.
 
 none
 
@@ -175,7 +174,7 @@ none
 
 ## Test Gate Results
 
-> Test-phase gate outcome for `feature`/`architecture-change` logs (required at handoff/ship once an implement receipt exists; ref: `engineering_guardrails.md §12.2`). Record pass/fail counts + the test command. Leave `none` until `/test` runs.
+> Test-phase gate outcome for `feature`/`architecture-change` logs (required at ship once an implement receipt exists; ref: `engineering_guardrails.md §12.2`). Record pass/fail counts + the test command. Leave `none` until `/test` runs.
 
 none
 

@@ -19,7 +19,7 @@
   - `/implement`: Execute implementation only when `IMPLEMENTABLE`.
   - `/review`: Check AC alignment & scope creep.
   - `/test`: Report test coverage via Test Skeleton.
-  - `/handoff`: Output resumable state summary (mandatory for non-tiny-fix).
+  - `/handoff`: Hand unfinished work over (resumable state summary).
   - `/decide`: Record key decisions with reasoning to prevent cross-session re-derivation.
   - `/test-classify`: Auto-select test depth and evidence format based on task classification.
   - `/ship`: Consolidate evidence and update/archive state.

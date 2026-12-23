@@ -6,8 +6,8 @@
     "frozen": "2026-06-10"
   },
   "baseline": {
-    "validate_sh": 204,
-    "validate_ps1": 204
+    "validate_sh": 201,
+    "validate_ps1": 203
   },
   "justifications": [
     "token lifecycle drift advisory (issue #157 / backlog #51): 5 native record_result + 5 native Add-Result sites emit WARN/PASS/SKIP for governance token-cost drift. Must be WARN (advisory, never FAIL); run_python_check / Invoke-PythonCheck map exit!=0 -> FAIL and cannot express WARN. Mirrors the governance-eval-coverage advisory precedent. Hard teeth live in tests/ci/test_lifecycle_baseline_drift.py.",

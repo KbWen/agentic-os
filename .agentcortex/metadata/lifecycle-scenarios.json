@@ -23,7 +23,7 @@
       "id": "feature-core-logic-tdd",
       "title": "Feature core logic with TDD loop",
       "classification": "feature",
-      "phases": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
+      "phases": ["bootstrap", "plan", "implement", "review", "test", "ship"],
       "probe_strategy": "slice+platform",
       "phase_repeats": {
         "implement": 3,
@@ -48,7 +48,7 @@
       "id": "feature-api-auth-db",
       "title": "Feature touching API, auth, and database",
       "classification": "feature",
-      "phases": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
+      "phases": ["bootstrap", "plan", "implement", "review", "test", "ship"],
       "probe_strategy": "slice+platform",
       "phase_repeats": {
         "implement": 2,
@@ -103,7 +103,7 @@
       "id": "architecture-multi-agent",
       "title": "Architecture change with worktrees and multi-agent coordination",
       "classification": "architecture-change",
-      "phases": ["bootstrap", "plan", "implement", "review", "test", "handoff", "ship"],
+      "phases": ["bootstrap", "plan", "implement", "review", "test", "ship"],
       "probe_strategy": "slice+platform",
       "phase_repeats": {
         "implement": 2,
@@ -143,7 +143,7 @@
       "id": "post-review-feedback-loop",
       "title": "Post-review feedback loop",
       "classification": "feature",
-      "phases": ["review", "implement", "review", "test", "handoff", "ship"],
+      "phases": ["review", "implement", "review", "test", "ship"],
       "probe_strategy": "platform-only",
       "phase_repeats": {
         "review": 2,

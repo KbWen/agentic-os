@@ -36,7 +36,7 @@ Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock b
    - **No active log**: first look for owner-prefixed `<owner>-<worklog-key>.md` and resume one matching your owner; else create. Only archived logs (`.agentcortex/context/archive/<key>-<YYYYMMDD>.md`) -> create a follow-up, report it, log `"Recovered: prior log archived under .agentcortex/context/archive/ (root; named <prior-key>-<YYYYMMDD>.md) — session: <date>"` in `## Drift Log`.
    - **Log exists**:
     - Same `Owner` and `Branch`, any `Session` -> RESUME this log: read any `## Resume`, say "Resuming".
-    - Next command by `Current Phase`: `bootstrap`/`plan`/`implement`/`review` -> that phase or the next legal one; `test` (feature/architecture-change) -> `/handoff`; `handoff` -> `/ship` only, do NOT re-bootstrap; `ship` -> `/ship`, check `## Gate Evidence`.
+    - Next command by `Current Phase`: `bootstrap`/`plan`/`implement`/`review` -> that phase or the next legal one; `test` (`handoff` in an older log) -> `/ship`; `ship` -> `/ship`, check `## Gate Evidence`. After a handoff: `Next` in `## Resume`. Do NOT re-bootstrap.
     - Different `Owner` -> note it, do NOT prompt: the §2a lock verdict is the only concurrency check. If it lets you proceed, write `<owner>-<worklog-key>.md`, not their log.
     - No metadata -> warn: legacy log, verify ownership.
     - No `## Drift Log` / `## Evidence` -> append them, record `"Migrated from legacy format"`, no gate fail.
@@ -254,12 +254,12 @@ Both pinned and disabled: pin wins, warn.
 
 Also log: **Context Read Receipt** (SSoT date, Work Log existing|created|resumed, spec scope) and **Read Plan** (tier, Guardrails Mode, files/sections to read, skipped files with reason, estimated governance reads).
 
-`Next:` = one command (`/handoff`, `/ship` only on request).
+`Next:` = one command (`/ship` only on request).
 
 - `quick-win` -> `/plan`, then `/implement`.
-- `feature` without a frozen spec -> **`/brainstorm` first** (skip = log in Drift Log), then `/spec` -> `/plan`; with one -> `/spec` or `/plan`. Record in `## Task Description`: `[/brainstorm →] /spec -> /plan -> /implement -> /review -> /test -> /handoff -> /ship`.
+- `feature` without a frozen spec -> **`/brainstorm` first** (skip = log in Drift Log), then `/spec` -> `/plan`; with one -> `/spec` or `/plan`. New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code. Record in `## Task Description`: `[/brainstorm →] /spec -> /plan -> /implement -> /review -> /test -> /ship`.
 - `architecture-change` -> **`/brainstorm` first** (skip = log in Drift Log) -> `/spec` (ADR required) -> `/plan`; same chain.
-- `hotfix` -> `/research` (recommended, not a gate) -> `/plan` -> `/implement` -> `/review` -> `/test` (no handoff).
+- `hotfix` -> `/research` (recommended, not a gate) -> `/plan` -> `/implement` -> `/review` -> `/test`.
 - Design fork (two viable approaches) -> suggest `/decide` first.
 
 ## 5b. SSoT Sequence Pre-Ship Check
@@ -269,5 +269,5 @@ Before `/ship`, `/handoff`: compare SSoT `Update Sequence` with the Work Log `SS
 ## 6. After the Report
 
 - Read the next phase's workflow file and do that phase in the same turn, per `AGENTS.md` Runtime v1 items 6-7. `/bootstrap` alone, or a request only to classify, ends after the report.
-- When the task is done and the project's tests pass, stop: no commit, `/handoff` or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
+- When the task is done and the project's tests pass, stop: no commit or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
 - Regardless of flow-through, NO code changes are allowed inside bootstrap itself. Code belongs in `/implement`.

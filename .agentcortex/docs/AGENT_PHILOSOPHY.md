@@ -54,7 +54,7 @@ These principles are enforced by concrete mechanisms in the guardrails:
 |-----------|-------------|-----------|
 | **Confidence Gate** | AI self-assesses confidence before each step. <80% = STOP and ask. | `engineering_guardrails.md` §4.1 |
 | **2-Strike ESC** | Same bug fails after 2 patches = STOP patching, output diagnostics, defer to human. | `engineering_guardrails.md` §8.1 |
-| **Completion Guard** | Before claiming "done", AI self-checks: was handoff run? retro? evidence persisted? | `engineering_guardrails.md` §10.6 |
+| **Completion Guard** | Before claiming "done", AI self-checks: evidence persisted? retro? unfinished work handed over? | `engineering_guardrails.md` §10.6 |
 | **Spec Freezing** | Approved specs are FROZEN. AI cannot modify without explicit unfreeze approval. | `engineering_guardrails.md` §4.2 |
 | **Classification Escalation** | If mid-implementation scope grows beyond classification, AI must reclassify via `/decide`. | `engineering_guardrails.md` §10.1 |
 
