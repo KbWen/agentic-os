@@ -139,7 +139,11 @@ means nothing. A clear increase goes to the owner.
 
 ## Part 2: Planned for v1.11.0, Not Approved Yet
 
-In this order:
+**One item is approved (owner, 2026-12-23): a decision the user states at the handoff counts as their OK** and goes
+into the spec at once, a `frozen` one too. The closing message of `/handoff` also gives the user the sentence with
+which the next session starts. (#262)
+
+The rest, in this order:
 
 1. **#259 first:** two branches that each add a spec conflict in the shared state file. The command below
    writes that file, so its form is settled before.
