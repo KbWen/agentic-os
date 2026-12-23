@@ -6,6 +6,10 @@
 
 **Downstream delta:** `AGENTS.md` (one sentence in §Project Rules, step 3) and `.agentcortex/metadata/trigger-compact-index.json` (its hash).
 
+**`./installers/deploy_brain.sh` can be run.** The file had no execute permission, so the first command of the README and the install guide ended in `Permission denied` on Linux and macOS. It has it now, and the guides call it with `bash`, which works for v1.9.0 and older too.
+
+**Downstream delta:** none for an installed project; the README is shorter and has a new GIF.
+
 ## [1.9.0] - 2026-12-23
 
 **Say what you want in plain words; the AI follows your rules, keeps the documents true and finishes the work.** The rules were mostly there before, but the AI often did not read them or stopped halfway to ask. This release puts them where every session reads them, removes the sentences that contradicted each other, and measures the effect. The parts, each with its own section below:
