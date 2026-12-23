@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+**`validate` no longer calls a listed ADR missing.** The template ends in `- **ADR Index**: (none yet)`, so an AI often writes the ADR on that same line; `validate.sh` read only the lines below it and failed with `1 disk ADR(s) not in index`. A path in backticks or as a link failed too, in both validators. All these forms now count; an ADR that is really missing, on disk or in the index, still fails.
+
+**Downstream delta:** `.agentcortex/bin/` only (validate.sh, validate.ps1).
+
 **Plain requests now leave documents that stay true.** Type no command, just say "please add this": the AI writes the rule into the spec first, builds in the same turn and names the defaults it chose. In our trial 0 of 20 products built with plain requests had a spec before, and 6 of 6 after. There is one spec per topic and one ADR per topic, and the text says what holds **now**: a changed rule is changed in place with its date and reason, git keeps the old text. When a value changes, the Domain Doc and `README.md` follow; logs, reviews and changelogs stay as they were. A decision or a wish you mention in passing is written down where the next session finds it (spec, ADR for the whole product, or a backlog row).
 
 **"Ship it" works after a plain request.** The AI runs the tests, looks for secrets, marks the spec as shipped, updates the index and the backlog row and commits, with `Phases not run: ...` in the message. Before, Sonnet 5.5 refused 25 of 30 times or opened the whole ship workflow. It still stops when a test fails, when something new for users has no spec, and for code that handles passwords, login tokens, secrets or payment (`/review` first). A typed `/ship`, and work that has a Work Log, keep every gate.

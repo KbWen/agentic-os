@@ -2,6 +2,10 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-chore-release-v1.8.41-2026-12-13
+- Release contents: **v1.8.41** packages the instruction quality pass (#493): `/test` product-code fixes go back through `/implement` + `/review`; `[NEEDS_HUMAN]` needs a cited user ack; the reviewer compares ACs with the user's verbatim request; tagged stash restored by SHA; quick-win evidence from a run; review.md shorter.
+- Evidence: version-consistency 2 passed; release-touched suites + both validators; plain 1.8.40 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream `validate.sh` fail=0. CI runs the full suite on the PR. SSoT 230->231.
+
 ### Ship-claude-trusting-visvesvaraya-395c29-2026-12-13
 - Feature shipped: **instruction quality pass over every AI-facing surface.** A Codex audit's 15 findings were re-verified (5 confirmed, 8 partial, 1 mostly refuted, 1 unmeasured) plus 6 new ones; 17 ACs fixed contradictions and literal-reading traps: a green product fix in `/test` now goes back through `/implement` + `/review`; review PASS needs a cited user ack on `[NEEDS_HUMAN]`; stash is tagged and restored by SHA; quick-win evidence comes from a run; handoff refs scoped to feature/arch; doc-lookup decides by tools present. The Work Log keeps the user's request verbatim and the fresh reviewer compares ACs against it (paired trial, Haiku: dropped constraint caught 0/3 → 3/3, false gaps 0/4). Rejected after checking prior measurements: wording-only conditional reads, pinned skill floors.
 - Review: fresh reviewer NOT READY (`/test` `git diff --stat` would see the implement diff and loop; 3 lows), all fixed; re-review PASS. The full suite then caught the lifecycle aggregate at 356,276 (> 355k): additions paid by deleting rationale prose and the stale Claude-only `/ultrareview` section (now a platform-neutral rule), aggregate 352,759 → 352,510; delta re-review PASS.
