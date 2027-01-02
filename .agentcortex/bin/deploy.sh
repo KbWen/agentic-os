@@ -1781,40 +1781,23 @@ echo "      governance + structural checks pass on this repo:"
 echo "         .agentcortex/bin/validate.sh"
 echo "         .agentcortex/bin/validate.sh --no-python   # text-only, no Python"
 echo ""
-# An update does not touch the copied hook, so say here when it is on and when it is old (#142).
-# The same answers as check_protection.py, which needs Python.
-_acx_hook_state=off
-_acx_hook=""
-_acx_ours='guard-ssot|scan_credentials|credential_floor|\.agentcortex/bin/validate'
-_acx_top="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
-if [ -n "$_acx_top" ]; then
-    _acx_hook="$(cd "$_acx_top" && git rev-parse --git-path hooks 2>/dev/null || true)/pre-commit"
-    case "$_acx_hook" in /*|[A-Za-z]:*) ;; *) _acx_hook="$_acx_top/$_acx_hook" ;; esac
-    if [ -f "$_acx_hook" ] && grep -Eq "$_acx_ours" "$_acx_hook"; then
-        _acx_hook_state=on
-        if [ ! -x "$_acx_hook" ]; then
-            _acx_hook_state=norun
-        elif grep -q 'pre-commit.guard-ssot.sample' "$_acx_hook" &&
-            [ "$(tr -d '\r' < "$_acx_hook")" != "$(tr -d '\r' < "$TARGET/.githooks/pre-commit.guard-ssot.sample" 2>/dev/null)" ]; then
-            _acx_hook_state=old
-        fi
+# An update does not touch the copied hook, so say here what its state is (#142).
+# Without Python nobody can tell: the commands are shown, as on a first install.
+_acx_hook_say=""
+for _py_cand in python3 python py; do
+    if "$_py_cand" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+        _acx_hook_say="$("$_py_cand" "$TARGET/.agentcortex/tools/check_protection.py" --root "$TARGET" --hook 2>/dev/null | tr -d '\r' || true)"
+        break
     fi
-    for _acx_f in .husky/pre-commit .pre-commit-config.yaml .pre-commit-config.yml lefthook.yml lefthook.yaml .lefthook.yml lefthook-local.yml .overcommit.yml package.json; do
-        if [ -f "$_acx_top/$_acx_f" ] && grep -Eq "$_acx_ours" "$_acx_top/$_acx_f"; then _acx_hook_state=on; fi
-    done
-    case "$(git -C "$TARGET" config --get acx.hook 2>/dev/null || true)" in off|own|false|no) _acx_hook_state=quiet ;; esac
-fi
+done
+_acx_hook_state="${_acx_hook_say%%$'\n'*}"
 case "$_acx_hook_state" in
-    on)    echo "   2. Pre-commit hook - on, nothing to do." ;;
-    quiet) echo "   2. Pre-commit hook - no reminder, as you chose (git config acx.hook)." ;;
-    norun) echo "   2. Pre-commit hook - there, but GIT IGNORES IT, because it may not be run. Repair it:"
-           echo "         chmod +x \"$_acx_hook\"" ;;
-    old)   echo "   2. Pre-commit hook - on, but YOUR COPY IS NOT THE ONE OF THIS VERSION."
-           echo "      An update does not change a copy. Copy it again, in this project's folder:"
-           echo "         cp .githooks/pre-commit.guard-ssot.sample \"$_acx_hook\""
-           echo "      You changed it yourself? Take over what is new, then: git config acx.hook own" ;;
-    *)     echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
-           echo "      before they reach git history:" ;;
+    ""|off|"no git repository")
+        _acx_hook_state=off
+        echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
+        echo "      before they reach git history:" ;;
+    *)  echo "   2. Pre-commit hook: $_acx_hook_state"
+        if [ "$_acx_hook_say" != "$_acx_hook_state" ]; then echo "      ${_acx_hook_say#*$'\n'}"; fi ;;
 esac
 if [ "$_acx_hook_state" = off ]; then
 echo "         # bash / Git Bash / macOS / Linux:"

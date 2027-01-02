@@ -59,8 +59,9 @@ _PATTERNS: list[tuple[str, "re.Pattern[str]"]] = [
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b", re.ASCII)),
 ]
 
-# What stands in the line after the header of a real key.
+# What stands after the header of a real key: on the next line, or after a written-out line end or a blank.
 _KEY_BODY = re.compile(r"\s*(?:[A-Za-z0-9+/=]{16,}|Proc-Type:)")
+_KEY_INLINE = re.compile(r"PRIVATE KEY-----(?:\\r|\\n|\s)+(?:[A-Za-z0-9+/=]{16,}|Proc-Type:)")
 _SELF_SKIP = ("scan_credentials.py", "test_scan_credentials.py")
 
 
@@ -89,7 +90,8 @@ def scan_text(text: str, label: str) -> list[tuple[str, int, str]]:
             continue
         for name, rx in _PATTERNS:
             if rx.search(line):
-                if binary and name == "pem-private-key" and not _KEY_BODY.match("".join(lines[lineno:lineno + 1])):
+                if (binary and name == "pem-private-key" and not _KEY_INLINE.search(line)
+                        and not _KEY_BODY.match("".join(lines[lineno:lineno + 1]))):
                     continue  # a program that only knows the header, such as a TLS library
                 findings.append((label, lineno, name))
     return findings

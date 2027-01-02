@@ -204,9 +204,9 @@ def test_deploy_says_the_state_of_the_hook(tmp_path: Path) -> None:
     hook.write_bytes((tmp_path / ".githooks/pre-commit.guard-ssot.sample").read_bytes() + b"# mine\n")
     hook.chmod(0o755)
     old = deploy()
-    assert "NOT THE ONE OF THIS VERSION" in old and ".git/hooks/pre-commit" in old and "core.hooksPath" not in old
+    assert "hook: an old copy" in old and '".git/hooks/pre-commit"' in old and "core.hooksPath" not in old
     subprocess.run([git, "config", "acx.hook", "own"], cwd=tmp_path, check=True)
-    assert "no reminder" in deploy()
+    assert "hook: not looked at (git config acx.hook)" in deploy()
 
 
 @requires_git_bash

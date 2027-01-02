@@ -587,30 +587,29 @@ def changed_files(place: Place, base: str) -> list[str]:
     return sorted(names) if len(names) <= 30 else sorted({(n.rsplit("/", 1)[0] + "/") if "/" in n else n for n in names})
 
 
-NO_DECISION_RE = re.compile(r"(?:[-*+]\s+)?(?:none|n/a|no decisions?|無|没有|沒有|なし)(?: yet| made| so far)?\s*[.。]?(?:\s*[(（].*[)）])?", re.I)
+NO_DECISION_RE = re.compile(r"(?:(?:[-*+]|###)\s+)?(?:(?:none|n/a|無|没有|沒有|なし)(?: yet| made| so far)?\s*(?:[-–—,;:.。(（].*)?|no decisions?\b.*)", re.I)
 
 
 def loose_decisions(text: list[str]) -> list[str]:
     """Decisions in a list or under a title of their own, without the `### D-` form: each with the lines that belong to it."""
     found: list[str] = []
-    fenced = titled = False  # titled: under `### D-`, which parse_decision_entries reads
-    before = ""
+    fenced = False
+    titled = False  # under `### D-`, which parse_decision_entries reads; further titles then only divide the section
     for t in text:
-        if t.lstrip().startswith("```"):
+        if t.lstrip().startswith(("```", "~~~")):
             fenced = not fenced
-        elif fenced or NO_DECISION_RE.fullmatch(t.strip()):
-            pass
+        elif fenced or not t.strip() or NO_DECISION_RE.fullmatch(t.strip()):
+            continue
         elif t.startswith("### "):
-            titled = t.startswith("### D-")
+            titled = titled or t.startswith("### D-")
             if not titled:
                 found.append(t)
-        elif titled or not t.strip():
-            pass
+        elif titled:
+            continue
         elif re.match(r"(?:[-*+]|\d+[.)])\s+\S", t) and not (found and found[-1].startswith("### ")):
             found.append(t)
-        elif found and (t[:1] in " \t" or before.strip() or found[-1].startswith("### ")):
+        elif found:
             found[-1] += "\n" + t
-        before = t
     return found
 
 

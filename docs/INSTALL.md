@@ -66,7 +66,7 @@ Copy-Item .githooks\pre-commit.guard-ssot.sample .githooks\pre-commit
 git config core.hooksPath .githooks
 ```
 
-> **Note:** `git config core.hooksPath .githooks` makes Git use **only** `.githooks/`. If you already use husky, lefthook, or a `.git/hooks/` setup, this replaces it — integrate the ACX check into your existing hook instead of overwriting.
+> **Note:** `git config core.hooksPath .githooks` makes Git use **only** `.githooks/`. If you already use husky, lefthook, or a `.git/hooks/` setup, this replaces it — integrate the ACX check into your existing hook instead of overwriting: run `bash .agentcortex/tools/credential_floor.sh` before each commit and stop when it fails. `validate.sh` alone looks for no secrets. `python .agentcortex/tools/check_protection.py` prints the line or command for your hook.
 
 > **Framework in a sub-directory (monorepo)?** Git resolves `core.hooksPath` from the repository root, so a bare `.githooks` points at a directory that does not exist there and the hook silently never runs. Use the path from the root instead: `git config core.hooksPath <sub-dir>/.githooks`. The hook finds the framework next to its own `.githooks/` directory.
 

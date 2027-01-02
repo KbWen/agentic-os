@@ -231,6 +231,8 @@ def test_a_program_that_only_knows_the_header_is_clean_and_a_real_key_is_not(tmp
     mod, head = _load(), "-----BEGIN " + "RSA PRIVATE KEY-----"
     assert not mod.scan_text("\0\1" + head + "\0-----END", "lib.so")
     assert mod.scan_text("\0".join(head + "\r\n" + "MIIE" + "a" * 60), "key16.pem")
+    for between in ("\\n", "\\r\\n", " "):  # a service account file, and a key on one line
+        assert mod.scan_text("\0".join(head + between + "MIIE" + "a" * 60), "account.json"), between
     assert mod.scan_text("doc: " + head, "a.md"), "in a text file the header is enough, as before"
 
 

@@ -465,6 +465,8 @@ def test_red_tests_need_no_evidence_to_be_recorded(run, project: Path) -> None:
     ("- seats → consolidated: L2 booking", None),
     ("- none", None), ("- none yet", None), ("- None (quick-win)", None), ("No decisions.", None), ("- 無", None),
     ("1. seats: 1 to 6", "seats: 1 to 6"), ("### Use seats\nby the box office", "Use seats"), ("### Use seats\n- why: x\n→ local", None),
+    ("- none — nothing to choose", None), ("- No decisions were needed.", None), ("### None", None), ("- seats\n\n→ local", None),
+    ("### D-1: seats\n→ local\n\n### Notes\nsome text", None), ("~~~\n- an example\n~~~", None),
     ("- seats: 1 to 6\n→ local", None), ("- None of the seats is free", "None of the seats"),
     ("### D-1: seats\n- Decision: x\n- Reason: y\n→ local", None),
     ("```\n- an example\n```", None),
