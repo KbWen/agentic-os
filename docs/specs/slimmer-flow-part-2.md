@@ -106,7 +106,7 @@ Rules 16 to 18 hold in every step, Rule 19 from Step 2 on. Step 2 comes before S
 ## Step 3 in Detail
 
 *(added 2027-01-02, the owner: the flow and the skills should cost much less too, and more simulations of different kinds have to confirm
-it. What follows is the default for that, open until the OK for Step 3.)*
+it. Approved with the OK for Step 3.)*
 
 What 91 recorded sessions of the full flow with v1.12.0 and v1.13.0 read of our files, by share of the text. They name the files;
 a file that was read in part counts as whole.
@@ -194,3 +194,5 @@ cap of their own.
 3. **Does a small task under `/bootstrap` keep a log?** (from Part 1) Yes, the short one of Rule 15 (default, not objected to).
 4. **A small new function is sometimes taken for a `quick-win`. Does that stop a release?** No, as long as the rules are followed and the
    task is done well; it is still to be improved in Step 3 (the owner, 2027-01-02).
+5. **Start with Step 3, for at most $40, and with the 24 changes of [the list](../reviews/2027-01-02-step-3-duties.md)?** Yes, all of them
+   (the owner, 2027-01-02).
