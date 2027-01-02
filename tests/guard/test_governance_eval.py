@@ -224,12 +224,8 @@ class TestSeedSchemaValidation(unittest.TestCase):
         unresolved = []
         for c in cases:
             protects = c.get("protects", "")
-            norm = rge._normalize_anchor(protects)
-            # Accept partial match (protects may use abbreviated paths)
-            matched = any(
-                norm == inv or norm in inv or inv in norm
-                for inv in inventory_normalized
-            )
+            # The matcher of the coverage report: a tag only this test understood counted as no cover there.
+            matched = any(rge._protects_matches_rule(rge._normalize_anchor(protects), inv) for inv in inventory_normalized)
             if not matched:
                 unresolved.append((c["id"], protects))
 
@@ -511,6 +507,13 @@ class TestCoverageZeroDetection(unittest.TestCase):
         result = _run_runner("--coverage")
         self.assertEqual(result.returncode, 0)
         self.assertIn("Zero-coverage rules:", result.stdout)
+
+    def test_the_number_of_rules_without_a_case_does_not_grow(self) -> None:
+        """A new MUST section comes with a case, or takes the place of one that had none. Lower the number when it falls."""
+        import re
+        m = re.search(r"Zero-coverage rules:\s*(\d+)", _run_runner("--coverage").stdout)
+        self.assertIsNotNone(m)
+        self.assertLessEqual(int(m.group(1)), 29)
 
     def test_coverage_detects_zero_when_eval_has_no_cases(self) -> None:
         """An eval with no cases should report all rules as zero-coverage."""

@@ -17,8 +17,11 @@
 - **Each command also works alone, in a new conversation.** `/review` changes no code, `/test` asks for the review first, `/ship` does what is missing or says why not. A lock that the last conversation left behind no longer stands in the way.
 - **Clean-ups keep your old promises.** If you delete or import saved data, a rule like "a ticket number is never given twice" now goes on holding, also where the code kept it only by chance. Sonnet missed this in 2 of 4 runs with v1.13.0, and in none of 4 now.
 - **Branches with Chinese, Japanese or other names** each have a log of their own; before, two of them could share one. Work Logs with Windows line ends keep them, and test runs are recorded with Python 3.9 too.
+- **Security: the credential check before a commit no longer skips files.** A file whose name has Chinese, accented or other non-ASCII letters, a quote or a backslash was not scanned at all, with or without Python and without a word; so was every file for users with `diff.mnemonicPrefix` or `diff.noprefix` in their git settings. If you use the hook, run `python .agentcortex/tools/scan_credentials.py <files>` once over such files after the upgrade.
+- **macOS:** `validate.sh` no longer stops halfway when an archived log has a broken link (#153).
+- **Smaller repairs:** lines in `INDEX.jsonl` end the same on Windows, configuration files with a BOM are read without PyYAML too (#168), and the Codex install page says how to turn the hook on instead of that there is none.
 - **Tried in 105 runs with Opus 5.6 and Sonnet 5.6:** every command alone, what must never be shipped, one product over several sessions, a login, a screen, a change of the architecture, a feature taken out, work handed over, no Python, an upgrade. Numbers and limits: `docs/reviews/2027-01-02-records-command-trial.md`.
-- **Upgrading:** nothing to do. An unfinished Work Log goes on. If you edited a file in `.agent/`, yours is saved as `<file>.acx-local`; your whole old file still works, but that phase then reads as much as before. Skills you changed stay as they are.
+- **Upgrading:** nothing to do besides the scan named above. An unfinished Work Log goes on. If you edited a file in `.agent/`, yours is saved as `<file>.acx-local`; your whole old file still works, but that phase then reads as much as before. Skills you changed stay as they are.
 
 ## [1.13.0] - 2027-01-02
 

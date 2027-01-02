@@ -304,7 +304,7 @@ jobs:
 
   test-windows:
     # Sharded across parallel runners with pytest-split — the subprocess/IO-bound
-    # deploy/validate tests are slow on Windows (~8 min unsharded); splitting across
+    # deploy/validate tests are slow on Windows; splitting across
     # separate machines cuts wall-clock without single-machine contention (pytest-xdist
     # was measured SLOWER here). Non-required check, so the matrix-suffixed job names do
     # not affect branch protection. fail-fast:false so every shard reports independently.

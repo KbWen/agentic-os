@@ -97,21 +97,24 @@ def parse_staged_diff(diff_text: str) -> list[tuple[str, str]]:
     *inside* a hunk is always added content, even when its body reconstructs a
     ``+++ `` header (e.g. a changelog/test line that is itself a raw diff fragment:
     a body ``++ /dev/null`` reaches the diff as ``+++ /dev/null``). A trailing TAB
-    (git's quoting for space-containing paths) is stripped from the path.
+    (git's quoting for space-containing paths) is stripped from the path. A name git
+    writes in quotes (a quote, a backslash, a tab in it) keeps its escaped form as the
+    label: a header this function cannot read must never make a file go unscanned.
+    Lines end at ``\\n`` only: content may hold other characters Python splits at.
     """
     files: dict[str, list[str]] = {}
     cur: str | None = None
     in_hunk = False
-    for line in diff_text.splitlines():
+    for line in diff_text.split("\n"):
         if line.startswith("diff --git "):
             cur, in_hunk = None, False
         elif line.startswith("@@"):
             in_hunk = True
-        elif not in_hunk and line.startswith("+++ b/"):
-            cur = line[6:].rstrip("\t")
-            files.setdefault(cur, [])
-        elif not in_hunk and line.startswith("+++ "):  # +++ /dev/null (deletion side)
-            cur = None
+        elif not in_hunk and line.startswith("+++ "):
+            name = line[4:].rstrip("\t\r").strip('"')
+            cur = None if name == "/dev/null" else name[2:] if name.startswith("b/") else name
+            if cur is not None:
+                files.setdefault(cur, [])
         elif in_hunk and cur is not None and line.startswith("+"):
             files[cur].append(line[1:])
     return [(p, "\n".join(v)) for p, v in files.items() if v]
@@ -125,14 +128,16 @@ def _diff_added_lines(diff_args: list[str]) -> list[tuple[str, str]]:
     """
     try:
         proc = subprocess.run(
-            ["git", "diff", *diff_args, "-U0", "--no-color"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            # The user's own git settings must not change the form that is read here.
+            ["git", "-c", "core.quotepath=off", "-c", "diff.relative=false", "diff", *diff_args, "-U0", "--no-color",
+             "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"],
+            capture_output=True,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise ScanError(f"git unavailable: {exc}") from exc
     if proc.returncode != 0:
         raise ScanError(f"git diff exited {proc.returncode}")
-    return parse_staged_diff(proc.stdout)
+    return parse_staged_diff(proc.stdout.decode("utf-8", errors="replace"))
 
 
 def main() -> int:

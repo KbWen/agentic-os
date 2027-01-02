@@ -4,8 +4,7 @@ Locks the AC-25 heartbeat contract in `.agent/workflows/ship.md` and the
 `Update Sequence` field in the SSoT, so a careless ship.md edit cannot drop the
 heartbeat step or contradict the "Work Log SSoT Sequence is a bootstrap snapshot,
 not ship-incremented" invariant. Part of #16 (test coverage for critical
-governance paths). CI-gated (tests/guard/), unlike the legacy
-`.agentcortex/tests/test_ssot_completeness.py` which CI does not run.
+governance paths). CI-gated (tests/guard/).
 
 Verifies contract text presence/consistency, not running-agent behavior.
 """

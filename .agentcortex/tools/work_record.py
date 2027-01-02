@@ -26,6 +26,7 @@ import contextlib
 import datetime as _dt
 import getpass
 import hashlib
+import io
 import os
 import re
 import sys
@@ -283,6 +284,19 @@ def removes(args: argparse.Namespace, lines: list[str]) -> list[str]:
     return (args.removes or []) + [m.group(1) for t in body(lines, "External References") if "- Removes:" in t and (m := SPEC_LINE_RE.match(t))]
 
 
+def spec_path(root: Path, text: str) -> str:
+    """The name of a spec as the log holds it. A wrong one is refused here, not at the ship."""
+    full = Path(os.path.normpath(root / text.strip().replace("\\", "/")))
+    if root not in full.parents:  # an absolute path through a link
+        full = full.parent.resolve() / full.name
+    name = full.relative_to(root).as_posix() if root in full.parents else text
+    if not full.is_file():
+        raise Refused(f"the spec {name} is not there")
+    if not re.fullmatch(r"docs/specs/[^`|]+\.md", name):
+        raise Refused(f"{name} is no spec: a spec is docs/specs/<topic>.md")
+    return name
+
+
 def own_specs(lines: list[str]) -> list[str]:
     """The specs this task builds; one that was only read for a value does not hold it up."""
     named = [m.group(1) for t in body(lines, "External References") if (m := SPEC_LINE_RE.match(t))]
@@ -389,9 +403,6 @@ def cmd_start(args: argparse.Namespace, place: Place) -> int:
         return resume(args, place, log)
     if not args.tier or not args.request:
         raise Refused("there is no log for this branch yet: --tier and --request (the user's own words) are needed")
-    for spec in args.spec or []:
-        if not (place.root / spec).is_file():
-            raise Refused(f"the spec {spec} is not there")
     try:
         stopped = place.interrupted()
     except (OSError, ValueError) as exc:
@@ -750,8 +761,7 @@ def main(argv: list[str] | None = None) -> int:
             raise Refused("--confidence is a number from 0 to 100")
         place = Place(args)
         for name in ("spec", "removes"):
-            paths = [s.replace("\\", "/").removeprefix("./") for s in getattr(args, name) or []]
-            setattr(args, name, [s.removeprefix(place.root.as_posix() + "/") for s in paths])
+            setattr(args, name, list(dict.fromkeys(spec_path(place.root, s) for s in getattr(args, name) or [])))
         with one_at_a_time(place):
             return {"start": cmd_start, "step": cmd_step, "ship": cmd_ship}[args.cmd](args, place)
     except Refused as why:
@@ -762,5 +772,19 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
 
+def cli() -> int:
+    """Everything is written before the first word is said: a reader that stops early (`| head -1`) stops no record."""
+    said = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(said):
+            return main()
+    finally:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        try:
+            print(said.getvalue(), end="", flush=True)
+        except BrokenPipeError:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cli())

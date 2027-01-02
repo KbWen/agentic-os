@@ -451,10 +451,8 @@ class TestCredentialScanFailClosed(unittest.TestCase):
             "rc==3 guard not found in credential-scan step",
         )
         rc3_block = parts[1]
-        # The block ends at the next `fi` (end of if block). Extract up to that.
-        fi_pos = rc3_block.find("\n          fi\n")
-        if fi_pos != -1:
-            rc3_block = rc3_block[:fi_pos]
+        rc3_block = rc3_block[: rc3_block.index("\nfi\n")]  # YAML has taken the indentation away
+        self.assertRegex(rc3_block, r"(?m)^\s*exit 1$", "credential-scan: rc==3 must end the step with exit 1 (AC-8)")
         self.assertNotIn(
             "exit 0", rc3_block,
             "credential-scan: rc==3 branch must NOT exit 0 — must fail-closed (AC-8)",
@@ -465,8 +463,9 @@ class TestCredentialScanFailClosed(unittest.TestCase):
         run_steps = [s.get("run", "") for s in (self.job.get("steps") or [])]
         combined = "\n".join(run_steps)
         # The base-sha guard precedes the actual scan — it exits 0 legitimately.
-        self.assertIn(
-            "exit 0", combined,
+        guard = combined[combined.index('if [ -z "$base" ]'):]
+        self.assertRegex(
+            guard[: guard.index("\nfi\n")], r"(?m)^\s*exit 0$",
             "credential-scan: base-sha-missing path must still exit 0 (nothing to scan — AC-8)",
         )
 

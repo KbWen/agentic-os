@@ -2219,12 +2219,11 @@ PYEOF
   file_count=${file_count:-0}
   if [[ "$file_count" =~ ^[0-9]+$ ]] && [[ "$file_count" -gt 0 ]]; then
     archive_broken_links=$file_count
-    diagnostic=$(printf '%s\n' "$broken_output" | head -n -1)
-    [[ -n "$diagnostic" ]] && archive_broken_link_list="${diagnostic}\n"
+    archive_broken_link_list="${broken_output%$'\n'*}"  # without the count; `head -n -1` does not exist on macOS
   fi
   if [[ "$archive_broken_links" -gt 0 ]]; then
     record_result WARN "archived markdown files contain broken relative links (depth mismatch — strip or fix links when archiving from current_state.md): ${archive_broken_links}"
-    printf '%b' "$archive_broken_link_list"
+    printf '%s\n' "$archive_broken_link_list"
   else
     record_result PASS "archived markdown files: no broken relative links detected"
   fi

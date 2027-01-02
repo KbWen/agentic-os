@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / ".agentcortex" / "tools" / "scan_credentials.py"
 
@@ -172,6 +174,40 @@ def test_range_mode(tmp_path):
                            cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert dirty.returncode == 1 and "github-token" in dirty.stderr
     assert clean.returncode == 0
+
+
+def _stage(repo, name, text):
+    repo.mkdir(exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True, capture_output=True)
+    (repo / name).write_bytes(text.encode("utf-8"))
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+
+
+def _scan(repo):
+    return subprocess.run([sys.executable, str(TOOL), "--staged"], cwd=repo, capture_output=True,
+                          encoding="utf-8", errors="replace")
+
+
+@pytest.mark.parametrize("name", ["測試.py", "é b.py", 'a"b.py', "a\\b.py"])
+def test_a_file_is_scanned_whatever_its_name_is(tmp_path, name):
+    """git writes such names quoted; a header nobody could read left the file unscanned."""
+    if sys.platform == "win32" and set(name) & set('"\\'):
+        pytest.skip("no such file name on Windows")
+    _stage(tmp_path / "r", name, "k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n")
+    assert _scan(tmp_path / "r").returncode == 1
+
+
+@pytest.mark.parametrize("setting", ["diff.mnemonicPrefix=true", "diff.noprefix=true", "diff.external=true", "color.ui=always"])
+def test_the_users_git_settings_do_not_switch_the_scan_off(tmp_path, setting):
+    _stage(tmp_path / "r", "a.py", "k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n")
+    subprocess.run(["git", "config", *setting.split("=")], cwd=tmp_path / "r", check=True)
+    assert _scan(tmp_path / "r").returncode == 1
+
+
+@pytest.mark.parametrize("end", ["\r", "\x0c", "\u2028"])
+def test_what_stands_after_another_line_end_is_scanned(tmp_path, end):
+    _stage(tmp_path / "r", "a.py", "x = 1" + end + "k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n")
+    assert _scan(tmp_path / "r").returncode == 1
 
 
 def test_allowlist_pragma():

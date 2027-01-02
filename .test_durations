@@ -81,7 +81,7 @@
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_all_scenarios_have_positive_delta": 0.19263419997878373,
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_all_scenarios_present": 0.1714411999564618,
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_architecture_change_has_highest_current_cost": 0.1703300999943167,
-    ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_codex_and_claude_deltas_differ": 0.16760269994847476,
+    ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_both_platforms_have_a_projected_cost": 0.16760269994847476,
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_compact_index_stays_materially_smaller_than_full_registry": 0.1660277999471873,
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_compact_probe_slice_is_cheaper_than_current_candidate_probe": 0.1692172999610193,
     ".agentcortex/tests/test_lifecycle_token_consumption.py::TestAnalyzerOutputCorrectness::test_continuation_model_never_exceeds_legacy_full_detail_loading": 0.1727437000372447,

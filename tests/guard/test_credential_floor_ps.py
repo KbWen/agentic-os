@@ -74,10 +74,25 @@ def test_ps_floor_no_false_positive(tmp_path):
     assert r.returncode == 0, f"false positive: {r.stderr!r}"
 
 
+def test_ps_floor_scans_a_file_with_any_name(tmp_path):
+    """git escapes other letters than ASCII by default; that name opened nothing and the file passed."""
+    repo = _repo(tmp_path)
+    (repo / "測試.py").write_text("k = " + _FAKES["github-token"] + "\n", encoding="utf-8")
+    (repo / "gone.txt").write_text("x\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    assert _run(repo).returncode == 1
+    (repo / "測試.py").write_text("k = 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "x")
+    _git(repo, "rm", "-q", "gone.txt")
+    assert _run(repo).returncode == 0, "a deletion has nothing to scan"
+
+
 def test_ps_floor_allowlist_pragma(tmp_path):
     repo = _repo(tmp_path)
     fake = "AKIA" + "IOSFODNN7" + "EXAMPLE"
     (repo / "doc.md").write_text(f"example: {fake}  # pragma: allowlist secret\n", encoding="utf-8")
+    (repo / "other.md").write_text(f"example: {fake}  # Pragma: Allowlist Secret\n", encoding="utf-8")
     _git(repo, "add", ".")
     assert _run(repo).returncode == 0, "allowlist pragma must suppress the hit"
 

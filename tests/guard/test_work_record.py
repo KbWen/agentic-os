@@ -481,6 +481,32 @@ def test_a_spec_only_read_for_a_value_does_not_hold_up_the_ship(run, project: Pa
     assert code == 0, out
 
 
+def test_a_wrong_spec_path_is_refused_at_once(run, project: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    opened = ("start", "--tier", "feature", "--request", "x")
+    (project / "docs/seats.md").write_text("---\nstatus: frozen\n---\n", encoding="utf-8")
+    for option in ("--spec", "--removes"):
+        refuses(run, project, "docs/specs/nope.md is not there", *opened, option, "docs/specs/nope.md")
+        refuses(run, project, "docs/seats.md is no spec", *opened, option, "docs/seats.md")
+    start(run)
+    refuses(run, project, "is not there", "start", "--spec", "docs/specs/nope.md")
+    names = ["./" + SPEC, "docs/x/../specs/" + SPEC.rsplit("/", 1)[1], str(project / SPEC)]
+    try:
+        link = tmp_path_factory.mktemp("link") / "here"
+        link.symlink_to(project, target_is_directory=True)
+        names.append(str(link / SPEC))
+    except OSError:
+        pass  # Windows without the right to make links
+    assert run("start", *[t for n in names for t in ("--spec", n)])[0] == 0
+    assert log(project).count(f"- Spec: {SPEC}") == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no pipe that ends like this")
+def test_a_reader_that_stops_early_is_no_error(run, project: Path) -> None:
+    done = subprocess.run(f'"{sys.executable}" "{TOOLS / "work_record.py"}" start --tier feature --request x --root "{project}" | true',
+                          shell=True, capture_output=True, text=True, encoding="utf-8", check=False, env={**os.environ, "PYTHONUNBUFFERED": "1"})
+    assert not done.stderr and "feature" in log(project)
+
+
 def test_a_spec_name_with_a_blank(run, project: Path) -> None:
     (project / "docs/specs/my seats.md").write_text("---\nstatus: frozen\n---\n", encoding="utf-8")
     start(run)

@@ -113,7 +113,10 @@ sentence by sentence ([the list](2027-01-02-step-3-duties.md)). The trial had sh
 - The command had a third look with the owner's OK. It found two more: the second ship of a day could not be finished after it was killed, and code from
   an earlier commit of the branch could be taken out after the review.
 
-All of these are repaired and have tests. Nine small ones are open, in row 267 of the [backlog](../specs/_product-backlog.md).
+All of these are repaired and have tests. Nine small ones were left; four are repaired too, five are in row 267 of the [backlog](../specs/_product-backlog.md).
+
+Comparing the backlog with this version found two more, older than this change and repaired with it: the credential check before a commit skipped every file
+with a non-ASCII name, and `validate.sh` stopped halfway on macOS when an archived log had a broken link.
 
 ## What This Does Not Show
 

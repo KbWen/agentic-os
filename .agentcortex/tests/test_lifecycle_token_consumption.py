@@ -255,13 +255,11 @@ class TestAnalyzerOutputCorrectness(unittest.TestCase):
             "feature-core-logic-tdd should have >1 implement repeats",
         )
 
-    def test_codex_and_claude_deltas_differ(self) -> None:
-        """Codex and Claude should have different projected costs (different metadata refs)."""
+    def test_both_platforms_have_a_projected_cost(self) -> None:
+        """Both are computed from the same files, so they are equal; neither may be missing."""
         for scenario_id, result in self.results.items():
             codex_proj = result["platforms"]["codex"]["projected_total_tokens"]
             claude_proj = result["platforms"]["claude"]["projected_total_tokens"]
-            # They can be equal in edge cases but generally differ
-            # Just verify both are computed
             self.assertGreater(codex_proj, 0)
             self.assertGreater(claude_proj, 0)
 

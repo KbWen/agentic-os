@@ -52,13 +52,17 @@ powershell -ExecutionPolicy Bypass -File .\.agentcortex\bin\validate.ps1
 powershell -ExecutionPolicy Bypass -File .\.agentcortex\bin\validate.ps1 -NoPython
 ```
 
-### Optional: local SSoT guard hook
+### Optional: the pre-commit hook
 
-> **Note**: Git hook templates are not deployed by default. If you need a
-> pre-commit guard for SSoT writes, use `guard_context_write.py` directly
-> or create your own `.githooks/pre-commit` script that checks for a
-> recent guard receipt before allowing staged changes to `current_state.md`.
-> This is advisory only — it does not block commits.
+The hook is installed as a sample and is off until you turn it on. It blocks a commit that holds a
+credential or fails `validate`; the check of guarded writes to `current_state.md` only warns.
+
+```bash
+cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
+chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
+```
+
+Do you use husky, lefthook or hooks of your own? `core.hooksPath` replaces them: add the check to your hook instead.
 
 ## 3) Opening Commands — Pick Your Entry Point
 

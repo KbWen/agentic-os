@@ -191,7 +191,7 @@ def append_chained(path: Path, entry: dict) -> dict:
     line = json.dumps(entry_with_chain, sort_keys=True, ensure_ascii=False) + "\n"
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)  # no CRLF on Windows
     fd = os.open(str(path), flags, 0o644)
     try:
         os.write(fd, line.encode("utf-8"))
@@ -262,7 +262,7 @@ def migrate(path: Path) -> int:
         return 0
     # Atomic-replace whole file with migrated entries
     tmp = path.with_suffix(path.suffix + ".migrate.tmp")
-    with tmp.open("w", encoding="utf-8") as f:
+    with tmp.open("w", encoding="utf-8", newline="\n") as f:
         for obj in entries:
             f.write(json.dumps(obj, sort_keys=True, ensure_ascii=False) + "\n")
     os.replace(tmp, path)
