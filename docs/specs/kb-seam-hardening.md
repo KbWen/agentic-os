@@ -67,6 +67,9 @@ path-containment guard, any validator code change.
   config → zero reads); no-KB behavior is byte-identical; `validate_downstream_capabilities.py` is
   unchanged; cross-platform + no-Python doctrine intact; existing
   `test_capabilities_schema_gate_safety.py` stays green unmodified.
+- **AC-8 — A source that is not there is named** `(added 2027-01-02: backlog #168)`. `validate` prints one `WARN:` line for a
+  declared path or entrypoint that does not exist, a relative path read from the project root, and for an unset
+  `ACX_KB_PATH`. The verdict on the file does not change, no source is read, and nothing is said in CI.
 
 ## Domain Decisions
 

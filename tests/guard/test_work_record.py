@@ -477,6 +477,18 @@ def test_a_decision_without_a_title_needs_its_marker_too(run, project: Path, tex
         assert code == 0, out
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="a POSIX shell closes the output")
+@pytest.mark.parametrize("where", [">&-", ">/dev/full", "| true"])
+def test_an_output_nobody_can_read_stops_no_record(project: Path, where: str) -> None:
+    if "full" in where and not Path("/dev/full").exists():
+        pytest.skip("no /dev/full here")
+    tool = TOOLS / "work_record.py"
+    done = subprocess.run(f'"{sys.executable}" "{tool}" start --root "{project}" --tier quick-win --request x --task x --why x '
+                          f'--owner T --session s1 {where}', shell=True, stderr=subprocess.PIPE, encoding="utf-8")
+    assert done.returncode == 0 and "Traceback" not in done.stderr, done.stderr
+    assert "Gate: bootstrap | Verdict: PASS" in log(project)
+
+
 def test_a_topic_can_be_taken_out(run, project: Path) -> None:
     start(run)
     (project / SPEC).write_text("---\nstatus: cancelled\ntitle: Seats\n---\n# Seats\n", encoding="utf-8")

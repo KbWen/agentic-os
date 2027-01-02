@@ -88,6 +88,15 @@ def test_ps_floor_scans_a_file_with_any_name(tmp_path):
     assert _run(repo).returncode == 0, "a deletion has nothing to scan"
 
 
+@pytest.mark.parametrize("encoding", ["big5", "utf-16"])
+def test_ps_floor_reads_a_line_that_is_not_utf8(tmp_path, encoding):
+    repo = _repo(tmp_path)
+    (repo / "a.env").write_bytes(("k = " + _FAKES["aws-access-key-id"] + " 中文\n").encode(encoding))
+    _git(repo, "add", "-A")
+    r = _run(repo)
+    assert r.returncode == 1 and "aws-access-key-id" in r.stderr, r.stderr
+
+
 def test_ps_floor_allowlist_pragma(tmp_path):
     repo = _repo(tmp_path)
     fake = "AKIA" + "IOSFODNN7" + "EXAMPLE"

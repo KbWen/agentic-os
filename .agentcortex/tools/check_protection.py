@@ -54,14 +54,16 @@ def hook_notes(root: Path) -> list[str]:
     installed = top_dir / folder / "pre-commit"
     here = Path(os.path.relpath(root.resolve(), top_dir.resolve())).as_posix()
     at = "" if here == "." else here + "/"
-    copy = f"cp {at}{SAMPLE} {at}.githooks/pre-commit && chmod +x {at}.githooks/pre-commit"
+    copy, then = f"cp {at}{SAMPLE} {at}.githooks/pre-commit", "; "  # in PowerShell (also 5.1, without `&&`) and in Git Bash
+    if os.name != "nt":
+        copy, then = f"{copy} && chmod +x {at}.githooks/pre-commit", " && "
     quiet = "Not wanted? `git config acx.hook off` ends this message"
     if not OURS.search(text(installed)) and not any(OURS.search(text(top_dir / name)) for name in MANAGERS):
         if installed.is_file():
             return [f"the pre-commit hook of this clone is not ours and runs none of our checks: a credential can be committed. "
                     f"Add `bash {at}.agentcortex/tools/credential_floor.sh` or the lines of {at}{SAMPLE} to it. {quiet}."]
         return [f"the pre-commit hook is off in this clone: nothing stops a credential before it is in the history. "
-                f"Turn it on: {copy} && git config core.hooksPath {at}.githooks (replaces hooks you have). {quiet}."]
+                f"Turn it on: {copy}{then}git config core.hooksPath {at}.githooks (replaces hooks you have). {quiet}."]
     sample = text(root / SAMPLE)
     if sample and "pre-commit.guard-ssot.sample" in text(installed) and text(installed) != sample:
         return [f"your pre-commit hook is not the one of this version: an update does not change a copy. Copy it again: {copy}. "

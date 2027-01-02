@@ -16,7 +16,7 @@ Does NOT catch (by design — left to TruffleHog, or omitted to avoid false posi
 that would get a commit-blocking hook disabled):
   * AWS *secret* access keys (40-char, no distinctive prefix).
   * Secrets split across lines, base64-wrapped, or referenced via env vars.
-  * Binary files (the diff carries no text hunk).
+  * Secrets inside compressed or encrypted files. Other binary files are read as they are.
   * Ambiguous shapes — connection strings and JWTs — where a benign value and a
     real secret share the exact shape (a doc ``proto://user:pass@host``, an env
     placeholder ``${VAR}``, or a non-secret JWT would all false-positive).
@@ -80,6 +80,7 @@ def scan_text(text: str, label: str) -> list[tuple[str, int, str]]:
     blocking PR gate does not reject legitimate documentation / fixture changes.
     """
     findings: list[tuple[str, int, str]] = []
+    text = text.replace("\0", "")  # UTF-16, which `>` writes in Windows PowerShell
     for lineno, line in enumerate(text.splitlines(), start=1):
         if "pragma: allowlist secret" in line.lower():
             continue
@@ -130,7 +131,7 @@ def _diff_added_lines(diff_args: list[str]) -> list[tuple[str, str]]:
         proc = subprocess.run(
             # The user's own git settings must not change the form that is read here.
             ["git", "-c", "core.quotepath=off", "-c", "diff.relative=false", "diff", *diff_args, "-U0", "--no-color",
-             "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"],
+             "--no-ext-diff", "--no-textconv", "--text", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"],
             capture_output=True,
         )
     except (OSError, subprocess.SubprocessError) as exc:

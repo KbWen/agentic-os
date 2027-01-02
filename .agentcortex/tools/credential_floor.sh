@@ -12,6 +12,8 @@
 # (when Python is present) or CI TruffleHog (post-commit). Patterns are POSIX ERE
 # only (no `\b` / PCRE) so the floor runs on macOS/BSD/busybox grep.
 set -u
+# Bytes, not letters: in a UTF-8 locale GNU grep skips a line with other bytes (Big5, UTF-16).
+export LC_ALL=C
 
 # name|ERE  (one per line; first '|' splits)
 PATTERNS='aws-access-key-id|AKIA[0-9A-Z]{16}
@@ -36,7 +38,7 @@ while IFS= read -r entry; do
   f="${entry#*$'\t'}"
   IFS=' ' read -r _ mode _ blob _ <<< "${entry%%$'\t'*}"
   case "$mode" in 000000|160000) continue ;; esac   # a deletion or a submodule: no content here
-  content="$(git cat-file blob "$blob" 2>/dev/null)" || { unread=3; continue; }
+  content="$(set -o pipefail; git cat-file blob "$blob" 2>/dev/null | tr -d '\000')" || { unread=3; continue; }
   while IFS='|' read -r name re; do
     [ -n "$re" ] || continue
     while IFS= read -r match; do

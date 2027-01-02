@@ -797,11 +797,12 @@ def cli() -> int:
         with contextlib.redirect_stdout(said):
             return main()
     finally:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        try:
-            print(said.getvalue(), end="", flush=True)
-        except BrokenPipeError:
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        if sys.stdout is not None:  # None: started with a closed output
+            try:
+                sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+                print(said.getvalue(), end="", flush=True)
+            except OSError:  # nobody reads on, or the disk is full: the exit code says what happened
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 
 
 if __name__ == "__main__":

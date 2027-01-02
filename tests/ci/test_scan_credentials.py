@@ -210,6 +210,23 @@ def test_what_stands_after_another_line_end_is_scanned(tmp_path, end):
     assert _scan(tmp_path / "r").returncode == 1
 
 
+@pytest.mark.parametrize("content, attribute", [
+    ("x = 1\nk = @\n".encode("utf-16"), ""), ("k = @\n".encode("utf-16-be"), ""), (b"\0\1\2\nk = @\n", ""), (b"k = @\n", "a.bin -diff"),
+    (b"k = @\n", "a.bin binary"), ("# 中文\nk = @ 中\n".encode("big5"), ""),
+])
+def test_a_file_git_calls_binary_is_scanned_too(tmp_path, content, attribute):
+    key = "AKIA" + "IOSFODNN7" + "EXAMPLE"
+    for old in ("utf-16-le", "utf-16-be", "utf-8"):
+        content = content.replace("@".encode(old), key.encode(old), 1) if "@".encode(old) in content else content
+    repo = tmp_path / "r"
+    _stage(repo, ".gitattributes", attribute + "\n")
+    (repo / "a.bin").write_bytes(content)
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+    assert _scan(repo).returncode == 1
+    r = subprocess.run([sys.executable, str(TOOL), "a.bin"], cwd=repo, capture_output=True)
+    assert r.returncode == 1
+
+
 def test_a_path_that_cannot_be_read_is_not_called_clean(tmp_path):
     (tmp_path / "ok.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "bad.py").write_text("k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n", encoding="utf-8")

@@ -12,7 +12,7 @@ backlog_ref: "#120"
 
 At the end of `deploy.sh`, surface the three already-shipped enforcement on-ramps — (1) a run-now `validate.sh` self-check, (2) pre-commit hook activation, (3) a CI floor — as cross-platform-correct, non-destructive, honestly-scoped copy-paste commands, so an adopter who reads deploy output can turn enforcement ON immediately. This is a **pure surfacing change**: it installs nothing, adds no flag, and writes no file. It does not change what enforcement *exists* (all three primitives already ship downstream); it closes the gap that deploy-end never *names* them.
 
-Scope boundary (per user ruling 2026-07-21): #120 is the **surfacing half**. Reaching the adopter who does *not* read deploy output (a machine-backed "enforcement is OFF" nudge) is a separate, precise follow-on item — deliberately NOT in this spec.
+Scope boundary (per user ruling 2026-07-21): #120 is the **surfacing half**. Reaching the adopter who does *not* read deploy output was a follow-on item; it is AC-9 to AC-12 `(changed 2027-01-02: backlog #142)`.
 
 ## Acceptance Criteria
 
@@ -25,12 +25,18 @@ Scope boundary (per user ruling 2026-07-21): #120 is the **surfacing half**. Rea
 - **AC-7**: A test pins the enforcement block's presence + key content (the `validate.sh` line, both bash & PowerShell activation forms, the clobber caveat, the honest CI-floor phrasing) via substring assertions, preventing drift from `INSTALL.md`. Verify: the new test fails if the block is removed or a form is dropped. *(Fixes #6; matches the README-canary discipline of pinning user-facing text.)*
 - **AC-8**: The hooksPath-clobber caveat is added for cross-surface consistency to `docs/INSTALL.md` (near :48-59) and the `.githooks/pre-commit.guard-ssot.sample` header, so no activation surface prints the bare command uncaveated while another warns. Verify: grep the caveat present in all three surfaces (deploy block, INSTALL.md, sample header).
 
+Added 2027-01-02 (#142), for who does not read the output of an update:
+
+- **AC-9**: `validate` names each of these once, as a `WARN:` line under a PASS, never a FAIL: (a) the pre-commit hook of this clone does not run our checks; (b) it is a copy of our sample and not the one of the installed version (line ends do not count); (c) the version in the manifest, which is written last, is not the one of the installed files, so an update stopped halfway. Each line says how to repair it.
+- **AC-10**: (a) and (b) are not said in CI, where there is no hook, and not in a folder without a manifest or without git. Our check inside another hook manager (husky, lefthook, pre-commit, overcommit, `package.json`) counts as on.
+- **AC-11**: who does not want the hook says so once: `git config acx.hook off`; who changed the copied hook: `git config acx.hook own`. Both end (a) and (b) for this clone.
+- **AC-12**: the end of an install or update says whether the hook is on, off or an old copy, and gives the commands only when there is something to do. An update names the version it comes from and links to what is new. It asks nothing over the network, so it cannot say that a newer release exists.
+
 ## Non-goals
 
 - `--with-hooks` flag or any deploy flag (rejected B/C — awareness gap can't be fixed by a flag; full ps1 parity tax).
 - Writing a `.github/workflows/*.yml` into the adopter repo (rejected D — ADR-005 imposition: core-tier clobbers existing CI, scaffold-tier dead-sidecars so the floor never activates; reddens the golden).
 - Any interactive / TTY prompt (deploy is frequently piped; no `read -p` exists).
-- The reach-mechanism for the non-reading adopter (validate self-advertise / bootstrap-detect) — separate follow-on item, filed at /ship.
 - Changing what enforcement actually exists — all three primitives already ship; this is surfacing only.
 
 ## Constraints
@@ -49,5 +55,5 @@ INDEPENDENT. Relates to `downstream-fork-accommodation.md` (ADR-005 tiering) and
 
 - [DECISION] Print-only surfacing chosen over flag/auto-install (B/C) or a written CI file (D): all three primitives already ship, so the gap is `echo`; the comparable-tool category (husky/pre-commit/lefthook/semantic-release) uses explicit activation, not magic install; parity-free; zero ADR-005 imposition. (Unanimous 3-seat roundtable.)
 - [TRADEOFF] Print reaches only the adopter who READS deploy output — it does NOT reach the disengaged non-reader. Accepted for #120; the reach-mechanism is split into a separate follow-on (user ruling 2026-07-21). #120 is honestly the "surfacing half," not a full conversion guarantee.
-- [CONSTRAINT] Any hook-activation command shown to adopters MUST appear in both bash and PowerShell forms (INSTALL.md precedent) and MUST carry the hooksPath-clobber caveat. Future edits to any activation surface (deploy block, INSTALL.md, sample header) must keep both properties in sync.
+- [CONSTRAINT] Any hook-activation command shown to adopters MUST appear in both bash and PowerShell forms (INSTALL.md precedent), or, where a tool knows the system, in one form that runs in every shell of it `(changed 2027-01-02: #142)`, and MUST carry the hooksPath-clobber caveat. Future edits to any activation surface (deploy block, INSTALL.md, sample header) must keep both properties in sync.
 - [CONSTRAINT] Deploy-end enforcement wording MUST NOT claim downstream CI enforces work-log / gate discipline (work logs are gitignored, CI-invisible). It gates framework structural integrity only — secret scanning is the pre-commit hook's job (validate.sh performs none; `security.yml` is framework-CI-only, not deployed to adopters).

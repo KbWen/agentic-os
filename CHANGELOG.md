@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.15.0] - 2027-01-02
+
+**You now hear when your protection is off or out of date.** Before, a hook that was never turned on, or one copied from an old version, was simply silent.
+
+- **`validate` names three things, each with what to do (#142):** the pre-commit hook of this clone does not run our checks; your copy of it is not the one of this version; an update stopped halfway. It is advice and never fails. You do not want the hook: `git config acx.hook off`, and nothing more is said.
+- **The end of an update** says whether your hook is on, off or an old copy, and which version you came from, instead of the same block of commands each time.
+- **A knowledge base that is not where you said (#168)** is named: path, entrypoint, or `ACX_KB_PATH` not set.
+- **Decisions do not get lost at `/ship` (#168):** one written as a plain line needs to say where it goes too, not only one with a `### D-` title.
+- **The credential check reads more files:** UTF-16, which `>` writes in Windows PowerShell, files git calls binary, and, without Python, lines in Big5 or other old encodings.
+- **Every change is tested on macOS too (#181).**
+- **Gone:** five agent files for Codex in this repository, which the installer never installed and which held no rule of their own (#147).
+- **Upgrading:** run the installer again. If you use the hook, copy it again when the last lines say so.
+
 ## [1.14.0] - 2027-01-02
 
 **The full flow costs 20% less with Opus and 24% less with Sonnet than v1.13.0, and about half of what it cost in v1.11.0.** One command writes the records, and the AI reads a good quarter less of our rules.

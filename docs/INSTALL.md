@@ -37,7 +37,7 @@ bash agentic-os/installers/deploy_brain.sh /path/to/your-project
 bash installers/deploy_brain.sh .
 ```
 
-To stay on a release instead of the latest commit, pin the update to a tag: `bash installers/deploy_brain.sh --ref v1.14.0 .` (PowerShell: `-Ref v1.14.0`; `ACX_REF` in the environment works too). The next update without `--ref` returns to the latest version.
+To stay on a release instead of the latest commit, pin the update to a tag: `bash installers/deploy_brain.sh --ref v1.15.0 .` (PowerShell: `-Ref v1.15.0`; `ACX_REF` in the environment works too). The next update without `--ref` returns to the latest version.
 
 > **Existing files at framework paths: kept, or backed up and replaced.** If your project already has a different `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skill, template or other scaffold file, your copy stays in place and the framework version is saved beside it as `<filename>.acx-incoming`. Review and merge manually — or ask your AI agent: *"Merge each .acx-incoming into its target, preserving my project-specific content and adopting framework updates. Copy the ACX:SAFETY-FLOOR block in AGENTS.md word for word, then delete the sidecars."*
 >
@@ -71,6 +71,8 @@ git config core.hooksPath .githooks
 > **Framework in a sub-directory (monorepo)?** Git resolves `core.hooksPath` from the repository root, so a bare `.githooks` points at a directory that does not exist there and the hook silently never runs. Use the path from the root instead: `git config core.hooksPath <sub-dir>/.githooks`. The hook finds the framework next to its own `.githooks/` directory.
 
 The hook runs `validate.ps1` from Git Bash on Windows when PowerShell is available, otherwise it runs `validate.sh`. Validator failures block the commit; guarded SSoT receipt warnings remain advisory.
+
+An update does not change the copied hook. `validate` and the end of an update tell you when the hook is off or your copy is not the one of this version; copy it again with the first command above. If you do not want the hook, `git config acx.hook off` ends the reminder; `git config acx.hook own` does so for a copy you changed yourself.
 
 <details>
 <summary><b>Windows (PowerShell / CMD)</b></summary>
