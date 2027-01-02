@@ -190,6 +190,27 @@ def test_hook_finds_a_framework_installed_in_a_monorepo_package(tmp_path: Path) 
 
 @requires_git_bash
 @pytest.mark.slow
+def test_deploy_says_the_state_of_the_hook(tmp_path: Path) -> None:
+    """#142: commands only when there is something to do, and a copy is renewed where it is."""
+    def deploy() -> str:
+        r = subprocess.run([bash, str(DEPLOY_SH), str(tmp_path)], capture_output=True, encoding="utf-8", errors="replace")
+        assert r.returncode == 0, r.stderr
+        return r.stdout[r.stdout.index("   2. Pre-commit hook"):r.stdout.index("   3. CI floor")]
+
+    subprocess.run([git, "init", "-q"], cwd=tmp_path, check=True)
+    assert "git config core.hooksPath .githooks" in deploy()
+    hook = tmp_path / ".git/hooks/pre-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_bytes((tmp_path / ".githooks/pre-commit.guard-ssot.sample").read_bytes() + b"# mine\n")
+    hook.chmod(0o755)
+    old = deploy()
+    assert "hook: an old copy" in old and '".git/hooks/pre-commit"' in old and "core.hooksPath" not in old
+    subprocess.run([git, "config", "acx.hook", "own"], cwd=tmp_path, check=True)
+    assert "hook: not looked at (git config acx.hook)" in deploy()
+
+
+@requires_git_bash
+@pytest.mark.slow
 def test_deploy_banner_gives_the_monorepo_hooks_path(tmp_path: Path) -> None:
     """#208: `git config core.hooksPath .githooks` is resolved from the repository root,
     so for a package inside a larger repository the banner names the path from there."""
@@ -203,7 +224,7 @@ def test_deploy_banner_gives_the_monorepo_hooks_path(tmp_path: Path) -> None:
         assert r.returncode == 0, r.stderr
         return r.stdout
 
-    assert "git config core.hooksPath pkg/.githooks" in deploy(outer / "pkg")
+    assert 'git config core.hooksPath "pkg/.githooks"' in deploy(outer / "pkg")
     assert "sub-directory" not in deploy(outer), "a top-level install keeps the plain command"
 
 

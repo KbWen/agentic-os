@@ -587,6 +587,32 @@ def changed_files(place: Place, base: str) -> list[str]:
     return sorted(names) if len(names) <= 30 else sorted({(n.rsplit("/", 1)[0] + "/") if "/" in n else n for n in names})
 
 
+NO_DECISION_RE = re.compile(r"(?:(?:[-*+]|###)\s+)?(?:(?:none|n/a|無|没有|沒有|なし)(?: yet| made| so far)?\s*(?:[-–—,;:.。(（].*)?|no decisions?\b.*)", re.I)
+
+
+def loose_decisions(text: list[str]) -> list[str]:
+    """Decisions in a list or under a title of their own, without the `### D-` form: each with the lines that belong to it."""
+    found: list[str] = []
+    fenced = False
+    titled = False  # under `### D-`, which parse_decision_entries reads; further titles then only divide the section
+    for t in text:
+        if t.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif fenced or not t.strip() or NO_DECISION_RE.fullmatch(t.strip()):
+            continue
+        elif t.startswith("### "):
+            titled = titled or t.startswith("### D-")
+            if not titled:
+                found.append(t)
+        elif titled:
+            continue
+        elif re.match(r"(?:[-*+]|\d+[.)])\s+\S", t) and not (found and found[-1].startswith("### ")):
+            found.append(t)
+        elif found:
+            found[-1] += "\n" + t
+    return found
+
+
 def finish(args: argparse.Namespace, place: Place, target: Path, lines: list[str], log: Path) -> Path:
     """The entry of an archived log. Running it twice writes it once."""
     index = place.root / ARCHIVE / "INDEX.jsonl"
@@ -635,7 +661,7 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
         at = section(new, "Decisions")
         if at:
             open_ones = [e.splitlines()[0] for e in decisions.parse_decision_entries(["## Decisions", *new[at[0]:at[1]]])
-                         if not decisions.entry_is_disposed(e)]
+                         + loose_decisions(new[at[0]:at[1]]) if not decisions.entry_is_disposed(e)]
             if open_ones:
                 lacks.append("no marker by .agent/when/decisions.md: " + ", ".join(open_ones))
         if lacks:
@@ -779,11 +805,12 @@ def cli() -> int:
         with contextlib.redirect_stdout(said):
             return main()
     finally:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        try:
-            print(said.getvalue(), end="", flush=True)
-        except BrokenPipeError:
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        if sys.stdout is not None:  # None: started with a closed output
+            try:
+                sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+                print(said.getvalue(), end="", flush=True)
+            except OSError:  # nobody reads on, or the disk is full: the exit code says what happened
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 
 
 if __name__ == "__main__":

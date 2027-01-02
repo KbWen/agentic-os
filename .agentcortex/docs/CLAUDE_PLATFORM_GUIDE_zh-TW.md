@@ -31,7 +31,7 @@ Handoff 時機依跨平台正本 — `workflow-rules.md §Context Pruning`（con
 
 ## 階段 Shim
 
-`.claude/agents/acx-*.md` 是輕量的 custom subagent shim。每個都是具名的階段執行者，執行一個 `.agent/workflows/<phase>.md`，對應 `.codex/agents/acx-*.toml`。它們不宣告 `skills:` 預載。Claude Code 只會從 `.claude/skills/<name>/SKILL.md`、使用者的 `~/.claude/skills/` 或 plugin 解析 `skills:` 名稱，而 agentic-os 的 skills 放在 `.agents/skills/`。2026-12-22 的實際執行檢查證實，先前的 `skills:` 清單沒有送達任何 skill 本體，因此已移除（backlog #249）。被委派的 subagent 會被指示用與主 session 相同的方式載入 skills：在階段進入時，依 Work Log 的 `Recommended Skills`，照 `.agent/workflows/shared-contracts.md §Phase-Entry Skill Loading` 載入。這是 agent 要遵循的指示，不是自動注入。5-Gate 完成前檢查不是 skill，它隨 `shared-contracts.md` 在每個階段進入時載入。
+`.claude/agents/acx-*.md` 是輕量的 custom subagent shim。每個都是具名的階段執行者，執行一個 `.agent/workflows/<phase>.md`。它們不宣告 `skills:` 預載。Claude Code 只會從 `.claude/skills/<name>/SKILL.md`、使用者的 `~/.claude/skills/` 或 plugin 解析 `skills:` 名稱，而 agentic-os 的 skills 放在 `.agents/skills/`。2026-12-22 的實際執行檢查證實，先前的 `skills:` 清單沒有送達任何 skill 本體，因此已移除（backlog #249）。被委派的 subagent 會被指示用與主 session 相同的方式載入 skills：在階段進入時，依 Work Log 的 `Recommended Skills`，照 `.agent/workflows/shared-contracts.md §Phase-Entry Skill Loading` 載入。這是 agent 要遵循的指示，不是自動注入。5-Gate 完成前檢查不是 skill，它隨 `shared-contracts.md` 在每個階段進入時載入。
 
 | Shim | 階段 | Model |
 |---|---|---|

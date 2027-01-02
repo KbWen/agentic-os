@@ -459,6 +459,41 @@ def test_red_tests_need_no_evidence_to_be_recorded(run, project: Path) -> None:
     assert code == 0 and "FAIL" in out
 
 
+@pytest.mark.parametrize("text, open_one", [
+    ("- seats: 1 to 6, the box office", "seats: 1 to 6"),
+    ("- seats: 1 to 6\n  the box office -> local", None),
+    ("- seats → consolidated: L2 booking", None),
+    ("- none", None), ("- none yet", None), ("- None (quick-win)", None), ("No decisions.", None), ("- 無", None),
+    ("1. seats: 1 to 6", "seats: 1 to 6"), ("### Use seats\nby the box office", "Use seats"), ("### Use seats\n- why: x\n→ local", None),
+    ("- none — nothing to choose", None), ("- No decisions were needed.", None), ("### None", None), ("- seats\n\n→ local", None),
+    ("### D-1: seats\n→ local\n\n### Notes\nsome text", None), ("~~~\n- an example\n~~~", None),
+    ("- seats: 1 to 6\n→ local", None), ("- None of the seats is free", "None of the seats"),
+    ("### D-1: seats\n- Decision: x\n- Reason: y\n→ local", None),
+    ("```\n- an example\n```", None),
+])
+def test_a_decision_without_a_title_needs_its_marker_too(run, project: Path, text: str, open_one: str | None) -> None:
+    until_tested(run, project)
+    path = project / LOG
+    path.write_text(log(project) + f"\n## Decisions\n\n{text}\n", encoding="utf-8")
+    if open_one:
+        refuses(run, project, open_one, "ship", "--what", "x")
+    else:
+        code, out = run("ship", "--what", "x")
+        assert code == 0, out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a POSIX shell closes the output")
+@pytest.mark.parametrize("where", [">&-", ">/dev/full", "| true"])
+def test_an_output_nobody_can_read_stops_no_record(project: Path, where: str) -> None:
+    if "full" in where and not Path("/dev/full").exists():
+        pytest.skip("no /dev/full here")
+    tool = TOOLS / "work_record.py"
+    done = subprocess.run(f'"{sys.executable}" "{tool}" start --root "{project}" --tier quick-win --request x --task x --why x '
+                          f'--owner T --session s1 {where}', shell=True, stderr=subprocess.PIPE, encoding="utf-8")
+    assert done.returncode == 0 and "Traceback" not in done.stderr, done.stderr
+    assert "Gate: bootstrap | Verdict: PASS" in log(project)
+
+
 def test_a_topic_can_be_taken_out(run, project: Path) -> None:
     start(run)
     (project / SPEC).write_text("---\nstatus: cancelled\ntitle: Seats\n---\n# Seats\n", encoding="utf-8")

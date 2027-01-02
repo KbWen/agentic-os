@@ -16,7 +16,7 @@ Does NOT catch (by design — left to TruffleHog, or omitted to avoid false posi
 that would get a commit-blocking hook disabled):
   * AWS *secret* access keys (40-char, no distinctive prefix).
   * Secrets split across lines, base64-wrapped, or referenced via env vars.
-  * Binary files (the diff carries no text hunk).
+  * Secrets inside compressed or encrypted files. Other binary files are read as they are.
   * Ambiguous shapes — connection strings and JWTs — where a benign value and a
     real secret share the exact shape (a doc ``proto://user:pass@host``, an env
     placeholder ``${VAR}``, or a non-secret JWT would all false-positive).
@@ -45,20 +45,23 @@ from pathlib import Path
 # deliberately omitted (see module docstring) so a commit-BLOCKING hook stays free of
 # false positives. The no-false-positive fixtures guard this.
 _PATTERNS: list[tuple[str, "re.Pattern[str]"]] = [
-    ("aws-access-key-id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("aws-access-key-id", re.compile(r"\bAKIA[0-9A-Z]{16}\b", re.ASCII)),
     ("pem-private-key",
-     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY-----")),
-    ("github-token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b")),
-    ("github-pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b")),
+     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY-----", re.ASCII)),
+    ("github-token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b", re.ASCII)),
+    ("github-pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b", re.ASCII)),
     # Real OpenAI keys: legacy sk-+48, or the sk-proj-/sk-svcacct-/sk-admin- families
     # (which carry _ and -). >=40 on the bare form avoids matching short kebab ids.
     ("openai-key",
-     re.compile(r"\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{20,}|\bsk-[A-Za-z0-9]{40,}\b")),
+     re.compile(r"\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{20,}|\bsk-[A-Za-z0-9]{40,}\b", re.ASCII)),
     # Slack tokens carry a long contiguous hash tail; require >=24 to skip word-salad.
-    ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]*[A-Za-z0-9]{24,}\b")),
-    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b")),
+    ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]*[A-Za-z0-9]{24,}\b", re.ASCII)),
+    ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b", re.ASCII)),
 ]
 
+# What stands after the header of a real key: on the next line, or after a written-out line end or a blank.
+_KEY_BODY = re.compile(r"\s*(?:[A-Za-z0-9+/=]{16,}|Proc-Type:)")
+_KEY_INLINE = re.compile(r"PRIVATE KEY-----(?:\\r|\\n|\s)+(?:[A-Za-z0-9+/=]{16,}|Proc-Type:)")
 _SELF_SKIP = ("scan_credentials.py", "test_scan_credentials.py")
 
 
@@ -80,11 +83,16 @@ def scan_text(text: str, label: str) -> list[tuple[str, int, str]]:
     blocking PR gate does not reject legitimate documentation / fixture changes.
     """
     findings: list[tuple[str, int, str]] = []
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    binary = "\0" in text  # a program, or UTF-16, which `>` writes in Windows PowerShell
+    lines = text.replace("\0", "").splitlines()
+    for lineno, line in enumerate(lines, start=1):
         if "pragma: allowlist secret" in line.lower():
             continue
         for name, rx in _PATTERNS:
             if rx.search(line):
+                if (binary and name == "pem-private-key" and not _KEY_INLINE.search(line)
+                        and not _KEY_BODY.match("".join(lines[lineno:lineno + 1]))):
+                    continue  # a program that only knows the header, such as a TLS library
                 findings.append((label, lineno, name))
     return findings
 
@@ -130,7 +138,7 @@ def _diff_added_lines(diff_args: list[str]) -> list[tuple[str, str]]:
         proc = subprocess.run(
             # The user's own git settings must not change the form that is read here.
             ["git", "-c", "core.quotepath=off", "-c", "diff.relative=false", "diff", *diff_args, "-U0", "--no-color",
-             "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"],
+             "--no-ext-diff", "--no-textconv", "--text", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"],
             capture_output=True,
         )
     except (OSError, subprocess.SubprocessError) as exc:

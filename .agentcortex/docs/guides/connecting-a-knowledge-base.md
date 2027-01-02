@@ -136,6 +136,9 @@ Its value is always the KB clone root, never a file inside it.
 
 ## Verify your wiring (no-Python, on demand)
 
+With Python, `validate` names a declared source whose path or entrypoint is not there, and an unset `ACX_KB_PATH`. It is
+advice: the result stays PASS, and nothing is said in CI, where the knowledge base usually is not.
+
 After moving the KB or changing `path`, sanity-check by hand that the path resolves and the
 entrypoint is readable. The seam **fail-closes to absent**, so a broken path costs only a missing
 consult, never an error; bootstrap shows one `UNREADABLE` line when a declared KB cannot be read.

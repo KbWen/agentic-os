@@ -25,6 +25,7 @@ The shared `_yaml_loader` (which legitimately serves trigger-registry.yaml, wher
 like `trigger_priority` are valid data) is intentionally NOT used or modified here -> zero
 blast radius on its ~20 other consumers.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -349,6 +350,33 @@ def configured_path(root):
     return path if path.is_absolute() else root / path
 
 
+def missing_sources(data, root):
+    """Advice, never a verdict: a moved knowledge base is otherwise noticed only by the AI that misses it (#168)."""
+    notes = []
+    for ks in data.get("knowledge_sources") or []:
+        name = str(ks.get("id") or ks.get("path"))
+        where = str(ks["path"]).strip()
+        for form in ("${ACX_KB_PATH}", "$ACX_KB_PATH"):
+            if form in where:
+                if not os.environ.get("ACX_KB_PATH"):
+                    notes.append("knowledge source %r: ACX_KB_PATH is not set here, so nobody can read it" % name)
+                    where = ""
+                    break
+                where = where.replace(form, os.environ["ACX_KB_PATH"])
+        if not where:
+            continue
+        folder = root / where  # an absolute path stays as it is
+        entry = str(ks.get("entrypoint") or "").strip()
+        try:
+            if not folder.exists():
+                notes.append("knowledge source %r: %s is not there; the AI works without it until the path is right" % (name, where))
+            elif entry and folder.is_dir() and not (folder / entry).exists():
+                notes.append("knowledge source %r: its entrypoint %s is not in %s" % (name, entry, where))
+        except (OSError, ValueError) as exc:
+            notes.append("knowledge source %r: %s cannot be read (%s)" % (name, where, type(exc).__name__))
+    return notes
+
+
 def main():
     if len(sys.argv) < 2 or (sys.argv[1] == "--root" and len(sys.argv) < 3):
         sys.stderr.write("usage: validate_downstream_capabilities.py <file> | --root <repo>\n")
@@ -380,6 +408,9 @@ def main():
     reason = validate(data)
     if reason is None:
         sys.stdout.write("OK: downstream-capabilities.yaml is gate-safe\n")
+        if sys.argv[1] == "--root" and not os.environ.get("CI"):
+            for note in missing_sources(data or {}, Path(sys.argv[2])):
+                sys.stdout.write("WARN: %s\n" % note)
         return 0
     sys.stderr.write("FAIL: downstream-capabilities.yaml is NOT gate-safe - %s\n" % reason)
     return 1

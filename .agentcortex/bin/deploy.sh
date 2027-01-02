@@ -33,7 +33,7 @@ TARGET="${TARGET:-.}"
 while [ "$TARGET" != "${TARGET%/}" ]; do TARGET="${TARGET%/}"; done
 
 MANIFEST_FILE="$TARGET/.agentcortex-manifest"
-ACX_VERSION="1.14.0"
+ACX_VERSION="1.15.0"
 
 # --- Self-deploy guard ---
 TARGET_ABS="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
@@ -734,7 +734,11 @@ IS_UPDATE=false
 
 if [ -f "$MANIFEST_FILE" ]; then
     IS_UPDATE=true
+    _acx_old_version="$(sed -n 's/^version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$MANIFEST_FILE" | head -n 1)"
     echo "Updating Agentic OS v${ACX_VERSION} (${SOURCE_COMMIT}) in $TARGET..."
+    if [ -n "$_acx_old_version" ] && [ "$_acx_old_version" != "$ACX_VERSION" ]; then
+        echo "  Installed until now: v${_acx_old_version}. What changed between versions: https://github.com/KbWen/agentic-os/blob/main/CHANGELOG.md"
+    fi
     list_pending_sidecars
 else
     echo "Installing Agentic OS v${ACX_VERSION} (${SOURCE_COMMIT}) to $TARGET..."
@@ -928,7 +932,7 @@ if $DRY_RUN; then
     _dry_count=0
     # Enumerate only the files that are actually deployed (mirrors real deploy logic).
     # Runtime Python tools are a whitelist — NOT all *.py in tools/.
-    _runtime_tools="guard_context_write.py _yaml_loader.py check_command_sync.py check_text_integrity.py check_text_integrity.ps1 text_integrity_baseline.txt sync_skills.sh lint_governed_writes.py check_lifecycle_frontmatter.py check_audit_chain.py check_lesson_chain.py check_ssot_caps.py check_when_files.py project_lists.py check_decision_disposition.py record_test_run.py work_record.py check_gate_progression.py check_adr_coverage.py append_chain_entry.py append_lesson.py recover_worklog_lock.py lint_spec_drift.py run_governance_eval.py scan_credentials.py credential_floor.sh credential_floor.ps1 generate_safety_nucleus.py validate_downstream_capabilities.py"
+    _runtime_tools="guard_context_write.py _yaml_loader.py check_command_sync.py check_text_integrity.py check_text_integrity.ps1 text_integrity_baseline.txt sync_skills.sh lint_governed_writes.py check_lifecycle_frontmatter.py check_audit_chain.py check_lesson_chain.py check_ssot_caps.py check_protection.py check_when_files.py project_lists.py check_decision_disposition.py record_test_run.py work_record.py check_gate_progression.py check_adr_coverage.py append_chain_entry.py append_lesson.py recover_worklog_lock.py lint_spec_drift.py run_governance_eval.py scan_credentials.py credential_floor.sh credential_floor.ps1 generate_safety_nucleus.py validate_downstream_capabilities.py"
     _dry_print_file() {
         local src="$1"
         local rel="$2"
@@ -1166,6 +1170,7 @@ runtime_tools=(
   check_audit_chain.py
   check_lesson_chain.py
   check_ssot_caps.py
+  check_protection.py
   check_when_files.py
   project_lists.py
   check_decision_disposition.py
@@ -1776,8 +1781,25 @@ echo "      governance + structural checks pass on this repo:"
 echo "         .agentcortex/bin/validate.sh"
 echo "         .agentcortex/bin/validate.sh --no-python   # text-only, no Python"
 echo ""
-echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
-echo "      before they reach git history:"
+# An update does not touch the copied hook, so say here what its state is (#142).
+# Without Python nobody can tell: the commands are shown, as on a first install.
+_acx_hook_say=""
+for _py_cand in python3 python py; do
+    if "$_py_cand" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+        _acx_hook_say="$("$_py_cand" "$TARGET/.agentcortex/tools/check_protection.py" --root "$TARGET" --hook 2>/dev/null | tr -d '\r' || true)"
+        break
+    fi
+done
+_acx_hook_state="${_acx_hook_say%%$'\n'*}"
+case "$_acx_hook_state" in
+    ""|off|"no git repository")
+        _acx_hook_state=off
+        echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
+        echo "      before they reach git history:" ;;
+    *)  echo "   2. Pre-commit hook: $_acx_hook_state"
+        if [ "$_acx_hook_say" != "$_acx_hook_state" ]; then echo "      ${_acx_hook_say#*$'\n'}"; fi ;;
+esac
+if [ "$_acx_hook_state" = off ]; then
 echo "         # bash / Git Bash / macOS / Linux:"
 echo "         cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit"
 echo "         chmod +x .githooks/pre-commit && git config core.hooksPath .githooks"
@@ -1790,7 +1812,8 @@ _acx_repo_prefix="$(git -C "$TARGET" rev-parse --show-prefix 2>/dev/null || true
 if [ -n "$_acx_repo_prefix" ]; then
     echo "      This project is the sub-directory ${_acx_repo_prefix%/} of its git repository;"
     echo "      git resolves core.hooksPath from the repository root, so use instead:"
-    echo "         git config core.hooksPath ${_acx_repo_prefix}.githooks"
+    echo "         git config core.hooksPath \"${_acx_repo_prefix}.githooks\""
+fi
 fi
 echo ""
 echo "   3. CI floor - make the checks block every PR, not just local commits:"

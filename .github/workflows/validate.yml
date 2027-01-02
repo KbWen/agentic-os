@@ -302,6 +302,32 @@ jobs:
       - name: Run CI structural + guard + framework tests
         run: python -m pytest tests/ci/ tests/guard/ .agentcortex/tests/ -v
 
+  test-macos:
+    # Non-required. bash 3.2 and the BSD tools are what people on a Mac run our scripts with;
+    # `head -n -1` ended validate.sh there for three months and nothing said so (#181).
+    name: Pytest (macOS)
+    runs-on: macos-latest
+    needs: changes
+    if: needs.changes.outputs.heavy == 'true'
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: .github/requirements-ci.txt
+
+      - name: Install test dependencies
+        run: pip install -r .github/requirements-ci.txt
+
+      - name: Validate with the bash of macOS
+        run: /bin/bash .agentcortex/bin/validate.sh
+
+      - name: Run CI structural + guard + framework tests
+        run: python -m pytest tests/ci/ tests/guard/ .agentcortex/tests/ -v
+
   test-windows:
     # Sharded across parallel runners with pytest-split — the subprocess/IO-bound
     # deploy/validate tests are slow on Windows; splitting across

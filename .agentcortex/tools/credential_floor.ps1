@@ -33,6 +33,7 @@ foreach ($entry in @($entries)) {
     $lineno = 0
     foreach ($line in @($content)) {
         $lineno++
+        if ($null -ne $line) { $line = $line.Replace([string][char]0, '') }    # UTF-16
         if (-not [string]::IsNullOrEmpty($line) -and $line.ToLowerInvariant().Contains($allow)) { continue }
         foreach ($p in $patterns) {
             if ($line -cmatch $p.re) {
