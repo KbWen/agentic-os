@@ -139,7 +139,7 @@ def check_log(name: str, text: str, is_current: bool) -> tuple[list[str], list[s
     fails: list[str] = []
     gates: list[str] = []  # forward progress, in order
     passed: set[str] = set()  # every step with a PASS, also one a NOT READY review popped
-    shipped = not_ready = had_not_ready = False
+    shipped = not_ready = had_not_ready = ship_failed = False
     nr_index = 0  # gates recorded after the latest review NOT READY start here
     resets_left = reclassifications(lines)
     for number, line in receipts:
@@ -164,12 +164,22 @@ def check_log(name: str, text: str, is_current: bool) -> tuple[list[str], list[s
                     gates.pop()
                 not_ready = had_not_ready = True
                 nr_index = len(gates)
+            elif phase == "ship":
+                ship_failed = True
             continue
         if phase == "review":
             not_ready = False
         if phase == "bootstrap" and gates and resets_left > 0:  # one reset per record
             gates, passed, nr_index = [], set(), 0
             resets_left -= 1
+            ship_failed = False
+        if phase == "implement" and ship_failed and gates and gates[-1] == "implement":
+            # Reverse edge from a failed quick-win ship back to implement: collapse the
+            # fix's replacement implement PASS instead of flagging implement->implement.
+            ship_failed = False
+            passed.add(phase)
+            continue
+        ship_failed = False
         gates.append(phase)
         passed.add(phase)
 
