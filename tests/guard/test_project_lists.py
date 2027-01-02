@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -100,6 +101,7 @@ def chain(root: Path) -> subprocess.CompletedProcess[str]:
 @pytest.fixture()
 def project(tmp_path: Path) -> Path:
     write(tmp_path, ".agent/workflows/ship.md", "# ship\n")
+    write(tmp_path, ".gitignore", ".agentcortex/context/.guard_receipt.json\n.agentcortex/context/.guard_receipts/\n.agentcortex/context/.guard_locks/\n")
     write(tmp_path, STATE, OLD_STATE)
     write(tmp_path, "docs/specs/orders.md", doc("shipped", '"Orders"  # a note'))
     write(tmp_path, "docs/specs/old.md", doc("shipped", heading="Old rules"))
@@ -339,6 +341,7 @@ def test_both_branches_move_the_same_old_lists(project: Path) -> None:
     for name in ("one", "two"):
         git(project, "checkout", "-q", "-b", name, "main")
         assert tool("project_lists.py", "move", root=project).returncode == 0
+        time.sleep(1.1)  # the receipts of the guard hold the time; a project ignores them, as `deploy.sh` sets it up
         text = (project / STATE).read_text(encoding="utf-8")
         write(project, STATE, re.sub(r"(Last Updated\*\*: ).*", r"\g<1>2027-01-02T00:00:00Z", text))
         git(project, "add", "-A")
