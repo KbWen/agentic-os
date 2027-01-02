@@ -1441,3 +1441,8 @@ Archived from `current_state.md ## Ship History` to stay within the 10-entry cap
 ### Ship-chore-release-v1.8.40-2026-11-27
 - Release contents: **v1.8.40** packages #228 (stale token figures removed from CLAUDE.md and the docs; the CLAUDE.md pin now forbids them), #227 (stack-neutral §1.2/§5.2/§5.2a, directive count 84→83) and the `record_test_run.py` template-placeholder fix.
 - Evidence: version-consistency 2 passed; `.agentcortex/tests` 244 + `tests` incl. slow 920 passed, 2 skipped; plain 1.8.39 -> branch upgrade 210 updated / 0 new / 0 removed, project file unchanged, downstream validate fail=0. SSoT 228->229; Ship History rotated at cap 10.
+
+### Ship-fix-claude-agent-skills-preload-2026-12-22
+- Quick-win shipped: **the Claude `acx-*` subagents no longer claim a skill preload that never happened.** Claude Code resolves a subagent's `skills:` only from `.claude/skills/`, the user's own skills or a plugin; this repo keeps bodies in `.agents/skills/`, so nothing was injected (canary probe). The lists are removed, the ten Claude and Codex shims, the platform guide (+ zh-TW) and `review.md` say what runs, and both validators FAIL a preload that Claude Code cannot resolve.
+- Review: independent reviewer, PASS with six fixes, all applied. A `.claude/skills/` mirror was rejected (duplicate bodies, exposed to every main session).
+- Tests: full suite 1181 passed, 41 skipped, 0 failed; validate.sh fail=0; validate.ps1 on Windows CI. SSoT 237 -> 238; Ship History rotated at cap 10.
