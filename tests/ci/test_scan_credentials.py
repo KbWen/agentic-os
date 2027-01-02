@@ -210,6 +210,21 @@ def test_what_stands_after_another_line_end_is_scanned(tmp_path, end):
     assert _scan(tmp_path / "r").returncode == 1
 
 
+def test_a_path_that_cannot_be_read_is_not_called_clean(tmp_path):
+    (tmp_path / "ok.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "bad.py").write_text("k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n", encoding="utf-8")
+
+    def scan(*names):
+        return subprocess.run([sys.executable, str(TOOL), *names], cwd=tmp_path, capture_output=True, encoding="utf-8", errors="replace")
+
+    assert scan("ok.py").returncode == 0
+    for name in (".", "*.env", "misspelt.py", '"\\346\\270\\254.env"'):
+        r = scan("ok.py", name)
+        assert r.returncode == 3 and "NOT SCANNED" in r.stderr and name in r.stderr, name
+    r = scan("misspelt.py", "bad.py")
+    assert r.returncode == 1 and "misspelt.py" in r.stderr and "bad.py:1" in r.stderr
+
+
 def test_allowlist_pragma():
     """A line marked `# pragma: allowlist secret` is skipped — escape hatch for
     documented EXAMPLE tokens (e.g. AWS's own AKIA...EXAMPLE) so a blocking

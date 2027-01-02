@@ -151,6 +151,7 @@ def main() -> int:
     args = ap.parse_args()
 
     findings: list[tuple[str, int, str]] = []
+    unread: list[str] = []
     diff_args = (["--cached"] if args.staged
                  else [args.range_spec] if args.range_spec else None)
     if diff_args is not None:
@@ -169,11 +170,13 @@ def main() -> int:
             try:
                 findings += scan_text(
                     Path(f).read_text(encoding="utf-8", errors="replace"), f)
-            except (OSError, ValueError):
-                continue
+            except (OSError, ValueError) as exc:  # a folder, a misspelt name, a pattern no shell expanded
+                unread.append(f"{f} ({type(exc).__name__})")
     else:
         findings += scan_text(sys.stdin.read(), "<stdin>")
 
+    for name in unread:
+        print(f"NOT SCANNED, could not be read: {name}", file=sys.stderr)
     if findings:
         print("CREDENTIAL PATTERN(S) DETECTED (values redacted):", file=sys.stderr)
         for label, lineno, name in findings:
@@ -181,7 +184,7 @@ def main() -> int:
         print("Rotate the exposed secret, remove it from the change, then retry.",
               file=sys.stderr)
         return 1
-    return 0
+    return 3 if unread else 0
 
 
 if __name__ == "__main__":
