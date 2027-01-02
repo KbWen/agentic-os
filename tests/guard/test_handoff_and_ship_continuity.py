@@ -27,8 +27,10 @@ def check_handoff_continuity(handoff_text: str) -> list[str]:
     for clause in (
         "**User decisions at handoff**",
         "counts as their approval",
+        "engineering_guardrails.md §4.2",
         "including a `frozen` spec",
         "(changed <date>: <who decided>)",
+        "if no spec exists yet, record it verbatim in `## Decisions` and `## Resume`",
         "anything the AI infers remains an open question",
     ):
         if clause not in phase_v:
@@ -57,6 +59,8 @@ def check_ship_deferred_pass_receipt(ship_text: str) -> list[str]:
         problems.append("ship Gate Engine still writes PASS before sync and re-test")
 
     skill_checks = _section(ship_text, "## Skill-Aware Ship Checks")
+    if "the run itself must exit 0 AND `record_test_run.py check` must report zero `WARN:`/`FAIL:` lines" not in skill_checks:
+        problems.append("ship Pre-merge step 3 must require run exit 0 and zero WARN/FAIL from check before PASS receipt exists")
     if "else append `Gate: ship | Verdict: FAIL` and STOP" not in skill_checks:
         problems.append("ship Pre-merge step 3 must write Verdict: FAIL and STOP on failed re-test")
     if "Once this passes, append `- Gate: ship | Verdict: PASS" not in skill_checks:
@@ -76,6 +80,8 @@ def test_ship_defers_pass_receipt_until_post_sync_retest() -> None:
     "old, new",
     [
         ("including a `frozen` spec", "for draft specs only"),
+        ("engineering_guardrails.md §4.2", "local convention"),
+        ("if no spec exists yet, record it verbatim in `## Decisions` and `## Resume`", "skip if no spec exists"),
         ("anything the AI infers remains an open question", "infer missing details"),
         (".agentcortex/context/work/<worklog-key>.md §Resume.", "the repo"),
         ("shifts `../` links deeper", "keeps links working"),
@@ -91,6 +97,7 @@ def test_handoff_guard_kills_mutants(old: str, new: str) -> None:
     "old, new",
     [
         ("Do not write `Gate: ship | Verdict: PASS` here.", "Write PASS immediately."),
+        ("the run itself must exit 0 AND `record_test_run.py check` must report zero `WARN:`/`FAIL:` lines", "its `check` must then exit 0"),
         ("else append `Gate: ship | Verdict: FAIL` and STOP", "else continue"),
         ("Once this passes, append `- Gate: ship | Verdict: PASS", "Then archive"),
     ],

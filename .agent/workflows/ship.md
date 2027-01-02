@@ -103,7 +103,7 @@ Phase-specific: Evidence = specific commands, outputs, versions; Communication G
 **Pre-merge / pre-PR closure (once the Entry Conditions below hold):**
 1. Commit this task's files by name, spec, documents, migrations and configuration included
 2. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
-3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else append `Gate: ship | Verdict: FAIL` and STOP); with no test runner, the manual-trace fallback recorded at `/test` stands. Once this passes, append `- Gate: ship | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence` before `## State Update & Archival`.
+3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs): the run itself must exit 0 AND `record_test_run.py check` must report zero `WARN:`/`FAIL:` lines (while `Gate: ship` is still deferred, `check` prints `WARN:` on stale/unstable/failed runs instead of exiting 1), else append `Gate: ship | Verdict: FAIL` and STOP; with no test runner, the manual-trace fallback recorded at `/test` stands. Once this passes, append `- Gate: ship | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence` before `## State Update & Archival`.
 4. Select closure option and state it explicitly:
    - **Merge now**: Verification complete, risks acceptable
    - **Open PR**: Requires reviewer or cross-team sync. Its text: context, scope, validation, risks, questions for the reviewer
