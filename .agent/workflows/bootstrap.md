@@ -28,7 +28,7 @@ Before loading context, use this table; **first match wins**. `tiny-fix` and `qu
 
 ## 1. Initialization & Required Reading
 
-Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock before any write; skip step 7 and the §2 header (keep `Classification`, `Current Phase`, `Checkpoint SHA`, receipts; no new bootstrap receipt); append a new `## Session Info`; Full `Guardrails Mode` -> read guardrails. Then conditional parts.
+First `.agent/rules/workflow-rules.md`, if not read in this conversation. Order: step 1, §1a, step 2. New log: 7, §2a, §2. **Resumed log**: §2a lock before any write; skip step 7 and the §2 header (keep `Classification`, `Current Phase`, `Checkpoint SHA`, receipts; no new bootstrap receipt); append a new `## Session Info`; Full `Guardrails Mode` -> read guardrails. Then conditional parts.
 
 1. READ `.agentcortex/context/current_state.md` (SSoT; missing -> legacy check in §1 continued). Then §1a.
 2. READ or CREATE `.agentcortex/context/work/<worklog-key>.md`.
@@ -268,6 +268,6 @@ Before `/ship`, `/handoff`: compare SSoT `Update Sequence` with the Work Log `SS
 
 ## 6. After the Report
 
-- Read the next phase's workflow file and do that phase in the same turn, per `AGENTS.md` Runtime v1 items 6-7. `/bootstrap` alone, or a request only to classify, ends after the report.
+- Read the next phase's workflow file and do that phase in the same turn, per Runtime v1 items 6 (`workflow-rules.md`) and 7. `/bootstrap` alone, or a request only to classify, ends after the report.
 - When the task is done and the project's tests pass, stop: no commit or `/ship` unless the user asked. Close with the result, the evidence, and that next step.
 - Regardless of flow-through, NO code changes are allowed inside bootstrap itself. Code belongs in `/implement`.

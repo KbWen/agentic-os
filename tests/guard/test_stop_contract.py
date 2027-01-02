@@ -40,7 +40,7 @@ def problems(texts: dict) -> list:
     item = agents[agents.index(HEAD):].split("\n", 1)[0]
     found += [f"reason missing: {r}" for r in REASONS if r not in item]
     for name in (".claude/commands/bootstrap.md", ".agent/workflows/bootstrap.md", ".agentcortex/docs/guides/antigravity-v5-runtime.md"):
-        if "Runtime v1 items 6-7" not in texts[name]:
+        if "Runtime v1 items 6 " not in texts[name]:
             found.append(f"{name}: no pointer to the stop list")
     if "MUST NOT cover more than the message it answers" not in texts[".agent/rules/engineering_guardrails.md"]:
         found.append("acknowledgment limit missing")
@@ -52,7 +52,7 @@ def problems(texts: dict) -> list:
         found.append("delete rule does not ask for the file list")
     if "end the turn and wait for user confirmation" not in agents:
         found.append("destructive step does not wait")
-    if "then ends before `/ship`, naming that next step" not in agents:
+    if "then ends before `/ship`, naming that next step" not in texts[".agent/rules/workflow-rules.md"]:
         found.append("a finished task does not end before ship")
     if "## 6. Ship (only when the user asks)" not in texts[".agent/workflows/hotfix.md"]:
         found.append("hotfix ships unasked")
@@ -95,7 +95,7 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     ("AGENTS.md", "(f) a workflow makes the step the user's decision", "(f) other"),
     ("AGENTS.md", "irreversible, paid,", "irreversible,"),
     ("AGENTS.md", "end the turn and wait for user confirmation", "continue"),
-    ("AGENTS.md", "then ends before `/ship`, naming that next step", "then ships"),
+    (".agent/rules/workflow-rules.md", "then ends before `/ship`, naming that next step", "then ships"),
     (".agent/workflows/ship.md", "# /ship", "# /ship\n" + HEAD),
     (".agent/workflows/hotfix.md", "## 6. Ship (only when the user asks)", "## 6. Ship"),
     (".agent/workflows/hotfix.md", "AI drives steps 1-5 in one go", "AI drives this end-to-end"),
@@ -109,7 +109,7 @@ def test_one_stop_list_and_no_retired_prompt(texts):
     (".agent/workflows/plan.md", "`missing: [unfreeze approval]`, and ask", "a warning"),
     (".agent/workflows/plan.md", "with `status: frozen`; a `draft`", "with `status: draft` or"),
     (".agent/workflows/bootstrap.md", "## 6. After the Report", "What would you like to do next?"),
-    (".claude/commands/bootstrap.md", "Runtime v1 items 6-7", "the rules"),
+    (".claude/commands/bootstrap.md", "Runtime v1 items 6 ", "the rules "),
     (".agent/rules/engineering_guardrails.md", "MUST NOT cover more", "may cover more"),
     (".agent/workflows/plan.md", "show the spec and end the turn", "continue"),
 ])

@@ -18,7 +18,7 @@ def _read(name: str) -> str:
 def _item_1() -> str:
     text = _read("AGENTS.md")
     runtime = text[text.index("## Agentic OS Runtime v1") :]
-    return runtime[runtime.index("\n1. ") : runtime.index("\n2. ")]
+    return runtime[runtime.index("\n1. ") : runtime.index("\n7. ")]
 
 
 def test_agents_md_is_all_a_request_without_a_command_needs() -> None:
@@ -31,7 +31,7 @@ def test_agents_md_is_all_a_request_without_a_command_needs() -> None:
                  "`bootstrap.md §3.6` `kb-consult`"):
         assert kept in plain, f"a request without a command lost: {kept}"
     assert "unfinished unless it holds `Gate: ship | Verdict: PASS`" in _item_1(), "a failed /ship is not the end of a task"
-    assert "Items 3 to 6 and 8 are for these, 7 is for both" in workflow, "the list of stops holds for every request"
+    assert "Item 7 is for both" in workflow, "the list of stops holds for every request"
     for case in ("types a `/command`", "asks for the full flow", "goes on with the task of an unfinished log",
                  "several features", "`architecture-change`", "`AGENTS.md`", "`.agent/`"):
         assert case in workflow, f"the full flow no longer starts for: {case}"

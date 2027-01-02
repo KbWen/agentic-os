@@ -773,6 +773,7 @@ check_contains_literal \
 
 worklog_contract_files=(
   "$ROOT/AGENTS.md"
+  "$ROOT/.agent/rules/workflow-rules.md"
   "$ROOT/.agent/rules/engineering_guardrails.md"
   "$ROOT/.agent/rules/security_guardrails.md"
   "$ROOT/.agent/rules/state_machine.md"
@@ -1310,7 +1311,7 @@ if [[ -d "$WORKLOG_DIR" ]]; then
     record_result PASS "active work logs pass structural integrity check"
   fi
 
-  # Work Log evidence chain check (per AGENTS.md Work Log Contract)
+  # Work Log evidence chain check (per workflow-rules.md §Work Log Contract)
   phase_field_missing=0
   checkpoint_missing=0
   checkpoint_violation_list=""
@@ -2449,7 +2450,7 @@ else
 fi
 
 # Backlog Feature Inventory check (MEDIUM-2): spec-intake multi-feature decomposition gate
-# requires a ## Feature Inventory section per AGENTS.md §Delivery Gates.
+# requires a ## Feature Inventory section per workflow-rules.md §Delivery Gates.
 BACKLOG_FILE="$ROOT/docs/specs/_product-backlog.md"
 if [[ -f "$BACKLOG_FILE" ]]; then
   if ! grep -qiE '^#+[[:space:]]+Feature Inventory' "$BACKLOG_FILE" 2>/dev/null; then

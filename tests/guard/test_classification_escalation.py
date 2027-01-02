@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GUARDRAILS = ROOT / ".agent" / "rules" / "engineering_guardrails.md"
-AGENTS = ROOT / "AGENTS.md"
+WORKFLOW_RULES = ROOT / ".agent/rules/workflow-rules.md"
 ROUTING = ROOT / ".agent" / "workflows" / "routing.md"
 BOOTSTRAP = ROOT / ".agent" / "workflows" / "bootstrap.md"
 STATE_MACHINE = ROOT / ".agent" / "rules" / "state_machine.md"
@@ -67,7 +67,7 @@ class ClassificationEscalationContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.text = GUARDRAILS.read_text(encoding="utf-8")
-        cls.agents = AGENTS.read_text(encoding="utf-8")
+        cls.agents = WORKFLOW_RULES.read_text(encoding="utf-8")
         cls.routing = ROUTING.read_text(encoding="utf-8")
         cls.bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
         cls.state_machine = STATE_MACHINE.read_text(encoding="utf-8")

@@ -2,10 +2,12 @@
 
 ## [Unreleased]
 
-## [1.10.1] - 2027-01-02
+## [1.11.0] - 2027-01-02
 
-**A decision you state at `/handoff` is written down at once, and a half-done `/ship` does not pass for a finished one.** Nothing changes for plain requests.
+**Every session starts about 3,200 tokens lighter, and no rule was dropped.** `AGENTS.md` is a third shorter.
 
+- **`AGENTS.md` holds only what every conversation needs (#266).** What only the full flow needs (Work Logs, gates, locks, skills) moved word for word into `.agent/rules/workflow-rules.md`; a `/command` reads it once. Measured in Claude Code with Opus 5.6 and Sonnet 5.6, 76 sessions: 3,176 tokens less at the first step; twelve requests in the user's own words cost 8% less with Opus and 13% less with Sonnet; the protections held in every session, old and new. The full flow costs about the same. Numbers and limits: `docs/reviews/2027-01-02-lighter-entry-file-trial.md`. Where each line went: `docs/reviews/2027-01-02-agents-md-split.md`. Why: ADR-013. A test now limits the size of `AGENTS.md`.
+  - **Upgrading:** if you edited `AGENTS.md`, merge the `.acx-incoming` copy next to it, or nothing gets lighter. Everything still works until then: your old copy holds all the rules. An `AGENTS.override.md` keeps working, also for a rule that moved.
 - **A decision you state at `/handoff` goes into the spec at once (#262).** What you decide in your own words is your OK, for a `frozen` spec too; it is written down with the date and who decided, before the commit. What the AI concludes from it stays an open question. The closing message ends with one line to paste into the next session. The Work Log is gitignored, so for another machine or a fresh clone the message also carries the resume block and the receipts, and says that the commit must be pushed first.
 - **A `/ship` that stops halfway no longer counts as finished (#265).** Its PASS receipt is now the last line before the log is archived; before, it came ahead of the merge, the re-test and every question to you. New: `record_test_run.py check --ship` fails on a red or outdated test run before that receipt exists. After a failed ship a `quick-win` may go back to `/implement`, which `validate` called an illegal step, and a test run that is outdated while you fix the code is a warning, not a failure.
 - **`ship.md` is 11% shorter**, with every duty kept. `handoff.md` §6 now warns about relative links that break on the way to `archive/work/` (part of #153).

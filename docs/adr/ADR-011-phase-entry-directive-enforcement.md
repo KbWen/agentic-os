@@ -9,11 +9,12 @@ applies_to:
   - ".agent/rules/engineering_guardrails.md"
   - ".agent/rules/security_guardrails.md"
   - ".agent/workflows/shared-contracts.md"
+  - ".agent/rules/workflow-rules.md"
   - "docs/reviews/2026-07-19-phase-entry-directive-enumeration.md"
 lifecycle:
   owner: "/adr"
   review_cadence: on-event
-  review_trigger: "When a directive is added to or removed from any of the four phase-entry surfaces, OR when a new phase-entry surface is introduced, OR when the [enforcement] Global Lesson's tier taxonomy changes"
+  review_trigger: "When a directive is added to or removed from any of the phase-entry surfaces, OR when a new phase-entry surface is introduced, OR when the [enforcement] Global Lesson's tier taxonomy changes"
   supersedes: none
   superseded_by: none
 ---
@@ -253,3 +254,12 @@ July; this reverses that disposition, so it is not record-only.
 
 Gate fields that asked the AI to name the frozen specs or quote the request were tried and dropped:
 it filled them in without looking.
+
+## Amendment (2027-01-02, record-only): a fifth surface
+
+Owner approved `docs/specs/lighter-entry-file.md` on 2027-01-02.
+
+A third of `AGENTS.md` moved to `.agent/rules/workflow-rules.md`, word for word (ADR-013). No directive was added, dropped
+or reworded, and each keeps the tier it had. The new file counts as a phase-entry surface: the ADD-Gate and the ratchet hold
+for it, so moving text there is no way around them. Baselines: `AGENTS.md` 37 (33 in the text) -> 16,
+`workflow-rules.md` 17.

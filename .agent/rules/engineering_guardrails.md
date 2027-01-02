@@ -8,7 +8,7 @@ Global (applies to all projects using template).
 
 - **Full Mode** (default for `feature`, `architecture-change`, `hotfix`): Read core sections first, then load conditional sections per the Heading-Scoped Read rules below.
 - **Quick Mode** (for `quick-win`): Do NOT read this file (sole exemption: §13, per `bootstrap.md` §0). Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 Classification Tiers. If the task escalates beyond quick-win, switch to Full Mode.
-- **Lite Mode** (for `tiny-fix` ONLY): Do NOT read this file. `AGENTS.md` §Core Directives provides sufficient governance for tiny-fix tasks (scope discipline, evidence requirement, fast-path rules). If the task escalates beyond tiny-fix, switch to Quick or Full Mode and read this file at that point.
+- **Lite Mode** (for `tiny-fix` ONLY): Do NOT read this file. `AGENTS.md` §Core Directives provides sufficient governance for tiny-fix tasks (scope discipline, evidence requirement; its limits: §vNext State Model, Init Read). If the task escalates beyond tiny-fix, switch to Quick or Full Mode and read this file at that point.
 
 ### Heading-Scoped Read (Full Mode Optimization)
 
@@ -25,7 +25,7 @@ The following sections are **conditional** (load only when triggered):
 - §5 Testing & Verification → load at `/implement` entry and `/test` entry (not at `/bootstrap` or `/plan`)
 - §6 Explainability & Traceability → only when task is `feature` or `architecture-change`
 - §8.2 External Tool Delegation → only when external tools are invoked
-- §9 Intent Safety Rules → already internalized by AI at session start; re-read only on ambiguity (per AGENTS.md Read-Once Discipline)
+- §9 Intent Safety Rules → already internalized by AI at session start; re-read only on ambiguity (per `workflow-rules.md §Read-Once Discipline`)
 - §11 Multi-Person Collaboration → only when Work Log lock conflict detected or multi-person scenario
 - §12 Data & Code Integrity Protection → load at `/implement` entry (not at `/bootstrap` or `/plan`)
 - §13 Governance Change Norms → only when the change modifies `AGENTS.md`, `.agent/rules/*`, `.agent/workflows/*`, `.agent/config.yaml`, or adds a new imperative rule or gate
@@ -353,7 +353,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 
 ### 10.5 Ship References Hard Gate
 
-> See also: `AGENTS.md` §Delivery Gates.
+> See also: `workflow-rules.md` §Delivery Gates.
 
 - For `feature` / `architecture-change`, the ship phase MUST verify the references in single-line format: `ship:[doc=<path>][code=<path>][log=<path>]`
 - If any field is missing, AI MUST reject shipping and list the missing field(s).
@@ -373,7 +373,7 @@ When AI detects a task is nearing completion (e.g., user says "done", "完成了
 
 ## 11. Multi-Person Collaboration Rules
 
-> Canonical rules are in `AGENTS.md` §Multi-Person / Multi-Session Collaboration and §Context-Bound Confirmation. This section adds implementation details.
+> Canonical rules are in `workflow-rules.md` §Multi-Person / Multi-Session Collaboration and §Context-Bound Confirmation. This section adds implementation details.
 
 - **Work Log Naming**: `.agentcortex/context/work/<worklog-key>.md` for single-person, `.agentcortex/context/work/<owner>-<worklog-key>.md` for multi-person.
 - Missing active Work Logs are recoverable during bootstrap/plan/handoff: resolve `<worklog-key>`, create or recover the active log.
@@ -432,4 +432,4 @@ Acceptable answers: revert commit SHA, feature-flag toggle, migration rollback s
   - **T3 named human observer**: name the consumer + record a 1-line unmeasurable-rationale.
 - External citations (standards, research) are supporting metadata on any tier — never a tier by themselves. No feasible tier → do NOT add the rule; prefer deletion.
 - Governance-rule-introducing specs declare `signal_tier:` in frontmatter (`none` when the spec adds no new rule) — an advisory validator WARN checks presence.
-- Per ADR-011, grandfathering has ENDED for the four phase-entry surfaces (AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md): each directive there carries an explicit tier in the ADR-011 enumeration, and growth is capped by a ratchet test. Elsewhere, rules stay grandfathered — retrofit opportunistically.
+- Per ADR-011, grandfathering has ENDED for the five phase-entry surfaces (AGENTS.md, workflow-rules.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md): each directive there carries an explicit tier in the ADR-011 enumeration, and growth is capped by a ratchet test. Elsewhere, rules stay grandfathered — retrofit opportunistically.

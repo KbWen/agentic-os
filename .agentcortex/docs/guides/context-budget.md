@@ -13,11 +13,11 @@ Define the **maximum read scope** per task classification to prevent agents from
 
 | Priority | File | Sections |
 | --- | --- | --- |
-| MUST | `AGENTS.md` | §Core Directives, §Sentinel, §Intent Routing (tiny-fix fast-path) |
+| MUST | `AGENTS.md` | §Core Directives, §Sentinel Check, §vNext State Model (Init Read: limits of a tiny-fix) |
 | MUST | Target file(s) | Full read |
 | SKIP | `current_state.md`, `engineering_guardrails.md`, Work Logs, Specs, ADRs, all guides | — |
 
-> **Why skip guardrails?** AGENTS.md §Core Directives already provides: scope discipline ("UNAUTHORIZED REFACTORING STRICTLY PROHIBITED"), evidence requirement, and tiny-fix fast-path rules (< 3 files, no semantic change). Reading the full guardrails file for a typo fix spends tokens on rules that do not apply. If the task turns out to be larger than tiny-fix, the agent must escalate and load guardrails at that point.
+> **Why skip guardrails?** AGENTS.md §Core Directives already provides: scope discipline ("UNAUTHORIZED REFACTORING STRICTLY PROHIBITED"), and the evidence requirement; its Init Read has the limits of a tiny-fix (< 3 files, no semantic change). Reading the full guardrails file for a typo fix spends tokens on rules that do not apply. If the task turns out to be larger than tiny-fix, the agent must escalate and load guardrails at that point.
 > **Context Reuse Note**: Reuse applicable guardrails already loaded in this context. Do not read them again solely for caching. Existing Read-Once exceptions and phase-entry reading contracts still apply.
 
 **Max file reads: 1-2** (governance + target files)
@@ -26,7 +26,8 @@ Define the **maximum read scope** per task classification to prevent agents from
 
 | Priority | File | Sections |
 | --- | --- | --- |
-| MUST | `AGENTS.md` | §Core Directives, §Intent Routing |
+| MUST | `AGENTS.md` | Full |
+| MUST | `.agent/rules/workflow-rules.md` | Full, once per conversation |
 | MUST | `current_state.md` | Spec Index only (check existing coverage) |
 | MUST | Target file(s) | Full read |
 | IF MATCH | Relevant spec from Spec Index | Full read (1 spec max) |
@@ -36,13 +37,14 @@ Define the **maximum read scope** per task classification to prevent agents from
 > **Why skip guardrails?** Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 step 7 quick-win rules. The full guardrails file adds tokens with no additional value for contained, single-module changes.
 > **Context Reuse Note**: Reuse applicable guardrails already loaded in this context. Do not read them again solely for caching. Existing Read-Once exceptions and phase-entry reading contracts still apply.
 
-**Max file reads: 3-5**
+**Max file reads: 4-6**
 
 ### feature
 
 | Priority | File | Sections |
 | --- | --- | --- |
 | MUST | `AGENTS.md` | Full |
+| MUST | `.agent/rules/workflow-rules.md` | Full, once per conversation |
 | MUST | `engineering_guardrails.md` | Full Mode |
 | MUST | `current_state.md` | Full |
 | MUST | `.agentcortex/context/work/<worklog-key>.md` | Full (create if missing) |
@@ -51,7 +53,7 @@ Define the **maximum read scope** per task classification to prevent agents from
 | MAY | 1 guide (if directly relevant) | Full |
 | SKIP | Archived logs (unless cross-branch overlap), unrelated specs, platform guides | — |
 
-**Max file reads: 6-9**
+**Max file reads: 7-10**
 
 ### architecture-change
 
@@ -63,20 +65,21 @@ Define the **maximum read scope** per task classification to prevent agents from
 | MAY | `token-governance.md` | If token impact expected |
 | SKIP | Platform-specific guides (unless platform is the target) | — |
 
-**Max file reads: 8-12**
+**Max file reads: 9-13**
 
 ### hotfix
 
 | Priority | File | Sections |
 | --- | --- | --- |
-| MUST | `AGENTS.md` | §Core Directives, §Intent Routing |
+| MUST | `AGENTS.md` | Full |
+| MUST | `.agent/rules/workflow-rules.md` | Full, once per conversation |
 | MUST | `engineering_guardrails.md` | Full Mode (§8.1 Bug Fix Protocol critical) |
 | MUST | `current_state.md` | Spec Index + Ship History (for regression check) |
 | MUST | `.agentcortex/context/work/<worklog-key>.md` | Full |
 | MUST | Target file(s) + related modules | Full |
 | SKIP | ADRs, guides, archived logs (unless root cause tracing requires them) | — |
 
-**Max file reads: 5-8**
+**Max file reads: 6-9**
 
 ## Enforcement
 

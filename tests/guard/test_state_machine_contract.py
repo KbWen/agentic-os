@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SM_PATH = ROOT / ".agent" / "rules" / "state_machine.md"
-AGENTS_PATH = ROOT / "AGENTS.md"
+AGENTS_PATH = ROOT / ".agent/rules/workflow-rules.md"  # until v1.10.0 in AGENTS.md
 
 # Canonical state order from `## Defined States` (line 5 of state_machine.md).
 EXPECTED_ORDER = [

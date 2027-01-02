@@ -1,6 +1,6 @@
 # Shared Phase Contracts
 
-Canonical shared contracts referenced by all phase workflows. Source of truth for phase-entry skill loading, verification gates, and output compression rules.
+Canonical shared contracts referenced by all phase workflows. Source of truth for phase-entry skill loading, verification gates, and output compression rules. `.agent/rules/workflow-rules.md` not read in this conversation yet: read it now.
 
 ## Phase-Entry Skill Loading
 

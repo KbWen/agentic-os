@@ -1,6 +1,6 @@
 """Cap-at-today size ratchet for `.agent/workflows/shared-contracts.md` (backlog #163).
 
-Why this file is special: `AGENTS.md §Shared Phase Contracts` mandates loading it
+Why this file is special: `workflow-rules.md §Shared Phase Contracts` mandates loading it
 at EVERY non-`tiny-fix` phase entry, yet `analyze_token_lifecycle.py`'s
 `PHASE_WORKFLOW_MAP` maps only the 8 per-phase workflow files — so text placed
 here carries ZERO weight in the 355k lifecycle aggregate while still costing its

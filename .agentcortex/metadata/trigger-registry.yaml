@@ -24,7 +24,7 @@ entries:
     cost_type: read
     cost_risk: medium
     runtime_anchor:
-      - "AGENTS.md#Skill Safety & Precedence (Antigravity)"
+      - ".agent/rules/workflow-rules.md#Skill Safety & Precedence (Antigravity)"
       - ".agent/workflows/bootstrap.md#3.6"
     block_if_missed: true
     fallback_behavior: >
@@ -32,8 +32,8 @@ entries:
 
   - id: phase-entry-skill-loading
     kind: policy
-    canonical_ref: AGENTS.md
-    detail_ref: AGENTS.md
+    canonical_ref: .agent/workflows/shared-contracts.md
+    detail_ref: .agent/workflows/shared-contracts.md
     platforms: [claude, codex, antigravity]
     phase_scope: [plan, implement, review, test, handoff, ship]
     trigger_priority: hard
@@ -49,7 +49,7 @@ entries:
     cost_type: read
     cost_risk: medium
     runtime_anchor:
-      - "AGENTS.md#Phase-Entry Skill Loading"
+      - ".agent/workflows/shared-contracts.md#Phase-Entry Skill Loading"
       - ".agent/workflows/plan.md#Skill-Aware Planning (Auto-Enforced)"
       - ".agent/workflows/implement.md#Pre-Execution Check"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -87,7 +87,7 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/test.md#Step 3"
@@ -115,7 +115,7 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/hotfix.md#1"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/test.md#Step 3"
@@ -174,7 +174,7 @@ entries:
     cost_type: mixed
     cost_risk: medium
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -205,7 +205,7 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -236,7 +236,7 @@ entries:
     cost_type: mixed
     cost_risk: medium
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -267,7 +267,7 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -298,7 +298,7 @@ entries:
     cost_type: mixed
     cost_risk: low
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
@@ -326,7 +326,7 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
     block_if_missed: false
@@ -352,7 +352,7 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
     block_if_missed: false
@@ -378,7 +378,7 @@ entries:
     cost_type: execution
     cost_risk: medium
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/worktree-first.md"
       - ".agent/workflows/implement.md#Skill Execution Overrides"
@@ -407,7 +407,7 @@ entries:
     cost_type: read
     cost_risk: low
     runtime_anchor:
-      - "AGENTS.md#Skill Activation Triggers"
+      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/plan.md#Skill-Aware Planning (Auto-Enforced)"
       - ".agent/workflows/implement.md#Skill Execution Overrides"

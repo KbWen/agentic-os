@@ -7,6 +7,7 @@ core .agent/rules/rules.md
 core .agent/rules/security_guardrails.md
 core .agent/rules/skill_conflict_matrix.md
 core .agent/rules/state_machine.md
+core .agent/rules/workflow-rules.md
 core .agent/workflows/adr.md
 core .agent/workflows/app-init.md
 core .agent/workflows/ask-local.md

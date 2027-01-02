@@ -121,8 +121,8 @@ class SkillNotesContractTests(unittest.TestCase):
     def test_phase_entry_contract_is_capability_by_presence(self) -> None:
         """Capability-by-presence: shared-contracts.md keeps the detailed
         conditional. Phase workflows reference AGENTS.md instead of repeating the prose."""
-        # AGENTS.md retains the pointer, shared-contracts.md has the detailed conditional text
-        agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
+        # workflow-rules.md has the pointer, shared-contracts.md has the detailed conditional text
+        agents_text = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
         # Capability-by-presence: metadata is checked first, with an explicit
         # fallback clause so missing metadata files MUST NOT block skill loading.
         self.assertIn(
@@ -135,16 +135,16 @@ class SkillNotesContractTests(unittest.TestCase):
             agents_text,
             "AGENTS.md: Phase-Entry Skill Loading must carry the capability-by-presence fallback",
         )
-        # AGENTS.md §Shared Phase Contracts has the canonical config.yaml reference
+        # workflow-rules.md §Shared Phase Contracts has the canonical config.yaml reference
         self.assertIn(
             "## Shared Phase Contracts",
             agents_text,
-            "AGENTS.md: must have a ## Shared Phase Contracts section",
+            "workflow-rules.md: must have a ## Shared Phase Contracts section",
         )
         self.assertIn(
             "config.yaml",
             agents_text,
-            "AGENTS.md Shared Phase Contracts: must reference config.yaml skill_cache_policy",
+            "workflow-rules.md Shared Phase Contracts: must reference config.yaml skill_cache_policy",
         )
         # CLAUDE.md is intentionally simplified to @import AGENTS.md (commit 95ceafb); it must
         # NOT duplicate the skill_cache_policy reference that already lives in AGENTS.md above.

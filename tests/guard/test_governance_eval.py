@@ -26,6 +26,7 @@ EVAL_DIR = ROOT / ".agentcortex" / "eval"
 RUNNER = TOOLS / "run_governance_eval.py"
 GOVERNANCE_FILES = [
     ROOT / "AGENTS.md",
+    ROOT / ".agent" / "rules" / "workflow-rules.md",
     ROOT / ".agent" / "rules" / "engineering_guardrails.md",
     ROOT / ".agent" / "rules" / "security_guardrails.md",
 ]

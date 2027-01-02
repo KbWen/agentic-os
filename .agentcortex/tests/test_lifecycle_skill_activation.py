@@ -676,7 +676,7 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
 
     def test_ship_mentions_skill_notes_cache(self) -> None:
         # Skill Notes cache contract is canonical in AGENTS.md / shared-contracts.md
-        agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
+        agents_text = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
         self.assertIn("Skill Notes", agents_text)
         # Ship workflow references AGENTS.md or shared-contracts.md for the shared contract
         ship_text = self._read_workflow("ship")
@@ -688,7 +688,7 @@ class TestSharedPhaseContracts(unittest.TestCase):
     workflows reference AGENTS.md instead of repeating the prose."""
 
     def setUp(self) -> None:
-        self.agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
+        self.agents_text = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
         self.workflow_dir = ROOT / ".agent" / "workflows"
 
     def _read_workflow(self, name: str) -> str:
@@ -729,7 +729,7 @@ class TestSharedPhaseContracts(unittest.TestCase):
         self.assertEqual(
             prose_count, 0,
             f"Found {prose_count} workflow file(s) repeating the full skill-loading prose — "
-            "should be 0 after dedup into AGENTS.md §Shared Phase Contracts",
+            "should be 0 after dedup into workflow-rules.md §Shared Phase Contracts",
         )
 
     def test_verification_5gate_not_duplicated_in_workflows(self) -> None:
@@ -740,7 +740,7 @@ class TestSharedPhaseContracts(unittest.TestCase):
             self.assertNotIn(
                 five_gate_marker, text,
                 f"{phase}.md should not contain the full 5-gate prose — "
-                "reference AGENTS.md §Shared Phase Contracts instead",
+                "reference workflow-rules.md §Shared Phase Contracts instead",
             )
 
 

@@ -1,5 +1,5 @@
 """#209: ship.md must carry one guarded SSoT write that actually runs, and no
-direct-Edit alternative (AGENTS.md §Write Isolation). Found by the 2026-09-26
+direct-Edit alternative (workflow-rules.md §Write Isolation). Found by the 2026-09-26
 downstream simulation: no deployed doc had a runnable `guard_context_write.py
 write` line (`--lock-key` and `--input` are required), and ship.md offered
 "a surgical anchored Edit" instead.

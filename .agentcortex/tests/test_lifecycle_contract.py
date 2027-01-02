@@ -24,6 +24,7 @@ class LifecycleContractTests(unittest.TestCase):
         self.scenarios = json.loads(SCENARIOS_PATH.read_text(encoding="utf-8"))["scenarios"]
         self.agents_text = (
             (ROOT / "AGENTS.md").read_text(encoding="utf-8") +
+            (ROOT / ".agent" / "rules" / "workflow-rules.md").read_text(encoding="utf-8") +
             (ROOT / ".agent" / "workflows" / "shared-contracts.md").read_text(encoding="utf-8")
         )
 

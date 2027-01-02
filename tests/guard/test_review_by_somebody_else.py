@@ -35,9 +35,9 @@ def test_the_author_does_not_drop_a_finding_in_silence() -> None:
             "The records and the receipt you write yourself, with `Reviewer: subagent` there.") in section("Who Reviews")
 
 
-def test_the_file_everybody_reads_says_so_too() -> None:
+def test_the_rules_every_workflow_reads_say_so_too() -> None:
     """Haiku sessions of the trial wrote a review receipt without opening review.md, others went through eight rounds."""
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    agents = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8")
     assert ("Only an `architecture-change`, or a change for which the user wants somebody other than you to review, "
             "is reviewed by a subagent that did not write the code (`review.md §Who Reviews`): one look at the change, one by the same reviewer at your fixes, "
             "and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS.") in agents
