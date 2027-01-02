@@ -102,7 +102,7 @@ The result goes into the log's header field `Recommended Skills` (`--skills`). T
 `Next:` = one command (`/ship` only on request).
 
 - `quick-win` -> `/plan`, then `/implement`.
-- `feature`: the direction is still open -> `/brainstorm`; else `/spec` -> `/plan` -> `/implement` -> `/review` -> `/test` -> `/ship`. With a frozen spec -> `/plan`. New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code.
+- `feature`: the direction is still open -> `/brainstorm`; else `/spec` (read `spec.md` before you write the draft) -> `/plan` -> `/implement` -> `/review` -> `/test` -> `/ship`. With a frozen spec -> `/plan`. New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code.
 - `architecture-change`: `/brainstorm` first (skipped: say why with `--note`), then the same chain, ADR required.
 - `hotfix` -> `/plan` -> `/implement` -> `/review` -> `/test`; the cause is unknown -> `/research` first.
 - Design fork (two viable approaches) -> suggest `/decide` first.

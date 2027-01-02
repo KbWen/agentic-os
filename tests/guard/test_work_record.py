@@ -441,13 +441,15 @@ def test_red_tests_need_no_evidence_to_be_recorded(run, project: Path) -> None:
 def test_a_topic_can_be_taken_out(run, project: Path) -> None:
     start(run)
     (project / SPEC).write_text("---\nstatus: cancelled\ntitle: Seats\n---\n# Seats\n", encoding="utf-8")
-    code, out = plan(run)
-    assert code == 0 and "takes that topic out" in out
+    planned = ("step", "plan", "--did", "x", "--confidence", "95", "--rollback", "git revert")
+    refuses(run, project, "--removes", *planned, "--spec", SPEC)
+    assert run(*planned, "--removes", SPEC)[0] == 0
     assert run("step", "implement", "--did", "gone", "--confidence", "92", "--evidence", "ok")[0] == 0
     assert run("step", "review", "--did", "good", "--security", "none")[0] == 0
     test_run(project)
     assert run("step", "test", "--did", "ok")[0] == 0
-    assert run("ship", "--what", "no seats any more")[0] == 0
+    code, out = run("ship", "--what", "no seats any more")
+    assert code == 0 and "status: shipped" not in out
 
 
 def test_a_spec_only_read_for_a_value_does_not_hold_up_the_ship(run, project: Path) -> None:
@@ -467,7 +469,7 @@ def test_a_spec_name_with_a_blank(run, project: Path) -> None:
 
 @pytest.mark.parametrize("name, product", [
     ("requirements.txt", True), ("CMakeLists.txt", True), ("src/ab-test.py", True), ("src/spec_loader.py", True), ("src/latest.py", True),
-    ("src/a_test.go", False), ("src/a.spec.ts", False), ("test_a.py", False), ("tests/x.py", False), ("README.md", False), ("src/FooTest.java", False)])
+    ("src/openapi.spec.json", True), ("src/docs/page.tsx", True), ("src/fixtures/a.py", True), ("src/a_test.go", False), ("src/a.spec.ts", False), ("test_a.py", False), ("tests/x.py", False), ("README.md", False), ("src/FooTest.java", False)])
 def test_what_counts_as_product_code(name: str, product: bool) -> None:
     assert (wr.NOT_PRODUCT_RE.search(name) is None) is product
 
@@ -491,6 +493,89 @@ def test_the_review_holds_when_only_the_main_branch_moved(run, project: Path) ->
     (project / "src/late.py").write_text("c = 1\n", encoding="utf-8")
     test_run(project)
     refuses(run, project, "src/late.py", "ship", "--what", "x")
+
+
+def reviewed(run, project: Path) -> None:
+    start(run)
+    assert plan(run)[0] == 0
+    (project / "src/a.py").write_text("a = 2\n", encoding="utf-8")
+    (project / "src/guard.py").write_text("g = 1\n", encoding="utf-8")
+    assert run("step", "implement", "--did", "built", "--confidence", "92", "--evidence", "ok")[0] == 0
+    assert run("step", "review", "--did", "good", "--security", "none")[0] == 0
+
+
+@pytest.mark.parametrize("undo", ["delete", "take back", "move"])
+def test_reviewed_code_that_goes_away_needs_a_new_review(run, project: Path, undo: str) -> None:
+    reviewed(run, project)
+    if undo == "delete":
+        (project / "src/guard.py").unlink()
+    elif undo == "take back":
+        git(project, "checkout", "--", "src/a.py")
+    else:
+        (project / "src/guard.py").rename(project / "docs/guard.py")
+    test_run(project)
+    refuses(run, project, "changed after the review", "step", "test", "--did", "ok")
+
+
+def test_old_archives_and_a_lock_of_another_phase_are_no_interrupted_ship(run, project: Path) -> None:
+    (project / ARCHIVE).mkdir(parents=True)
+    (project / WORK).mkdir(parents=True)
+    (project / ARCHIVE / "feat-seats-20250101.md").write_bytes("- Branch: `feat/seats`\n## Gate Evidence\n- Gate: ship | Verdict: PASS\n座位\n".encode("big5"))
+    wr.locks.ensure_lock((project / LOG).with_suffix(".lock.json"), owner="T", session="s1", branch="feat/seats", phase="implement")
+    start(run)
+
+
+def test_a_broken_index_does_not_stop_a_new_task(run, project: Path) -> None:
+    (project / ARCHIVE).mkdir(parents=True)
+    (project / ARCHIVE / "INDEX.jsonl").write_text("<<<<<<< HEAD\n", encoding="utf-8")
+    day = wr._dt.datetime.now(wr._dt.timezone.utc).strftime("%Y%m%d")
+    (project / ARCHIVE / f"feat-seats-{day}.md").write_text("- Branch: `feat/seats`\n", encoding="utf-8")
+    code, out = run("start", "--tier", "quick-win", "--request", "x")
+    assert code == 0 and "could not be read" in out
+
+
+def test_the_records_stay_inside_the_repository(run, project: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    outer = tmp_path_factory.mktemp("outer")
+    (outer / ".agentcortex").mkdir()
+    inner = outer / "project"
+    inner.mkdir()
+    git(inner, "init", "-q", "-b", "main", ".")
+    assert wr.main(["start", "--tier", "quick-win", "--request", "x", "--root", str(inner), "--session", "s", "--owner", "T"]) == 0
+    assert (inner / WORK / "main.md").is_file() and not (outer / WORK).exists()
+
+
+def test_a_listed_draft_is_passed_over_when_the_own_spec_is_named(run, project: Path) -> None:
+    until_tested(run, project)
+    text = log(project).replace(f"- Spec: {SPEC}", f"| {SPEC} | ours |\n| docs/specs/later.md | for later |")
+    (project / LOG).write_text(text, encoding="utf-8")
+    (project / "docs/specs/later.md").write_text("---\nstatus: draft\n---\n", encoding="utf-8")
+    test_run(project)
+    refuses(run, project, "later.md", "ship", "--what", "x")
+    assert run("ship", "--what", "x", "--spec", SPEC)[0] == 0
+
+
+def test_steps_at_the_same_moment_are_all_written(run, project: Path) -> None:
+    start(run)
+    assert plan(run)[0] == 0
+    calls = [subprocess.Popen([sys.executable, str(TOOLS / "work_record.py"), "step", "implement", "--did", f"part {i}", "--confidence", "90",
+                               "--evidence", f"run {i}", "--root", str(project), "--session", "s1", "--owner", "T"], stdout=subprocess.DEVNULL)
+             for i in range(6)]
+    assert [c.wait(timeout=60) for c in calls] == [0] * 6
+    assert all(f"part {i}" in log(project) and f"run {i}" in log(project) for i in range(6))
+
+
+def test_the_log_of_a_branch_that_is_there_is_not_taken_over(run, project: Path) -> None:
+    (project / WORK).mkdir(parents=True)
+    git(project, "branch", "release/v2")
+    (project / WORK / "v2.md").write_text(OLD.replace("`feat/seats`", "`release/v2`"), encoding="utf-8")
+    git(project, "checkout", "-q", "-b", "功能v2")
+    assert "opened" in run("start", "--tier", "quick-win", "--request", "x")[1]
+
+
+def test_both_validators_ask_for_the_name_of_such_a_log() -> None:
+    for name in ("validate.sh", "validate.ps1"):
+        text = (ROOT / ".agentcortex/bin" / name).read_text(encoding="utf-8-sig")
+        assert re.search(r"record_test_run\.py['\"]\)? key --root", text), name
 
 
 def test_lines_of_the_user_are_not_placeholders() -> None:

@@ -52,7 +52,7 @@ class TestMethodFloorDispositions(unittest.TestCase):
         shared = (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
         if skill in IN_THE_SKILL:
             self.assertIn(f"`{skill}`", workflow)
-            self.assertRegex(shared, rf"has none with `/test` cases: [^\n]*`\.agent/when/{name}\.md`")
+            self.assertRegex(shared, rf"has none for `/test`: [^\n]*`\.agent/when/{name}\.md`")
             ours = (ROOT / f".agents/skills/{skill}/SKILL.md").read_text(encoding="utf-8").split("## Checklist", 1)[1]
             self.assertIn("`/test`:", ours)
         else:

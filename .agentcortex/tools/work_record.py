@@ -22,12 +22,17 @@ Exit codes: 0 recorded; 1 refused, nothing written; 2 another session holds the 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as _dt
 import getpass
+import hashlib
 import os
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
+from typing import Iterator
 
 import append_chain_entry as chain
 import check_decision_disposition as decisions
@@ -48,10 +53,11 @@ PLACEHOLDER = "Pending: bootstrap only"
 UNDO_RE = re.compile(r"roll(ed|ing)?[ -]?back|revert|undo|回滾|回滚|復原|还原|還原|撤銷|撤销|ロールバック|取り消", re.I)
 
 # A name that is not clearly a test counts as product code: one review too many, never one too few.
-NOT_PRODUCT_RE = re.compile(r"(^|/)(tests?|specs?|__tests__|e2e|fixtures?|mocks?|testdata|docs|\.agentcortex|__pycache__)/"
-                            r"|(^|/)(test[._-][^/]*|conftest\.py)$|[._](test|spec)s?\.\w+$|Tests?\.\w+$|\.(md|rst|pyc)$|(^|/)\.gitignore$")
+NOT_PRODUCT_RE = re.compile(r"^(docs|\.agentcortex)/|(^|/)(tests?|specs?|__tests__|__mocks__|e2e|testdata|__pycache__)/"
+                            r"|(^|/)(test[._-][^/]*|conftest\.py)$|[._](test|spec)s?\.(?!json|ya?ml|toml)\w+$|Tests?\.\w+$"
+                            r"|\.(md|rst|pyc)$|(^|/)\.gitignore$")
 APPROVED = ("frozen", "shipped", "living")
-SPEC_LINE_RE = re.compile(r"\s*-\s*Spec:\s*`?(docs/specs/[^`|]*?\.md)")
+SPEC_LINE_RE = re.compile(r"\s*-\s*(?:Spec|Removes):\s*`?(docs/specs/[^`|]*?\.md)")
 
 
 class Refused(Exception):
@@ -98,7 +104,7 @@ def add(lines: list[str], name: str, new: list[str]) -> None:
         return
     kept = lines[at[0]:at[1]]
     said = [t.strip() for t in kept if t.strip() and not t.lstrip().startswith(">")]
-    if all(t in ("none", "- none") or t.startswith(f"- {PLACEHOLDER}") for t in said):  # nothing but the template's own words
+    if all(t == "none" or t.startswith(f"- {PLACEHOLDER}") for t in said):  # nothing but the template's own words
         kept = [t for t in kept if t.strip() not in said]
     while kept and not kept[-1].strip():
         kept.pop()
@@ -145,11 +151,15 @@ class Place:
     def __init__(self, args: argparse.Namespace) -> None:
         self.root = Path(args.root).resolve()
         top = runs._git(self.root, "rev-parse", "--show-toplevel") if runs.shutil.which("git") else None
-        ours = next((p for p in (self.root, *self.root.parents) if (p / ".agentcortex").is_dir()), None)
-        if ours is not None:  # a project in a sub-directory of its repository has its records there
-            self.root = ours
-        elif top is not None and top.returncode == 0:
-            self.root = Path(top.stdout.strip())
+        inside = [self.root, *self.root.parents]
+        if top is not None and top.returncode == 0:
+            repo = Path(top.stdout.strip()).resolve()
+            inside = [p for p in inside if p == repo or repo in p.parents]
+        else:
+            repo = self.root
+            inside = [p for p in inside if p != Path.home()]  # ~/.agentcortex holds the user's own settings
+        # A project in a sub-directory of its repository has its records there.
+        self.root = next((p for p in inside if (p / ".agentcortex").is_dir()), repo)
         found = runs._git(self.root, "symbolic-ref", "-q", "--short", "HEAD") if top is not None else None
         self.branch = args.branch or (found.stdout.strip() if found is not None and found.returncode == 0 else "")
         if not self.branch:
@@ -184,11 +194,12 @@ class Place:
 
     def interrupted(self) -> Path | None:
         """A log that `ship` archived before it was killed: no entry yet, and its lock or its date shows that it was now."""
-        known = {e.get("log") for _, e in chain.all_entries(self.root / ARCHIVE / "INDEX.jsonl")}
-        left = [p for p in self.archived() if p.name not in known and "ship" in passed(read(p))
-                and (p.stem.endswith(self.day.replace("-", "")) or any((self.root / WORK / f"{n}.lock.json").exists()
-                                                                       for n in runs.log_names(self.branch)))]
-        return left[-1] if left else None
+        held_by = [locks._read_payload(self.root / WORK / f"{n}.lock.json")[0] or {} for n in runs.log_names(self.branch)]
+        shipping = any(h.get("phase") == "ship" for h in held_by)
+        left = [p for p in self.archived() if shipping or p.stem.endswith(self.day.replace("-", ""))]
+        known = {e.get("log") for _, e in chain.all_entries(self.root / ARCHIVE / "INDEX.jsonl")} if left else set()
+        left = [p for p in left[-1:] if p.name not in known and "ship" in passed(read(p))]
+        return left[0] if left else None
 
     def take_lock(self, log: Path, phase: str, takeover: bool) -> locks.LockDecision:
         lock = log.with_suffix(".lock.json")
@@ -246,14 +257,15 @@ def held(decision: locks.LockDecision, log: Path) -> int:
     return decision.exit_code
 
 
-def spec_problem(root: Path, spec: str) -> str | None:
+def spec_problem(root: Path, spec: str, removed: list[str]) -> str | None:
     path = root / spec
     if not path.is_file():
         return f"the spec {spec} is not there"
     status = head(path).get("status", "").strip().lower()
     if status == "cancelled":  # taking a topic out is a change like any other
-        print(f"note: the spec {spec} is `cancelled`: right when this task takes that topic out, else name the spec that holds")
-    elif status not in APPROVED:
+        return None if spec in removed else (f"the spec {spec} is `cancelled`. This task takes that topic out: say --removes {spec}. "
+                                             "Else name the spec that holds now")
+    if status not in APPROVED:
         return f"the spec {spec} is `{status or 'without a status'}`: show it to the user and wait for the OK, then `status: frozen`"
     return None
 
@@ -264,6 +276,10 @@ def spec_list(lines: list[str]) -> list[str]:
         named = SPEC_LINE_RE.match(text)
         out += [named.group(1)] if named else re.findall(r"docs/specs/[\w./-]+\.md", text)
     return [s for s in dict.fromkeys(out) if "/_" not in s]
+
+
+def removes(args: argparse.Namespace, lines: list[str]) -> list[str]:
+    return (args.removes or []) + [m.group(1) for t in body(lines, "External References") if "- Removes:" in t and (m := SPEC_LINE_RE.match(t))]
 
 
 def own_specs(lines: list[str]) -> list[str]:
@@ -322,14 +338,19 @@ def unseen(root: Path, lines: list[str]) -> list[str]:
     then, now = field(lines, "Reviewed Tree"), runs.fingerprint(root)
     if not re.fullmatch(r"[0-9a-f]{40,64}", then) or not now:
         return []
-    names = lambda old: runs._git(root, "-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", old, now)  # noqa: E731
-    done = names(then)
-    mine = {n for n in done.stdout.splitlines() if not NOT_PRODUCT_RE.search(n)}
+
+    def names(old: str, new: str) -> set[str] | None:
+        done = runs._git(root, "-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", "--relative", old, new, "--")
+        return set(done.stdout.splitlines()) if done.returncode == 0 else None
+
+    mine = {n for n in names(then, now) or () if not NOT_PRODUCT_RE.search(n)}
     here = runs._git(root, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
-    for main_line in ("origin/HEAD", "origin/main", "origin/master", "main", "master"):  # merged from there: reviewed there
-        other = names(main_line) if mine and main_line != here else None
-        if other is not None and other.returncode == 0:
-            mine &= set(other.stdout.splitlines())
+    base = field(lines, "Diff Base SHA")
+    for main_line in ("origin/HEAD", "origin/main", "origin/master", "main", "master"):
+        if mine and main_line != here and re.fullmatch(r"[0-9a-f]{40,64}", base):
+            moved, other = names(base, main_line), names(main_line, now)
+            if moved is not None and other is not None:  # the main branch changed it since, and we have it as it is there
+                mine -= moved - other
     return sorted(mine)
 
 
@@ -348,8 +369,9 @@ def given(args: argparse.Namespace, lines: list[str]) -> None:
         add(lines, heading, [f"- {line(t)}" for t in getattr(args, name, None) or []])
     if getattr(args, "rollback", None):
         add(lines, "Known Risk", [f"- Rollback: {line(args.rollback)}"])
-    have = spec_list(lines)
-    add(lines, "External References", [f"- Spec: {s}" for s in getattr(args, "spec", None) or [] if s not in have])
+    have = [m.group(1) for t in body(lines, "External References") if (m := SPEC_LINE_RE.match(t))]
+    add(lines, "External References", [f"- Spec: {s}" for s in args.spec or [] if s not in have])
+    add(lines, "External References", [f"- Removes: {s}" for s in args.removes or [] if f"- Removes: {s}" not in lines])
 
 
 def coverage(place: Place, paths: list[str]) -> tuple[list[str], str]:
@@ -368,8 +390,13 @@ def cmd_start(args: argparse.Namespace, place: Place) -> int:
     for spec in args.spec or []:
         if not (place.root / spec).is_file():
             raise Refused(f"the spec {spec} is not there")
-    if place.interrupted():
-        raise Refused(f"the ship of {place.interrupted().name} was interrupted: run `ship` once more, it finishes the records")
+    try:
+        stopped = place.interrupted()
+    except (OSError, ValueError) as exc:
+        stopped = None
+        print(f"note: the archive could not be read ({exc}); `validate` says more")
+    if stopped:
+        raise Refused(f"the ship of {stopped.name} was interrupted: run `ship` once more, it finishes the records")
     log = place.root / WORK / f"{place.key}.md"
     if log.exists():  # another branch has the same key
         log = log.with_name(f"{runs.unique_key(place.branch)}.md")
@@ -483,8 +510,8 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
     if args.phase == "review" and not ok and not args.feedback:
         lacks.append("--feedback: what blocks, one finding each")
     if args.phase == "plan" and ok and tier in BIG:
-        specs = (args.spec or []) or own_specs(lines)
-        lacks += [p for s in specs if (p := spec_problem(place.root, s))] or ([] if specs else ["--spec docs/specs/<topic>.md, approved by the user"])
+        specs = (args.spec or []) + (args.removes or []) or own_specs(lines)
+        lacks += [p for s in specs if (p := spec_problem(place.root, s, removes(args, lines)))] or ([] if specs else ["--spec docs/specs/<topic>.md, approved by the user"])
         if not (args.rollback or any(UNDO_RE.search(t) for t in body(lines, "Known Risk"))):
             lacks.append("--rollback: how to undo it")
     if args.phase == "test" and ok:
@@ -586,7 +613,7 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
         lacks += fails
         if tier in BIG:
             specs = own_specs(new)
-            lacks += [p for s in specs if (p := spec_problem(place.root, s))] or ([] if specs else ["--spec: no spec is named"])
+            lacks += [p for s in specs if (p := spec_problem(place.root, s, removes(args, new)))] or ([] if specs else ["--spec: no spec is named"])
             if not any(UNDO_RE.search(t) for t in body(new, "Known Risk")):
                 lacks.append("--rollback: how to undo it")
         code = unseen(place.root, lines)
@@ -636,14 +663,37 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
 def say_shipped(place: Place, target: Path, file: Path, lines: list[str]) -> int:
     print(f"shipped: {target.relative_to(place.root).as_posix()} | entry: {file.relative_to(place.root).as_posix()}")
     print("commit both with this task's files")
-    for spec in spec_list(lines):
+    for spec in own_specs(lines):
         path = place.root / spec
-        if path.is_file() and head(path).get("status") not in ("shipped", "living"):
+        if path.is_file() and head(path).get("status") not in ("shipped", "living", "cancelled"):
             print(f"note: {spec} is `{head(path).get('status')}`; fully built, it becomes `status: shipped`")
     state = place.root / STATE
     if state.is_file() and split_lists(state.read_bytes().decode("utf-8", errors="replace"), place.root)[1].strip():
         print("note: current_state.md still holds lists: .agent/when/state-file-full.md")
     return 0
+
+
+@contextlib.contextmanager
+def one_at_a_time(place: Place) -> Iterator[None]:
+    """Two calls of one session in the same second: the lock lets both in, so each waits for the other here."""
+    name = hashlib.sha256(f"{place.root}|{place.branch}".encode("utf-8")).hexdigest()[:16]
+    busy = Path(tempfile.gettempdir()) / f"acx-record-{name}"
+    for _ in range(200):
+        try:
+            os.close(os.open(busy, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except FileExistsError:
+            with contextlib.suppress(OSError):
+                if time.time() - busy.stat().st_mtime > 15:  # left behind by a killed call
+                    busy.unlink()
+            time.sleep(0.05)
+        except OSError:  # no temporary folder to write in, or Windows is deleting the file just now
+            time.sleep(0.01)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(OSError):
+            busy.unlink()
 
 
 def parse(argv: list[str] | None) -> argparse.Namespace:
@@ -654,7 +704,8 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
                        ("--session", "id of this conversation, if the tool gives none"), ("--agent", "name of the AI")):
         every.add_argument(name, default={"--root": ".", "--agent": os.environ.get("AI_AGENT", "AI")}.get(name), help=text)
     every.add_argument("--takeover", action="store_true", help="only after the user said so")
-    for name, text in (("--spec", "docs/specs/<topic>.md"), ("--risk", "risk: what prevents it"), ("--evidence", "what was run and what came out"),
+    for name, text in (("--spec", "docs/specs/<topic>.md"), ("--removes", "the `cancelled` spec of a topic this task takes out"),
+                       ("--risk", "risk: what prevents it"), ("--evidence", "what was run and what came out"),
                        ("--ref", "document, ADR, official page: why"), ("--note", "deviation from the plan, for the Drift Log"),
                        ("--security", "finding of the security check, or none"), ("--red-team", "finding of the red team scan"),
                        ("--feedback", "what the review found")):
@@ -695,8 +746,12 @@ def main(argv: list[str] | None = None) -> int:
                 raise Refused(f"--{name.replace('_', '-')} is empty")
         if args.confidence is not None and not 0 <= args.confidence <= 100:
             raise Refused("--confidence is a number from 0 to 100")
-        args.spec = [s.replace("\\", "/").removeprefix("./") for s in args.spec or []]
-        return {"start": cmd_start, "step": cmd_step, "ship": cmd_ship}[args.cmd](args, Place(args))
+        place = Place(args)
+        for name in ("spec", "removes"):
+            paths = [s.replace("\\", "/").removeprefix("./") for s in getattr(args, name) or []]
+            setattr(args, name, [s.removeprefix(place.root.as_posix() + "/") for s in paths])
+        with one_at_a_time(place):
+            return {"start": cmd_start, "step": cmd_step, "ship": cmd_ship}[args.cmd](args, place)
     except Refused as why:
         print(f"REFUSED, nothing written: {why}")
         return 1

@@ -197,9 +197,13 @@ def log_names(branch: str) -> set[str]:
 def is_log_of(path: Path, branch: str) -> bool:
     """<key>.md, unless its header names another branch with the same key; <owner>-<key>.md naming this branch."""
     stem, names, header = path.stem.lower(), log_names(branch), _header_branch(path)
-    if stem in names:
-        return header is None or header == branch or _plain_key(header) != _plain_key(branch)
-    return header == branch and any(stem.endswith("-" + n) for n in names)
+    if header == branch:
+        return any(stem == n or stem.endswith("-" + n) for n in names)
+    if stem != worklog_key(branch):
+        return False
+    # Our own name, and a header that says something else: free text, or a branch that is there beside ours.
+    return header is None or shutil.which("git") is None or _git(
+        path.resolve().parent, "show-ref", "--verify", "--quiet", f"refs/heads/{header}").returncode != 0
 
 
 def _header_branch(path: Path) -> str | None:
@@ -302,6 +306,12 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1 if all_fails else 0
 
 
+def cmd_key(args: argparse.Namespace) -> int:
+    branch = _git(Path(args.root).resolve(), "symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
+    print(worklog_key(branch) if branch else "")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -312,8 +322,10 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="check the current branch's recorded runs")
     c.add_argument("--root", default=".")
     c.add_argument("--ship", action="store_true", help="judge as if the ship PASS receipt were there already")
+    k = sub.add_parser("key", help="print the file name of the current branch's Work Log")
+    k.add_argument("--root", default=".")
     args = ap.parse_args(argv)
-    return cmd_run(args) if args.cmd == "run" else cmd_check(args)
+    return {"run": cmd_run, "check": cmd_check, "key": cmd_key}[args.cmd](args)
 
 
 if __name__ == "__main__":

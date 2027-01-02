@@ -23,7 +23,7 @@ The part of `AGENTS.md` that only a workflow needs, same rank. What holds only u
 
 ## Multi-Person / Multi-Session Collaboration
 
-**One branch = one owner** (no concurrent Work Log writes). The lock next to the log holds one session at a time; held by another = Gate FAIL (`shared-contracts.md §Records`). Multi-person: `<owner>-<worklog-key>.md`. Sessions MUST NOT overwrite other sessions' Evidence or Drift sections.
+**One branch = one owner** (no concurrent Work Log writes). The lock next to the log holds one session at a time; held by another = Gate FAIL (`shared-contracts.md §Records`). An older log may be called `<owner>-<worklog-key>.md`. Sessions MUST NOT overwrite other sessions' Evidence or Drift sections.
 
 ## Delivery Gates
 

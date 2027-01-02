@@ -18,7 +18,7 @@ A gate that fails: answer as in `workflow-rules.md` Runtime v1 item 5, with the 
 - **Spec Gate**, `feature` / `architecture-change`: a `docs/specs/<feature>.md` with `status: frozen`; a `draft` goes through the approval step first.
   - None: `missing: [spec]`, "⚠️ No specification found. Run `/spec` first."
   - Still `draft`, or a `shipped` one whose rules this task changed and the user has not approved (set it back to `draft`): `missing: [spec approval]`: show the spec and end the turn. On approval set `status: frozen` and go on.
-  - `cancelled`, because this task takes the topic out as the user said: that is the approved spec.
+  - `cancelled`, because this task takes the topic out as the user said: that is the approved spec; name it with `--removes`, not `--spec`.
 - **User-visible UI changes**: the Design Gate of `.agent/when/ui.md`. No design artifact (link or `docs/design/<screen>.md`) → `missing: [design_link]`.
 - **A repo-external library, external API, package manager change or unfamiliar platform capability**: `.agent/when/external-library.md`. No official source in `## External References` → flag the gap and stop before `/implement`.
 - **The target files exceed the size of the class** → `.agent/when/scope-grows.md` before the plan.

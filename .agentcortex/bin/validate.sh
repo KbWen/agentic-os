@@ -1261,6 +1261,10 @@ if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --git-dir >/dev/nu
       | sed -E 's/[^a-zA-Z0-9._-]/-/g; s/-+/-/g; s/^[-.]+//; s/[-.]+$//' \
       | tr '[:upper:]' '[:lower:]' \
       | cut -c1-100)"
+    # A branch name in another script gets a code: one implementation, record_test_run.py.
+    if [[ -n "${PYTHON_BIN:-}" ]] && printf '%s' "$_cur_branch" | LC_ALL=C grep -q '[^ -~]'; then
+      cur_key="$("$PYTHON_BIN" "$ROOT/.agentcortex/tools/record_test_run.py" key --root "$ROOT" 2>/dev/null | tr -d '\r')" || true
+    fi
   fi
 fi
 if [[ -d "$WORKLOG_DIR" ]]; then

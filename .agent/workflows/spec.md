@@ -13,8 +13,8 @@ Output Format:
 4. Constraints
 5. API / Data Contract (Optional)
 6. State Metadata: Output YAML frontmatter with `status: draft`. Transitions to `status: frozen` when user approves. **When freezing**: update the spec's OWN frontmatter `status: draft→frozen` ONLY.
-   - **Primary Domain** (AC-12, REQUIRED for feature/architecture-change): Include `primary_domain: <domain-noun>` in frontmatter. This routes knowledge consolidation to the correct Domain Doc at `/ship`.
-   - **Secondary Domains** (AC-12, optional): Include `secondary_domains: [<domain>, ...]` if the spec touches multiple domains. Secondary domains receive cross-reference pointers only — no full content consolidation.
+   - **Primary Domain** (AC-12, REQUIRED for feature/architecture-change): Include `primary_domain: <domain-noun>` in frontmatter. `/ship` consolidates into that Domain Doc.
+   - **Secondary Domains** (AC-12, optional): `secondary_domains: [<domain>, ...]` if the spec touches several; they get cross-reference pointers only.
 7. File Relationship: one topic, one spec. An existing spec on this topic is changed in place (back to `status: draft` until approved), not extended by a second file (`AGENTS.md §Project Rules` step 3). Else: INDEPENDENT, or REPLACES `<spec>` (the old one gets `status: cancelled` and `REPLACED-BY <new>`).
 8. **Domain Decisions** (AC-9, MANDATORY for feature/architecture-change): Include a `## Domain Decisions` section.
    - `/ship` reads ONLY this section for the Domain Docs.
@@ -26,7 +26,7 @@ Output Format:
 Checkpoints:
 
 - AC MUST be objectively verifiable.
-- A change that deletes, imports or bulk-changes saved data keeps every rule of the other specs, also one that holds only because of what is saved now: the default in your draft stores the value that rule needs. Mark such a rule `(changed …)` only when the user's words name it; a word that can mean something else ("ids are free again": which ids?) does not.
+- **Saved data is deleted, imported or bulk-changed**: every rule of the other specs goes on holding, also one that holds only through what is saved now. Your default stores the value it needs. Only the user's words about that very rule change it: "ids are free again" means the ids no rule protects. A person who is to be forgotten leaves no trace, no hash; say which rule that breaks.
 - MUST check for conflicting legacy specs, and correct the old value wherever `docs/` or `README.md` still states it.
 - Say what holds ("closes at 22:00"), not what to avoid. The code can be wrong: in a spec written after it, a rule that only the code shows gets `(from the code, to confirm)`.
 - Non-goals MUST prevent scope creep.

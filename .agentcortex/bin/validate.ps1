@@ -1355,6 +1355,11 @@ if (Test-Path -Path $worklogDir -PathType Container) {
                 $normalized = $normalized.ToLowerInvariant()
                 if ($normalized.Length -gt 100) { $normalized = $normalized.Substring(0, 100) }
                 $curKey = $normalized
+                # A branch name in another script gets a code: one implementation, record_test_run.py.
+                if ($script:PythonCommand -and $curBranch -match '[^ -~]') {
+                    $coded = & $script:PythonCommand.Source (Join-NormalPath $root '.agentcortex/tools/record_test_run.py') key --root $root 2>$null
+                    if ($LASTEXITCODE -eq 0 -and $coded) { $curKey = "$coded".Trim() }
+                }
             }
         }
     } catch {}

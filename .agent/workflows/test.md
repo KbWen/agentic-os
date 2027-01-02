@@ -55,7 +55,7 @@ python .agentcortex/tools/work_record.py step test --did "<passed/failed, AC cov
 
 Next is `/ship`, which waits for the user to ask.
 
-**Reverse edge**: if tests are still red after debugging, or the fix changed product code, even with a green rerun, go back to `/implement`, and **`/review` MUST run again** before `/test`: the earlier review did not see this code. Record it in that order: `step test --verdict FAIL`, `step implement`, `step review`, `step test`. Only `/test` was asked for: record the FAIL, report it and change no product code.
+**Reverse edge**: if tests are still red after debugging, or the fix changed product code, even with a green rerun, go back to `/implement`, and **`/review` MUST run again** before `/test`: the earlier review did not see this code. Record it in that order: `step test --verdict FAIL`, `step implement`, `step review`, `step test`. Only `/test` was asked for: record the FAIL with `--feedback "<test: cause, file:line>"`, report it and change no product code.
 
 ## Output
 
