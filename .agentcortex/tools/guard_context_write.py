@@ -53,6 +53,7 @@ DEFAULT_PROTECTED_PATHS: tuple[str, ...] = (
     "AGENTS.md",
     ".agent/rules/**",
     ".agent/workflows/**",
+    ".agent/when/**",
     ".agent/config.yaml",
     ".agent/skills/**",
     "docs/adr/**",

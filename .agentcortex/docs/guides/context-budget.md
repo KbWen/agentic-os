@@ -34,7 +34,7 @@ Define the **maximum read scope** per task classification to prevent agents from
 | SHOULD | `.agentcortex/context/work/<worklog-key>.md` | `## Resume` block only (if exists) |
 | SKIP | `engineering_guardrails.md`, ADRs, all guides, archived logs, unrelated specs | — |
 
-> **Why skip guardrails?** Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 step 7 quick-win rules. The full guardrails file adds tokens with no additional value for contained, single-module changes.
+> **Why skip guardrails?** Essential quick-win rules (Confidence Gate, Bug Fix Protocol, Doc Integrity) are embedded in `bootstrap.md` §1 step 5. The full guardrails file adds tokens with no additional value for contained, single-module changes.
 > **Context Reuse Note**: Reuse applicable guardrails already loaded in this context. Do not read them again solely for caching. Existing Read-Once exceptions and phase-entry reading contracts still apply.
 
 **Max file reads: 4-6**
@@ -100,7 +100,7 @@ After classification, the agent MUST output a **Read Plan** as part of the boots
 - If an agent needs a file outside its budget, it MUST justify the read in the Work Log delta:
   `Budget extension: reading [file] because [reason]`
 - Unjustified reads outside budget are flagged as **Token Leak** in the Drift Log.
-- Workflow files MAY use heading-scoped reads when the workflow contract explicitly defines entry/exit sections (currently `/implement`, `/review`, `/test`). In those phases, reading the whole workflow file is optional unless a required heading is missing.
+- A phase file holds what every task in that phase needs: read it whole, once. What holds only under a condition is in `.agent/when/<condition>.md`: open it when the phase file names it and the condition holds, not before.
 
 ### Integration with Token Governance
 

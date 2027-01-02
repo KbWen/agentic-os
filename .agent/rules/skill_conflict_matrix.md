@@ -1,14 +1,6 @@
 # Skill Conflict Matrix
 
-> This matrix is intentionally sparse. Only document conflicts that are already
-> observed in practice or architecturally obvious. Absence from this table
-> means "assumed compatible" until `/retro` records a better rule.
-
-Bootstrap reads this matrix once when it writes `Recommended Skills`.
-
-- Purpose: surface known skill combinations that need an explicit precedence or scoping note.
-- Scope: `/bootstrap` only. Later phases use the Work Log's `## Conflict Resolution` record and do not need to re-read this file.
-- Resolution rule: when a pair is `partial-conflict` or `conflict`, `/bootstrap` MUST record the chosen precedence or partitioning strategy in the active Work Log.
+Only conflicts observed in practice or architecturally obvious; a pair that is not here is assumed compatible until `/retro` records a better rule. `/bootstrap` reads it once and MUST record the chosen precedence or partitioning in `## Conflict Resolution`; later phases use that record.
 
 | Skill A | Skill B | Relation | Guidance |
 | --- | --- | --- | --- |

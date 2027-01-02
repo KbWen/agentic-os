@@ -50,7 +50,7 @@ entries:
     cost_risk: medium
     runtime_anchor:
       - ".agent/workflows/shared-contracts.md#Phase-Entry Skill Loading"
-      - ".agent/workflows/plan.md#Skill-Aware Planning (Auto-Enforced)"
+      - ".agent/workflows/plan.md#What This Plan Needs"
       - ".agent/workflows/implement.md#Pre-Execution Check"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
@@ -89,7 +89,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
     fallback_behavior: >
@@ -117,7 +117,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/hotfix.md#1"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
     fallback_behavior: >
@@ -176,7 +176,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -207,7 +207,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -238,7 +238,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -269,7 +269,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: true
@@ -300,7 +300,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
     block_if_missed: false
     fallback_behavior: >
@@ -328,7 +328,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
     block_if_missed: false
     fallback_behavior: >
       Use the stable /implement flow and keep work sequential if decomposition is unclear.
@@ -354,7 +354,7 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
     block_if_missed: false
     fallback_behavior: >
       Use the stable /implement flow and avoid subagents unless contracts are clear.
@@ -381,7 +381,7 @@ entries:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/worktree-first.md"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
     block_if_missed: false
     fallback_behavior: >
       Use the stable bootstrap or worktree-first workflow before changing branches.
@@ -409,8 +409,8 @@ entries:
     runtime_anchor:
       - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/plan.md#Skill-Aware Planning (Auto-Enforced)"
-      - ".agent/workflows/implement.md#Skill Execution Overrides"
+      - ".agent/workflows/plan.md#What This Plan Needs"
+      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
     block_if_missed: false
     fallback_behavior: >
@@ -439,7 +439,7 @@ entries:
     runtime_anchor:
       - "engineering_guardrails.md#5.2a"
       - ".agent/workflows/review.md#Error Observability Compliance"
-      - ".agent/workflows/ship.md#Observability Readiness Check"
+      - ".agent/workflows/ship.md#Ship Checklist (mandatory — skip = ship fail)"
     block_if_missed: false
     fallback_behavior: >
       Use stable kernel review/ship checks for error handling patterns.

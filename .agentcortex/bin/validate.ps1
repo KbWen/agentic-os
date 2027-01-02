@@ -298,6 +298,7 @@ $examplesDoc = Join-NormalPath $root '.agentcortex/docs/PROJECT_EXAMPLES.md'
 $projectAgentsFile = Join-NormalPath $root 'AGENTS.md'
 $projectClaudeFile = Join-NormalPath $root 'CLAUDE.md'
 $workflowsDir = Join-NormalPath $root '.agent/workflows'
+$whenDir = Join-NormalPath $root '.agent/when'
 $claudeCommandsDir = Join-NormalPath $root '.claude/commands'
 $codexInstall = Join-NormalPath $root '.codex/INSTALL.md'
 $codexRules = Join-NormalPath $root '.codex/rules/default.rules'
@@ -883,6 +884,9 @@ if (Test-Path $safetyNucleusGen) {
 # than a failure; fix = the rotation procedure it names. No-python -> WARN; tool absent
 # -> SKIP (Invoke-PythonCheck handles both).
 Invoke-PythonCheck -Label 'ssot section caps (ship history + spec index)' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_ssot_caps.py') -Arguments @('--root', $root)
+# ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
+# one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
+Invoke-PythonCheck -Label 'condition files (.agent/when) exist and are named' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_when_files.py') -Arguments @('--root', $root)
 # ADR-006: advisory decision-disposition check (archived Work Log `## Decisions`
 # entries missing a ship-time marker). WARN-tier / never-FAIL (tool ALWAYS exits 0);
 # silent no-op until a fork sets document_lifecycle.decision_disposition_since.
@@ -949,17 +953,17 @@ if ($phaseVerifyErrors -gt 0) {
 # Gate evidence contract
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern '## Gate Evidence' -SuccessMessage 'bootstrap template includes Gate Evidence section' -FailureMessage 'bootstrap template missing Gate Evidence section'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'app-init.md') -Pattern 'merge-safe retrofit guidance' -SuccessMessage 'app-init includes merge-safe docs retrofit guidance' -FailureMessage 'app-init missing merge-safe docs retrofit guidance'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'Partial adoption advisory' -SuccessMessage 'bootstrap includes bounded partial adoption advisory' -FailureMessage 'bootstrap missing bounded partial adoption advisory'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'status: living' -SuccessMessage 'bootstrap requires status: living before L1 authority reads' -FailureMessage 'bootstrap missing L1 status: living gate'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'BOTH `status: living` and `domain:`' -SuccessMessage 'bootstrap requires full L1 contract before authority reads' -FailureMessage 'bootstrap missing full L1 contract gate'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'External authority rule' -SuccessMessage 'bootstrap forces external specs through spec-intake' -FailureMessage 'bootstrap missing external authority routing rule'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'background context' -SuccessMessage 'bootstrap treats substantial background material as spec-intake input' -FailureMessage 'bootstrap missing substantial-background intake rule'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'Partial adoption advisory' -SuccessMessage 'bootstrap includes bounded partial adoption advisory' -FailureMessage 'bootstrap missing bounded partial adoption advisory'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'status: living' -SuccessMessage 'bootstrap requires status: living before L1 authority reads' -FailureMessage 'bootstrap missing L1 status: living gate'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'BOTH `status: living` and `domain:`' -SuccessMessage 'bootstrap requires full L1 contract before authority reads' -FailureMessage 'bootstrap missing full L1 contract gate'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'given-material.md') -Pattern 'External authority rule' -SuccessMessage 'bootstrap forces external specs through spec-intake' -FailureMessage 'bootstrap missing external authority routing rule'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'given-material.md') -Pattern 'background context' -SuccessMessage 'bootstrap treats substantial background material as spec-intake input' -FailureMessage 'bootstrap missing substantial-background intake rule'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern 'Primary Domain Snapshot' -SuccessMessage 'bootstrap records primary_domain snapshot' -FailureMessage 'bootstrap missing primary_domain snapshot contract'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'spec-intake.md') -Pattern 'Domain Doc L1 conflict check' -SuccessMessage 'spec-intake includes L1 conflict check for external specs' -FailureMessage 'spec-intake missing L1 conflict check for external specs'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'ship.md') -Pattern 'structured `routing_actions` blocks' -SuccessMessage 'ship workflow scopes routing_actions to structured blocks' -FailureMessage 'ship workflow missing structured routing_actions wording'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'ship.md') -Pattern 'Generic skip text is invalid' -SuccessMessage 'ship workflow hardens primary_domain skip justification' -FailureMessage 'ship workflow missing primary_domain skip-hardening wording'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'Generic skip text is invalid' -SuccessMessage 'ship workflow hardens primary_domain skip justification' -FailureMessage 'ship workflow missing primary_domain skip-hardening wording'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'ship.md') -Pattern 'Primary Domain Snapshot' -SuccessMessage 'ship workflow cross-checks bootstrap primary_domain snapshot' -FailureMessage 'ship workflow missing primary_domain snapshot cross-check'
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'ship.md') -Pattern 'Acceptable examples:' -SuccessMessage 'ship workflow gives acceptable skip examples' -FailureMessage 'ship workflow missing acceptable skip examples'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'Acceptable examples:' -SuccessMessage 'ship workflow gives acceptable skip examples' -FailureMessage 'ship workflow missing acceptable skip examples'
 $docsReadmeTemplate = Join-NormalPath $root '.agentcortex/templates/docs-readme.md'
 if (Test-Path -Path $docsReadmeTemplate -PathType Leaf) {
     Test-ContainsLiteral -Path $docsReadmeTemplate -Pattern '## Retrofit Note' -SuccessMessage 'docs README template includes retrofit note' -FailureMessage 'docs README template missing retrofit note'

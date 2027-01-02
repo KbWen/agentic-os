@@ -7,7 +7,7 @@ Generate multiple solution options autonomously. AI explores the design space, w
 
 ## Process
 
-1. **Understand the problem space**: Read relevant code, specs, and constraints before generating options. Options grounded in the actual codebase are far more valuable than abstract suggestions.
+1. **Understand the problem space**: Read relevant code, specs, and constraints before generating options.
 
 2. **Generate at least 3 options**: Each option gets:
    - **Description**: What this approach does (1-2 sentences)
@@ -16,9 +16,9 @@ Generate multiple solution options autonomously. AI explores the design space, w
    - **Cost**: S / M / L (relative implementation effort)
    - **Confidence**: How certain you are this will work (High / Medium / Low)
 
-3. **Include at least 1 conservative option**: Something low-risk that definitely works, even if it's not exciting. This gives the human a safe fallback.
+3. **Include at least 1 conservative option**: Something low-risk that definitely works.
 
-4. **Recommend one option**: State which option you'd pick and why. Don't hedge — commit to a recommendation. The human can override.
+4. **Recommend one option**: State which option you'd pick and why. The human can override.
 
 ## When to Record Decisions
 

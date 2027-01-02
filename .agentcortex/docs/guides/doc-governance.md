@@ -55,7 +55,7 @@ Per-machine or per-fork overrides MUST live in a sibling override file rather th
 - Each override directive MUST cite the section it overrides: `> Overrides: AGENTS.md §<section> — <reason>`.
 - Agents MUST read override files at session start when present, in the precedence order above. Missing override files are not an error (capability-by-presence — absence costs zero reads).
 
-**Status**: active (Ref: ADR-004). Runtime-wired via `.agent/workflows/bootstrap.md §1a "Load Override Layer"`, which loads present override files after the SSoT read and before Work Log setup, and records the result in the Work Log `## Session Info`.
+**Status**: active (Ref: ADR-004). Runtime-wired via `.agent/workflows/bootstrap.md` §1 step 4 and `.agent/when/private-settings.md §Override Layer`, which loads present override files after the SSoT read and before Work Log setup, and records the result in the Work Log `## Session Info`.
 
 **Implementation Contract**:
 

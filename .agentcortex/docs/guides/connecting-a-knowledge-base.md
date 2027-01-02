@@ -154,7 +154,7 @@ $kb = "../knowledge-base"; $f = "$kb/outputs/manifest.json"; if (Test-Path -Path
 
 For an `index.jsonl` entrypoint, check its line-1 `_meta` record instead (`head -n 1 "$kb/outputs/index.jsonl"`); for
 `llms.txt` / `_index.md`, readability is enough. Starting a session also surfaces this:
-`bootstrap §1b` records `knowledge_sources: <id>→OK | →UNREADABLE` in the Work Log.
+`/bootstrap` (`.agent/when/knowledge-base.md`) records `knowledge_sources: <id>→OK | →UNREADABLE` in the Work Log.
 
 **Keep the KB clone on merged `main`.** The agent consults whatever is checked out, so a clone
 left on a feature branch or with uncommitted edits feeds unreviewed content into `/plan` and
@@ -188,7 +188,7 @@ Without it, and without a budget in your reading plan, the default page caps app
 ```
 
 **`kb_version`** (top-level, 12-hex sha256 of normalized page text) — a content fingerprint.
-When present, `bootstrap §1b` records `<id>→OK@<kb_version>` in the Work Log instead of bare
+When present, `/bootstrap` (`.agent/when/knowledge-base.md`) records `<id>→OK@<kb_version>` in the Work Log instead of bare
 `OK`, so a moved or stale-but-readable KB shows a different fingerprint each session (honor-system
 record; no automated validation). Without it, the record stays bare `OK`.
 

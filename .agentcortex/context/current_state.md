@@ -12,8 +12,8 @@
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
 - **Project Name**: (set by /app-init)
-- **Last Updated**: 2027-01-02T06:01:15Z
-- **Update Sequence**: 248
+- **Last Updated**: 2027-01-02T07:43:48Z
+- **Update Sequence**: 249
 - **ADR Index**:
   - docs/adr/ADR-001-governance-friction-tuning.md — ADR-001: Governance Friction Tuning, accepted 2026-04-23 (amended 2026-07-16: `design_tool` capability-seam escape rejected — D2 reaffirmed, do NOT retry; amended 2026-11-07: Decision 3 reuses loaded context, no re-read for caching — owner decision in chat)
   - docs/adr/ADR-002-guarded-governance-writes.md — ADR-002: Guarded Governance Writes (lock unification + CI lint + lifecycle frontmatter), accepted 2026-04-25
@@ -28,9 +28,9 @@
   - docs/adr/ADR-011-phase-entry-directive-enforcement.md — ADR-011: Phase-Entry Surfaces Carry Only Enforcement-Backed Directives (end §13 grandfathering on the 4 phase-entry surfaces; NONE-tier resolves to delete-observability-only/merge/add-enforcement/keep-honest-unenforced; cap-at-today directive-count ratchet test = durable drift instrument; sentinel KEEP/KEEP), accepted 2026-07-19, amended 2026-12-22 (one stop list) · applies_to: AGENTS.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md, 2026-07-19-phase-entry-directive-enumeration.md
   - docs/adr/ADR-012-handoff-is-for-handing-over.md - ADR-012: A Handoff Is for Handing Over, [accepted 2026-12-23] · applies_to: AGENTS.md, state_machine.md, engineering_guardrails.md, handoff.md, ship.md, check_gate_progression.py
   - docs/adr/ADR-013-two-rule-files.md - ADR-013: `AGENTS.md` Holds What Every Conversation Needs, [accepted 2027-01-02] · applies_to: AGENTS.md, workflow-rules.md
+  - docs/adr/ADR-014-condition-files.md - ADR-014: Rules with a Condition Have Files of Their Own, [accepted 2027-01-02] · applies_to: .agent/when/, .agent/workflows/
 - **Active Backlog**: `docs/specs/_product-backlog.md` (canonical — row counts live there, not here: a hand-carried figure went stale within three days and was caught only by external audit, 2026-08-13; Kind/Labels/Priority columns active 2026-05-06)
 - **Spec Index** (shipped specs at `docs/specs/`; drafts/research tracked in `_product-backlog.md`):
-  - docs/specs/frozen-spec-lifecycle.md - Frozen-Spec Lifecycle Fix, [Shipped 2026-06-22]
   - docs/specs/kb-seam-accelerator-consumption.md - KB-Seam Accelerator Consumption, [Shipped 2026-06-23]
   - docs/specs/dev-flow-hardening.md - Development Flow Hardening, [Shipped 2026-06-30]
   - docs/specs/governance-self-audit-workflow.md - Governance Self-Audit Workflow, [Shipped 2026-07-02]
@@ -60,6 +60,7 @@
   - docs/specs/spec-first.md - Documents First, One Place per Topic, [Shipped 2026-12-23]
   - docs/specs/slimmer-flow.md - A Slimmer Flow from Request to Ship (Part 1), [Shipped 2026-12-23]
   - docs/specs/lighter-entry-file.md - A Lighter Entry File, [Shipped 2027-01-02]
+  - docs/specs/slimmer-flow-part-2.md - A Slimmer Flow, Part 2, [Frozen 2027-01-02, Step 1 of 3 shipped]
 - **Canonical Commands**:
   - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
   - `/bootstrap`: Task initialization & classification freeze.
@@ -117,6 +118,10 @@
 - [Category: ssot-serialization][Severity: HIGH][Trigger: second-unit-while-ship-pr-open][prev: 1f251152] /ship writes current_state.md (Ship History entry at top, rotation of the oldest entry out to archive/ship-history-YYYY.md at cap 10, Update Sequence bump), so ship is SERIALIZED ACROSS BRANCHES, not just across sessions. Confirmed 2026-09-20: a second unit was branched from main while the first unit's ship PR (#441) was still open, so its current_state.md was the pre-ship copy and the second ship rotated the SAME oldest entry out a second time -- which duplicates it in the archive and guarantees a merge conflict. It was caught pre-commit only because the rotation script happened to print the entry name; nothing asserted it. Discipline: before entering /ship, check whether a sibling unit's ship PR is still unmerged -- if it is, merge and rebase first, and do NOT stack on the unmerged base (see the [pr-workflow] lesson: this repo squash-merges, which orphans a stack). Assert the rotated entry's heading is absent from the archive before appending. The Work Log's bootstrap-time SSoT Sequence also goes stale across that rebase -- re-read it, do not trust the header.
 ## Ship History
 
+### Ship-claude-upbeat-mccarthy-oco6q4-v1.12.0-2027-01-02
+- Shipped: **v1.12.0**: the full flow costs 16% less with Opus and 19% less with Sonnet; rules with a condition are in `.agent/when/`, no duty dropped.
+- Ref: `.agentcortex/context/archive/claude-upbeat-mccarthy-oco6q4--2-20270102.md`; results in `docs/reviews/2027-01-02-read-less-trial.md`.
+
 ### Ship-claude-upbeat-mccarthy-oco6q4-2027-01-02
 - Shipped: **v1.11.0**: every session starts about 3,200 tokens lighter; `AGENTS.md` holds what every conversation needs, a workflow reads the rest once from `.agent/rules/workflow-rules.md`. Released together with the work of PR 517.
 - Ref: `.agentcortex/context/archive/claude-upbeat-mccarthy-oco6q4-20270102.md`; results in `docs/reviews/2027-01-02-lighter-entry-file-trial.md`.
@@ -153,13 +158,9 @@
 - Shipped: **the project's own rules and approved specs are followed without being named, and a small `/bootstrap` task reads about a fifth less.** Something new with rules of its own now gets a spec first.
 - Ref: `.agentcortex/context/archive/claude-pensive-mayer-mzu7zx-20261223.md`; results and two missed targets in `docs/specs/cheaper-task-start.md`.
 
-### Ship-fix-claude-agent-skills-preload-2026-12-22
-- Quick-win shipped: **the Claude `acx-*` subagents no longer claim a skill preload that never happened.** Claude Code resolves a subagent's `skills:` only from `.claude/skills/`, the user's own skills or a plugin; this repo keeps bodies in `.agents/skills/`, so nothing was injected (canary probe). The lists are removed, the ten Claude and Codex shims, the platform guide (+ zh-TW) and `review.md` say what runs, and both validators FAIL a preload that Claude Code cannot resolve.
-- Review: independent reviewer, PASS with six fixes, all applied. A `.claude/skills/` mirror was rejected (duplicate bodies, exposed to every main session).
-- Tests: full suite 1181 passed, 41 skipped, 0 failed; validate.sh fail=0; validate.ps1 on Windows CI. SSoT 237 -> 238; Ship History rotated at cap 10.
-
 ## Spec Index Archive
 
+  - docs/specs/frozen-spec-lifecycle.md - Frozen-Spec Lifecycle Fix, [Shipped 2026-06-22]
   - docs/specs/kb-seam-hardening.md - KB-Seam Hardening + Dogfood, [Shipped 2026-06-21]
   - docs/specs/knowledge-source-seam.md - Knowledge-Source Consumption Seam, [Shipped 2026-06-20]
   - docs/specs/downstream-adaptability-optimization.md - Downstream Adaptability Optimization, [Shipped 2026-06-14]

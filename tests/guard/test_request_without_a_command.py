@@ -27,8 +27,8 @@ def test_agents_md_is_all_a_request_without_a_command_needs() -> None:
     assert "§Core Directives and §Project Rules" in plain
     assert "Do not open any other file in `.agent/workflows/`, nor `engineering_guardrails.md`" in plain
     assert "no Work Log, lock, gate block or receipt" in plain
-    for kept in ("`AGENTS.override.md`", "`security_guardrails.md` when the change touches", "`review.md §Who Reviews`",
-                 "`bootstrap.md §3.6` `kb-consult`"):
+    for kept in ("`AGENTS.override.md`", "`security_guardrails.md` when the change touches", "`.agent/when/second-reviewer.md` when the user wants somebody else to review",
+                 "`.agent/when/knowledge-base.md` when a declared knowledge base applies"):
         assert kept in plain, f"a request without a command lost: {kept}"
     assert "unfinished unless it holds `Gate: ship | Verdict: PASS`" in _item_1(), "a failed /ship is not the end of a task"
     assert "Item 7 is for both" in workflow, "the list of stops holds for every request"

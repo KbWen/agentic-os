@@ -154,7 +154,7 @@ Retired (do not reuse): `verification-before-completion` — its gates live in `
 
 ### 3b. Subagent Sentinel Emission (Ref: ADR-007)
 
-The `⚡ ACX` runtime sentinel is **primary-emitted**. A harness-dispatched subagent's output returns **internally to the primary**, not as a user-facing chat turn — so subagents neither emit nor need the sentinel, and a subagent output missing `⚡ ACX` is NOT a violation. The primary (the agent inside the governed phase) is the sole sentinel emitter, exactly as it is the sole Work Log writer and gate owner under `subagent_policy: read-only` (Ref: bootstrap §1b, ADR-007).
+The `⚡ ACX` runtime sentinel is **primary-emitted**. A harness-dispatched subagent's output returns **internally to the primary**, not as a user-facing chat turn — so subagents neither emit nor need the sentinel, and a subagent output missing `⚡ ACX` is NOT a violation. The primary (the agent inside the governed phase) is the sole sentinel emitter, exactly as it is the sole Work Log writer and gate owner under `subagent_policy: read-only` (Ref: `.agent/when/private-settings.md`, ADR-007).
 
 ---
 
@@ -164,7 +164,7 @@ The `⚡ ACX` runtime sentinel is **primary-emitted**. A harness-dispatched suba
 
 2. **Optional module ambiguity**: A phrase like "用 claude" requires clear delegation intent. Ambiguous phrasing (e.g., "can Claude do this?") does NOT trigger `/claude-cli`. Require explicit delegation request before routing to any optional module.
 
-3. **tiny-fix vs quick-win escalation**: Modifying `docs/specs/`, `docs/architecture/`, any file with `status: frozen`, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, or platform adapter entry files (`CLAUDE.md`, `GEMINI.md`) always escalates to quick-win minimum — even if fewer than 3 files are touched. (Canonical list: `engineering_guardrails.md §10.3`; mirrored in workflow-rules.md §Agentic OS Runtime v1 rule 2 and bootstrap.md §0, kept in sync by `tests/guard/test_classification_escalation.py`.)
+3. **tiny-fix vs quick-win escalation**: Modifying `docs/specs/`, `docs/architecture/`, any file with `status: frozen`, `AGENTS.md`, `.agent/rules/*.md`, `.agent/when/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, or platform adapter entry files (`CLAUDE.md`, `GEMINI.md`) always escalates to quick-win minimum — even if fewer than 3 files are touched. (Canonical list: `class-in-doubt.md §10.3`; mirrored in bootstrap.md §0, kept in sync by `tests/guard/test_classification_escalation.py`.)
 
 4. **Skill vs workflow**: If a user's request matches both a skill phrase (§3) and a workflow route (§1), route to the workflow phase first and activate the skill within that phase. Skills do not replace phase routing.
 
@@ -172,7 +172,7 @@ The `⚡ ACX` runtime sentinel is **primary-emitted**. A harness-dispatched suba
 
 6. **audit vs govern-audit**: `/audit` maps a legacy/project CODEBASE (onboarding); `/govern-audit` audits the GOVERNANCE SYSTEM itself (gates, validators, wiring). "評估現狀" about the project → `/audit`; about the framework/brain → `/govern-audit`.
 
-7. **Pinned skill vs skip-when precedence**: Pinned skills from user preferences (`.agentcortex/context/private/user-preferences.yaml`) follow the same skip-when rules as manually activated skills UNLESS the pin entry includes `force: true`. Force-pinned skills override skip-when but still respect `phase_scope` boundaries — a skill cannot activate in a phase it was never designed for. This is the ONLY mechanism that can override skip-when; manual activation (rule 5) cannot. See bootstrap §3.6a.
+7. **Pinned skill vs skip-when precedence**: Pinned skills from user preferences (`.agentcortex/context/private/user-preferences.yaml`) follow the same skip-when rules as manually activated skills UNLESS the pin entry includes `force: true`. Force-pinned skills override skip-when but still respect `phase_scope` boundaries — a skill cannot activate in a phase it was never designed for. This is the ONLY mechanism that can override skip-when; manual activation (rule 5) cannot. See `.agent/when/private-settings.md §Skill Preferences`.
 
 ---
 
@@ -220,3 +220,12 @@ All commands are dispatched per `AGENTS.md §Agentic OS Runtime v1` and execute 
 | `/medium-feature` | — *(removed)* | **deprecated**: use `feature`/`architecture-change` + `/bootstrap` |
 | `/small-fix` | — *(removed)* | **deprecated**: use `quick-win` + `/bootstrap` |
 | `/other-custom` | `.agent/workflows/other-custom.md` | **deprecated**: custom/experimental flow (no `.claude/commands/` stub) |
+
+## Name Clash
+
+Agentic OS deploys workflows and skills into downstream projects. Those projects may have their own custom commands, skills, or automation — including inside `.agent/` directories. The Intent Router must respect boundaries:
+
+1. **Framework-managed vs user-owned**: The distinction is NOT by directory. Files listed in `.agentcortex-manifest` are framework-managed. Everything else — even files inside `.agent/workflows/` or `.agent/skills/` — belongs to the project owner. Users are free to add their own workflows and skills alongside Agentic OS's.
+2. **Collision resolution**: If a user-created command name collides with an Agentic OS workflow (e.g., both have a `/deploy`), the **user's command takes priority**. Agentic OS workflows are infrastructure; user commands are application-level.
+3. **Natural language routing**: When AI receives natural language that could map to either an Agentic OS phase or a user-defined command, AI MUST check: "Is the user talking about the Agentic OS governance process, or about their project-specific action?" If ambiguous, ask.
+4. **Governance still applies**: User-defined workflows and skills are not exempt from Agentic OS governance. Phase order, gates, and evidence requirements still apply — but the user's custom logic drives the implementation, not Agentic OS's.

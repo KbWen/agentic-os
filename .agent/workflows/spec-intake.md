@@ -113,7 +113,7 @@ When the spec is large, read from `docs/specs/_raw-intake.md` (NOT from conversa
    | 3 | DB Schema | feature | infra | P2 | architecture-change | — |
    ```
 
-   Rough Tier uses classification from `engineering_guardrails.md §10.1`.
+   Rough Tier uses classification from `class-in-doubt.md §10.1`.
 
    **Label reuse rule**: If `_product-backlog.md` already exists, extract the distinct label values currently in use (scan the `Labels` column). Match new items to existing labels first — only create a new label when none of the existing ones fit. This prevents vocabulary drift across sessions (`auth` vs `authentication` vs `login` are the same domain; pick whichever is already in the backlog). When unsure, show the existing label set and ask the user to pick.
 

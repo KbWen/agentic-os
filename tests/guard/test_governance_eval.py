@@ -29,6 +29,7 @@ GOVERNANCE_FILES = [
     ROOT / ".agent" / "rules" / "workflow-rules.md",
     ROOT / ".agent" / "rules" / "engineering_guardrails.md",
     ROOT / ".agent" / "rules" / "security_guardrails.md",
+    *sorted((ROOT / ".agent" / "when").glob("*.md")),
 ]
 
 sys.path.insert(0, str(TOOLS))

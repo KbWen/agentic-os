@@ -1,4 +1,4 @@
-"""Workflow-owned phase floors stay self-contained.
+"""Workflow-owned phase floors stay self-contained, each in the condition file its phase names.
 
 Upgrades force-update workflows but preserve customized (scaffold) skill bodies
 (ADR-005), so these caller floors must not be reduced to bare skill pointers.
@@ -30,12 +30,28 @@ FLOORS = {
     },
 }
 
+CONDITION = {
+    "api-design": "api",
+    "database-design": "database",
+    "frontend-patterns": "ui",
+    "auth-security": "login",
+    "dispatching-parallel-agents": "parallel-work",
+    "using-git-worktrees": "parallel-work",
+}
+
 
 class TestMethodFloorDispositions(unittest.TestCase):
     def block(self, path: str, skill: str) -> str:
-        text = (ROOT / path).read_text(encoding="utf-8")
-        start = text.index(f"**IF `{skill}`")
-        return text[start:].split("\n\n", 1)[0]
+        """The phase file names the condition file; that file holds the floor under the phase's heading."""
+        phase = Path(path).stem
+        name = CONDITION[skill]
+        self.assertIn(f"`.agent/when/{name}.md`", (ROOT / path).read_text(encoding="utf-8"))
+        shared = (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
+        self.assertRegex(shared, rf"`{skill}`[^→]*→ `{name}\.md`")
+        text = (ROOT / f".agent/when/{name}.md").read_text(encoding="utf-8")
+        if name == "parallel-work":
+            return text
+        return text.split(f"## In `/{phase}`", 1)[1].split("\n## ", 1)[0]
 
     def test_caller_floors_retained(self) -> None:
         for path, skills in FLOORS.items():
@@ -53,7 +69,10 @@ class TestMethodFloorDispositions(unittest.TestCase):
         self.assertIn("up → verify → down → verify → up (if reversible)", skill)
         guardrails = (ROOT / ".agent/rules/engineering_guardrails.md").read_text(encoding="utf-8")
         self.assertIn("### 12.3 Migration Safety", guardrails)
-        self.assertIn("forward-only vs. reversible", guardrails)
+        self.assertIn("`.agent/when/database.md` before the first line of it", guardrails)
+        database = (ROOT / ".agent/when/database.md").read_text(encoding="utf-8")
+        self.assertIn("forward-only vs. reversible", database)
+        self.assertIn("Will this migration destroy existing user data? YES/NO + reasoning", database)
 
 
 if __name__ == "__main__":

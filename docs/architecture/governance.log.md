@@ -279,3 +279,10 @@ source_sha: cabafcc
 - [DECISION] `AGENTS.md` holds what every conversation needs; the full flow has a rule file of its own, read once.
 - [CONSTRAINT] The fenced safety block stays in `AGENTS.md`, unchanged.
 - [TRADEOFF] Text moves first, word for word. Shortening it comes later, with its own trial.
+
+### [governance][2027-01-02][claude/upbeat-mccarthy-oco6q4]
+source_spec: docs/specs/slimmer-flow-part-2.md
+source_sha: d019cbf
+- [DECISION] A phase file holds what every task in that phase needs; conditions have files of their own.
+- [CONSTRAINT] No duty is dropped without the owner's OK by name.
+- [TRADEOFF] Three releases instead of one: more work on our side, and each loss can be traced and undone.

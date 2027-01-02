@@ -7,7 +7,7 @@ trigger_priority: contextual
 load_policy: phase-entry
 cost_type: output
 cost_risk: low
-runtime_anchor: ["engineering_guardrails.md#5.2a", ".agent/workflows/review.md#Error Observability Compliance", ".agent/workflows/ship.md#Observability Readiness Check"]
+runtime_anchor: ["engineering_guardrails.md#5.2a", ".agent/workflows/review.md#Error Observability Compliance", ".agent/workflows/ship.md#Ship Checklist (mandatory — skip = ship fail)"]
 ---
 
 # Production Readiness

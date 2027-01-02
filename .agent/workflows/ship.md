@@ -7,8 +7,6 @@ tasks:
 
 # /ship
 
-> Canonical gate: `Ref: .agent/rules/state_machine.md`
-
 ## Finish What Is Missing (before the gate)
 
 `feature`, `architecture-change`, `hotfix`: implement has its PASS, but review or test has none after it? Do not refuse. Read `review.md`, then `test.md`, do now what is missing, each by its own rules and with its own receipt, say so in one line, and go on here. A step that did not take place gets no PASS.
@@ -18,7 +16,7 @@ tasks:
 
 ## Gate Engine (Turn 1 — Antigravity Hard Path)
 
-**Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `ship` is legal. If illegal, STOP. Otherwise update `Current Phase: ship`. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh it.
+Enter per `shared-contracts.md §Every Phase` (Phase Verification): lock, `Current Phase: ship`, `Recommended Skills`. No Python: `.agent/when/no-python.md` for every write below.
 
 Before ANY ship action, output the Minimal Gate Block:
 
@@ -38,68 +36,30 @@ missing: []
 - **Gate Receipt**, one line in Work Log `## Gate Evidence`: `- Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>`
   - `verdict: fail`, here or in any later step → append it with `FAIL`, output ONLY the gate block, STOP.
   - `verdict: pass` → no receipt yet. `PASS` is the last line the log gets, right before it is archived (§State Update step 3): a log that holds it counts as finished (`AGENTS.md` Runtime item 1).
-- Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
-- If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required references (feature / architecture-change) or missing evidence still require `verdict: fail`.
+- No active Work Log, but archive context for the branch: create a follow-up active log, warn the user, continue. Missing required references (feature / architecture-change) or missing evidence still require `verdict: fail`.
 - `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
 
-## Work Log Compaction Check
+## Pre-flight Checks
 
-If the active Work Log exceeds the thresholds in `.agent/config.yaml` §worklog, compact it per `/handoff` §6 first.
-
-## Pre-flight Advisory Checks
-
-Run before Ship Checklist (advisory unless marked hard fail):
-
-### Rollback Plan Check (feature / architecture-change only)
-
-If `## Known Risk` lacks "rollback"/"revert", warn `"⚠️ No rollback plan found in ## Known Risk. Add at least one line describing rollback/revert strategy before shipping."` and record it there if empty.
-
-### Gate Receipt Audit (/ship only)
-
-Required prior receipts in `## Gate Evidence`: `feature`/`architecture-change`/`hotfix` → bootstrap, plan, implement, review, test; `quick-win` → bootstrap, plan, implement.
-- **Direct file access**: missing required receipt is a hard **`verdict: fail`** (`check_gate_progression.py`, both validators). Output: `"FAIL: Missing required gate receipt for: [phase]."`
-- **No-file-access platforms** (Codex Web, API-only): paste `## Gate Evidence` in chat and output `"[reduced assurance] Gate receipt for [phase] not verified from file."`
-
-### Confidence Trace Audit (/ship only)
-
-If `## Phase Summary` / plan shows `Confidence: <80%` without clarification/assumption in `## Known Risk`, warn `"⚠️ Plan confidence was <80% with no recorded clarification. Verify before shipping."` (`engineering_guardrails.md` §4.1).
+- **State file**: `Update Sequence` in `current_state.md` ≠ Work Log `SSoT Sequence`: warn (was N, now M) and read it again; no stop here.
+- **Rollback plan** (`feature` / `architecture-change`): If `## Known Risk` lacks "rollback"/"revert", warn `"⚠️ No rollback plan found in ## Known Risk. Add at least one line describing rollback/revert strategy before shipping."` and record it there if empty.
+- **Gate Receipt Audit**: Required prior receipts in `## Gate Evidence`: `feature`/`architecture-change`/`hotfix` → bootstrap, plan, implement, review, test; `quick-win` → bootstrap, plan, implement.
+  - **Direct file access**: missing required receipt is a hard **`verdict: fail`** (`check_gate_progression.py`, both validators). Output: `"FAIL: Missing required gate receipt for: [phase]."`
+  - **No-file-access platforms** (Codex Web, API-only): paste `## Gate Evidence` in chat and output `"[reduced assurance] Gate receipt for [phase] not verified from file."`
+- **Confidence Trace**: If `## Phase Summary` / plan shows `Confidence: <80%` without clarification/assumption in `## Known Risk`, warn `"⚠️ Plan confidence was <80% with no recorded clarification. Verify before shipping."` (`engineering_guardrails.md` §4.1).
 
 ## Ship Checklist (mandatory — skip = ship fail)
 
-- [ ] Evidence recorded in Work Log `## Evidence` section (non-empty; bootstrap placeholder `"Pending: bootstrap only"` is NOT sufficient — Ref: `engineering_guardrails.md §5.2b`). Changes touching deploy/validator output/README: add a `Demonstration:` line with recipe command + captured output (CI anchor: `test_deploy_manifest_snapshot`).
+- [ ] Evidence recorded in Work Log `## Evidence` section (non-empty; bootstrap placeholder `"Pending: bootstrap only"` is NOT sufficient — Ref: `engineering_guardrails.md §5.2b`), at least what `test.md` Step 1 asks of the class. Changes touching deploy/validator output/README: add a `Demonstration:` line with recipe command + captured output (CI anchor: `test_deploy_manifest_snapshot`).
 - [ ] `current_state.md` updated
 - [ ] Active Work Log archived to `.agentcortex/context/archive/`
-- [ ] Spec-Test trace verified (feature / architecture-change only — see §Spec-Test Traceability below)
-- [ ] Domain Doc updated or skip justified (feature / architecture-change only — see §Knowledge Consolidation below)
-- [ ] Observability Readiness verified (feature / architecture-change only — see §Observability Readiness below)
-
-## Quick-win / Hotfix Knowledge Nudge (advisory)
-
-**Scope**: `quick-win` / `hotfix` only. Infer `<affected module>`/`<domain>` from (a) Work Log Task Description keywords, then (b) top-level changed-file paths (`src/auth/*` → `auth`); if unclear, name no domain.
-
-Only when the fix changed how the module works in a non-obvious way, close with one suggestion and do not wait: *"Worth one line in `docs/architecture/<domain>.log.md`: <the decision or constraint>?"* If the user agrees, append a minimal L2 entry (date, branch, 1-line decision/constraint), creating the file if missing. Never a gate.
-
-## Observability Readiness Check (feature / architecture-change only)
-
-Advisory check (`tiny-fix`, `quick-win`, `hotfix` exempt; method: `.agents/skills/production-readiness/SKILL.md`):
-
-1. **Error boundary defined**: every `catch` / error-handling block in changed files uses a production-observable logger (§5.2a), not debug-only APIs as sole path.
-2. **Log sink documented**: Work Log `## Observability` names where errors are reported; if no production logging exists yet, record as a Known Risk.
-3. **Rollback telemetry**: rollback plan (§12.5) states how operators detect rollback need and recovery.
-
-Missing readiness warns (non-blocking); record the warning in `## Known Risk`.
-
-## Spec-Test Traceability Check (feature / architecture-change only)
-
-Advisory check (`tiny-fix`, `quick-win`, `hotfix` exempt): map each spec AC (`AC-1`, `AC-2`, …) to linked tests (`spec_ref:` frontmatter or comment). For any unlinked AC without an exemption in the Work Log, warn `"⚠️ AC [id] has no linked test. Justify or add test before ship."`.
+- [ ] `feature` / `architecture-change`: Domain Doc updated or skip justified (§State Update step 7), and these two looked at, where a gap is a warning in `## Known Risk`, not a stop:
+  - **Spec-Test Traceability**: map each spec AC (`AC-1`, `AC-2`, …) to linked tests (`spec_ref:` frontmatter or comment). For any unlinked AC without an exemption in the Work Log, warn `"⚠️ AC [id] has no linked test. Justify or add test before ship."`.
+  - **Observability Readiness** (method: `.agents/skills/production-readiness/SKILL.md`): **Error boundary defined**: every `catch` / error-handling block in changed files uses a production-observable logger (§5.2a), not debug-only APIs as sole path. **Log sink documented**: Work Log `## Observability` names where errors are reported; if no production logging exists yet, record as a Known Risk. **Rollback telemetry**: rollback plan (§12.5) states how operators detect rollback need and recovery.
 
 ## Skill-Aware Ship Checks (Auto-Enforced)
 
-Before evaluating entry conditions, apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading). Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then enforce:
-
-**Always (non-tiny-fix; 5-Gate contract, not a skill):**
 Apply the Verification-Before-Completion 5-Gate Contract (shared-contracts.md §Verification Before Completion (5-Gate Sequence)). If ANY gate fails → `verdict: fail`. Do NOT proceed to Entry Conditions.
-Phase-specific: Evidence = specific commands, outputs, versions; Communication Gate = include constraints that remain.
 
 **Pre-merge / pre-PR closure (once the Entry Conditions below hold):**
 1. Commit this task's files by name, spec, documents, migrations and configuration included
@@ -115,37 +75,11 @@ Entering "Merge now" is PROHIBITED if evidence is insufficient.
 ## Entry Conditions (HARD)
 
 1. Current state is `TESTED`. Exception: `quick-win` MAY ship from `IMPLEMENTING` when inline evidence is present (fast-path per `state_machine.md`). `hotfix` MUST reach `TESTED` first — it is NOT eligible for the implement fast-path.
-2. `feature` and `architecture-change`: the references are named, at least one document, one code file and the Work Log. A spec among them is approved, not `draft` (exception: step 6 below).
+2. `feature` and `architecture-change`: the references are named, at least one document, one code file and the Work Log. A spec among them is approved, not `draft` (exception: step 6 below); a `draft` not approved before is approved by `/ship` only if the user was shown it in this conversation.
 3. Nothing stays behind: every file in `git status --porcelain` is this task's and goes into the commit by name, or you name it to the user and leave it alone.
 4. **Security Gate**: No unresolved CRITICAL/HIGH security findings in Work Log (per `.agent/rules/security_guardrails.md` §6). If found, `verdict: fail`, `missing: ["security: N unresolved CRITICAL/HIGH findings"]`.
 
 If ANY condition fails, MUST reject `/ship` and output missing list.
-
-## Output Format
-
-Apply the shared `Phase Output Compression` contract from `shared-contracts.md §Phase Output Compression → /ship`.
-
-Reply with the block below only; the narrative is in the Work Log, and the commit title is enough.
-
-```
-Commit: <conventional-commits title>  (Ref: <SHA>)
-Changes: <1-line delta summary>
-Evidence: Ref: Work Log §Evidence
-SSoT: updated | skipped (reason)
-Risk: <1-line or "none">
-Done here: <review/test run by /ship, code it changed> (omit when none)
-Archive: <path> | <pending>
-⚡ ACX
-```
-
-One line per field; omit decorative headers (<10 lines); evidence by reference (`Ref: Work Log §Evidence`); unresolved risks 1 line each. Expand only if asked.
-
-## Phase Summary Update
-
-After ship gate passes and before archival, append one line to `## Phase Summary` in the Work Log:
-```
-- ship: [1-line summary — verdict, commit SHA, archive path]
-```
 
 ## Review Snapshot Routing Check (AC-30)
 
@@ -153,21 +87,20 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
 ## State Update & Archival
 
+Before the archival, one line in `## Phase Summary`: `- ship: [1-line summary — verdict, commit SHA, archive path] | Confidence: <N>%`.
+
 1. **Ship Guard (§11.1)**: Before writing, if `current_state.md` changed since this task started (`Update Sequence` ≠ Work Log `SSoT Sequence`), warn and get user confirmation before merging. Use **additive merge**, never full overwrite.
 2. **SSoT Update & Ship History**:
-- Update `.agentcortex/context/current_state.md` Spec Index statuses (mutable snapshot). With Python, every SSoT write here goes through the guard, never a direct Edit — edit a copy outside the repo, in a new temporary folder of its own (another session may use the same fixed name), then:
+- Update `.agentcortex/context/current_state.md` Spec Index statuses. Every SSoT write goes through the guard, never a direct Edit: edit a copy outside the repo, in a new temporary folder of its own, then:
 
   ```bash
   python .agentcortex/tools/guard_context_write.py snapshot --path .agentcortex/context/current_state.md  # prints sha256
   python .agentcortex/tools/guard_context_write.py write --path .agentcortex/context/current_state.md --lock-key ship-ssot --input <edited-copy> --expected-sha <sha256>
   ```
 
-- **No-Python fallback** (all SSoT writes here incl. §8 heartbeat): direct write + Drift Log entry (workflow-rules.md §Write Isolation).
-- **Cancelled specs**: drop the index lines of specs with `status: cancelled`.
-- **Spec Index Cap**: on the `check_ssot_caps.py` over-cap WARN, move the oldest `shipped` **index lines** into the single `## Spec Index Archive` section at the bottom of `current_state.md`, keeping cap-many inline (over-folding re-WARNs). Spec bodies stay in `docs/specs/` — moving one makes the entry a phantom and FAILs.
-- MUST add the completion record at the **top** of the `## Ship History` section — immediately after the `## Ship History` header, newest-first (the most recent ship is the first entry; older entries follow below): insert it right after the header in the copy and write it with the template above. **Do NOT use `--mode append`**: it is `O_APPEND` (writes at file-end), which drops the entry at the *bottom* — the oldest position — silently breaking newest-first ordering. **Note**: The Work Log `SSoT Sequence` header field is a bootstrap-time snapshot and is NOT incremented at ship — do not attempt to update it.
-- Index lines carry no description: `- <path> - <title>, [<status> <date>]` (Spec Index and ADR Index; an ADR line keeps its `· applies_to:`).
-- Use the format, at most two short lines under the heading:
+- MUST add the completion record at the **top** of the `## Ship History` section, right after its header (newest first), in the copy, and write it with the template above. **Do NOT use `--mode append`**: it writes at the file end, the oldest position. The Work Log `SSoT Sequence` is NOT incremented.
+- Index lines (Spec, ADR) carry no description: `- <path> - <title>, [<status> <date>]`; an ADR line keeps its `· applies_to:`.
+- Format, at most two short lines under the heading:
 
   ```markdown
   ### Ship-<branch_name>-<YYYY-MM-DD>
@@ -176,64 +109,28 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
   ```
 
 - NEVER edit, reorder, or delete previous entries in the `## Ship History`.
-- If Ship History exceeds 10 entries, archive older entries to `.agentcortex/context/archive/ship-history-YYYY.md` and keep only the latest 10 in `current_state.md`.
-- **Relative-link depth hazard**: content copied from `current_state.md` (depth 2) into `archive/` (depth 3) shifts `../` links one level shallow — broken links are CI-caught; M8 also WARNs. **Strip/convert them to plain text or absolute URLs before committing archived content.**
-2b. **Decision Disposition** (all tiers except `tiny-fix`; skip if `## Decisions` absent/empty): append one marker per entry — `→ promoted: ADR-<id>` (project-wide impact, new precedent, or reversal → author that ADR, or change it with the user's OK, + its Index line this ship) / `→ consolidated: L2 <domain>` (the ship L2 entry) / `→ local`. `→ local` is illegal for an entry naming an `ADR-<n>` or reversing a durable decision — use promoted/consolidated. Populate step-3 `decisions[]` with each entry's title. Headless: self-mark; `check_decision_disposition` WARNs on unmarked logs and ADR-naming locals.
-3. **Receipt, then archive**: settle first what can still stop the ship or needs the user's answer (steps 6 and 7 too). Then append the `PASS` receipt and **move** (not copy) `.agentcortex/context/work/<worklog-key>.md` to `.agentcortex/context/archive/<worklog-key>-<YYYYMMDD>.md` (the **root** of `archive/`, if task complete) — delete the `work/` original, else the validator WARNs "shipped work logs still in active work/ directory". This is **final archival** of the whole log — distinct from `/handoff §6` compaction, which offloads stale detail of a *still-active* log into the `archive/work/` subdir. Never overwrite an archive: check the target first (`mv` overwrites silently; `mv -n` exits 0 without moving). If it exists — a reused key such as `main`, same day — use `<worklog-key>--2-<YYYYMMDD>.md` (`--3-`, …). Record the resulting filename in the `INDEX.jsonl` `log` field below.
-    - Do NOT duplicate `/retro`-promoted Global Lessons during ship. `/retro` owns structured Global Lesson promotion.
-    - **Archive Index Update**: After archiving, append a structured record to `.agentcortex/context/archive/INDEX.jsonl`. The archive index is a hash-chained audit log — every append MUST add `prev_sha` (computed by the helper) so the chain stays intact. Use:
+- More than 10 entries, a WARN from `check_ssot_caps.py`, or a spec with `status: cancelled`: `.agent/when/state-file-full.md`.
+2b. **Decision Disposition**: `## Decisions` in the log holds an entry: `.agent/when/decisions.md`, one marker for each.
+3. **Receipt, then archive**: settle first what can still stop the ship or needs the user's answer (steps 6 and 7 too). Then append the `PASS` receipt and **move** (not copy) `.agentcortex/context/work/<worklog-key>.md` to `.agentcortex/context/archive/<worklog-key>-<YYYYMMDD>.md` (the **root** of `archive/`, if task complete): no copy stays in `work/`. (`/handoff §6` compaction of a *still-active* log uses the `archive/work/` subdir.) Never overwrite an archive: check the target first (`mv` overwrites silently; `mv -n` exits 0 without moving). If it exists — a reused key such as `main`, same day — use `<worklog-key>--2-<YYYYMMDD>.md` (`--3-`, …). Record the resulting filename in the `INDEX.jsonl` `log` field below.
+    - Global Lessons are for `/retro`, not for ship.
+    - **Archive Index Update**: After archiving, append a structured record to `.agentcortex/context/archive/INDEX.jsonl`. It is hash-chained, so only through the helper:
       ```bash
       python .agentcortex/tools/append_chain_entry.py append \
         --path .agentcortex/context/archive/INDEX.jsonl \
         --entry '{"log": "<archived-filename>", "branch": "<branch>", "classification": "<tier>", "modules": ["<file-or-module>"], "specs": ["<spec-ref>"], "patterns": ["<tag>"], "decisions": ["<1-line>"], "shipped": "<YYYY-MM-DD>"}'
       ```
-      - Helper computes `prev_sha` (`GENESIS` for first entry) and creates `INDEX.jsonl` if absent; do NOT pass `prev_sha` in `--entry`, and do NOT use `guard_context_write.py append` (`check_audit_chain.py` catches broken chains upstream and downstream). Keep legacy `INDEX.md` only as a compatibility mirror.
-      - **No-Python fallback**: skip the `INDEX.jsonl` write (never hand-write `prev_sha: "GENESIS"`) and log `"INDEX.jsonl update skipped: python unavailable"` in Drift Log.
-4. **Product Backlog Update**: If `docs/specs/_product-backlog.md` exists and this feature is listed:
-   - Update feature status: `In Progress` → `Shipped`
-   - Update `last_updated` in frontmatter
-   - If ALL features are now `Shipped` or `Deferred`/`Cancelled`, output: "🎉 Product backlog complete. All features shipped or resolved."
-   - If Pending features remain, output: "Backlog: [N] features remaining. Next session can run `/spec-intake` §8a to continue."
-   - Update `current_state.md` **Active Backlog** field to `docs/specs/_product-backlog.md` (if not already set). This is the only mechanism that persists backlog awareness across sessions via SSoT.
-5. **Raw Intake Cleanup**: `docs/specs/_raw-intake*.md` hold the user's own words. Delete such a file when ALL features from it are `Shipped` or `Cancelled` (no backlog: when its one feature ships), not before. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.
+      - Helper computes `prev_sha` (`GENESIS` for first entry) and creates `INDEX.jsonl` if absent; do NOT pass `prev_sha` in `--entry`, and do NOT use `guard_context_write.py append`. Keep legacy `INDEX.md` only as a compatibility mirror.
+4. **Product Backlog, Raw Intake**: `docs/specs/_product-backlog.md` or `_raw-intake*.md` exists: `.agent/when/backlog.md` (the row becomes `Shipped`; whose features have all shipped, that raw file goes).
 6. Freeze Artifacts: Ensure all produced Specs have YAML frontmatter `status: frozen`. If the field is missing, add it before commit; a `draft` needs the user's approval first, unless it was unfrozen under guardrails §4.2 and the user approved that change.
-   - **Skip non-freezable statuses**: Documents with `status: living` (e.g., `_product-backlog.md`) or `status: raw` (e.g., `_raw-intake.md`) MUST NOT be frozen. These are tracking/temporary artifacts, not spec deliverables.
+   - Documents with `status: living` (e.g., `_product-backlog.md`) or `status: raw` (e.g., `_raw-intake.md`) MUST NOT be frozen.
    - **Spec Freshness**: If implementation DIFFERS from any referenced spec's AC, MUST update the spec to match actual behavior before freezing. Append `[Updated: <date>]` to the corresponding Spec Index entry in `current_state.md`.
-   - **Shipped Frontmatter** (AC-27): After freezing, set `status: shipped` on all referenced specs that are being completed in this branch. This signals to future `/bootstrap` sessions to prefer Domain Doc L1 over these specs as design authority.
+   - **Shipped Frontmatter** (AC-27): After freezing, set `status: shipped` on all referenced specs that are being completed in this branch.
 
-7. **Knowledge Consolidation** (feature / architecture-change only — AC-13–17, AC-32):
+7. **Knowledge Consolidation** (`feature` / `architecture-change`): the spec or the log's `Primary Domain Snapshot` names a `primary_domain` other than `none`: `.agent/when/domain-doc.md`. The domain's L2 log gets its entry, or a stated reason why not; neither = ship gate fail.
 
-   **Capability-by-presence with snapshot accountability**: Read `Primary Domain Snapshot` from the active Work Log first. If the current spec lacks `primary_domain` but the snapshot records a non-`none` value, treat the snapshot as authoritative for ship gating and require an explicit justification for why the field was removed. If both the spec and snapshot are missing/`none`, skip this step entirely.
+8. **SSoT Heartbeat Update** (AC-25): As the final step of State Update & Archival, increment the `Update Sequence` by 1 in `current_state.md` and set `Last Updated` to the current ISO timestamp. After all other ship writes, and through the guard too.
 
-   **Forward-only** (AC-33): specs that shipped earlier and are no part of this task are not consolidated after the fact.
-
-   **Domain Doc Gate** (AC-15): If the current spec or the `Primary Domain Snapshot` indicates `primary_domain` and Domain Doc L2 (`docs/architecture/<primary_domain>.log.md`) was NOT modified in this branch, MUST prompt:
-   `"Domain doc not updated. Spec or bootstrap snapshot still points to primary_domain '<domain>'. Summarize or justify skip against that recorded field."` Missing justification = ship gate fail. It says why this domain needs no entry, and why the field left the spec if it did. Acceptable examples: `"L1 already covers this incremental change; no new domain decision was introduced."`. Generic skip text is invalid.
-
-   **Advisory Lock Check** (AC-17): Before writing L2, check `.agentcortex/context/domain/<domain>.lock.json`. If a non-stale lock exists for another session, warn: `"⚠️ Domain doc lock held by [owner] since [updated_at]. Concurrent write risk. Proceed? (yes/no)"`. This is advisory — it warns but does not hard-block.
-
-   **Consolidation Steps**:
-   a. Read `## Domain Decisions` from the referenced spec. If absent, skip (no entries to consolidate).
-   b. Build the entry block:
-      ```markdown
-      ### [<primary_domain>][<YYYY-MM-DD>][<branch-name>]
-      source_spec: docs/specs/<feature>.md
-      source_sha: <HEAD SHA>
-
-      <copy each [DECISION] / [TRADEOFF] / [CONSTRAINT] entry verbatim>
-      ```
-   c. **Diff Preview** (AC-16, feature / architecture-change): Show the entry block as a diff preview before writing. No wait when every entry is word for word from the spec the user approved; otherwise require user confirmation.
-   d. Append the entry block to `docs/architecture/<primary_domain>.log.md` (L2, append-only — NEVER modify or delete existing entries).
-   e. For each `secondary_domain` in the spec's `secondary_domains` list: append a cross-reference pointer only to that domain's L2 — no content duplication:
-      ```markdown
-      ### [<secondary_domain>][<YYYY-MM-DD>][<branch-name>]
-      cross-ref: See [<primary_domain>][<YYYY-MM-DD>][<branch-name>] in docs/architecture/<primary_domain>.log.md
-      ```
-   f. **Restructure Advisory** (AC-19): Count L2 entries in the `primary_domain` log. If any section has ≥ `domain_doc.restructure_threshold` entries (default: 5 from `.agent/config.yaml`), output advisory: `"Domain doc '<domain>' has N entries. Consider /govern-docs --restructure <domain>."`
-
-8. **SSoT Heartbeat Update** (AC-25): As the final step of State Update & Archival, increment the `Update Sequence` by 1 in `current_state.md` and set `Last Updated` to the current ISO timestamp. This runs after all other ship writes (SSoT, archive, backlog, freeze, knowledge consolidation) are complete. Use guard_context_write.py for this write.
-
-9. **Last commit and Lock Release**: commit the records by name; `git status --porcelain` then lists nothing of this task. After that, MUST attempt to release the Work Log lock (the branch is closed; a lingering lock only false-blocks the next session on this key until staleness):
+9. **Last commit and Lock Release**: commit the records by name; `git status --porcelain` then lists nothing of this task. After that, MUST attempt to release the Work Log lock:
 
    ```bash
    python .agentcortex/tools/recover_worklog_lock.py release \
@@ -241,16 +138,26 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
      --owner "<owner>" --session "<session>"
    ```
 
-   Failure or refusal → WARN only (staleness self-heals); never a gate fail. Skip when Python is unavailable.
+   Failure or refusal → WARN only (staleness self-heals); never a gate fail.
 
-## Post-Ship Lifecycle Suggestions (Advisory)
+## Output Format
 
-> **Output format**: Single line appended to ship chat block. Emit ONLY triggered items. **Never blocks.**
-> **Template**: `Next: /retro · /<other-workflow> (<trigger reason>)`
+Reply with the block below only; the narrative is in the Work Log, and the commit title is enough.
 
-Trigger conditions (check silently; emit only matches):
+```
+Commit: <conventional-commits title>  (Ref: <SHA>)
+Changes: <1-line delta summary>
+Evidence: Ref: Work Log §Evidence
+SSoT: updated | skipped (reason)
+Risk: <1 line each | "none">
+Done here: <review/test run by /ship, code it changed> (omit when none)
+Archive: <path> | <pending>
+⚡ ACX
+```
+
+One closing line, never a gate, `Next: /<workflow> (<reason>) · …`, only what triggers:
+
 - The task produced a repeatable lesson → `/retro`
 - Ship commit touches `docs/specs/` or `docs/architecture/` → `/sync-docs (docs changed)`
 - Ship commit touches `.agent/`, `AGENTS.md`, or `.agentcortex/` → `/govern-docs (governance changed)`
-
-Skip → no Drift Log entry required (ship is a terminal phase; retro will surface patterns separately).
+- `quick-win` / `hotfix` that changed how a module works in a non-obvious way → *"Worth one line in `docs/architecture/<domain>.log.md`: <the decision or constraint>?"* (domain from the task or the changed paths; unclear: name none). If the user agrees, append a minimal L2 entry (date, branch, 1-line decision/constraint), creating the file if missing.

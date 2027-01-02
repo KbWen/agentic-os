@@ -1,20 +1,37 @@
 # Shared Phase Contracts
 
-Canonical shared contracts referenced by all phase workflows. Source of truth for phase-entry skill loading, verification gates, and output compression rules. `.agent/rules/workflow-rules.md` not read in this conversation yet: read it now.
+What every phase of a workflow does, loaded at every phase entry. `.agent/rules/workflow-rules.md` not read in this conversation yet: read it now.
+
+## Every Phase
+
+`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`. `tiny-fix` has no Work Log and skips all of this.
+
+**Enter**, in this order:
+
+1. Take the lock (§Phase-Entry Lock).
+2. **Phase Verification**: read `Current Phase` in the Work Log header. Legal: the next phase of the order bootstrap → plan → implement → review → test → ship, the same phase again, back to implement after a NOT READY, red tests or a fix of product code, and for `quick-win` implement → ship. Anything else, or not clear: `.agent/rules/state_machine.md`. Illegal → STOP. Otherwise set `Current Phase: <phase>`, and refresh `Checkpoint SHA` if there is a new commit.
+3. The log exceeds the thresholds in `.agent/config.yaml` §worklog: compact it per `/handoff` §6 first.
+4. Load the skills of this phase (§Phase-Entry Skill Loading).
+
+**Leave**: the 5 gates when completion is claimed, one line `- <phase>: <summary>` in `## Phase Summary`, then the receipt in `## Gate Evidence` with the time from the clock, and a short answer (§Phase Output Compression):
+
+```
+- Gate: <phase> | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
+```
 
 ## Phase-Entry Skill Loading
 
-At every phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), when the Work Log contains a `Recommended Skills` entry AND those skills list the current phase in their `phases:` metadata:
+For each of the log's `Recommended Skills` whose `phases:` include the current one:
 
-- **Metadata First**: BEFORE reading any full `SKILL.md` body, check `.agentcortex/metadata/trigger-compact-index.json` or `.agentcortex/metadata/trigger-registry.yaml` to confirm `load_policy` and `cost_risk`. Blindly loading multiple heavy skill bodies without consulting metadata is a Token Leak violation. The four files in `AGENTS.md §Project Rules` open without this check, and a `## Skill Notes` entry does not replace their `## Project rules`. **Fallback**: If neither metadata file exists (e.g., fresh repo or pre-Stage-1 deployment), fall back to the Cache Check rules below — metadata absence MUST NOT block skill loading entirely.
-- **Cache Check**: Prefer `## Skill Notes` cache when valid. Cache hit = phase block exists AND ≥2 Checklist bullets AND ≥1 Constraint AND body > 50 chars. Thresholds: `.agent/config.yaml §skill_cache_policy`.
-- **On cache miss**: Only on cache miss AND metadata `load_policy` match may the AI re-read the full `SKILL.md`, then refresh that skill's `## Skill Notes` block in the Work Log. Explicitly state: "Applying [skill-name] strategy."
-- **Conflict Resolution**: Reuse `## Conflict Resolution` from bootstrap if multiple skills need precedence or scoping boundaries.
-- **Exception**: `tiny-fix` has no Work Log — skip this check entirely.
+- **Metadata First**: before a full `SKILL.md` body, check `.agentcortex/metadata/trigger-compact-index.json` or `.agentcortex/metadata/trigger-registry.yaml` for `load_policy` and `cost_risk`. The four files in `AGENTS.md §Project Rules` open without this check, and a `## Skill Notes` entry does not replace their `## Project rules`. **Fallback**: If neither metadata file exists, go by the cache check alone — metadata absence MUST NOT block skill loading.
+- **Cache Check**: A valid `## Skill Notes` cache is used; the body is then not read again. Cache hit = phase block exists AND ≥2 Checklist bullets AND ≥1 Constraint AND body > 50 chars. Thresholds: `.agent/config.yaml §skill_cache_policy`.
+- **On cache miss** AND metadata `load_policy` match: read the full `SKILL.md`, then refresh that skill's `## Skill Notes` block. State: "Applying [skill-name] strategy."
+- **Several skills**: the log's `## Conflict Resolution` says which wins.
+- **What the skill means for each phase** stands in `.agent/when/`, open it once: `api-design` → `api.md`, `database-design` → `database.md`, `auth-security` → `login.md`, `frontend-patterns` → `ui.md`, `systematic-debugging` → `bug.md`, `doc-lookup` → `external-library.md`, `kb-consult` → `knowledge-base.md`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees` → `parallel-work.md`.
 
 ## Phase-Entry Lock (single-writer per Work Log)
 
-At every non-`tiny-fix` phase entry (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), acquire or refresh the Work Log lock BEFORE the first Work Log write of that phase:
+Acquire or refresh it BEFORE the first Work Log write of the phase:
 
 ```bash
 python .agentcortex/tools/recover_worklog_lock.py ensure \
@@ -31,9 +48,7 @@ Consume the exit code per `.agent/config.yaml §worklog_lock.mode`:
 - **Exit 2** under `mode: advisory`: warn with holder details and ask the user to confirm before proceeding (legacy behavior).
 - **Exit 3** (persistent filesystem failure): surface the error and retry once; do NOT misreport it as a held lock.
 
-At `/ship` and `/handoff` completion, or when a finished task ends before them, attempt `release` (steps live in those workflows; failure → WARN, never gate-fail — staleness self-heals). `tiny-fix` is exempt (no Work Log). **Python-unavailable fallback**: blocking enforcement requires the helper; without Python the lock degrades to the manual advisory checklist in `bootstrap.md §2a` — stated honestly, no fake MUST.
-
-Enforcement teeth (per the [enforcement] Global Lesson): the tool's exit codes are tested, and `validate.sh`/`validate.ps1` WARN when a non-stale lock's owner/phase mismatches the Work Log header — the signature of a session that skipped this contract.
+At `/ship` and `/handoff` completion, or when a finished task ends before them, attempt `release` (steps live in those workflows; failure → WARN, never gate-fail — staleness self-heals). No Python: `.agent/when/no-python.md`.
 
 ## Verification Before Completion (5-Gate Sequence)
 
@@ -41,22 +56,13 @@ When completion is claimed in `/implement`, `/test` or `/ship` for any non-`tiny
 
 1. **Scope**: Confirm changes cover ONLY agreed scope — diff actual files vs. planned target files.
 2. **Quality**: Execute required tests/static checks — ALL must pass. No "known failures". At least one check exercises this change, incl. regressions and edge cases, not only the happy path.
-3. **Evidence**: Compile reproducible evidence (specific commands, outputs, versions). "It should work" is NOT evidence. **Follow Evidence Truncation Rule (engineering_guardrails.md §5.2b)**: Max 3 lines for success, max 10 lines for failure. **Crucial:** For failures, extract the 10 *most diagnostic* lines (e.g., the actual Error/Exception and root stack trace at the bottom), NOT just the first 10 lines. **Look-timing:** the run quoted as final evidence has to postdate the last state write of this phase, including Work Log writes (gate receipt, `## Phase Summary`) — an earlier capture describes a tree that no longer exists, so re-run after the final write. Exactly one terminal Work Log write recording that final run's own outcome is then permitted without triggering another re-run (it adds evidence text, not a new claim about the tree); if that terminal write itself trips a check — e.g. the log-size cap — fix and re-run until a run and its recording land clean. This terminates: the terminal write only appends evidence text, and the sole check sensitive to it shrinks under its own remedy.
+3. **Evidence**: Compile reproducible evidence (specific commands, outputs, versions). "It should work" is NOT evidence. **Evidence Truncation Rule (engineering_guardrails.md §5.2b)**: max 3 lines for success, max 10 for a failure: the *most diagnostic* ones (name of the test, error, source line, root of the stack trace), NOT just the first 10. **Look-timing:** the run quoted as final evidence has to postdate the last state write of this phase, Work Log writes included: re-run after it. One terminal Work Log write that records this run needs no re-run, unless it trips a check (e.g. the log-size cap): then fix and re-run until a run and its recording land clean.
 4. **Risk**: Confirm rollback strategy exists. List known risks.
 5. **Communication**: Output completion summary (what changed, what was validated, what constraints remain; each unfinished item named with a follow-up).
 
 If ANY gate fails → verdict: fail; the phase stays in progress. Do NOT proceed.
 
-Each phase adds local scope after these 5 gates (see individual workflow files for phase-local additions).
-
 ## Phase Output Compression
 
-Phase chat outputs MUST be compact deltas — the Work Log is the persistent record. Do NOT duplicate Work Log contents in chat; reuse prior evidence by reference (`Ref: Work Log §<section>`); no "awaiting confirmation" after a gate pass. Per-phase delta:
-  - `/bootstrap` → Classification (+1-line why), Goal, Skills (comma list), Context Read Receipt (1 line), Next Step. Full Constraints, AC, Non-goals, Risks, and the Read Plan live in the Work Log file, NOT in the chat response.
-  - `/plan` → gate + plan (compact block: Target Files · Steps · Risk+Rollback · AC Coverage). No section headers when the block is < 15 lines.
-  - `/implement` → files changed (list), tests run (1 line), checkpoint SHA. No code re-narration.
-  - `/review` → burden-of-proof table + delta since implement. No re-printing the task description.
-  - `/test` → commands + pass/fail + coverage delta. No re-printing the test skeleton.
-  - `/handoff` → Layer 1 only (`handoff.md §3`).
-  - `/ship` → final deltas + evidence refs + remaining constraints. No multi-paragraph prose.
-- **Output template is ceiling, not floor**: skip any field with value `none` / `n/a` / unchanged-from-prior-phase. No bonus explanations or self-summaries on top of the template. See `## Core Directives` Response Budget for the hard cap.
+Phase chat outputs MUST be compact deltas — the Work Log is the persistent record. Do NOT duplicate Work Log contents in chat; reuse prior evidence by reference (`Ref: Work Log §<section>`); no "awaiting confirmation" after a gate pass. Each phase file has its own block; `/bootstrap`: `bootstrap.md §3`, `/handoff`: Layer 1 only (`handoff.md §3`).
+- **Output template is ceiling, not floor**: skip any field with value `none` / `n/a` / unchanged-from-prior-phase. No bonus explanations or self-summaries on top of the template. Default is terse; expand when the user asks.

@@ -98,7 +98,7 @@ user_preferences:
 # Downstream Capability Declaration - ADR-007 (capability-by-presence; inert if absent).
 # Lets a downstream OPT IN to register custom-* skills into auto-activation, declare a
 # subagent_policy, and declare advisory trackers - all gate-capped. Loaded present-only at
-# bootstrap §1b; schema gate-safety enforced by validate_downstream_capabilities.py.
+# .agent/when/private-settings.md; schema gate-safety enforced by validate_downstream_capabilities.py.
 downstream_capabilities:
   # Path (relative to repo root). MUST be gitignored (lives under context/private/);
   # deploy never ships it, so a downstream's declarations are never overwritten.
@@ -113,7 +113,7 @@ downstream_capabilities:
   # pointers. role is FIXED to advisory (a KB can never gate a phase); manifest_trusted
   # defaults false (a BYO manifest's sha is never trusted to skip a read unless the
   # adopter's own CI keeps it fresh). Enforced by validate_downstream_capabilities.py.
-  # ACX_KB_PATH env var is referenced in bootstrap.md §1b directly; no config key needed.
+  # ACX_KB_PATH env var is referenced in .agent/when/knowledge-base.md directly; no config key needed.
 
 
 # Document lifecycle caps — prevents unbounded SSoT bloat.
@@ -171,6 +171,7 @@ guard_policy:
     - "AGENTS.md"
     - ".agent/rules/**"
     - ".agent/workflows/**"
+    - ".agent/when/**"
     - ".agent/config.yaml"
     - ".agent/skills/**"
     - "docs/adr/**"

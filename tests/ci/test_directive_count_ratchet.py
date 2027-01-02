@@ -56,6 +56,9 @@ SURFACES = [
 ]
 
 # Baseline keys that are metadata, not one of the five counted surfaces.
+# The condition files (ADR-014) hold rules that stood on those surfaces; they count as one.
+WHEN_DIR = ".agent/when/"
+
 _BASELINE_METADATA_KEYS = {"_doc", "pattern", "date", "note"}
 
 
@@ -85,6 +88,12 @@ def check_ratchet(count: int, baseline: int) -> tuple[bool, str]:
             f"count {count} is below baseline {baseline} — baseline could be lowered",
         )
     return True, f"count {count} matches baseline {baseline}"
+
+
+def _surface_text(rel_path: str) -> str:
+    path = ROOT / rel_path
+    files = sorted(path.glob("*.md")) if path.is_dir() else [path]
+    return "\n".join(file.read_text(encoding="utf-8") for file in files)
 
 
 def _load_baseline() -> dict:
@@ -142,8 +151,8 @@ def test_baseline_schema() -> None:
     assert isinstance(data["date"], str) and data["date"]
     # Exactly the five surfaces (repo-relative paths) plus known metadata keys —
     # no more, no fewer.
-    assert set(data) == set(SURFACES) | _BASELINE_METADATA_KEYS
-    for rel_path in SURFACES:
+    assert set(data) == {*SURFACES, WHEN_DIR} | _BASELINE_METADATA_KEYS
+    for rel_path in (*SURFACES, WHEN_DIR):
         count = data[rel_path]
         assert isinstance(count, int) and not isinstance(count, bool), (
             f"{rel_path}: baseline count must be an int, got {type(count).__name__}"
@@ -156,8 +165,8 @@ def test_baseline_schema() -> None:
 def test_real_surfaces_within_baseline() -> None:
     data = _load_baseline()
     failures: list[str] = []
-    for rel_path in SURFACES:
-        text = (ROOT / rel_path).read_text(encoding="utf-8")
+    for rel_path in (*SURFACES, WHEN_DIR):
+        text = _surface_text(rel_path)
         live_count = count_directives(text)
         baseline_count = data[rel_path]
         passed, message = check_ratchet(live_count, baseline_count)

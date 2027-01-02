@@ -25,13 +25,16 @@ CODEX_CLI = ROOT / ".agent" / "workflows" / "codex-cli.md"
 GUARDRAILS = ROOT / ".agent" / "rules" / "engineering_guardrails.md"
 
 
+EXTERNAL_TOOL = ROOT / ".agent" / "when" / "external-tool.md"
+
+
 def _guardrails_82() -> str:
-    """Slice §8.2 out of engineering_guardrails.md (the canon) so anchors elsewhere in
-    the file cannot mask a missing §8.2 contract element."""
+    """The canon: since v1.12.0 in a file of its own, which §8.2 of the guardrails must name."""
     text = GUARDRAILS.read_text(encoding="utf-8")
     start = text.index("### 8.2 External Tool Delegation Protocol")
-    end = text.index("## 9.", start)
-    return text[start:end]
+    section = text[start : text.index("## 9.", start)]
+    assert "`.agent/when/external-tool.md` first" in section
+    return EXTERNAL_TOOL.read_text(encoding="utf-8")
 
 
 # Doc key -> loader. Keys stay ASCII so pytest parametrize IDs are clean on Windows.

@@ -7,9 +7,7 @@ description: Adversarial security and resilience analysis — auto-triggered dur
 
 ## Overview
 
-This skill applies **adversarial thinking** to code changes: instead of checking against a compliance list (that's what `security_guardrails.md` does), it actively asks "how would an attacker exploit this change?" and "what breaks under extreme conditions?"
-
-It complements — never replaces — the existing OWASP security scan in `/review`.
+**Adversarial thinking** on code changes: "how would an attacker exploit this change?" and "what breaks under extreme conditions?" It complements — never replaces — the OWASP scan (`security_guardrails.md`) in `/review`.
 
 ## Ironclad Rules
 
@@ -21,17 +19,12 @@ It complements — never replaces — the existing OWASP security scan in `/revi
 
 AI MUST check the task classification from the Work Log and apply this matrix automatically:
 
-```
-Classification        │ /review          │ /test
-──────────────────────┼──────────────────┼─────────────────
-tiny-fix              │ —                │ —
-quick-win             │ —                │ —
-hotfix                │ Lite Red Team    │ Lite Adversarial (1-2 cases)
-feature               │ Full Red Team    │ Adversarial Cases
-architecture-change   │ Full Red Team    │ Adversarial Cases + Beast Mode
-```
-
-**Auto-trigger logic**: During `/review` or `/test`, read `Classification:` from the active Work Log. If classification is `hotfix`, `feature`, or `architecture-change`, execute the corresponding mode below. No user action required.
+| Classification | `/review` | `/test` |
+|---|---|---|
+| `tiny-fix`, `quick-win` | — | — |
+| `hotfix` | Lite Red Team | Lite Adversarial (1-2 cases) |
+| `feature` | Full Red Team | Adversarial Cases |
+| `architecture-change` | Full Red Team | Adversarial Cases + Beast Mode, never skipped |
 
 ## Modes
 
@@ -72,23 +65,7 @@ Output: All findings using the Red Team Report format below.
 
 ### Beast Mode (architecture-change only)
 
-In addition to Full Red Team, analyze systemic resilience:
-
-1. **Concurrency**: Race conditions, deadlocks, TOCTOU vulnerabilities
-   - Identify shared mutable state across the change
-   - Check for missing locks, atomic operations, or serialization
-   - File:line references for each scenario
-2. **Resource Exhaustion**: Memory leaks, unbounded growth, CPU-intensive loops
-   - Unbounded collections or caches
-   - Missing pagination or limits
-   - Recursive calls without depth guards
-3. **Fault Injection**: What happens when dependencies fail?
-   - Database connection drops mid-transaction
-   - External API returns 500/timeout
-   - File system full or permissions denied
-   - Network partition scenarios
-
-Output: Use the Beast Mode Analysis format below.
+In addition to Full Red Team: concurrency, resource exhaustion, fault injection. What to look at, and the output format: `references/beast-mode.md`.
 
 ## Output Formats
 
@@ -115,48 +92,11 @@ Output: Use the Beast Mode Analysis format below.
 | 2 | AuthZ Bypass | [bypass attempt] | [should deny] | CRITICAL |
 ```
 
-### Beast Mode Analysis (architecture-change only, embedded in /test output)
-
-```markdown
-## Beast Mode Analysis
-
-### Concurrency
-- [race condition scenarios with file:line references]
-
-### Resource Exhaustion
-- [memory/CPU/disk scenarios]
-
-### Fault Injection
-- [what happens if dependency X fails? if network drops?]
-```
-
-## Heading-Scoped Read Note
-
-For phase-entry loading, read only:
-- `Ironclad Rules`
-- `When to Use (Auto-Trigger Matrix)`
-- `Modes`
-
-Load `Output Formats`, `Blocking Rules`, `Work Log Integration`, `Red Team Findings`, and `Common Mistakes` on full read or cache miss only.
-
 ## Blocking Rules (Different from Security Guardrails)
 
-Red Team findings use a graduated blocking model:
+A HIGH of the OWASP scan blocks; a HIGH of this skill does not, because it is more speculative.
 
-```
-                    │ Security Guardrails (OWASP)  │ Red Team Skill
-────────────────────┼─────────────────────────────┼──────────────────
-CRITICAL            │ Hard block                  │ Hard block
-HIGH                │ Hard block                  │ Soft block (record decision)
-MEDIUM              │ Flag, proceed allowed       │ Advisory
-LOW                 │ Informational               │ Advisory
-```
-
-- **CRITICAL**: Blocks `/review` verdict. MUST fix before proceeding.
-- **HIGH**: Does NOT block. MUST record risk decision in Work Log (`## Red Team Findings` section). Recommend using `/decide` to document accept/defer rationale.
-- **MEDIUM / LOW**: Advisory only.
-
-**Rationale**: Red Team analysis is inherently more speculative than OWASP checklist scanning. Hard-blocking on HIGH would create excessive false positives. But CRITICAL findings (e.g., a directly exploitable auth bypass path) must be treated as blocking.
+What each severity means for the verdict: `review.md §Red Team Verdict`.
 
 ## Work Log Integration
 
@@ -168,10 +108,3 @@ All Red Team findings MUST be recorded in the Work Log under `## Red Team Findin
 - [date] /test: [N] adversarial cases generated
 - HIGH risk decisions: [accepted/deferred — see /decide #N]
 ```
-
-## Common Mistakes
-
-- Marking speculative risks as CRITICAL without a concrete file:line attack path.
-- Running Full Red Team on tiny-fix or quick-win (wastes tokens, no value).
-- Treating Red Team findings as replacements for OWASP checks (they are complementary).
-- Skipping Beast Mode on architecture-change (this is where systemic failures hide).

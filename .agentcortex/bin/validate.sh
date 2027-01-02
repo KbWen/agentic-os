@@ -21,6 +21,7 @@ EXAMPLES_DOC="$ROOT/.agentcortex/docs/PROJECT_EXAMPLES.md"
 PROJECT_AGENTS_FILE="$ROOT/AGENTS.md"
 PROJECT_CLAUDE_FILE="$ROOT/CLAUDE.md"
 WORKFLOWS_DIR="$ROOT/.agent/workflows"
+WHEN_DIR="$ROOT/.agent/when"
 CLAUDE_COMMANDS_DIR="$ROOT/.claude/commands"
 CODEX_INSTALL="$ROOT/.codex/INSTALL.md"
 CODEX_RULES="$ROOT/.codex/rules/default.rules"
@@ -710,6 +711,9 @@ fi
 # (ship.md §State Update). No-python host -> WARN (advisory); tool absent -> SKIP
 # (run_python_check handles both). Caps live in .agent/config.yaml §document_lifecycle.
 run_python_check "ssot section caps (ship history + spec index)" WARN "$ROOT/.agentcortex/tools/check_ssot_caps.py" --root "$ROOT"
+# ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
+# one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
+run_python_check "condition files (.agent/when) exist and are named" WARN "$ROOT/.agentcortex/tools/check_when_files.py" --root "$ROOT"
 
 # ADR-006: advisory decision-disposition check (archived Work Log `## Decisions`
 # entries missing a ship-time marker) as a Python tool behind run_python_check.
@@ -879,7 +883,7 @@ check_contains_literal \
   "ship workflow checklist includes archive step" \
   "ship workflow checklist missing archive step"
 
-# Phase verification contract: gated workflows must reference bootstrap §2b
+# Phase verification contract: gated workflows must reference the phase verification of shared-contracts.md
 phase_verify_files=(
   "$WORKFLOWS_DIR/plan.md"
   "$WORKFLOWS_DIR/implement.md"
@@ -913,27 +917,27 @@ check_contains_literal \
   "app-init includes merge-safe docs retrofit guidance" \
   "app-init missing merge-safe docs retrofit guidance"
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/domain-doc.md" \
   'Partial adoption advisory' \
   "bootstrap includes bounded partial adoption advisory" \
   "bootstrap missing bounded partial adoption advisory"
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/domain-doc.md" \
   'status: living' \
   "bootstrap requires status: living before L1 authority reads" \
   "bootstrap missing L1 status: living gate"
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/domain-doc.md" \
   'BOTH `status: living` and `domain:`' \
   "bootstrap requires full L1 contract before authority reads" \
   "bootstrap missing full L1 contract gate"
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/given-material.md" \
   'External authority rule' \
   "bootstrap forces external specs through spec-intake" \
   "bootstrap missing external authority routing rule"
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/given-material.md" \
   'background context' \
   "bootstrap treats substantial background material as spec-intake input" \
   "bootstrap missing substantial-background intake rule"
@@ -953,7 +957,7 @@ check_contains_literal \
   "ship workflow scopes routing_actions to structured blocks" \
   "ship workflow missing structured routing_actions wording"
 check_contains_literal \
-  "$WORKFLOWS_DIR/ship.md" \
+  "$WHEN_DIR/domain-doc.md" \
   'Generic skip text is invalid' \
   "ship workflow hardens primary_domain skip justification" \
   "ship workflow missing primary_domain skip-hardening wording"
@@ -963,7 +967,7 @@ check_contains_literal \
   "ship workflow cross-checks bootstrap primary_domain snapshot" \
   "ship workflow missing primary_domain snapshot cross-check"
 check_contains_literal \
-  "$WORKFLOWS_DIR/ship.md" \
+  "$WHEN_DIR/domain-doc.md" \
   'Acceptable examples:' \
   "ship workflow gives acceptable skip examples" \
   "ship workflow missing acceptable skip examples"

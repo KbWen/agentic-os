@@ -108,7 +108,7 @@ Qualitative shape of each scenario (what drives cost). Token figures live in the
 |:---|:---|:---|
 | **Conditional Loading** | tiny-fix reads only `AGENTS.md`; quick-win skips guardrails | Base governance: the full guardrails file is not loaded |
 | **Compact Index Probing** | Read skill metadata (40 tokens/skill) instead of full SKILL.md (200–2,200 tokens/skill) | Probe phase: ~60–85% cheaper |
-| **Heading-Scoped Workflow** | Parse `## Heading-Scoped Read Note` to read only needed sections | Repeated phases: ~20–30% of full file skipped |
+| **Condition Files** (since v1.12.0) | A phase file holds what every task needs; what holds under a condition is in `.agent/when/<condition>.md` and opened only then. They replace the heading-scoped reads of phase files that the 2026-05-31 table still counts | One small feature reads 129,800 characters of rules instead of about 200,000 |
 | **Continuation Model** | First skill load = full SKILL.md; subsequent = cached notes (~22% of full) | Execution detail: ~40–62% reduction for heavy scenarios |
 | **Read-Once Discipline** | Governance files read once per session, never re-read | Session: prevents token leaks on long conversations |
 

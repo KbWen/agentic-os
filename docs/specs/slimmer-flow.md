@@ -157,30 +157,18 @@ Together about $23 at today's prices. **Cap: $50** (owner, 2026-12-23), which le
 before. Tokens, messages and review rounds are reported, not a condition: with so few runs a small difference
 means nothing. A clear increase goes to the owner.
 
-## Part 2: Planned for v1.12.0, Not Approved Yet
+## Part 2
 
-**One item is approved (owner, 2026-12-23): a decision the user states at the handoff counts as their OK** and goes
-into the spec at once, a `frozen` one too. The closing message of `/handoff` also gives the user the sentence with
-which the next session starts. (#262) **Shipped in v1.11.0**, together with #265: `/ship` writes its PASS receipt
-as the last line before it archives the log, so a ship that stops earlier counts as unfinished.
+**One item was approved on 2026-12-23 and shipped in v1.11.0**, together with #265: a decision the user states at the
+handoff counts as their OK and goes into the spec at once, a `frozen` one too. The closing message of `/handoff` also gives
+the user the sentence with which the next session starts. (#262) `/ship` writes its PASS receipt as the last line before it
+archives the log, so a ship that stops earlier counts as unfinished.
 
-The owner, 2027-01-02, would like the rest soon, if quality holds. [`lighter-entry-file.md`](./lighter-entry-file.md) (#266)
-came first, as v1.11.0, because every adopter gets something from it.
+The rest has a spec of its own, [`slimmer-flow-part-2.md`](./slimmer-flow-part-2.md) *(changed 2027-01-02)*: #259, #260, #135 and #134 (b).
 
-The rest, in this order:
-
-1. **#259 first:** two branches that each add a spec conflict in the shared state file. The command below
-   writes that file, so its form is settled before.
-2. **One command for the records** (`start`, `step`, `ship`), built on the existing tools for the lock, guarded
-   writes, the index and test runs. It refuses when a needed step has no PASS, the last test run failed or is
-   older than the code, or the spec is not approved. A failed run puts the records back; an interrupted one is
-   finished by running it again. Without Python the AI writes the same log by hand. (#260)
-3. **A log as long as the work:** few sections for a small task, more for a feature. (#135, #134 b)
-4. **One file per kind of work** instead of one per phase, after the list of duties for all phases. The list
-   sets the size, not the other way round. (#260)
-5. **Open defects outside the flow:** #142 (protection silently off), #195 (credential scan), #168 (quiet tool
-   errors), #153 (archive checks), #131 (lessons at their cap), and the rest of #255 (a, c, h, i), which must
-   first be tried on a small model.
+**Open defects outside the flow**, at any time: #142 (protection silently off), #195 (credential scan), #168 (quiet tool
+errors), #153 (archive checks), #131 (lessons at their cap), and the rest of #255 (a, c, h, i), which must first be tried on a
+small model.
 
 ## Not Planned for Either Version
 
