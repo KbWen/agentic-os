@@ -20,6 +20,8 @@ Hands work over. Writes the `## Resume` block and a gate receipt to the Work Log
 
 **Phase Verification** (per bootstrap §2b): Read `Current Phase` from the Work Log header and write it as `State` in the Resume block, so that the next session goes on from there; leave the header as it is. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
 
+**User decisions at handoff**: what the user decides in their own words during `/handoff` is their OK, for a `frozen` spec too (`engineering_guardrails.md §4.2`). Put it into the spec before the WIP commit, `(changed <date>: <who decided>)`; no spec yet: into `## Decisions` and `## Resume`. What you conclude from it is not their decision: list it as an open question.
+
 **Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, or `git status --porcelain` lists changes of this task, the agent MUST commit the WIP, or stash it with a unique tag (`git stash push -u -m <tag>`), before completing handoff, then record the resulting commit or stash SHA in the Resume Block (capture and restore by SHA: `implement.md §Mid-Execution Guard`).
 
 **Interrupted handoff resume**: If the Work Log already contains a `## Resume` block from a prior partial handoff execution, DO NOT re-run from scratch. Instead:
@@ -40,7 +42,7 @@ Hands work over. Writes the `## Resume` block and a gate receipt to the Work Log
 
 Apply `shared-contracts.md §Phase Output Compression → /handoff`.
 
-**Chat response is Layer 1 ONLY (≤ 10 lines). Layer 2 and the Resume Block are written to the Work Log file — do NOT emit them in chat.**
+**Chat response is Layer 1 ONLY (≤ 10 lines). Layer 2 and the Resume Block are written to the Work Log file — do NOT emit them in chat (exception: the next session cannot read that file, see `Next prompt`).**
 
 - **Layer 1 (Handoff TL;DR, chat output, ≤ 10 lines)**:
   - Goal — 1 line
@@ -49,7 +51,8 @@ Apply `shared-contracts.md §Phase Output Compression → /handoff`.
   - Blocker — 1 line or `none`
   - Owner — name / agent id
   - Last Verified Command — 1 line
-- **Layer 2 (Traceability, Work Log only — NOT chat)**: Done, In Progress, Blockers, Next, Risks, References. Append to Work Log `## Phase Summary` and related sections. If the user asks for the full traceability, expand.
+  - Next prompt — 1 line to paste into the next session, in the user's language: `Continue from .agentcortex/context/work/<worklog-key>.md §Resume.` Git ignores that file: if the next session runs on another machine or in a fresh clone, print the Resume Block and the `## Gate Evidence` lines in chat too, to be pasted along (`/ship` needs the receipts), and say that the WIP commit must be pushed first (push only on the user's word; a stash does not travel).
+- **Layer 2 (Traceability, Work Log only — NOT chat)**: Done, In Progress, Blockers, Next, Risks, References. Append to Work Log `## Phase Summary` and related sections; expand in chat only if asked.
 - **Resume Block**: MUST be written to the Work Log file:
 
 ```markdown
@@ -69,9 +72,7 @@ Files the next agent can SKIP (already processed, no changes expected):
 - [file path] — [reason: e.g., "already reviewed, no issues"]
 
 ### Context Snapshot (≤ 200 tokens)
-[Compressed summary of current understanding: key decisions made,
- constraints discovered, patterns observed. Written so that the next
- agent can bootstrap without re-reading everything.]
+[Key decisions, constraints, and patterns needed to resume without re-reading processed files.]
 
 ### Backlog Status (if applicable)
 - Active Backlog: [path or "none"]
@@ -96,11 +97,9 @@ python .agentcortex/tools/recover_worklog_lock.py release \
 
 Failure or refusal → WARN only (staleness self-heals); never a gate fail. Skip when Python is unavailable.
 
-> **Why Read Map + Skip List?** The biggest cross-session token waste is the next agent re-reading files the previous agent already processed. The Read Map tells it exactly where to look; the Skip List prevents redundant reads. Together they can cut handoff bootstrap tokens by 40-60%.
-
 ## 3a. Skill-Aware Handoff (Auto-Enforced)
 
-Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading) for all skills listing `/handoff` in their phases. Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then apply each skill's handoff-specific expectations as additional summary requirements. Explicitly state: "Applying [skill-name] strategy for handoff."
+Apply `shared-contracts.md §Phase-Entry Skill Loading` for each of the log's `Recommended Skills` whose `phases:` include `handoff`, state `"Applying [skill-name] strategy for handoff."`, and include their handoff requirements.
 
 **Reviewer-facing handoff (always applies for review-bound handoff):**
 - Include reviewer-facing risk focus and any high-attention files in Layer 2.
@@ -117,19 +116,17 @@ MUST include ALL of the following:
 1. At least 1 docs/ file path (`quick-win`, `hotfix`: `none` is allowed)
 2. At least 1 code file path (no code yet: `none`)
 3. Corresponding Work Log path (`.agentcortex/context/work/<worklog-key>.md`)
-4. Gate receipt appended to Work Log `## Gate Evidence` (written in this §, after Resume Block)
+4. Gate receipt appended to Work Log `## Gate Evidence` (§3)
 
 If requirements unsatisfied, the handoff is NOT complete.
 
 ## 4a. Phase Summary Update
 
-Before writing handoff blocks, append a one-line summary for the current phase to `## Phase Summary`:
+Before writing handoff blocks, append one line to `## Phase Summary`:
 
 ```markdown
 - handoff: [1-line summary of what was handed off, key decisions, next action]
 ```
-
-Each phase appends one compact result line. Later phases (and the next agent) can read `## Phase Summary` first to get a low-token overview before deciding whether to read the full log.
 
 ## 5. Work Log Writing Rule (Delta-Only)
 
@@ -144,7 +141,7 @@ Each phase appends one compact result line. Later phases (and the next agent) ca
 Thresholds are defined in `.agent/config.yaml` §worklog. If either is hit (`max_lines` or `max_kb`), MUST compact the Work Log:
 
 1. Keep `## Session Info`, latest `## Resume`, latest `## Known Risk`, and the latest N delta entries (see `keep_recent_entries` in config).
-2. Move older details to `.agentcortex/context/archive/work/<worklog-key>-<YYYYMMDD>.md` (append, never overwrite; create it and the `archive/work/` subdir if absent). This is **compaction overflow** of a still-active log — NOT final archival. A *completed* log is archived by `/ship §3` to the **root** of `archive/` (`<worklog-key>-<YYYYMMDD>.md`); the recovery breadcrumb in `bootstrap.md` resolves that root location, not this subdir.
+2. Move older details to `.agentcortex/context/archive/work/<worklog-key>-<YYYYMMDD>.md` (append, never overwrite; create subdir if absent). This is **compaction overflow** of a still-active log — NOT final archival (`/ship §3` archives completed logs to `archive/` root). Moving text into `archive/work/` shifts `../` links deeper — strip or convert relative links to plain text or URLs.
 3. Add one line in current log: `Compacted: [date], archive: [path]`.
 4. Protected sections MUST remain in the active Work Log and MUST NOT be summarized, folded, or rewritten: `## Gate Evidence`, `## Skill Notes`, `## Conflict Resolution`, `## Evidence`, latest `## Resume`, `## Session Info`. Moving a completed phase's `## Evidence` entries verbatim under step 2, leaving a pointer line, is not a rewrite; `## Gate Evidence` receipts never move.
 

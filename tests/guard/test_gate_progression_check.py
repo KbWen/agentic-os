@@ -179,6 +179,27 @@ def test_re_review_after_not_ready(tmp_path):
           "receipt for the fix BEFORE the re-review PASS", "review.md §Reverse Transition")
 
 
+def test_quick_win_retry_after_failed_ship(tmp_path):
+    """#265: a failed post-sync re-test writes `ship:FAIL` without `PASS`. A quick-win
+    must be able to stop there, retry ship directly, or return to implement and ship."""
+    ok(tmp_path, log("bootstrap plan implement ship:FAIL", "quick-win"))
+    ok(tmp_path, log("bootstrap plan implement ship:FAIL ship", "quick-win"))
+    ok(tmp_path, log("bootstrap plan implement ship:FAIL implement ship", "quick-win"))
+    # Without ship:FAIL in between (or on a second duplicate implement), still fails.
+    fails(tmp_path, log("bootstrap plan implement implement ship", "quick-win"), "implement->implement")
+    fails(tmp_path, log("bootstrap plan implement ship:FAIL implement implement ship", "quick-win"),
+          "implement->implement")
+    # A review that finds a defect in that fix sends it back once more; shipping on top of it still fails.
+    back = "bootstrap plan implement ship:FAIL implement review:NOT_READY"
+    ok(tmp_path, log(back, "quick-win"))
+    fails(tmp_path, log(back + " ship", "quick-win"), "missing implement")
+    # Missing implement before ship:FAIL still fails completeness.
+    fails(tmp_path, log("bootstrap plan ship:FAIL", "quick-win"), "missing implement")
+    # Feature retry after ship:FAIL still requires review+test (cannot jump test->review).
+    ok(tmp_path, log("bootstrap plan implement review test ship:FAIL implement review test ship"))
+    fails(tmp_path, log("bootstrap plan implement review test ship:FAIL review"), "test->review")
+
+
 # --- Rule 4: frontmatter classification ----------------------------------------
 
 def test_frontmatter_classification_is_read(tmp_path):
