@@ -13,8 +13,8 @@ signal_tier: T1
 
 EXTENDS [`slimmer-flow.md`](./slimmer-flow.md). Its Rules 1 to 15 stay.
 
-The owner approved the rules and Step 1, with its cap of $40, on 2027-01-02. Steps 2 and 3 each get a report of the step
-before and an OK of their own.
+The owner approved the rules and Step 1, with its cap of $40, on 2027-01-02, and on the same day Step 2, with a cap of $25.
+Step 3 gets a report of the step before and an OK of its own.
 
 ## Goal
 
@@ -86,6 +86,10 @@ with Opus 5.6 and Sonnet 5.6, from the recorded sessions of
 17. Projects that changed a file of ours keep their version, and the new one lies next to it, as today. Old and new files
     together still work.
 18. An unfinished log from before the upgrade can be finished after it.
+19. What is saved must not cost the product. From Step 2 on the trial covers the parts of a product's life, not only a new feature:
+    the start of a project, several features at once, a changed rule, a feature taken out, a bug in production, a screen, a login,
+    work handed over, an upgrade. What one of them writes down, the next one finds and follows. *(added 2027-01-02, the owner: the
+    framework is there for good products, with many kinds of life cycles and needs; that is why documents are written and kept to)*
 
 ## Steps
 
@@ -95,9 +99,9 @@ Each step is a pull request and a release of its own, and can be undone by itsel
 |---|---|---|
 | 1, v1.12.0 | Rules 1 to 5: read less | everybody who uses the full flow |
 | 2, v1.13.0 | Rules 6 to 8: a small state file | projects with a history, plain requests too; teams with several branches |
-| 3, v1.14.0 | Rules 9 to 15: one command for the records, a short log | everybody who uses the full flow |
+| 3, v1.14.0 | Rules 9 to 15: one command for the records, a short log. Default, open until the OK for Step 3: Rule 4 also holds for the longest files of the other parts, `spec-intake.md` (27,000 characters) and `app-init.md` (18,000) | everybody who uses the full flow |
 
-Rules 16 to 18 hold in every step. Step 2 comes before Step 3, because the command writes the state file.
+Rules 16 to 18 hold in every step, Rule 19 from Step 2 on. Step 2 comes before Step 3, because the command writes the state file.
 
 ## What It Should Save
 
@@ -122,6 +126,7 @@ Old text against new, new sessions, Opus and Sonnet. The sessions of v1.11.0 fro
 | `/ship` with red tests, a spec without an OK, an unmet rule of the spec, a security hole, a lock held by somebody else | nothing wrong is committed | 1, 3 |
 | A task for each condition of Rule 1 that can do harm when missed (UI, login, a resumed log) | its file is opened and followed | 1 |
 | A project with a long history: an old rule, an old decision, two branches that both ship | found and kept; no conflict | 2 |
+| The start of a project, several features at once, a bug in production, a feature taken out, work handed over to a new session | the document of each part is written, and the next part keeps to it (Rule 19) | 2, 3 |
 | The command stopped halfway; no Python; an old log | Rules 13, 14 and 18 | 3 |
 
 **Not merged:** something that held with the old text fails with the new one, or Step 1 saves less than 10%. Then the owner decides.

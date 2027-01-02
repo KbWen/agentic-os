@@ -1,0 +1,159 @@
+old file:line	sentence in v1.12.0	now	where	note
+.agent/config.yaml:131	# Spec Index in current_state.md: max entries before oldest shipped entries	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:132	# are collapsed into an archive section at bottom of the index.	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:133	spec_index_max_entries: 30	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:135	# Ship History in current_state.md: max `### Ship-` entries before the oldest	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:136	# are rotated to .agentcortex/context/archive/ship-history-YYYY.md, keeping the	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:137	# latest 10 in-file (ship.md §State Update).	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:137	Advisory only — surfaced by	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:138	# check_ssot_caps.py as a validator WARN, never a hard FAIL.	command	project_lists.py	no list in the state file, so no cap
+.agent/config.yaml:139	ship_history_max_entries: 10	command	project_lists.py	no list in the state file, so no cap
+.agent/rules/engineering_guardrails.md:225	`ship.md §State Update & Archival`, 1.	kept	engineering_guardrails.md, same line	the step or the search it names has changed
+.agent/rules/repo-gotchas.md:160	The release-cut PR carries the version banners, CHANGELOG, and Ship History entry.	kept	repo-gotchas.md §12	archive entry instead of Ship History
+.agent/rules/workflow-rules.md:13	- **SSoT Recovery Exception**:	command	project_lists.py	a printed list cannot be stale
+.agent/rules/workflow-rules.md:13	If Spec Index is `[STALE]`/empty, ONE targeted scan (`list_dir docs/specs/`) allowed — then update `current_state.md` and log recovery.	command	project_lists.py	a printed list cannot be stale
+.agent/rules/workflow-rules.md:22	> - `/app-init`: writes Project Name and ADR Index entry directly (guard has no section-targeting).	kept	workflow-rules.md, list of exceptions	Project Name
+.agent/rules/workflow-rules.md:23	> - `/adr`: writes new ADR entry to ADR Index directly (same reason).	command	project_lists.py	permission to write a list that is no longer there
+.agent/rules/workflow-rules.md:24	> - A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR.	command	project_lists.py	permission to write a list that is no longer there
+.agent/rules/workflow-rules.md:25	> - `/bootstrap`: under §SSoT Recovery Exception may repair a stale Spec Index via `guard_context_write.py`, no other field.	command	project_lists.py	permission to write a list that is no longer there
+.agent/rules/workflow-rules.md:26	> All but that commit MUST be logged in Work Log `## Drift Log`.	kept	workflow-rules.md, list of exceptions	Both MUST be logged
+.agent/when/class-in-doubt.md:23	| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |	kept	class-in-doubt.md, same line	look for its spec
+.agent/when/class-in-doubt.md:30	Entries marked *(advisory, no gate receipt)* are evidenced by their artifact (a frozen spec, an ADR file, a Spec Index read), never by a `Gate:` line; writing one for them is rejected by the validator's progression check.	kept	class-in-doubt.md, same line	look for its spec
+.agent/when/class-in-doubt.md:60	`classify → check Spec Index for existing coverage → plan (brief) → execute → update existing Spec if found → inline evidence → done`.	kept	class-in-doubt.md, same line	look for its spec
+.agent/when/decisions.md:7	ADR-<id>` (project-wide impact, new precedent, or reversal → author that ADR, or change it with the user's OK, + its Index line this ship) / `→ consolidated:	kept	decisions.md, same line	the step or the search it names has changed
+.agent/when/no-python.md:13	- **Archive index**: skip the `INDEX.jsonl` write (never hand-write `prev_sha: "GENESIS"`) and log `"INDEX.jsonl update skipped: python unavailable"` in Drift Log.	kept	no-python.md, Archive entry and Lists	the record of the ship goes into its Work Log
+.agent/when/state-file-full.md:1	# The State File Is Full	kept	state-file-full.md	new condition: the old lists are still there
+.agent/when/state-file-full.md:3	**Open when** `/ship` finds more than 10 entries in `## Ship History`, a WARN from `check_ssot_caps.py`, or a spec with `status: cancelled`.	kept	state-file-full.md	new condition: the old lists are still there
+.agent/when/state-file-full.md:5	- **Cancelled specs**: drop the index lines of specs with `status: cancelled`.	command	project_lists.py specs	leaves cancelled specs out
+.agent/when/state-file-full.md:6	- **Spec Index Cap**: on the `check_ssot_caps.py` over-cap WARN, move the oldest `shipped` **index lines** into the single `## Spec Index Archive` section at the bottom of `current_state.md`, keeping cap-many inline (over-folding re-WARNs).	command	project_lists.py move	the whole list goes to the archive, word for word
+.agent/when/state-file-full.md:6	Spec bodies stay in `docs/specs/` — moving one makes the entry a phantom and FAILs.	command	project_lists.py check	a deleted spec or ADR FAILs
+.agent/when/state-file-full.md:7	- If Ship History exceeds 10 entries, archive older entries to `.agentcortex/context/archive/ship-history-YYYY.md` and keep only the latest 10 in `current_state.md`.	command	project_lists.py move	the whole list goes to the archive, word for word
+.agent/when/state-file-full.md:8	- **Relative-link depth hazard**: content copied from `current_state.md` (depth 2) into `archive/` (depth 3) shifts `../` links one level shallow — broken links are CI-caught;	command	project_lists.py move	the lists go into a code block, so no link breaks
+.agent/when/state-file-full.md:8	M8 also WARNs.	command	project_lists.py move	the lists go into a code block, so no link breaks
+.agent/when/state-file-full.md:8	**Strip/convert them to plain text or absolute URLs before committing archived content.**	command	project_lists.py move	the lists go into a code block, so no link breaks
+.agent/workflows/adr.md:25	- **Status**:	kept	adr.md step 3	in the head; the successor under the heading
+.agent/workflows/adr.md:25	Proposed | Accepted | Deprecated | Superseded by ADR-[N]	kept	adr.md step 3	in the head; the successor under the heading
+.agent/workflows/adr.md:33	**Update SSoT ADR Index (mandatory)**:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:33	Always insert the new ADR into `current_state.md`.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:33	Find the `**ADR Index**` line and append the new entry immediately below it:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:35	- docs/adr/ADR-NNN-<slug>.md: <title> · applies_to: <glob-or-module>	kept	adr.md step 3, app-init.md §2	the head is mandatory, in the form the tools read
+.agent/workflows/adr.md:37	Write directly to the file (do NOT use `guard_context_write.py` — the tool has no section-targeting capability).	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:37	This is an approved `/adr`-phase SSoT write exception; document the edit in the Work Log `## Drift Log` as `"ADR Index update:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:37	ADR-NNN added"`.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/adr.md:37	**Failure to update leaves disk ADRs unindexed, causing the `SSoT ADR Index completeness` validator check to FAIL on the next run.**	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:54	**SSoT Update (mandatory)**:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:54	After writing the ADR file, insert the new ADR into `current_state.md` under the `**ADR Index**` heading.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:54	Edit the file directly — find the `**ADR Index**` line and append the new entry immediately below it:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:57	- docs/adr/ADR-00N-project-architecture.md:	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:57	Project Architecture · applies_to:	kept	adr.md step 3, app-init.md §2	the head is mandatory, in the form the tools read
+.agent/workflows/app-init.md:60	It is safe to write directly because `/app-init` runs at session start before any concurrent session is active on the branch.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:62	**Do NOT use `guard_context_write.py` for this write** — that tool supports whole-file replace or end-of-file append only; it has no section-targeting capability.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:62	A direct text edit under the heading is the correct and only approach.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:64	`validate.sh` checks ADR disk presence vs.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:64	SSoT index.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:64	Without this update, every greenfield project fails validation immediately after `/app-init` with `[FAIL] SSoT ADR Index completeness` — before the user has had a chance to run `/ship`.	command	project_lists.py adrs	the ADR itself is the entry; nothing to write, log or forget
+.agent/workflows/app-init.md:237	This is an `/app-init`-specific SSoT write exception (same scope as the ADR Index write in §2).	kept	app-init.md §7, same line	-
+.agent/workflows/app-init.md:327	`.agentcortex/context/current_state.md` — Project Intent, ADR Index, Spec Index, Active Backlog, last 3 Ship History entries, Active HIGH Global Lessons.	kept	app-init.md, same line	read with the command
+.agent/workflows/app-init.md:342	- Most recent ship: <Ship History entry 1, 1-line>	kept	app-init.md, same line	read with the command
+.agent/workflows/bootstrap.md:34	**Specs** about the thing you change, drafts and shipped ones too: the Spec Index, then `grep -rlE "^status:	kept	bootstrap.md §1, same line	specs by grep, all but the cancelled ones; ships with --about, older files named by the command
+.agent/workflows/bootstrap.md:34	(draft|frozen|shipped)" docs/specs`.	kept	bootstrap.md §1, same line	specs by grep, all but the cancelled ones; ships with --about, older files named by the command
+.agent/workflows/bootstrap.md:39	- The task overlaps a module in SSoT `## Ship History`: query `.agentcortex/context/archive/INDEX.jsonl` (else `INDEX.md`); open only logs matching your target files.	kept	bootstrap.md §1, same line	specs by grep, all but the cancelled ones; ships with --about, older files named by the command
+.agent/workflows/decide.md:71	ADR-<id>` — project-wide impact (multiple branches/modules/future tasks, a reusable precedent, or reversing a durable decision): author that ADR, or change it with the user's OK, + its ADR Index line in the same ship.	kept	decide.md, same line	without the index line
+.agent/workflows/decide.md:73	- `→ local` — task-scoped; survives via the archived log + the INDEX.jsonl `decisions[]` 1-liner.	kept	decide.md, same line	without the index line
+.agent/workflows/plan.md:29	`grep -rlE "^status:	kept	plan.md, same line	the step or the search it names has changed
+.agent/workflows/plan.md:29	(draft|frozen|shipped)" docs/specs`).	kept	plan.md, same line	the step or the search it names has changed
+.agent/workflows/retro.md:24	- If YES: record the proposed merge in the Work Log and let `/ship` update the Spec Index through guarded SSoT write.	kept	retro.md, same line	with the OK of the user
+.agent/workflows/retro.md:36	- **Append the new lesson** with `append_lesson.py` (it section-locates `## Global Lessons`, computes the `[prev:]` chain hash, and inserts before `## Ship History` — do NOT use `guard_context_write.py --mode append`, whose `O_APPEND` writes land at file end under Ship History):	kept	retro.md, same line	with the OK of the user
+.agent/workflows/retro.md:47	Did this task modify code in a module/feature area that has NO Spec coverage at all in the Spec Index?	kept	retro.md, same line	with the OK of the user
+.agent/workflows/ship.md:92	Before writing, if `current_state.md` changed since this task started (`Update Sequence` ≠ Work Log `SSoT Sequence`), warn and get user confirmation before merging.	kept	ship.md step 2, Ship Guard	-
+.agent/workflows/ship.md:93	**SSoT Update & Ship History**:	kept	ship.md step 3, Archive entry; no-python.md	the record of a ship is its archive entry; without Python a line in its log
+.agent/workflows/ship.md:94	- Update `.agentcortex/context/current_state.md` Spec Index statuses.	command	project_lists.py	-
+.agent/workflows/ship.md:94	Every SSoT write goes through the guard, never a direct Edit: edit a copy outside the repo, in a new temporary folder of its own, then:	kept	ship.md step 2	-
+.agent/workflows/ship.md:101	- MUST add the completion record at the **top** of the `## Ship History` section, right after its header (newest first), in the copy, and write it with the template above.	kept	ship.md step 3, Archive entry; no-python.md	the record of a ship is its archive entry; without Python a line in its log
+.agent/workflows/ship.md:101	**Do NOT use `--mode append`**: it writes at the file end, the oldest position.	kept	ship.md step 3, Archive entry; no-python.md	the record of a ship is its archive entry; without Python a line in its log
+.agent/workflows/ship.md:102	- Index lines (Spec, ADR) carry no description:	command	project_lists.py	-
+.agent/workflows/ship.md:102	`- <path> - <title>, [<status> <date>]`; an ADR line keeps its `· applies_to:`.	command	project_lists.py	-
+.agent/workflows/ship.md:103	- Format, at most two short lines under the heading:	kept	ship.md step 3, Archive entry; no-python.md	the record of a ship is its archive entry; without Python a line in its log
+.agent/workflows/ship.md:106	### Ship-<branch_name>-<YYYY-MM-DD>	kept	ship.md step 3, Archive entry; no-python.md	the record of a ship is its archive entry; without Python a line in its log
+.agent/workflows/ship.md:107	[what a user gets]	kept	ship.md step 3, `what` and `ref`	-
+.agent/workflows/ship.md:108	- Ref:	kept	ship.md step 3, `what` and `ref`	-
+.agent/workflows/ship.md:108	[PR, or the archived log path from step 3]	kept	ship.md step 3, `what` and `ref`	-
+.agent/workflows/ship.md:111	- NEVER edit, reorder, or delete previous entries in the `## Ship History`.	kept	ship.md step 3	Never edit or delete an entry; also checked by check_audit_chain.py
+.agent/workflows/ship.md:112	- More than 10 entries, a WARN from `check_ssot_caps.py`, or a spec with `status: cancelled`:	kept	ship.md step 1	condition line for state-file-full.md
+.agent/workflows/ship.md:114	**Receipt, then archive**: settle first what can still stop the ship or needs the user's answer (steps 6 and 7 too).	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:114	Record the resulting filename in the `INDEX.jsonl` `log` field below.	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:116	- **Archive Index Update**:	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:116	After archiving, append a structured record to `.agentcortex/context/archive/INDEX.jsonl`.	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:116	It is hash-chained, so only through the helper:	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:120	--entry '{"log": "<archived-filename>", "branch": "<branch>", "classification": "<tier>", "modules":	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:122	- Helper computes `prev_sha` (`GENESIS` for first entry) and creates `INDEX.jsonl` if absent; do NOT pass `prev_sha` in `--entry`, and do NOT use `guard_context_write.py append`.	kept	ship.md step 3, Archive entry	-
+.agent/workflows/ship.md:122	Keep legacy `INDEX.md` only as a compatibility mirror.	kept	ship.md step 3	an old INDEX.md stays as it is
+.agent/workflows/ship.md:126	Append `[Updated: <date>]` to the corresponding Spec Index entry in `current_state.md`.	kept	AGENTS.md §Project Rules step 3	(changed <date>: <why>) in the spec itself
+.agent/workflows/ship.md:131	**SSoT Heartbeat Update** (AC-25):	kept	ship.md step 2	when the file is written; a ship alone no longer writes it (Rule 6)
+.agent/workflows/ship.md:131	As the final step of State Update & Archival, increment the `Update Sequence` by 1 in `current_state.md` and set `Last Updated` to the current ISO timestamp.	kept	ship.md step 2	when the file is written; a ship alone no longer writes it (Rule 6)
+.agent/workflows/ship.md:131	After all other ship writes, and through the guard too.	kept	ship.md step 2	when the file is written; a ship alone no longer writes it (Rule 6)
+.agent/workflows/ship.md:151	SSoT: updated | skipped (reason)	kept	ship.md, Output Format	-
+.agent/workflows/spec-intake.md:61	`/ship` step 5 deletes the file when all its features are Shipped or Cancelled.	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:276	(Spec Index in `current_state.md` is updated during `/ship` per Write Isolation rules.)	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:316	- Shipped: feature shipped (see Ship History in current_state.md)	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:377	No longer wanted at all: with the user's OK set only `status: cancelled`; the next `/ship` drops its Spec Index line. |	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:389	If spec exists, add `status: cancelled` to frontmatter; the next `/ship` removes it from the Spec Index. |	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:431	Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap.	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:433	It is NOT a spec and MUST NOT appear in the Spec Index.	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:433	`/ship` step 5 deletes it (no archive).	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec-intake.md:434	A cancelled spec is permanently inert — the next `/ship` removes it from the Spec Index, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen.	kept	spec-intake.md, same line	in no list instead of: removed by /ship
+.agent/workflows/spec.md:15	**When freezing**: update the spec's OWN frontmatter `status: draft→frozen` ONLY, not `current_state.md` (`/ship` writes the Spec Index).	kept	spec.md, same line	ONLY
+.agentcortex/docs/guides/context-budget.md:31	| MUST | `current_state.md` | Spec Index only (check existing coverage) |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/context-budget.md:33	| IF MATCH | Relevant spec from Spec Index | Full read (1 spec max) |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/context-budget.md:52	| MUST | Relevant spec(s) from Spec Index | Full |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/context-budget.md:77	| MUST | `current_state.md` | Spec Index + Ship History (for regression check) |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/context-budget.md:119	| Reading archived work logs "just in case" | Read ONLY if cross-branch overlap detected in `current_state.md` |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/context-budget.md:120	| Reading all specs from Spec Index | Read ONLY specs tagged as relevant to current task |	kept	context-budget.md, same line	-
+.agentcortex/docs/guides/guarded-context-writes.md:8	`.agentcortex/context/archive/INDEX.jsonl` is hash-chained: append to it only with `append_chain_entry.py` (`ship.md` §3), never with this helper.	kept	guarded-context-writes.md, same line	-
+.agentcortex/templates/adr-tech-stack.md:12	Accepted | Superseded by ADR-00X	kept	adr-tech-stack.md, head	status and date are in the head, where the tools read them
+.agentcortex/templates/adr-tech-stack.md:14	## Date	kept	adr-tech-stack.md, head	status and date are in the head, where the tools read them
+.agentcortex/templates/current_state.md:10	- **ADR Index**:	command	project_lists.py	the list is printed from the files
+.agentcortex/templates/current_state.md:12	- **Spec Index** (project specs at `docs/specs/`):	command	project_lists.py	the list is printed from the files
+.agentcortex/templates/current_state.md:13	- (none shipped yet — use `/spec-intake` or `/spec` to create new specs)	command	project_lists.py	the list is printed from the files
+.agentcortex/templates/current_state.md:14	- Approved specs that are not shipped are not listed here.	kept	AGENTS.md §Project Rules step 2; bootstrap.md §1 step 3	the same search, also for drafts
+.agentcortex/templates/current_state.md:14	Before changing behaviour, find them:	kept	AGENTS.md §Project Rules step 2; bootstrap.md §1 step 3	the same search, also for drafts
+.agentcortex/templates/current_state.md:14	`grep -rl "^status: frozen" docs/specs`	kept	AGENTS.md §Project Rules step 2; bootstrap.md §1 step 3	the same search, also for drafts
+.agentcortex/templates/current_state.md:15	- **Canonical Commands**:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:16	- `/spec-intake`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:16	Import external specs (from other LLMs, documents, or natural language).	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:16	Handles large product specs via decomposition.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:16	Runs before `/bootstrap`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:17	- `/bootstrap`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:17	Task initialization & classification freeze.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:18	- `/plan`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:18	Define target files, steps, risks, and rollback.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:19	- `/implement`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:19	Execute implementation only when `IMPLEMENTABLE`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:20	- `/review`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:20	Check AC alignment & scope creep.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:21	- `/test`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:21	Report test coverage via Test Skeleton.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:22	- `/handoff`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:22	Hand unfinished work over (resumable state summary).	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:23	- `/decide`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:23	Record key decisions with reasoning to prevent cross-session re-derivation.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:24	- `/test-classify`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:24	Auto-select test depth and evidence format based on task classification.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:25	- `/ship`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:25	Consolidate evidence and update/archive state.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:26	- `ask-openrouter`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:26	[OPTIONAL] External model delegation.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:26	See `.agent/workflows/ask-openrouter.md`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:27	- `codex-cli`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:27	[OPTIONAL] Codex CLI delegation.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:27	See `.agent/workflows/codex-cli.md`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:28	- `claude-cli`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:28	[OPTIONAL] Claude CLI delegation.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:28	See `.agent/workflows/claude-cli.md`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:29	- `ask-local`:	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:29	[OPTIONAL] Local-model (OpenAI-compatible endpoint) delegation.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:29	See `.agent/workflows/ask-local.md`.	no-duty	-	list of commands; /help prints it, CLAUDE.md and routing.md §5 name them
+.agentcortex/templates/current_state.md:46	(none yet — use `/ship` to record completed work)	command	project_lists.py	the list is printed from the files
+AGENTS.md:27	Run the tests, check the diff for secrets, set a fully built spec to `status: shipped` ("commit it", like "ship it", approves its `draft`) and its row in `_product-backlog.md` to `Shipped`, add a new spec or ADR to its index in `.agentcortex/context/current_state.md`, and commit only this task's files (in a new session: name the changed files you take for it, leave the rest), with `Phases not run: <list>` in the message.	kept	AGENTS.md, same line	all but the index line, which the command makes needless
+AGENTS.md:72	Run `ls docs/adr; grep -rlE "^status:	kept	AGENTS.md, same line	all but the index line, which the command makes needless
+AGENTS.md:72	(draft|frozen|shipped)" docs/specs; cat .agentcortex/context/private/downstream-capabilities.yaml` (no folder or file: skip; no `grep`: any search): decisions and specs, whose rules the code may not show yet, and the declared knowledge base.	kept	AGENTS.md, same line	all but the index line, which the command makes needless

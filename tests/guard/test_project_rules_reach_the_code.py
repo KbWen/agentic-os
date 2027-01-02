@@ -70,7 +70,7 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
     specs, write = specs.split("\n3. ", 1)
     assert "however small" in intro and "all three" in intro
     assert files.count("SKILL.md") == 4
-    assert specs.startswith('Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs; cat .agentcortex/context/private/downstream-capabilities.yaml`')  # git does not list this file
+    assert specs.startswith('Run `ls docs/adr; grep -rLE "^status: *cancelled" docs/specs --include="*.md"; cat .agentcortex/context/private/downstream-capabilities.yaml`')  # git does not list this file
     # docs/specs/spec-first.md: before this step existed, 0 of 20 products built with plain requests had a spec
     for clause in (
         "goes into the spec **before the code**",
@@ -111,16 +111,17 @@ def test_agents_md_asks_for_all_steps_in_this_order() -> None:
 def test_plain_work_is_committed_honestly_or_stopped() -> None:
     line = next(l for l in read("AGENTS.md").splitlines() if l.startswith("- **Asked to commit or ship work that has no Work Log**"))
     does, stops = line.split("Stop instead when", 1)
-    for clause in ("a typed `/ship` runs its workflow", "do not open `ship.md`", "no log or receipt afterwards", "Run the tests", "for secrets", "set a fully built spec to `status: shipped`", '"commit it", like "ship it", approves its `draft`', "add a new spec or ADR to its index in `.agentcortex/context/current_state.md`", "its row in `_product-backlog.md` to `Shipped`", "only this task's files", "in a new session: name the changed files you take for it", "`Phases not run: <list>`"):
+    for clause in ("a typed `/ship` runs its workflow", "do not open `ship.md`", "no log or receipt afterwards", "Run the tests", "for secrets", "set a fully built spec to `status: shipped`", '"commit it", like "ship it", approves its `draft`', "its row in `_product-backlog.md` to `Shipped`", "only this task's files", "in a new session: name the changed files you take for it", "`Phases not run: <list>`"):
         assert clause in does, clause
     for clause in ("a test fails", "something new for users has no spec", "has not seen its defaults", "passwords, login tokens, secrets or payment (`/review` first)"):
         assert clause in stops, clause
 
 
-def test_a_plain_commit_may_write_its_index_line_and_nothing_else() -> None:
+def test_a_plain_commit_does_not_write_the_state_file() -> None:
     text = read(".agent/rules/workflow-rules.md")
     allowed = text.split("**Non-ship SSoT write exceptions (exhaustive list)**", 1)[1].split("\n\n", 1)[0]
-    assert "A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR." in allowed
+    assert "A commit without a Work Log" not in allowed and "index" not in allowed.lower()
+    assert "index" not in next(l for l in read("AGENTS.md").splitlines() if l.startswith("- **Asked to commit"))
     assert "work without a Work Log: the commit rule in `AGENTS.md §Core Directives` (an `AGENTS.md` without that rule: `/ship`)" in read(".agent/workflows/routing.md")
 
 
@@ -190,10 +191,10 @@ def test_agents_md_says_what_a_spec_binds_and_what_it_cannot() -> None:
     "rel, clauses",
     [
         # an adopter with an edited AGENTS.md has only the workflow text, so it repeats the method
-        (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rlE "^status: (draft|frozen|shipped)"', "not only the closest name", "No AC relaxes a gate")),
+        (".agent/workflows/bootstrap.md", ("their ACs bind this task", 'grep -rLE "^status: *cancelled" docs/specs', "not only the closest name", "No AC relaxes a gate")),
         (".agent/rules/engineering_guardrails.md", ("Its ACs are what users now rely on", "is not changed back", "code from before the task (Diff Base)", "or the task's own diff", "`status: cancelled`", "No AC relaxes a gate")),
         (".agent/workflows/spec-intake.md", ("add or change the ACs in place, `(changed <date>: <why>)`", "git keeps the old text", "back to `status: draft` until the new ACs are approved")),
-        (".agent/workflows/plan.md", ("A covering `shipped` one: name it in the plan and keep its ACs", 'grep -rlE "^status: (draft|frozen|shipped)"')),
+        (".agent/workflows/plan.md", ("A covering `shipped` one: name it in the plan and keep its ACs", 'grep -rLE "^status: *cancelled" docs/specs')),
         (".agent/workflows/spec.md", ("one topic, one spec", "Keep the layers apart", "`(from the code, to confirm)`")),
         (".agent/workflows/adr.md", ("One topic has one ADR", "add a line under `## History`")),
         (".agent/workflows/govern-docs.md", ("Correcting an outdated value in place", "is not a rewrite")),

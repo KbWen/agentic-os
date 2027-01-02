@@ -1,8 +1,7 @@
-# The State File Is Full
+# The State File Still Holds Lists
 
-**Open when** `/ship` finds more than 10 entries in `## Ship History`, a WARN from `check_ssot_caps.py`, or a spec with `status: cancelled`.
+**Open when** `current_state.md` has an `**ADR Index**`, a `**Spec Index**` or a `## Ship History` (written before v1.13.0).
 
-- **Cancelled specs**: drop the index lines of specs with `status: cancelled`.
-- **Spec Index Cap**: on the `check_ssot_caps.py` over-cap WARN, move the oldest `shipped` **index lines** into the single `## Spec Index Archive` section at the bottom of `current_state.md`, keeping cap-many inline (over-folding re-WARNs). Spec bodies stay in `docs/specs/` — moving one makes the entry a phantom and FAILs.
-- If Ship History exceeds 10 entries, archive older entries to `.agentcortex/context/archive/ship-history-YYYY.md` and keep only the latest 10 in `current_state.md`.
-- **Relative-link depth hazard**: content copied from `current_state.md` (depth 2) into `archive/` (depth 3) shifts `../` links one level shallow — broken links are CI-caught; M8 also WARNs. **Strip/convert them to plain text or absolute URLs before committing archived content.**
+- At the first `/ship`, before the last commit: `python .agentcortex/tools/project_lists.py move`. It puts the lists word for word into `.agentcortex/context/archive/state/`, writes the state file through the guard, heartbeat included, and deletes nothing. Commit both files. The closing message (`Lists:` in the block of `/ship`) says, in the user's language: "The lists of specs, decisions and ships moved from `current_state.md` to `<file>`; they are now read from the files themselves."
+- It refuses or there is no Python: leave the lists where they are, say so, and go on. An old state file stays valid; add nothing to its lists.
+- Git reports a conflict in `current_state.md`: never take one side of the whole file. Keep the lines of both sides, inside the lists too, with the higher `Update Sequence` and the newer `Last Updated`; then run `move` again: it puts the lists that came in with the merge into a file of their own.

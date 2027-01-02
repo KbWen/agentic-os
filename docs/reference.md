@@ -95,7 +95,7 @@ Every project has one canonical state file. AI agents read it first, write to it
 ```
 
 - **Work Logs** track per-task progress, evidence, and gate receipts
-- **SSoT** tracks global decisions, lessons, and ship history
+- **SSoT** holds the project, its rules and its lessons; specs, decisions and ships are printed from their files (`project_lists.py`)
 - **Handoff** enables seamless AI-to-AI continuity across conversations
 
 ## Multi-agent collaboration

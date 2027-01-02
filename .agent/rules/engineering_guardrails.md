@@ -222,7 +222,7 @@ A task nears completion (the user says "done", "完成了", "差不多了", or a
 
 ### 11.1 Ship Guard (SSoT Merge Protection)
 
-Somebody else changed `current_state.md` since the task started: AI MUST warn, ask, and then merge additively, NOT overwrite. Steps: `ship.md §State Update & Archival`, 1.
+Somebody else changed `current_state.md` since the task started: AI MUST warn, ask, and then merge additively, NOT overwrite. Steps: `ship.md §State Update & Archival`, 2.
 
 ## 12. Data & Code Integrity Protection
 

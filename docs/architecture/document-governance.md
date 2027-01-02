@@ -37,15 +37,15 @@ Document taxonomy: Domain Doc, Feature Spec, ADR, Product Backlog, Review Snapsh
 ## Governed Writes and Audit Trail
 
 - **Guarded writes**: `guard_context_write.py` protects the paths in `.agent/config.yaml §guard_policy.protected_paths` (SSoT, `AGENTS.md`, `.agent/rules/**`, …) with a policy allow-list, a sha-checked replace, and per-target receipts. `lint_governed_writes.py` fails a PR whose code writes a governed path directly (`# guard-exempt: <reason>` is the opt-out).
-- **Hash-chained archive index**: `archive/INDEX.jsonl` is append-only; every entry carries `prev_sha`, written only by `append_chain_entry.py`. Tail truncation is detected against `origin/main`'s merge-base (tamper-evidence, not prevention); `migrate` fails closed on a mismatched `prev_sha`. A pre-existing broken chain stays red — a log you can silently repair is not tamper-evident.
+- **Hash-chained archive index**: one file per ship, `archive/index/<log>.json`, whose `prev_sha` names every entry not named yet, so two branches that both ship do not conflict (ADR-003, amended 2027-01-02); `archive/INDEX.jsonl` holds the entries before that and is append-only. Written only by `append_chain_entry.py`. Tail truncation is detected against `origin/main`'s merge-base (tamper-evidence, not prevention); `migrate` fails closed on a mismatched `prev_sha`. A pre-existing broken chain stays red — a log you can silently repair is not tamper-evident.
 - **Archive layout**: the directory is the type. `archive/` root holds final Work Logs (`<worklog-key>-<YYYYMMDD>.md`; a same-day collision uses `--N-`); `archive/work/` holds compaction fragments of still-active logs. A `log` already recorded in INDEX is rejected at append time.
 - **Point-in-time archival**: incomplete Work Logs are archived as-is; receipts are never fabricated retroactively, and historical gate gaps stay visible as validator WARNs.
-- **SSoT caps** are WARN-only (`check_ssot_caps.py`): Ship History keeps the latest 10 (older entries rotate verbatim to `archive/ship-history-YYYY.md`), Spec Index keeps 30 inline.
+- **Lists come from the files** (ADR-015): `current_state.md` holds no list of specs, ADRs or ships; `project_lists.py` prints them, and its `check` fails on a spec or ADR that was deleted without a word. The size of the state file is a WARN (`check_ssot_caps.py`).
 
 ## Decision Capture
 
 - At `/ship`, every `## Decisions` entry in the **active** log gets one marker before the archival move: `→ promoted: ADR-<id>` / `→ consolidated: L2 <domain>` / `→ local`. An entry naming an ADR cannot be `→ local`. Markers added after archival cannot clear the WARN (archived logs are immutable).
-- The durable home for non-promoted decisions is the INDEX.jsonl `decisions[]` one-liner, which bootstrap reads on module overlap — not an L2 auto-append.
+- The durable home for non-promoted decisions is the `decisions[]` one-liner of its archive entry, which bootstrap reads on module overlap — not an L2 auto-append.
 - `check_decision_disposition.py` is WARN-tier and checks marker presence plus the ADR-naming tripwire; prose-fuzzy rubber-stamps stay honor-system (accepted ceiling).
 - Grandfathering hangs on one switch, `document_lifecycle.decision_disposition_since`.
 

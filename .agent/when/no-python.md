@@ -10,6 +10,8 @@
 
 - **SSoT writes at `/ship`** (`current_state.md`, heartbeat too): direct write + Drift Log entry (`workflow-rules.md §Write Isolation`).
 
-- **Archive index**: skip the `INDEX.jsonl` write (never hand-write `prev_sha: "GENESIS"`) and log `"INDEX.jsonl update skipped: python unavailable"` in Drift Log.
+- **Archive entry**: cannot be written (never by hand, nor `prev_sha: "GENESIS"`). Before the PASS receipt write in the log instead: under `## Phase Summary` `- shipped: <what a user gets, 1-2 lines> | <PR, if any> | <changed files or modules>`, and in `## Drift Log` `"archive entry skipped: python unavailable"`.
+
+- **Lists**: `ls docs/adr docs/specs .agentcortex/context/archive`, `grep -rE "^(status|title):" docs/specs`; earlier ships of a file: `grep -rlF "<file name or module>" .agentcortex/context/archive`.
 
 - **Lock release**: skip.

@@ -128,16 +128,6 @@ document_lifecycle:
   # HIGH-severity lessons are pinned until manually demoted.
   global_lessons_max_entries: 20
 
-  # Spec Index in current_state.md: max entries before oldest shipped entries
-  # are collapsed into an archive section at bottom of the index.
-  spec_index_max_entries: 30
-
-  # Ship History in current_state.md: max `### Ship-` entries before the oldest
-  # are rotated to .agentcortex/context/archive/ship-history-YYYY.md, keeping the
-  # latest 10 in-file (ship.md §State Update). Advisory only — surfaced by
-  # check_ssot_caps.py as a validator WARN, never a hard FAIL.
-  ship_history_max_entries: 10
-
   # Consumer: check_decision_disposition.py (WARN-tier, spec AC-5/AC-7).
   # Archived Work Logs shipped on/after this date must carry disposition
   # markers (ship.md 2b); earlier logs are date-grandfathered. Absent/empty =

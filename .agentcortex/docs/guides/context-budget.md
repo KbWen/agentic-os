@@ -28,9 +28,10 @@ Define the **maximum read scope** per task classification to prevent agents from
 | --- | --- | --- |
 | MUST | `AGENTS.md` | Full |
 | MUST | `.agent/rules/workflow-rules.md` | Full, once per conversation |
-| MUST | `current_state.md` | Spec Index only (check existing coverage) |
+| MUST | `current_state.md` | Full |
+| MUST | `project_lists.py specs` | Titles only (check existing coverage) |
 | MUST | Target file(s) | Full read |
-| IF MATCH | Relevant spec from Spec Index | Full read (1 spec max) |
+| IF MATCH | Relevant spec from that list | Full read (1 spec max) |
 | SHOULD | `.agentcortex/context/work/<worklog-key>.md` | `## Resume` block only (if exists) |
 | SKIP | `engineering_guardrails.md`, ADRs, all guides, archived logs, unrelated specs | — |
 
@@ -49,7 +50,7 @@ Define the **maximum read scope** per task classification to prevent agents from
 | MUST | `current_state.md` | Full |
 | MUST | `.agentcortex/context/work/<worklog-key>.md` | Full (create if missing) |
 | MUST | `state_machine.md` | Full |
-| MUST | Relevant spec(s) from Spec Index | Full |
+| MUST | Relevant spec(s), found with `project_lists.py specs` | Full |
 | MAY | 1 guide (if directly relevant) | Full |
 | SKIP | Archived logs (unless cross-branch overlap), unrelated specs, platform guides | — |
 
@@ -74,7 +75,8 @@ Define the **maximum read scope** per task classification to prevent agents from
 | MUST | `AGENTS.md` | Full |
 | MUST | `.agent/rules/workflow-rules.md` | Full, once per conversation |
 | MUST | `engineering_guardrails.md` | Full Mode (§8.1 Bug Fix Protocol critical) |
-| MUST | `current_state.md` | Spec Index + Ship History (for regression check) |
+| MUST | `current_state.md` | Full |
+| MUST | `project_lists.py ships --about <word>`: the file name, then its folder or module | Earlier ships of the same files (for regression check) |
 | MUST | `.agentcortex/context/work/<worklog-key>.md` | Full |
 | MUST | Target file(s) + related modules | Full |
 | SKIP | ADRs, guides, archived logs (unless root cause tracing requires them) | — |
@@ -116,8 +118,8 @@ This guide operationalizes `token-governance.md` §1 (Task-Level Token Budget) b
 | Reading all `.agent/workflows/*.md` at bootstrap | Read ONLY the workflow for the current phase |
 | Reading `engineering_guardrails.md` at all for a `tiny-fix` | Skip entirely — AGENTS.md §Core Directives covers tiny-fix needs |
 | Re-reading `AGENTS.md` every turn | Read once at session start; it's in context |
-| Reading archived work logs "just in case" | Read ONLY if cross-branch overlap detected in `current_state.md` |
-| Reading all specs from Spec Index | Read ONLY specs tagged as relevant to current task |
+| Reading archived work logs "just in case" | Read ONLY those that `project_lists.py ships --about <word>` names for your target files |
+| Reading all specs | Read ONLY specs tagged as relevant to current task |
 | Reading platform guides for non-platform tasks | Skip unless the task targets that platform |
 
 ## Prompt Caching Awareness (Context Reuse)

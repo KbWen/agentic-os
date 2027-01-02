@@ -20,14 +20,14 @@
 | Category | Mandatory Gates | Min Evidence Required |
 | --- | --- | --- |
 | **tiny-fix** | classify → plan (inline) → execute | diff summary + 1-line verification |
-| **quick-win** | bootstrap → check Spec Index (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |
+| **quick-win** | bootstrap → look for its spec (advisory, no gate receipt) → plan → implement → evidence → ship (review and test are optional when evidence is inline) | diff + before/after behavior observed in a run (command + result line), or the named reason no runner exercises it |
 | **feature** | bootstrap → spec (advisory, no gate receipt) → plan → implement → review → test → ship | test output + verifiable demo steps |
 | **architecture-change** | bootstrap → ADR (advisory, no gate receipt) → spec (advisory, no gate receipt) → plan → implement → review → test → ship | migration plan + rollback verification |
 | **hotfix** | bootstrap → research (advisory, no gate receipt) → plan → implement → review → test → ship | root cause + fix verification + retro |
 
 AI self-enforces the phase order above. Users may invoke phases via slash commands (as shortcuts) or natural language.
 
-**Receipt vocabulary is the 7 gate phases** — bootstrap, plan, implement, review, test, handoff (outside the order, at any point), ship. Entries marked *(advisory, no gate receipt)* are evidenced by their artifact (a frozen spec, an ADR file, a Spec Index read), never by a `Gate:` line; writing one for them is rejected by the validator's progression check. The transition table also permits `implement → test` as a reverse-edge accommodation — review-before-test remains the order above, held by the stale-review check rather than by the edge list.
+**Receipt vocabulary is the 7 gate phases** — bootstrap, plan, implement, review, test, handoff (outside the order, at any point), ship. Entries marked *(advisory, no gate receipt)* are evidenced by their artifact (a frozen spec, an ADR file, the spec that was read), never by a `Gate:` line; writing one for them is rejected by the validator's progression check. The transition table also permits `implement → test` as a reverse-edge accommodation — review-before-test remains the order above, held by the stale-review check rather than by the edge list.
 
 For non-`tiny-fix` Work Logs, the minimum runtime contract is:
 
@@ -57,7 +57,7 @@ If a section is not applicable, write `none` instead of omitting it. This keeps 
 ## 10.4 Quick-Win Fast-Path
 
 - **Definition**: Clear, contained change to 1-2 modules with a well-defined outcome. Semantic change IS present, but cross-module impact is LOW.
-- **Flow**: `classify → check Spec Index for existing coverage → plan (brief) → execute → update existing Spec if found → inline evidence → done`.
+- **Flow**: `classify → look for an existing spec → plan (brief) → execute → update existing Spec if found → inline evidence → done`.
 - **Exclusion**: No formal Spec required. Work Log MUST be created (lightweight — needed for skill loading and evidence tracking).
 - **Doc Integrity (MANDATORY)**: While No *new* Spec is required, if an **existing** Spec already covers the target area, the AI MUST update that Spec to prevent "Documentation Decay." A `shipped` Spec is changed in place (§4.2). If the change is too complex for a stealth update, use the "Spec Seed" mechanism in `/retro` to flag it for formalization.
 - **Examples**: Changing an API response format, adding a config flag, fixing a single-module bug with known root cause.

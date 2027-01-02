@@ -87,7 +87,6 @@ Agentic OS already has automatic limits (in `.agent/config.yaml`):
 | Setting | Default | Purpose |
 |:---|:---|:---|
 | `global_lessons_max_entries` | 20 | Auto-archive old lessons |
-| `spec_index_max_entries` | 30 | Collapse shipped specs |
 | `worklog.max_lines` | 300 | Trigger compaction |
 | `worklog.max_kb` | 12 | Trigger compaction |
 
@@ -172,7 +171,7 @@ Agentic OS is designed to improve over time. Here's how the framework evolves wi
 1. **`/retro` learns from mistakes** — Process failures are recorded as Global Lessons in the SSoT, which future sessions read and avoid.
 2. **Skill cache warms up** — After the first use of a skill, subsequent phases use cached Skill Notes (~22% of full SKILL.md size).
 3. **Work Log compaction** — Old entries are automatically archived, keeping context lean.
-4. **Classification accuracy improves** — As the SSoT accumulates ship history, the AI gets better at pattern-matching task types.
+4. **Classification accuracy improves** — As the archive index grows, the AI gets better at pattern-matching task types.
 
 > **For framework contributors**: If you want to propose structural token optimizations (e.g., merging workflow files, slimming guardrails), open an issue or submit a PR. The [Lifecycle Benchmark](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK.md) provides baseline measurements for comparison.
 

@@ -10,7 +10,7 @@ The part of `AGENTS.md` that only a workflow needs, same rank. What holds only u
 
 ## vNext State Model
 
-- **SSoT Recovery Exception**: If Spec Index is `[STALE]`/empty, ONE targeted scan (`list_dir docs/specs/`) allowed — then update `current_state.md` and log recovery.
+- **Lists**: specs, ADRs and ships are not listed in `current_state.md`; they come from the files (`python .agentcortex/tools/project_lists.py [specs|adrs|ships --about <word>]`, ADR-015). A list an older state file still holds may be out of date. A workflow file your project kept from before v1.13.0 still says to write these lists: leave that step out, do not create the headings again; the archive entry is the record, add `what` and `ref` to it (`append_chain_entry.py`).
 - **Write Isolation**: Agents write only to their own Work Log. Only `/ship` updates SSoT (`current_state.md`) via `guard_context_write.py`. Exception: `_product-backlog.md` updates during spec-intake/ship or by §Project Rules step 3, plus the `Pending → In Progress` status advance at bootstrap (`.agent/when/backlog.md`). No-Python, incl. zero-Python downstream: write/append directly and log the unguarded write in `## Drift Log`.
 - **Classification Freeze**: Locked after bootstrap; silent downgrade prohibited. Reclassification: rollback to `CLASSIFIED`, re-run gate. Scope creep mid-implement → stop, surface to user. `feature`/`architecture-change`/`hotfix`: `TESTED→SHIPPED`; `quick-win`: review/test optional. Every transition: `.agent/rules/state_machine.md`.
 - **Work Log Resolution**: Derive `<worklog-key>` from branch name (replace `/` with `-`). Missing logs are recoverable — create at `.agentcortex/context/work/<worklog-key>.md` before failing the gate.
@@ -19,11 +19,8 @@ The part of `AGENTS.md` that only a workflow needs, same rank. What holds only u
 > [!IMPORTANT]
 > **Non-ship SSoT write exceptions (exhaustive list)**:
 > - `/retro`: may append/archive `## Global Lessons` entries via `append_lesson.py`.
-> - `/app-init`: writes Project Name and ADR Index entry directly (guard has no section-targeting).
-> - `/adr`: writes new ADR entry to ADR Index directly (same reason).
-> - A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR.
-> - `/bootstrap`: under §SSoT Recovery Exception may repair a stale Spec Index via `guard_context_write.py`, no other field.
-> All but that commit MUST be logged in Work Log `## Drift Log`. Do NOT generalize to `/implement`, `/review`, or any other workflow.
+> - `/app-init`: writes Project Name directly (guard has no section-targeting).
+> Both MUST be logged in Work Log `## Drift Log`. Do NOT generalize to `/implement`, `/review`, or any other workflow.
 
 ## Multi-Person / Multi-Session Collaboration
 

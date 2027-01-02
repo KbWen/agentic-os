@@ -31,12 +31,12 @@ Look first, in one command: `ls .agentcortex/context/work .agentcortex/context/a
    - **Key** = branch name: replace each character outside `[a-zA-Z0-9._-]` with `-`, collapse `-` runs, strip leading/trailing `-` and `.`, lowercase, truncate to 100. `Branch:` keeps the raw name.
    - A log of this key (also `<owner>-<worklog-key>.md`) is there, or an archived one: `.agent/when/resumed-log.md`. Do NOT re-bootstrap an unfinished log.
    - None: create it after step 5 (lock §2a, then §2). Every tier but `tiny-fix` MUST have one before proceeding.
-3. **Specs** about the thing you change, drafts and shipped ones too: the Spec Index, then `grep -rlE "^status: (draft|frozen|shipped)" docs/specs`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
+3. **Specs** about the thing you change, drafts and shipped ones too: `grep -rLE "^status: *cancelled" docs/specs --include="*.md"`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (absent: `engineering_guardrails.md §4.2`). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
 4. Only what exists:
    - `AGENTS.override.md` (§1a Load Override Layer), or a file in `private/` (§1b Load Downstream Capabilities, §3.6a): `.agent/when/private-settings.md`. An override may narrow a rule, never relax a gate.
    - `docs/architecture/` and `feature`/`architecture-change`: `.agent/when/domain-doc.md`.
    - ADRs in `docs/adr/` that cover the target files (§0a): read them before planning, and name them in the report.
-   - The task overlaps a module in SSoT `## Ship History`: query `.agentcortex/context/archive/INDEX.jsonl` (else `INDEX.md`); open only logs matching your target files.
+   - `archive/` holds logs: `python .agentcortex/tools/project_lists.py ships --about <word>`, with the bare file name and with its folder or module (a plain text search; an entry may name only the folder). Open only logs matching your target files. The older files it names: search them for the same word (`grep -n`), never read them whole.
    - A migration task: `.agent/when/old-project.md`; no move or rename without the user's `OK`.
 
 5. **Classify**. First: a spec, document or raw material is given -> `.agent/when/given-material.md` (`/spec-intake` before anything else); `docs/specs/_product-backlog.md` or `_raw-intake.md` exists -> `.agent/when/backlog.md`. Then classify: highest matching trigger wins (§0 rows apply), `quick-win` < `hotfix` < `feature` < `architecture-change`.

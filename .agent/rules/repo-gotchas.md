@@ -157,7 +157,7 @@ placeholder `none`). A log with only a ship receipt fails.
 
 ## 12. A release is not finished when the PR merges
 
-The release-cut PR carries the version banners, CHANGELOG, and Ship History entry. After it
+The release-cut PR carries the version banners, CHANGELOG, and the archive entry. After it
 merges, two manual steps remain and are easy to forget (forgotten twice already):
 
 ```bash

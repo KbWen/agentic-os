@@ -44,7 +44,7 @@ plan as it was:
 | 1 | Engine for the age of documents, four tiers | [#140](https://github.com/KbWen/agentic-os/issues/140) | Not built. The caps it was meant to enforce exist, and the start of a task reads less ([`cheaper-task-start.md`](specs/cheaper-task-start.md)) |
 | 1 | Clean-up of the archive, rotation of `INDEX.jsonl` | [#141](https://github.com/KbWen/agentic-os/issues/141) | Not built. No session reads the archive as a whole |
 | 1 | Archive for replaced entries of the domain logs | [#142](https://github.com/KbWen/agentic-os/issues/142) | Not built. One of seven logs has any |
-| 1 | Folding old lines of the Spec Index | [#143](https://github.com/KbWen/agentic-os/issues/143) | The cap of 30 and the way to fold are there; folding by age was not built |
+| 1 | Folding old lines of the Spec Index | [#143](https://github.com/KbWen/agentic-os/issues/143) | No longer needed: the list comes from the files since v1.13.0 |
 | 1 | Summaries by the model in `/ship` | [#144](https://github.com/KbWen/agentic-os/issues/144) | Not built. Nothing would read them |
 | 2 | Work Log lock that blocks | [#147](https://github.com/KbWen/agentic-os/issues/147) | Shipped |
 | 2 | Pipeline that checks the skills | [#146](https://github.com/KbWen/agentic-os/issues/146) | Not built. The validators already did most of it |

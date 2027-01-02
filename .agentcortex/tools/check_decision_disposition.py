@@ -113,20 +113,22 @@ def _read_cutoff(config_path: Path) -> str | None:
 
 
 def _build_index_dates(index_path: Path) -> dict[str, str]:
-    """Map archived log filename -> `shipped` date from INDEX.jsonl.
+    """Map archived log filename -> `shipped` date from the archive index.
 
     Unreadable / malformed lines are skipped (never crash). Lines without both
     a `log` and a `shipped` field (e.g. worklog_archive pointer records) are
     naturally ignored.
     """
     dates: dict[str, str] = {}
-    if not index_path.is_file():
-        return dates
-    try:
-        text = index_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return dates
-    for line in text.splitlines():
+    lines: list[str] = []
+    # One file per ship since 2027-01-02 (ADR-003); the lines of INDEX.jsonl before that.
+    for path in [index_path, *sorted((index_path.parent / "index").glob("*.json"))]:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        lines.extend(text.splitlines() if path == index_path else [text])
+    for line in lines:
         line = line.strip()
         if not line:
             continue
