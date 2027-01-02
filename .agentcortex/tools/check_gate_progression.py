@@ -185,7 +185,8 @@ def check_log(name: str, text: str, is_current: bool) -> tuple[list[str], list[s
 
     shipped = shipped or "ship" in gates
     if shipped:
-        missing = sorted(set(required) - set(gates))
+        # After a ship PASS every step must still stand; after a failed one a review may have sent the work back.
+        missing = sorted(set(required) - (set(gates) if "ship" in gates else passed))
         if missing:
             fails.append(f"incomplete gate receipts in {name}: missing {','.join(missing)} {label}")
             return fails, []

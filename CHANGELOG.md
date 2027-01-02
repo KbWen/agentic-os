@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
-- **`/handoff` preserves user decisions and gives a ready-to-paste resume line (#262).** A decision the user states in their own words during `/handoff` counts as approval and updates the spec immediately (including `frozen` specs) before committing WIP; AI inferences stay open questions. Layer 1 now includes a one-line `Next prompt` pointing directly to the Work Log `§Resume` so the next session uses `Read Map` / `Skip List` instead of re-reading the repo. `handoff.md §6` also carries the relative-link depth warning for `archive/work/` (#153).
-- **`/ship` defers `Gate: ship | Verdict: PASS` until after post-sync re-test (#265).** An interrupted or re-test-failed `/ship` no longer leaves a `PASS` receipt in `.agentcortex/context/work/` that causes the next session to treat unfinished work as complete.
-- **Deletion-First workflow prose trim (`handoff.md`, `ship.md`).** Removed redundant narrative/boilerplate while preserving every listed duty (H1–H18, S1–S34), lowering aggregate lifecycle token cost.
+## [1.10.1] - 2027-01-02
+
+**A decision you state at `/handoff` is written down at once, and a half-done `/ship` does not pass for a finished one.** Nothing changes for plain requests.
+
+- **A decision you state at `/handoff` goes into the spec at once (#262).** What you decide in your own words is your OK, for a `frozen` spec too; it is written down with the date and who decided, before the commit. What the AI concludes from it stays an open question. The closing message ends with one line to paste into the next session. The Work Log is gitignored, so for another machine or a fresh clone the message also carries the resume block and the receipts, and says that the commit must be pushed first.
+- **A `/ship` that stops halfway no longer counts as finished (#265).** Its PASS receipt is now the last line before the log is archived; before, it came ahead of the merge, the re-test and every question to you. New: `record_test_run.py check --ship` fails on a red or outdated test run before that receipt exists. After a failed ship a `quick-win` may go back to `/implement`, which `validate` called an illegal step, and a test run that is outdated while you fix the code is a warning, not a failure.
+- **`ship.md` is 11% shorter**, with every duty kept. `handoff.md` §6 now warns about relative links that break on the way to `archive/work/` (part of #153).
 
 ## [1.10.0] - 2026-12-23
 

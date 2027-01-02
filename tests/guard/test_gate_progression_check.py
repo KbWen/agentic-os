@@ -189,6 +189,10 @@ def test_quick_win_retry_after_failed_ship(tmp_path):
     fails(tmp_path, log("bootstrap plan implement implement ship", "quick-win"), "implement->implement")
     fails(tmp_path, log("bootstrap plan implement ship:FAIL implement implement ship", "quick-win"),
           "implement->implement")
+    # A review that finds a defect in that fix sends it back once more; shipping on top of it still fails.
+    back = "bootstrap plan implement ship:FAIL implement review:NOT_READY"
+    ok(tmp_path, log(back, "quick-win"))
+    fails(tmp_path, log(back + " ship", "quick-win"), "missing implement")
     # Missing implement before ship:FAIL still fails completeness.
     fails(tmp_path, log("bootstrap plan ship:FAIL", "quick-win"), "missing implement")
     # Feature retry after ship:FAIL still requires review+test (cannot jump test->review).

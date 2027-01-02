@@ -9,11 +9,13 @@ Spec: docs/specs/test-evidence-freshness.md.
         - Test run: `<command>` | exit: <n> | tree: <40-hex|unstable> | at: <ISO-UTC>
       Exits with the command's exit code.
 
-  record_test_run.py check [--root <repo>]
+  record_test_run.py check [--ship] [--root <repo>]
       Reads the current branch's active Work Log(s). Exit 1 (FAIL) when the latest
       recorded run failed and a later test/ship PASS receipt exists, or when the code
-      changed after the latest run and a ship receipt exists. Other findings are printed
-      as WARN text with exit 0. A log with no `Test run:` line is not checked.
+      changed after the latest run and a ship PASS receipt exists. Other findings are
+      printed as WARN text with exit 0. A log with no `Test run:` line is not checked.
+      `--ship`: judge as if the ship PASS receipt were there already. `/ship` asks this
+      before it writes that receipt (#265).
 
 The fingerprint is `git write-tree` of a temporary index (seeded from the real one, so
 the real index is never written) holding every tracked and untracked, non-ignored file
@@ -201,7 +203,7 @@ def _receipts(text: str) -> list[tuple[str, str, _dt.datetime | None]]:
     return out
 
 
-def check_log(path: Path, current: str | None) -> tuple[list[str], list[str]]:
+def check_log(path: Path, current: str | None, shipping: bool = False) -> tuple[list[str], list[str]]:
     text = path.read_text(encoding="utf-8", errors="replace")
     runs = [m for m in (RUN_RE.match(l) for l in text.splitlines()) if m]
     if not runs:
@@ -211,7 +213,8 @@ def check_log(path: Path, current: str | None) -> tuple[list[str], list[str]]:
     fails, warns = [], []
     name = path.name
     run_at = parse_ts(last.group("at"))
-    shipped = any(r[0] == "ship" for r in receipts)
+    # A failed ship is not a ship: its FAIL receipt stays in the log while the fix is made.
+    shipped = shipping or any(r[:2] == ("ship", "PASS") for r in receipts)
     if last.group("exit") != "0":
         # A receipt with no parseable time is treated as later: it cannot prove it came first.
         later = [r for r in receipts if r[0] in ("test", "ship") and r[1] == "PASS"
@@ -219,6 +222,8 @@ def check_log(path: Path, current: str | None) -> tuple[list[str], list[str]]:
         if later:
             fails.append(f"{name}: latest recorded test run exited {last.group('exit')} "
                          f"but a later {later[0][0]} PASS receipt exists")
+        elif shipping:
+            fails.append(f"{name}: latest recorded test run exited {last.group('exit')}; fix it before ship")
         else:
             warns.append(f"{name}: latest recorded test run exited {last.group('exit')}")
     if last.group("tree") == "none":
@@ -268,7 +273,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     current = fingerprint(root)
     all_fails, all_warns = [], []
     for p in recorded:
-        f, w = check_log(p, current)
+        f, w = check_log(p, current, args.ship)
         all_fails += f
         all_warns += w
     for w in all_warns:
@@ -289,6 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("command", nargs=argparse.REMAINDER)
     c = sub.add_parser("check", help="check the current branch's recorded runs")
     c.add_argument("--root", default=".")
+    c.add_argument("--ship", action="store_true", help="judge as if the ship PASS receipt were there already")
     args = ap.parse_args(argv)
     return cmd_run(args) if args.cmd == "run" else cmd_check(args)
 

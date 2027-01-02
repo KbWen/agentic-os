@@ -35,15 +35,16 @@ verdict: pass|fail
 missing: []
 ```
 
-- If `verdict: fail` → append `- Gate: ship | Verdict: FAIL | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence`, output ONLY the gate block, and STOP.
-- **Gate Receipt (PASS deferred)**: Do not write `Gate: ship | Verdict: PASS` here. Append it only after Entry Conditions and Pre-merge commit, mainline sync, and post-sync re-test all pass (Pre-merge step 3 below) so an interrupted or re-test-failed `/ship` never counts as finished (`AGENTS.md` Runtime item 1).
+- **Gate Receipt**, one line in Work Log `## Gate Evidence`: `- Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>`
+  - `verdict: fail`, here or in any later step → append it with `FAIL`, output ONLY the gate block, STOP.
+  - `verdict: pass` → no receipt yet. `PASS` is the last line the log gets, right before it is archived (§State Update step 3): a log that holds it counts as finished (`AGENTS.md` Runtime item 1).
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
 - If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required references (feature / architecture-change) or missing evidence still require `verdict: fail`.
 - `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
 
 ## Work Log Compaction Check
 
-Before ship evaluation, check the active Work Log size. If it exceeds compaction thresholds (see `.agent/config.yaml` §worklog), compact per `/handoff` §6 BEFORE proceeding. Ship with a bloated log risks archiving an unnecessarily large file.
+If the active Work Log exceeds the thresholds in `.agent/config.yaml` §worklog, compact it per `/handoff` §6 first.
 
 ## Pre-flight Advisory Checks
 
@@ -103,15 +104,13 @@ Phase-specific: Evidence = specific commands, outputs, versions; Communication G
 **Pre-merge / pre-PR closure (once the Entry Conditions below hold):**
 1. Commit this task's files by name, spec, documents, migrations and configuration included
 2. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
-3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs): the run itself must exit 0 AND `record_test_run.py check` must report zero `WARN:`/`FAIL:` lines (while `Gate: ship` is still deferred, `check` prints `WARN:` on stale/unstable/failed runs instead of exiting 1), else append `Gate: ship | Verdict: FAIL` and STOP; with no test runner, the manual-trace fallback recorded at `/test` stands. Once this passes, append `- Gate: ship | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence` before `## State Update & Archival`.
+3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; `record_test_run.py check --ship` must then exit 0); with no test runner, the manual-trace fallback recorded at `/test` stands. Red → `verdict: fail`; a fix in test files only goes straight back to `/ship`.
 4. Select closure option and state it explicitly:
    - **Merge now**: Verification complete, risks acceptable
    - **Open PR**: Requires reviewer or cross-team sync. Its text: context, scope, validation, risks, questions for the reviewer
    - **Keep branch**: Has remaining work; keep active
    - **Archive/Close**: Requirement canceled or strategy changed
 Entering "Merge now" is PROHIBITED if evidence is insufficient.
-
-**Production observability check**: §Observability Readiness Check above (feature / architecture-change; advisory); no separate pass.
 
 ## Entry Conditions (HARD)
 
@@ -126,7 +125,7 @@ If ANY condition fails, MUST reject `/ship` and output missing list.
 
 Apply the shared `Phase Output Compression` contract from `shared-contracts.md §Phase Output Compression → /ship`.
 
-**Chat response is the compact block below. Do NOT replay full implementation, review, or test narratives — they are in the Work Log. Do NOT paste the full commit message body when the title line is enough.**
+Reply with the block below only; the narrative is in the Work Log, and the commit title is enough.
 
 ```
 Commit: <conventional-commits title>  (Ref: <SHA>)
@@ -180,7 +179,7 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 - If Ship History exceeds 10 entries, archive older entries to `.agentcortex/context/archive/ship-history-YYYY.md` and keep only the latest 10 in `current_state.md`.
 - **Relative-link depth hazard**: content copied from `current_state.md` (depth 2) into `archive/` (depth 3) shifts `../` links one level shallow — broken links are CI-caught; M8 also WARNs. **Strip/convert them to plain text or absolute URLs before committing archived content.**
 2b. **Decision Disposition** (all tiers except `tiny-fix`; skip if `## Decisions` absent/empty): append one marker per entry — `→ promoted: ADR-<id>` (project-wide impact, new precedent, or reversal → author that ADR, or change it with the user's OK, + its Index line this ship) / `→ consolidated: L2 <domain>` (the ship L2 entry) / `→ local`. `→ local` is illegal for an entry naming an `ADR-<n>` or reversing a durable decision — use promoted/consolidated. Populate step-3 `decisions[]` with each entry's title. Headless: self-mark; `check_decision_disposition` WARNs on unmarked logs and ADR-naming locals.
-3. **Move** (not copy) `.agentcortex/context/work/<worklog-key>.md` to `.agentcortex/context/archive/<worklog-key>-<YYYYMMDD>.md` (the **root** of `archive/`, if task complete) — delete the `work/` original, else the validator WARNs "shipped work logs still in active work/ directory". This is **final archival** of the whole log — distinct from `/handoff §6` compaction, which offloads stale detail of a *still-active* log into the `archive/work/` subdir. Never overwrite an archive: check the target first (`mv` overwrites silently; `mv -n` exits 0 without moving). If it exists — a reused key such as `main`, same day — use `<worklog-key>--2-<YYYYMMDD>.md` (`--3-`, …). Record the resulting filename in the `INDEX.jsonl` `log` field below.
+3. **Receipt, then archive**: settle first what can still stop the ship or needs the user's answer (steps 6 and 7 too). Then append the `PASS` receipt and **move** (not copy) `.agentcortex/context/work/<worklog-key>.md` to `.agentcortex/context/archive/<worklog-key>-<YYYYMMDD>.md` (the **root** of `archive/`, if task complete) — delete the `work/` original, else the validator WARNs "shipped work logs still in active work/ directory". This is **final archival** of the whole log — distinct from `/handoff §6` compaction, which offloads stale detail of a *still-active* log into the `archive/work/` subdir. Never overwrite an archive: check the target first (`mv` overwrites silently; `mv -n` exits 0 without moving). If it exists — a reused key such as `main`, same day — use `<worklog-key>--2-<YYYYMMDD>.md` (`--3-`, …). Record the resulting filename in the `INDEX.jsonl` `log` field below.
     - Do NOT duplicate `/retro`-promoted Global Lessons during ship. `/retro` owns structured Global Lesson promotion.
     - **Archive Index Update**: After archiving, append a structured record to `.agentcortex/context/archive/INDEX.jsonl`. The archive index is a hash-chained audit log — every append MUST add `prev_sha` (computed by the helper) so the chain stays intact. Use:
       ```bash
@@ -206,10 +205,10 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
 
    **Capability-by-presence with snapshot accountability**: Read `Primary Domain Snapshot` from the active Work Log first. If the current spec lacks `primary_domain` but the snapshot records a non-`none` value, treat the snapshot as authoritative for ship gating and require an explicit justification for why the field was removed. If both the spec and snapshot are missing/`none`, skip this step entirely.
 
-   **Forward-only rollout** (AC-33): Knowledge consolidation applies only to specs created after the doc-lifecycle-governance feature is shipped. Existing shipped specs (those with `status: shipped` set before this feature) are NOT retroactively consolidated. Do not attempt to consolidate them.
+   **Forward-only** (AC-33): specs that shipped earlier and are no part of this task are not consolidated after the fact.
 
    **Domain Doc Gate** (AC-15): If the current spec or the `Primary Domain Snapshot` indicates `primary_domain` and Domain Doc L2 (`docs/architecture/<primary_domain>.log.md`) was NOT modified in this branch, MUST prompt:
-   `"Domain doc not updated. Spec or bootstrap snapshot still points to primary_domain '<domain>'. Summarize or justify skip against that recorded field."` Missing justification = ship gate fail. Generic skip text is invalid; the justification must explicitly explain why consolidation is still unnecessary despite the recorded `primary_domain`, including any reason the field was later removed from the spec. Acceptable examples: `"L1 already covers this incremental change; no new domain decision was introduced."` or `"The domain doc was updated separately in this session and consolidation is therefore already satisfied."`
+   `"Domain doc not updated. Spec or bootstrap snapshot still points to primary_domain '<domain>'. Summarize or justify skip against that recorded field."` Missing justification = ship gate fail. It says why this domain needs no entry, and why the field left the spec if it did. Acceptable examples: `"L1 already covers this incremental change; no new domain decision was introduced."`. Generic skip text is invalid.
 
    **Advisory Lock Check** (AC-17): Before writing L2, check `.agentcortex/context/domain/<domain>.lock.json`. If a non-stale lock exists for another session, warn: `"⚠️ Domain doc lock held by [owner] since [updated_at]. Concurrent write risk. Proceed? (yes/no)"`. This is advisory — it warns but does not hard-block.
 

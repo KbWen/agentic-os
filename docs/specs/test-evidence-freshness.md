@@ -50,22 +50,24 @@ the tree (reported, never a FAIL). It exits with the command's exit
 code; the command's own output passes through unchanged.
 
 **Check** — `record_test_run.py check --root <repo>`: reads the current branch's active
-Work Log(s) (canonical key normalization, owner-prefixed variants included). Per log:
+Work Log(s) (canonical key normalization, owner-prefixed variants included). A `ship` receipt
+counts when it says PASS. `--ship` judges as if that receipt were there already, and a failed
+latest run then FAILs too *(changed 2027-01-02: `/ship` writes its PASS last, #265)*. Per log:
 
 | State | Result |
 |---|---|
 | no `Test run:` line | PASS, silent (opt-in) — except a feature/architecture-change/hotfix log with a `test` or `ship` PASS receipt: WARN text naming the recorder, never a FAIL *[Updated: 2026-10-20]* |
 | latest run `exit` ≠ 0 and a `test` or `ship` PASS receipt follows it | FAIL |
-| latest run `tree` ≠ current fingerprint and a `ship` receipt exists | FAIL |
-| latest run `tree` ≠ current fingerprint, no `ship` receipt | WARN text (PASS line) |
-| latest run `unstable` | WARN text; FAIL once a `ship` receipt exists |
+| latest run `tree` ≠ current fingerprint and a `ship` PASS receipt exists | FAIL |
+| latest run `tree` ≠ current fingerprint, no `ship` PASS receipt | WARN text (PASS line) |
+| latest run `unstable` | WARN text; FAIL once a `ship` PASS receipt exists |
 | not a git work tree / git missing | WARN text, exit 0 |
 
 Wired through `run_python_check` in both validators (ADR-006 seam), WARN when Python is
 missing, shipped in both `deploy.sh` whitelist sites with the manifest golden regenerated.
 
 **Workflow.** `test.md` tells the agent to run the suite through the recorder when Python
-is available. `ship.md` §Pre-merge step 2 re-runs through it and requires `check` to exit 0
+is available. `ship.md` §Pre-merge step 3 re-runs through it and requires `check --ship` to exit 0
 (the ship gate fails otherwise) — this is where the stale-after-merge case is caught, since
 the active log is archived later in the same ship. Funded by trimming `test.md`
 (lifecycle ceiling). Accepted limits: the recorded command is not verified to be the real
@@ -84,7 +86,8 @@ removes.
    `.git/index` is byte-identical before and after.
 3. AC-3: A code change during the run records `tree: unstable`.
 4. AC-4: `check` FAILs (exit 1) when the latest run failed and a later test/ship PASS
-   receipt exists, and when the fingerprint differs and a ship receipt exists.
+   receipt exists, and when the fingerprint differs and a ship PASS receipt exists. With
+   `--ship` it FAILs in these cases before the receipt is written *(changed 2027-01-02)*.
 5. AC-5: `check` exits 0 with WARN text for a differing fingerprint before ship and for
    `unstable`; exits 0 silently for a log with no `Test run:` line.
    *[Updated 2026-10-20 — owner decision in chat (wave 2): a tested-tier log with a test/ship PASS

@@ -371,3 +371,50 @@ def test_date_only_receipt_on_the_run_day_counts_as_later(tmp_path: Path) -> Non
     _set_run_at(log, "2026-10-20T15:00:00Z")
     _with_receipt(log, "- Gate: test | Verdict: PASS | Classification: feature | Timestamp: 2026-10-20")
     assert _tool(repo, "check", "--root", str(repo)).returncode == 1
+
+
+# --- `check --ship`: asked before the ship PASS receipt exists (#265) ------------------
+
+def _ship_check(repo: Path) -> subprocess.CompletedProcess:
+    return _tool(repo, "check", "--ship", "--root", str(repo))
+
+
+@requires_git
+@pytest.mark.parametrize("code, edit, rc", [
+    ("pass", False, 0),                                   # green and current
+    ("import sys; sys.exit(1)", False, 1),                # red
+    ("pass", True, 1),                                    # code changed after the run
+    ("open('src/app.py','w').write('x = 99\\n')", False, 1),  # code changed during the run
+])
+def test_ship_check_fails_before_the_receipt_is_written(tmp_path: Path, code: str, edit: bool, rc: int) -> None:
+    repo, log = _repo(tmp_path)
+    _run(repo, log, code)
+    if edit:
+        (repo / "src" / "app.py").write_text("x = 2\n", encoding="utf-8")
+    result = _ship_check(repo)
+    assert result.returncode == rc, result.stdout
+    assert _tool(repo, "check", "--root", str(repo)).returncode == 0, "without --ship it only warns"
+
+
+@requires_git
+def test_ship_check_does_not_block_what_cannot_be_checked(tmp_path: Path) -> None:
+    repo, log = _repo(tmp_path)
+    assert _ship_check(repo).returncode == 0, "no recorded run: opt-in"
+    nested = repo / "vendor" / "empty"
+    nested.mkdir(parents=True)
+    _git(nested, "init", "-q")
+    _run(repo, log, "pass")
+    assert "| tree: none |" in _runs(log)[-1]
+    result = _ship_check(repo)
+    assert result.returncode == 0 and "could not be fingerprinted" in result.stdout
+
+
+@requires_git
+def test_a_failed_ship_receipt_does_not_fail_the_fix_in_progress(tmp_path: Path) -> None:
+    repo, log = _repo(tmp_path)
+    _run(repo, log, "pass")
+    _with_receipt(log, "- Gate: ship | Verdict: FAIL | Classification: feature | Timestamp: 2026-01-01T00:00:00Z")
+    (repo / "src" / "app.py").write_text("x = 2\n", encoding="utf-8")
+    result = _tool(repo, "check", "--root", str(repo))
+    assert result.returncode == 0 and result.stdout.startswith("WARN: ")
+    assert _ship_check(repo).returncode == 1
