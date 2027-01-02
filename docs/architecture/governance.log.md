@@ -293,3 +293,11 @@ source_sha: e68303c
 - [DECISION] Lists that can be read from the files themselves are not kept by hand in the state file.
 - [CONSTRAINT] No duty is dropped without the owner's OK by name.
 - [TRADEOFF] Each ship is a small file of its own: more files, and no conflict between branches (ADR-003, ADR-015).
+
+### [governance][2027-01-02][claude/upbeat-mccarthy-oco6q4]
+source_spec: docs/specs/slimmer-flow-part-2.md
+source_sha: fd016dd
+- [DECISION] Records are written by a command; what they say comes from the AI (ADR-016).
+- [DECISION] Code that changed after the review passes neither `/test` nor `/ship`; a doubtful file name counts as code.
+- [CONSTRAINT] No duty is dropped without the owner's OK by name.
+- [TRADEOFF] Shorter rules trust the model with general knowledge; output formats, hard rules and traps stay written down.
