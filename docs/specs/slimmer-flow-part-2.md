@@ -1,5 +1,5 @@
 ---
-status: frozen
+status: shipped
 title: A Slimmer Flow, Part 2
 created: 2027-01-02
 classification: architecture-change
