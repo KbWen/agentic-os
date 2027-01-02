@@ -1,4 +1,5 @@
 #!/usr/bin/env pwsh
+#requires -Version 5.1
 # No-python credential pre-screen FLOOR (ADR-008) - PowerShell parity of credential_floor.sh.
 #
 # A deliberately NARROW, FP-free SUBSET (AKIA / PEM / ghp_) for hosts without Python.

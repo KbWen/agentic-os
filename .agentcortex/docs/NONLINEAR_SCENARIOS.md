@@ -156,6 +156,6 @@
 
 ## Further Reading
 
-- [Project Examples (Linear Workflows)](./PROJECT_EXAMPLES.md)
+- [Worked Example: One Feature, Start to End](./PROJECT_EXAMPLES.md)
 - [Engineering Guardrails (Constitution)](../../.agent/rules/engineering_guardrails.md)
 - [Agent Model Guide (Model Selection)](https://github.com/KbWen/agentic-os/blob/main/docs/AGENT_MODEL_GUIDE.md)

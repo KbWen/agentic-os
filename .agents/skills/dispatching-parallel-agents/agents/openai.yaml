@@ -1,6 +1,6 @@
 version: 1
 display_name: dispatching-parallel-agents
-short_description: Skill for dispatching parallel agents workflows.
+short_description: Split independent work over parallel agents and bring it together.
 icon_small: wrench
 agentcortex:
   summary_ref: .agent/skills/dispatching-parallel-agents

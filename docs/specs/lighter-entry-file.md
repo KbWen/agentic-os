@@ -63,6 +63,12 @@ About 2,000 of the 6,188 (32%) are rules that only a `/command` uses.
 
 Rounded; 2,004 together. The pointer to the new file costs about 50.
 
+8. (added 2027-01-02) A plain request starts no workflow, also not through the host: each `.claude/commands/*.md` has
+   `disable-model-invocation: true`, so only the user starts a command, and its line in the list of skills is not in every
+   conversation. A `description:` says in one line what it does; the user sees it when typing `/`.
+9. (added 2027-01-02) One meaning of "several features": a document that holds several (`/spec-intake`). Several wishes in a
+   message are done one after another.
+
 ## What It Saves
 
 | Session | Tokens of fixed text |

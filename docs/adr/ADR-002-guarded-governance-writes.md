@@ -229,6 +229,12 @@ Follows `architecture-change` flow per `engineering_guardrails.md` §10.2:
 - **Phase 2** (lowest blast radius first): migrate `/ship` archive `INDEX.jsonl` append → currently no guard, biggest correctness gain. Then `/bootstrap` worklog locks. Then `/ship` Domain Doc L2 lock. Then `/ship` SSoT (already guarded; flag flip only).
 - **Phase 3** (one release after Phase 2 stabilizes): drop `legacy_receipt_mirror`, deprecate the legacy DEFAULT_RECEIPT path. Validators key off the new `.guard_receipts/` directory.
 
+### Amendment (2027-01-02, the owner): Phase 3 is done
+
+- Phase 3 waited for Phase 2, whose first step (the guard for `INDEX.jsonl`) can never come: `append_chain_entry.py` owns that file. So it no longer waits.
+- `legacy_receipt_mirror` and the copy in `.guard_receipt.json` are gone; the file is no longer tracked. Receipts are in `.guard_receipts/` only.
+- No receipt is no problem: receipts are gitignored, so a fresh install or clone has none. Both validators say SKIP then, not WARN. The WARN of the hook, for a guarded file staged without a recent receipt, stays.
+
 ## Open Questions Resolved (from Lock Designer §D)
 
 | Q | Decision |

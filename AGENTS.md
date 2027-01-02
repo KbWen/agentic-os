@@ -86,6 +86,5 @@ Where two disagree, the later one wins: an AC marked `(changed <date>: …)`, a 
 - Non-Linear Resilience: `.agentcortex/docs/NONLINEAR_SCENARIOS.md` | Platform Guide: `.agentcortex/docs/CODEX_PLATFORM_GUIDE.md`
 - Doc Lifecycle: `.agentcortex/docs/guides/doc-governance.md` — **one topic, one canonical file** (no duplicates in `docs/`).
 - Skills: `.agent/skills/<name>` (Antigravity metadata stub) | `.agents/skills/<name>/SKILL.md` (canonical full body, read on cache-miss).
-- Repo Gotchas: `.agent/rules/repo-gotchas.md` — repo-specific mechanical traps (README pinning, validator/deploy wiring, gitignored-log FAILs, release steps). Conditional read before touching those surfaces; not a rule surface.
 
 - Override Layer: per-fork/per-user `AGENTS.override.md` is **active** — read it when present, in the project root, then in `~/.agentcortex/` (`.agent/when/private-settings.md`); MAY narrow/disable directives but MUST NOT relax gates. Spec: `.agentcortex/docs/guides/doc-governance.md §Override Layer`.

@@ -1,3 +1,7 @@
+---
+description: Compare ways to do it before anything is written.
+disable-model-invocation: true
+---
 # /brainstorm
 
 Execute the canonical workflow: `.agent/workflows/brainstorm.md`

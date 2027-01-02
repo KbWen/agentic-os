@@ -1,3 +1,4 @@
+#requires -Version 5.1
 param(
     [string]$Target = '.'
 )

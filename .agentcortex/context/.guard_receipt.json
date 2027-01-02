@@ -1,7 +1,0 @@
-{
-  "expected_sha": "606d849b30b6e30ff2c02baac37313cba9ad0cdcc38b05f6be1a3c0008e244f3",
-  "mode": "replace",
-  "new_sha": "d91eb02e90c6fc8ef83df2211e941867fd845c6bd79f434c9ddf260c556e621c",
-  "target": ".agentcortex/context/current_state.md",
-  "timestamp": 1798878278
-}

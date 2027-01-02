@@ -1,4 +1,5 @@
-﻿param(
+﻿#requires -Version 5.1
+param(
     [Alias('no-python')]
     [switch]$NoPython
 )
@@ -1932,12 +1933,12 @@ else {
     Add-Result -Level 'SKIP' -Message 'guard capability not installed'
 }
 
-$guardReceipt = Join-NormalPath $root '.agentcortex/context/.guard_receipt.json'
-if (Test-Path -Path $guardReceipt -PathType Leaf) {
+# Receipts are gitignored: a fresh install or clone has none, and that is no problem (ADR-002, amendment 2027-01-02).
+if (Get-ChildItem -Path (Join-NormalPath $root '.agentcortex/context/.guard_receipts') -Filter '*.json' -File -ErrorAction SilentlyContinue) {
     Add-Result -Level 'PASS' -Message 'guard receipt present'
 }
 else {
-    Add-Result -Level 'WARN' -Message "no guard receipt found at $guardReceipt; guarded writes remain advisory"
+    Add-Result -Level 'SKIP' -Message 'guard receipt: no guarded write in this clone yet'
 }
 
 if (Test-Path -Path $optionalGuardHook -PathType Leaf) {

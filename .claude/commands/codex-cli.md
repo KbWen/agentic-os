@@ -1,3 +1,7 @@
+---
+description: "Optional: run a task through the Codex CLI."
+disable-model-invocation: true
+---
 # /codex-cli
 
 Execute the canonical workflow: `.agent/workflows/codex-cli.md`

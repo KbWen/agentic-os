@@ -1,3 +1,7 @@
+---
+description: Write the spec of one feature.
+disable-model-invocation: true
+---
 # /spec
 
 Execute the canonical workflow: `.agent/workflows/spec.md`

@@ -35,8 +35,7 @@ def _isolated_repo() -> tempfile.TemporaryDirectory:
         "  allow_outside_paths: false\n"
         "  lock_stale_seconds: 30\n"
         '  receipt_dir: ".agentcortex/context/.guard_receipts"\n'
-        "  per_target_receipts: true\n"
-        "  legacy_receipt_mirror: true\n",
+        "  per_target_receipts: true\n",
         encoding="utf-8",
     )
     (base / ".agentcortex" / "context").mkdir(parents=True)
@@ -53,7 +52,6 @@ class TestPolicyLoad(unittest.TestCase):
             self.assertEqual(len(policy["protected_paths"]), 3)
             self.assertEqual(policy["lock_stale_seconds"], 30)
             self.assertTrue(policy["per_target_receipts"])
-            self.assertTrue(policy["legacy_receipt_mirror"])
 
     def test_missing_config_uses_defaults(self) -> None:
         with tempfile.TemporaryDirectory() as base_dir:
@@ -221,10 +219,10 @@ class TestPerTargetReceipt(unittest.TestCase):
             self.assertEqual(len(p1.stem), 16)
 
 
-class TestWriteReceiptDualMirror(unittest.TestCase):
-    """AC-22: Phase 1 dual-write produces BOTH per-target AND legacy receipts."""
+class TestWriteReceipt(unittest.TestCase):
+    """AC-22: a guarded write leaves the per-target receipt, and no second one (ADR-002, amendment 2027-01-02)."""
 
-    def test_dual_write(self) -> None:
+    def test_one_receipt(self) -> None:
         with _isolated_repo() as base_dir:
             base = Path(base_dir).resolve()
             (base / ".agentcortex" / "context" / "work").mkdir()
@@ -241,10 +239,7 @@ class TestWriteReceiptDualMirror(unittest.TestCase):
                 policy=policy,
             )
             self.assertTrue(receipt.exists(), "per-target receipt missing")
-            self.assertTrue(
-                (base / ".agentcortex" / "context" / ".guard_receipt.json").exists(),
-                "legacy receipt missing (dual-write broken)",
-            )
+            self.assertFalse((base / ".agentcortex" / "context" / ".guard_receipt.json").exists())
 
 
 class TestLockGroup(unittest.TestCase):

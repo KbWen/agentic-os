@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: Decompose tasks via subagent collaboration; define interface contracts and integration checkpoints.
+description: Use when subagents build parts of one feature; fix the interfaces first, then integrate at checkpoints.
 ---
 
 # Subagent-Driven Development

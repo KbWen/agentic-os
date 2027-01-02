@@ -1,4 +1,5 @@
 #!/usr/bin/env pwsh
+#requires -Version 5.1
 <#
 .SYNOPSIS
   Check tracked text files for encoding regressions (Windows PowerShell equivalent of check_text_integrity.py).

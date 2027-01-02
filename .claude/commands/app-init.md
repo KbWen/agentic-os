@@ -1,3 +1,7 @@
+---
+description: "Set up this project once: tech stack, conventions, its own skills."
+disable-model-invocation: true
+---
 # /app-init
 
 Execute the canonical workflow: `.agent/workflows/app-init.md`

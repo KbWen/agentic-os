@@ -1,3 +1,7 @@
+---
+description: Record a decision and its reason, so that nobody has to find it again.
+disable-model-invocation: true
+---
 # /decide
 
 Execute the canonical workflow: `.agent/workflows/decide.md`

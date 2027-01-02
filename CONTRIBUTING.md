@@ -10,7 +10,8 @@ If you are an AI assisting in this repository:
 2. **Read the Active Work Log**: For every non-`tiny-fix` task, also load `.agentcortex/context/work/<worklog-key>.md` before planning or shipping.
 3. **Follow the Guardrails**: Strictly adhere to `.agent/rules/engineering_guardrails.md`.
 4. **No Evidence, No Completion**: Do not claim a task is finished without providing verifiable test logs or terminal output.
-5. **Token Governance**: Avoid reading large files unless necessary. Use targeted search tools (`rg`, `grep`, or platform equivalents) to locate specific code items.
+5. **Know the traps**: [`docs/repo-gotchas.md`](docs/repo-gotchas.md), before you edit a validator, the README, the installer or a rule file, and before a release.
+6. **Token Governance**: Avoid reading large files unless necessary. Use targeted search tools (`rg`, `grep`, or platform equivalents) to locate specific code items.
 
 ## 👤 For Human Contributors
 

@@ -1,3 +1,7 @@
+---
+description: "Full flow, step 2: target files, steps, risks and how to check them. No code."
+disable-model-invocation: true
+---
 # /plan
 
 Execute the canonical workflow: `.agent/workflows/plan.md`

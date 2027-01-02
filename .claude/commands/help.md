@@ -1,3 +1,7 @@
+---
+description: Show where the work stands and which commands there are.
+disable-model-invocation: true
+---
 # /help
 
 Execute the canonical workflow: `.agent/workflows/help.md`

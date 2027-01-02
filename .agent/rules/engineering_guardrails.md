@@ -73,7 +73,7 @@ A verdict (phase pass/fail, classification, completion) MUST be formed from evid
 
 ### 5.2a Error Observability (Production-Safety Critical)
 
-Errors go to a **production-observable sink**: a logger that survives release builds and reaches operators (framework logger, crash reporter, structured stdout that production collects). Prohibited as the sole path: an API that is stripped or no-op'd in release builds, or whose output nobody collects. Applies to application/service code (`src/`, `app/`, `lib/`, `packages/`); `tools/`, `scripts/`, `scratch/` and test directories are exempt.
+Errors go to a **production-observable sink**: a logger that survives release builds and reaches operators (framework logger, crash reporter, structured stdout that production collects). Prohibited as the sole path: an API that is stripped or no-op'd in release builds, or whose output nobody collects. Applies to application/service code (`src/`, `app/`, `lib/`, `packages/`, or where this project keeps it); `tools/`, `scripts/`, `scratch/` and test directories are exempt.
 
 ### 5.2b Evidence Truncation Rule
 

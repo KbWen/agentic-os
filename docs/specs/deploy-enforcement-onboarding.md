@@ -31,6 +31,8 @@ Added 2027-01-02 (#142), for who does not read the output of an update:
 - **AC-10**: (a) and (b) are not said in CI, where there is no hook, and not in a folder without a manifest or without git. Our check in the configuration of a hook manager (husky, lefthook, pre-commit, overcommit) counts when that manager is installed in this clone; a comment, an npm script and a line after `exit` do not. `validate.sh` alone does not count: it looks for no secrets. "On" is said only of an exact copy of our sample. What another hook really does, nobody can tell from its text, so the answer there is that it names our check and was not tried; the advice names a line that stops the commit, and where it goes.
 - **AC-11**: who does not want the hook says so once: `git config acx.hook off`; who changed the copied hook: `git config acx.hook own`. Both end (a) and (b) for this clone, in `validate` and at the end of an update.
 - **AC-12**: the end of an install or update says whether the hook is on, off or an old copy, and gives the commands only when there is something to do. It asks the same tool as `validate`; without Python it shows the commands as on a first install. An update names the version it comes from and links to what is new. It asks nothing over the network, so it cannot say that a newer release exists.
+- **AC-13** (the owner, 2027-01-02): a fresh install gives no WARN about something the user cannot act on. "No guard receipt yet" is a SKIP in both validators (ADR-002, amendment).
+- **AC-14** (the owner, 2027-01-02): files that hold for this repository only are not installed: `docs/repo-gotchas.md`. An update names the old `.agent/rules/repo-gotchas.md` as no longer part of the template and leaves it where it is.
 
 ## Non-goals
 

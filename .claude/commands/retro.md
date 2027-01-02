@@ -1,3 +1,7 @@
+---
+description: "Look back: what went well, what did not, which lesson to keep."
+disable-model-invocation: true
+---
 # /retro
 
 Execute the canonical workflow: `.agent/workflows/retro.md`

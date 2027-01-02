@@ -1,5 +1,5 @@
 ---
-description: Workflow for spec
+description: Write the spec of one feature.
 ---
 # /spec
 

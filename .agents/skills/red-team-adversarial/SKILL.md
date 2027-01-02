@@ -1,6 +1,6 @@
 ---
 name: red-team-adversarial
-description: Adversarial security and resilience analysis — auto-triggered during /review and /test based on task classification. Provides attack surface analysis, boundary testing, auth bypass attempts, dependency chain attacks, and Beast Mode stress testing.
+description: Use in review and test when a change touches security, trust boundaries, or is a feature or architecture change; attack it and report what breaks.
 ---
 
 # Red Team / Adversarial Testing

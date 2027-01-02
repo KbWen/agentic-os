@@ -9,8 +9,8 @@ The archive index (`archive/index/*.json`, one file per ship, and `archive/INDEX
 
 Stage 1 keeps this helper **observable, not hard-blocking**:
 
-- successful guarded writes update `.agentcortex/context/.guard_receipt.json`
-- missing or stale receipts should produce warnings in validation and local hooks
+- each successful guarded write leaves a receipt in `.agentcortex/context/.guard_receipts/`, one file per target; the folder belongs to the clone and is not committed
+- the local hook warns when a guarded file is staged without a receipt of the last hour; `validate` does not warn when there is none yet
 - missing receipts do **not** block runtime execution in Stage 1
 
 This preserves backward compatibility while making guarded-write drift visible in CI and downstream validation.

@@ -160,7 +160,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "545ee58b"
+      "content_hash": "4fbd07ee"
     },
     {
       "id": "systematic-debugging",
@@ -212,7 +212,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "7da45c44"
+      "content_hash": "7e2daa01"
     },
     {
       "id": "api-design",
@@ -366,7 +366,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "7d3c724e"
+      "content_hash": "9ec59f12"
     },
     {
       "id": "subagent-driven-development",
@@ -386,7 +386,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "96d1736e"
+      "content_hash": "8dcf2333"
     },
     {
       "id": "using-git-worktrees",
@@ -407,7 +407,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "c214b6f8"
+      "content_hash": "4d0f79a4"
     },
     {
       "id": "karpathy-principles",
@@ -426,7 +426,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "29442ddf"
+      "content_hash": "6553efdc"
     },
     {
       "id": "production-readiness",

@@ -1,3 +1,7 @@
+---
+description: Map an existing repository without changing it.
+disable-model-invocation: true
+---
 # /audit
 
 Execute the canonical workflow: `.agent/workflows/audit.md`

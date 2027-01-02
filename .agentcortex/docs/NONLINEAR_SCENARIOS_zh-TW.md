@@ -156,6 +156,6 @@
 
 ## 延伸閱讀
 
-- [導入範例（線性流程）](./PROJECT_EXAMPLES_zh-TW.md)
+- [實際範例：一個功能，從頭到尾](./PROJECT_EXAMPLES_zh-TW.md)
 - [工程護欄（憲法）](../../.agent/rules/engineering_guardrails.md)
 - [模型選擇指南](https://github.com/KbWen/agentic-os/blob/main/docs/AGENT_MODEL_GUIDE_zh-TW.md)

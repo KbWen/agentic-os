@@ -1,3 +1,7 @@
+---
+description: The same as /implement.
+disable-model-invocation: true
+---
 # /execute-plan → alias for /implement
 
 Alias for `/implement` (parity with the Codex/Antigravity alias flow documented in

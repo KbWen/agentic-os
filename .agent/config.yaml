@@ -124,7 +124,7 @@ document_lifecycle:
 
   # Global Lessons in current_state.md: max entries before oldest LOW-severity
   # lessons are archived to .agentcortex/context/archive/global-lessons-archive.md.
-  # HIGH-severity lessons are pinned until manually demoted.
+  # A HIGH-severity lesson is pinned: it goes only with the OK of the user (`--user-ok`).
   global_lessons_max_entries: 20
 
   # Consumer: check_decision_disposition.py (WARN-tier, spec AC-5/AC-7).
@@ -135,19 +135,6 @@ document_lifecycle:
   # cutoff and are active-by-default; a fork's pre-upgrade post-cutoff logs may
   # WARN once (advisory, never FAIL; the WARN text names the legal forward-fix).
   decision_disposition_since: "2026-07-16"
-
-# Governance Exemption Scope
-# Directories considered production code where Design-First and Error Observability rules apply.
-# All other directories (e.g., tools/, scripts/, scratch/, tests/) are exempt.
-# IMPORTANT: Downstream projects MUST override this list to match their tech stack
-# (e.g., adding `cmd/`, `pkg/` for Go, or `pages/` for Next.js).
-# Note: Currently uses prefix matching. Be aware that `src/scripts/` will be treated
-# as production unless future logic supports exclude arrays.
-production_paths:
-  - src/
-  - app/
-  - lib/
-  - packages/
 
 # Guard policy — paths that MUST be written via guard_context_write.py.
 # Enforced at lint time by .agentcortex/tools/lint_governed_writes.py (CI).
@@ -174,5 +161,3 @@ guard_policy:
   receipt_dir: ".agentcortex/context/.guard_receipts"
   # When true, EVERY guarded write produces a per-target receipt.
   per_target_receipts: true
-  # Phase 1 dual-write: also write to legacy .guard_receipt.json for one release.
-  legacy_receipt_mirror: true

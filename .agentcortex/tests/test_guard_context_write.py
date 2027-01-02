@@ -73,7 +73,7 @@ class GuardContextWriteTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["status"], "ok")
 
-        receipt = self.root / ".agentcortex/context/.guard_receipt.json"
+        receipt = self.root / payload["receipt"]
         self.assertTrue(receipt.is_file())
         receipt_payload = json.loads(receipt.read_text(encoding="utf-8"))
         self.assertEqual(receipt_payload["target"], ".agentcortex/context/current_state.md")

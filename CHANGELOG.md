@@ -11,8 +11,13 @@
 - **A knowledge base that is not where you said (#168)** is named: path, entrypoint, or `ACX_KB_PATH` not set.
 - **Decisions do not get lost at `/ship` (#168):** one written as a list item or under another title needs to say where it goes too, not only one with a `### D-` title.
 - **The credential check reads more files:** UTF-16, which `>` writes in Windows PowerShell, files git calls binary, and, without Python, lines in Big5 or other old encodings. A key right after a Chinese letter is found too.
+- **A fresh install no longer warns about something you cannot act on (#172):** "no guard receipt found". What is left to do, like turning the hook on, is still said.
+- **Slash commands say what they do, and only you start them (#241).** Typing `/` showed "bootstrap: /bootstrap". Claude Code no longer carries the 30 commands in every conversation, and no longer starts a workflow by itself from a plain request.
+- **See it before you try it (#123):** [one feature from the sentence you type to the commit](.agentcortex/docs/PROJECT_EXAMPLES.md), with the real answers and files. In Chinese too, and so is the whole [install guide](docs/INSTALL_zh-TW.md) (#244).
+- **Lessons that say the same can be merged (#131).** A list full of HIGH ones had no way out; `/retro` now offers the merge first, and a HIGH lesson goes with your OK. In this repository 20 became 7, and what each session reads at the start fell from 19 KB to 5 KB.
 - **Every change is tested on macOS too (#181).**
-- **Gone:** five agent files for Codex in this repository, which the installer never installed and which held no rule of their own (#147).
+- **Gone:** the setting `production_paths`, which nothing read although its comment said you MUST set it: the two rules now count the folder where your project keeps its code (#246). `.agent/rules/repo-gotchas.md`, which was about this repository only (#192); an update names your copy, delete it if you like. Five agent files for Codex, which the installer never installed (#147).
+- **Smaller:** six skills say when to use them (#187); the PowerShell scripts name the version they need (#184); the install guide was wrong about skipped checks: GitHub counts them as passed.
 - **Upgrading:** run the installer again. If you use the hook, copy it again when the last lines say so.
 
 ## [1.14.0] - 2027-01-02

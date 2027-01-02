@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Drive changes with Red→Green→Refactor; ensure behavior is verifiable and regression-safe.
+description: Use when logic changes or a bug is fixed; write the failing test first, then the code, then clean up.
 ---
 
 # Test-Driven Development

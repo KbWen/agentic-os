@@ -16,6 +16,8 @@ Use this guide to invite AI coding agents into the project without duplicating g
 - `.github/copilot-instructions.md`: short Copilot entry point for GitHub/VS Code contexts.
 - `.github/instructions/*.instructions.md`: focused Copilot/VS Code file-based instructions.
 
+- `docs/repo-gotchas.md`: traps of this repository (README pins, validators, installer, release steps).
+
 ## GitHub PR Interaction
 
 | Tool | Trigger | Best Use |

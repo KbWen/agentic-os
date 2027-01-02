@@ -223,7 +223,25 @@ class LessonChainArchivalTests(unittest.TestCase):
                 "--index-jsonl", str(idx),
             )
             self.assertEqual(res.returncode, 1, "HIGH archival must be refused")
-            self.assertIn("HIGH", res.stderr)
+            self.assertIn("--user-ok", res.stderr)
+
+    def test_high_goes_with_the_words_of_the_user_and_the_record_keeps_them(self):
+        """Lessons that say the same are merged this way; without it a list of HIGH ones was full for good (#131)."""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            cs, idx, arc_md = self._fixture(Path(td), self._entries())
+            where = ("--path", str(cs), "--archive-path", str(arc_md), "--index-jsonl", str(idx))
+            self.assertEqual(run(APPEND_LESSON, "--archive", "--index", "4", "--user-ok", "  ", *where).returncode, 1)
+            for index in ("4", "1", "1"):  # the last, then the first twice: each leaves another gap
+                res = run(APPEND_LESSON, "--archive", "--index", index, "--user-ok", "yes, merge them", *where)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(self._check(cs, idx).returncode, 0)
+            self.assertEqual(json.loads(idx.read_text(encoding="utf-8").splitlines()[0])["user_ok"], "yes, merge them")
+            self.assertEqual(run(APPEND_LESSON, "--path", str(cs), "--category", "c", "--severity", "HIGH",
+                                 "--trigger", "t", "--body", "One text for three.").returncode, 0)
+            self.assertEqual(self._check(cs, idx).returncode, 0)
+            self.assertIn("pinned HIGH", arc_md.read_text(encoding="utf-8"))
 
     # ---- Backlog #162: format-mangled tail bullet must not be cemented ----
     def _mangled_tail_fixture(self, tmp: Path) -> tuple[Path, Path, Path, int]:

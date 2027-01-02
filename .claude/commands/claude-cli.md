@@ -1,3 +1,7 @@
+---
+description: "Optional: run a task through the Claude CLI."
+disable-model-invocation: true
+---
 # /claude-cli
 
 Execute the canonical workflow: `.agent/workflows/claude-cli.md`

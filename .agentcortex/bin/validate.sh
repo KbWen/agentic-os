@@ -2000,11 +2000,11 @@ else
   record_result SKIP "guard capability not installed"
 fi
 
-GUARD_RECEIPT="$ROOT/.agentcortex/context/.guard_receipt.json"
-if [[ -f "$GUARD_RECEIPT" ]]; then
+# Receipts are gitignored: a fresh install or clone has none, and that is no problem (ADR-002, amendment 2027-01-02).
+if compgen -G "$ROOT/.agentcortex/context/.guard_receipts/*.json" >/dev/null; then
   record_result PASS "guard receipt present"
 else
-  record_result WARN "no guard receipt found at $GUARD_RECEIPT; guarded writes remain advisory"
+  record_result SKIP "guard receipt: no guarded write in this clone yet"
 fi
 
 if [[ -f "$OPTIONAL_GUARD_HOOK" ]]; then

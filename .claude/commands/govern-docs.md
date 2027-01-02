@@ -1,3 +1,7 @@
+---
+description: Bring the governance docs in line after a change of the rules.
+disable-model-invocation: true
+---
 # /govern-docs
 
 Execute the canonical workflow: `.agent/workflows/govern-docs.md`

@@ -3,6 +3,8 @@ version: 1
 description: >
   Phase 1 shadow trigger registry. Supplements existing bootstrap and
   phase-entry auto-trigger surfaces without replacing the stable kernel.
+  The phrases of a user that count stand in .agent/workflows/routing.md §3;
+  `intent_patterns` here is a copy for tools, and no session reads it.
 
 entries:
   - id: bootstrap-recommended-skills

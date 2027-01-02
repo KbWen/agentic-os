@@ -1,5 +1,5 @@
 ---
-description: Workflow for sync-docs - Documentation Sync Workflow
+description: Bring docs in line with the code.
 ---
 # /sync-docs - Documentation Sync Workflow
 

@@ -1,3 +1,7 @@
+---
+description: Split a document with several features into a backlog you choose from.
+disable-model-invocation: true
+---
 # /spec-intake
 
 Execute the canonical workflow: `.agent/workflows/spec-intake.md`
