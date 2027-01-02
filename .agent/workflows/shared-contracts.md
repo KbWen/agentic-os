@@ -16,6 +16,7 @@ python .agentcortex/tools/work_record.py ship --what "<what a user gets>"
 - **`start`** opens the log of this branch. In a new conversation it takes an unfinished one up again and prints where it stands: run it first when the user names a phase there, without `--tier`. What it prints you read; `.agent/when/resumed-log.md`.
 - **`step`** comes at the end of a phase that took place, never for one that did not. Not passed: `--verdict "NOT READY"` (review) or `FAIL`. The turn ends here and the work goes on another day: `--pause`.
 - **REFUSED** = the gate fails: nothing was written, and the line says what is missing. Do what is missing, or show it to the user and STOP; never write a receipt by hand around it.
+- **ERROR** = a file could not be written: run it once more, then show it. It is no held lock.
 - **LOCKED** = another live session works on this log: **Gate FAIL**. Write nothing to it. Show the holder and ask the user: wait, take it over (`--takeover`, only after their OK), or another branch.
 - It says that the log is long: `.agent/when/log-too-long.md` before the next phase. No Python: `.agent/when/no-python.md`, the same records by hand. No files at all: `.agent/when/no-file-access.md`.
 

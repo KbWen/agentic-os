@@ -4,7 +4,7 @@
 
 ## Opening the Log
 
-Write `.agentcortex/context/work/<worklog-key>.md`, before anything else is written:
+Write `.agentcortex/context/work/<worklog-key>.md`, before anything else is written. The key: the branch name in lower case, each character outside `a-z 0-9 . _ -` becomes `-`, several `-` become one, no `-` or `.` at the ends, at most 100 characters.
 
 ```markdown
 # Work Log: <branch-name>

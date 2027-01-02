@@ -50,12 +50,12 @@ Not for `tiny-fix` and `quick-win`. After standard tests pass: the cases that `.
 The log holds actual test output (pass/fail, counts, command), not narrative claims; the AC map; demo steps with the expected result. `architecture-change` also migration, rollback and side-effect check; `hotfix`: root cause, fix, regression test. An untested AC = the phase does not pass.
 
 ```bash
-python .agentcortex/tools/work_record.py step test --did "<passed/failed, AC coverage, adversarial result>" --evidence "<AC → test; demo steps>" --red-team "<result>"
+python .agentcortex/tools/work_record.py step test --did "<passed/failed, AC coverage, adversarial result>" --evidence "<test files; AC → test; demo steps>" --red-team "<result>"
 ```
 
 Next is `/ship`, which waits for the user to ask.
 
-**Reverse edge**: if tests are still red after debugging, or the fix changed product code, even with a green rerun, go back to `/implement`, and **`/review` MUST run again** before `/test`: the earlier review did not see this code.
+**Reverse edge**: if tests are still red after debugging, or the fix changed product code, even with a green rerun, go back to `/implement`, and **`/review` MUST run again** before `/test`: the earlier review did not see this code. Record it in that order: `step test --verdict FAIL`, `step implement`, `step review`, `step test`.
 
 ## Output
 

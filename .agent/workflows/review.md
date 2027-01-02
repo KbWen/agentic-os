@@ -80,7 +80,7 @@ Execute `.agent/rules/security_guardrails.md` §1–§4 against all changed file
 
 **quick-win / hotfix**: the expected behavior from `## Task Description`, before and after, observed in a run (command + result line); for a change no runner exercises, the named reason (docs/config only, or which runner is missing) plus `file:line`. `hotfix`: also the place where the root cause is fixed.
 
-**Gate rule**: Any AC remaining `✗ UNPROVEN`, or `⚠️ PARTIAL` without `[NEEDS_HUMAN]` and the user's acknowledgment cited in the row (a gap note is not a tag) → `NOT READY`.
+**Gate rule**: Any row (an AC, or the expected behavior of a `quick-win` / `hotfix`) remaining `✗ UNPROVEN`, or `⚠️ PARTIAL` without `[NEEDS_HUMAN]` and the user's acknowledgment cited in the row (a gap note is not a tag) → `NOT READY`.
 
 ## Self-Check Protocol
 

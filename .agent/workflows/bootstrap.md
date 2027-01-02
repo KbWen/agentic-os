@@ -26,7 +26,7 @@ Look first, in one command: `ls .agentcortex/context/work .agentcortex/context/a
 
 1. `.agent/rules/workflow-rules.md` and `.agent/workflows/shared-contracts.md`, if not read in this conversation, and `.agentcortex/context/current_state.md` (SSoT; missing -> `.agent/when/old-project.md`).
 2. The Work Log `.agentcortex/context/work/<worklog-key>.md` of this branch, also `<owner>-<worklog-key>.md`, or an archived one: `.agent/when/resumed-log.md`. Do NOT re-bootstrap an unfinished log.
-3. **Specs** about the thing you change, drafts and shipped ones too: `grep -rLE "^status: *cancelled" docs/specs --include="*.md"`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules`. No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
+3. **Specs** about the thing you change, drafts and shipped ones too: `grep -rLE "^status: *cancelled" docs/specs --include="*.md"`. Read every one, not only the closest name; their ACs bind this task. Conflicts: `AGENTS.md §Project Rules` (not there: `engineering_guardrails.md` §4.2). No AC relaxes a gate. Unsure -> read its `## Goal`. **DO NOT** open the others. AC and code disagree -> read the Domain Doc L1 too.
 4. Only what exists:
    - `AGENTS.override.md` (Load Override Layer), or a file in `private/` (Load Downstream Capabilities): `.agent/when/private-settings.md`. An override may narrow a rule, never relax a gate.
    - `docs/architecture/` and `feature`/`architecture-change`: `.agent/when/domain-doc.md` (`Primary Domain Snapshot` in the log: `--domain`).
@@ -103,7 +103,7 @@ The result goes into the log's header field `Recommended Skills` (`--skills`). T
 
 - `quick-win` -> `/plan`, then `/implement`.
 - `feature`: the direction is still open -> `/brainstorm`; else `/spec` -> `/plan` -> `/implement` -> `/review` -> `/test` -> `/ship`. With a frozen spec -> `/plan`. New rules in a `shipped` spec make it a `draft` again: show it and wait for the OK before code.
-- `architecture-change`: the same chain, ADR required.
+- `architecture-change`: `/brainstorm` first (skipped: say why with `--note`), then the same chain, ADR required.
 - `hotfix` -> `/plan` -> `/implement` -> `/review` -> `/test`; the cause is unknown -> `/research` first.
 - Design fork (two viable approaches) -> suggest `/decide` first.
 

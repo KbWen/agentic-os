@@ -47,6 +47,9 @@ STATE = Path(".agentcortex/context/current_state.md")
 PLACEHOLDER = "Pending: bootstrap only"
 UNDO_RE = re.compile(r"roll(ed|ing)?[ -]?back|revert|undo|回滾|回滚|復原|还原|還原|撤銷|撤销|ロールバック|取り消", re.I)
 
+NOT_PRODUCT_RE = re.compile(r"(^|/)(tests?|specs?|__tests__|e2e|fixtures?|mocks?|testdata|docs|\.agentcortex)/|(^|[/._-])(test|spec|conftest)([._-]|$)"
+                            r"|Tests?\.\w+$|\.(md|txt|rst)$|(^|/)\.gitignore$")
+
 
 class Refused(Exception):
     """A rule is not met. Nothing was written."""
@@ -239,12 +242,22 @@ def next_step(lines: list[str]) -> str:
     if not last:
         return "bootstrap"
     if last.endswith("!"):
-        return "implement, then review again" if last == "review!" else last[:-1]
+        return {"review!": "implement, then review again",
+                "test!": "test again; product code has to change for it: implement, review, test"}.get(last, last[:-1])
     if last == "implement" and tier == "quick-win":
         return "done; /ship only when the user asks (review and test are optional)"
     if last == "test":
         return "done; /ship only when the user asks"
     return AFTER.get(last, "nothing: this log is finished")
+
+
+def unseen(root: Path, lines: list[str]) -> list[str]:
+    """Product code that is not as it was at the last review; tests and documents may change after it."""
+    then, now = field(lines, "Reviewed Tree"), runs.fingerprint(root)
+    if not re.fullmatch(r"[0-9a-f]{40,64}", then) or not now:
+        return []
+    done = runs._git(root, "-c", "core.quotepath=off", "diff", "--name-only", then, now)
+    return [] if done.returncode else [n for n in done.stdout.splitlines() if not NOT_PRODUCT_RE.search(n)]
 
 
 def size_note(root: Path, lines: list[str]) -> None:
@@ -390,6 +403,9 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
             print("note: no test run is recorded (record_test_run.py run); say in --evidence what was run instead")
             if not args.evidence:
                 lacks.append("--evidence, or a recorded test run")
+        code = unseen(place.root, lines)
+        if code:
+            lacks.append("product code changed after the review: " + ", ".join(code[:5]) + "; implement, then review again")
     if args.phase == "handoff" and not body(lines, "Resume"):
         lacks.append("`## Resume` in the log, by handoff.md")
     new = list(lines)
@@ -414,10 +430,12 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
     set_field(new, "Checkpoint SHA", place.head)
     if args.phase in ("plan", "implement") and field(new, "Diff Base SHA") in ("", "none"):
         set_field(new, "Diff Base SHA", place.head)
+    if args.phase == "review" and ok:
+        set_field(new, "Reviewed Tree", runs.fingerprint(place.root) or "none")
     if args.phase == "test" and tier in BIG and not body(new, "Test Gate Results"):
         add(new, "Test Gate Results", [f"- not recorded by a tool: {line(t)}" for t in args.evidence])
     write(log, new)
-    if args.pause or args.phase == "handoff":
+    if args.pause or args.phase == "handoff" or next_step(new).startswith("done"):  # /ship may come from a new conversation
         place.free_lock(log)
     print(f"recorded: {args.phase} {verdict}{' (the receipt from before stands)' if again else ''} | next: {next_step(new)}")
     size_note(place.root, new)
@@ -487,6 +505,9 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
             raise Refused("; ".join(lacks) + f" | done so far: {', '.join(passed(lines)) or 'nothing'} | next: {next_step(lines)}")
         for text in warns:
             print("note:", text)
+        later = unseen(place.root, lines)  # may be from the merge of the main branch: only the caller knows
+        if later:
+            print("note: changed after the review, look at it if it is not from the main branch: " + ", ".join(later[:5]))
     code = held(place.take_lock(log, "ship", args.takeover), log)
     if code:
         return code

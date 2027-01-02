@@ -69,6 +69,7 @@ A verdict (phase pass/fail, classification, completion) MUST be formed from evid
 
 - An error crossing a Service/Provider boundary MUST use the module's declared error contract (error value, result type, or documented exception; declare one if absent); an unhandled exception escaping it = **Gate FAIL**.
 - Every `catch` block logs at least. Silent `catch {}` = **Review Gate FAIL**.
+- Async or data-flow code: check error handling, guards against race conditions, and the loading state.
 
 ### 5.2a Error Observability (Production-Safety Critical)
 

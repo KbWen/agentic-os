@@ -12,8 +12,8 @@
   3. Record as evidence: `Manual trace: AC-N — input: <X>, expected: <Y>, code path: <file:line>`.
   4. Record in Work Log `## Known Risk`: `"No automated tests — manual trace only"`.
   5. Gate receipt:
-     - **`quick-win`**: write `Verdict: PASS` (Gate 2 satisfied by manual-trace + Drift Log record per Step 4b exception).
+     - **`quick-win`**: write `Verdict: PASS` (Gate 2 satisfied by manual-trace + Drift Log record per the Gate 2 exception below).
      - **`feature` / `architecture-change` / `hotfix`** (sign-off recorded): write `Verdict: PASS`, and record `Manual trace only — no test runner; user accepted <ISO-date>` under `## Test Gate Results`. No recorded sign-off → no receipt; STOP.
-  6. Do not run tests; continue in `test.md` at **Step 4** where the tier requires it (adversarial cases as manual traces), then **Step 4b**.
+  6. Do not run tests; continue in `test.md` at **Step 4** where the tier requires it (adversarial cases as manual traces), then the 5 gates of `shared-contracts.md` and **Step 5**.
 
 **Gate 2 exception — confirmed manual-trace fallback only**: If the no-test-runner fallback was invoked AND its Drift Log record was written (for `feature` / `architecture-change` / `hotfix` that record is the user's sign-off), Gate 2 ("ALL tests must pass") is satisfied by the recorded Drift Log entry + manual-trace evidence. Proceed to Gate 3 without requiring automated test output. (`tiny-fix` with no test runner must escalate to `quick-win` before `/test`.)

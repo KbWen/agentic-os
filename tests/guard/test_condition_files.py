@@ -136,7 +136,7 @@ def test_a_project_from_before_these_files_passes(tmp_path: Path) -> None:
     ("review.md", "No design link, a missing element or a HIGH deviation → **Not Ready**"),
     ("review.md", "Any **CRITICAL/HIGH** finding → Review verdict = **Not Ready**"),
     ("review.md", "**CRITICAL** Red Team finding → Review verdict = **Not Ready**"),
-    ("review.md", "**Gate rule**: Any AC remaining `✗ UNPROVEN`"),
+    ("review.md", "**Gate rule**: Any row (an AC, or the expected behavior of a `quick-win` / `hotfix`) remaining `✗ UNPROVEN`"),
     ("review.md", "does not turn a NOT READY into a PASS"),
     # no PASS for what did not take place
     ("ship.md", "A step that did not take place gets no PASS"),

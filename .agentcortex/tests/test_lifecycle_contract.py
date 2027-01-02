@@ -76,7 +76,7 @@ class LifecycleContractTests(unittest.TestCase):
         self.assertIn("code evidence alone leaves the row `✗ UNPROVEN`", review_text)
         self.assertIn("hits the boundary", review_text)
         self.assertIn("of any severity that contradicts a `✅ PROVEN` row reverts it to `✗ UNPROVEN`", review_text)
-        self.assertIn("**Gate rule**: Any AC remaining `✗ UNPROVEN`, or `⚠️ PARTIAL` without `[NEEDS_HUMAN]`", review_text)
+        self.assertIn("**Gate rule**: Any row (an AC, or the expected behavior of a `quick-win` / `hotfix`) remaining `✗ UNPROVEN`, or `⚠️ PARTIAL` without `[NEEDS_HUMAN]`", review_text)
         # The invariant rule must govern BOTH evidence lists, so it sits above the first one.
         self.assertLess(review_text.index("code evidence alone"),
                         review_text.index("**feature / architecture-change**, against EVERY AC"))

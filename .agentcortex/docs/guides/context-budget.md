@@ -87,21 +87,11 @@ Define the **maximum read scope** per task classification to prevent agents from
 
 ### At Bootstrap
 
-After classification, the agent MUST output a **Read Plan** as part of the bootstrap report:
-
-```markdown
-## Read Plan
-- Classification: [tier]
-- Files to read: [list with sections]
-- Files explicitly skipped: [list with reason]
-- Estimated governance reads: [N files]
-```
+The budget says what to read for a class. No list of it is written down.
 
 ### During Execution
 
-- If an agent needs a file outside its budget, it MUST justify the read in the Work Log delta:
-  `Budget extension: reading [file] because [reason]`
-- Unjustified reads outside budget are flagged as **Token Leak** in the Drift Log.
+- If an agent needs a file outside its budget, it reads it: a file that matters is worth its tokens.
 - A phase file holds what every task in that phase needs: read it whole, once. What holds only under a condition is in `.agent/when/<condition>.md`: open it when the phase file names it and the condition holds, not before.
 
 ### Integration with Token Governance

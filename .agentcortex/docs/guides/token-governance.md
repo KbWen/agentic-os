@@ -26,7 +26,7 @@ Lowering token usage must maintain the "Engineering Constitution":
 - `feature` / `architecture-change`: Recommended 3–6 turns to complete.
 
 > Turn counts are upper-limit reminders, not hard failure conditions.
-> **Soft heuristic only — not the handoff signal.** A task is NOT "due for handoff" because it hit a turn number. The canonical handoff trigger is **context-occupancy + phase boundary** (see `workflow-rules.md §Context Pruning` and §6.1 below); turn-count is a coarse fallback used only when occupancy can't be estimated.
+> **Soft heuristic only — not the handoff signal.** A task is NOT "due for handoff" because it hit a turn number. The canonical handoff trigger is a **context that is nearly full** (see `workflow-rules.md §Context Pruning` and §6.1 below); turn-count is a coarse fallback used only when occupancy can't be estimated.
 
 ## 2. Budget Overflow Handling (Cost Fallback)
 
@@ -90,12 +90,12 @@ Modern LLM providers support **context caching** — reusing attention computati
 
 ### 6.1 Cross-Platform Handoff Timing & Caching (canonical detail for `workflow-rules.md §Context Pruning`)
 
-The handoff trigger is **context-occupancy + phase boundary**, not turn-count — because the underlying facts are now uniform across platforms: each auto-caches the prompt prefix at ~0.1× read AND auto-compacts when the window fills. Two consequences:
+The handoff trigger is a **context that is nearly full**, not a phase boundary and not turn-count — because the underlying facts are now uniform across platforms: each auto-caches the prompt prefix at ~0.1× read AND auto-compacts when the window fills. Two consequences:
 
 1. A **premature handoff throws away a warm cache** and pays full price to re-prime a new session — so handing off "early" just to keep a session short is now a net cost, not a saving.
 2. The crash/overflow risk that turn-based auto-checkpointing once guarded against is largely handled by the platform's own compaction.
 
-So: hand off for **quality**, at a natural **phase boundary**, when occupancy is high — not on a turn counter. Turn-count survives only as a coarse fallback when occupancy can't be estimated.
+So: hand off for **quality**, when occupancy is high (a phase boundary is then a good place) — not at every boundary, and not on a turn counter. Turn-count survives only as a coarse fallback when occupancy can't be estimated.
 
 | Platform | Prompt caching (2026) | Auto-compaction | Context window | Handoff nuance |
 |---|---|---|---|---|

@@ -17,7 +17,7 @@ Writes down what the next session or person needs to go on: the `## Resume` bloc
 
 ## 1a. Phase Verification
 
-`shared-contracts.md §Every Phase` holds here too. A handoff is not a phase of its own: the next session goes on from the log's `Current Phase`, and the command leaves that as it is.
+`shared-contracts.md §Every Phase` holds here too. A handoff is not a phase of its own: the next session goes on from the log's `Current Phase`, and the command leaves that as it is. `Update Sequence` in `current_state.md` ≠ the log's `SSoT Sequence`: say so (was N, now M).
 
 **User decisions at handoff**: what the user decides in their own words during `/handoff` is their OK, for a `frozen` spec too (`engineering_guardrails.md §4.2`). Put it into the spec before the WIP commit, `(changed <date>: <who decided>)`; no spec yet: into `## Decisions` and `## Resume`. What you conclude from it is not their decision: list it as an open question.
 
