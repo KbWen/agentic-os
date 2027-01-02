@@ -154,7 +154,7 @@ Before building custom optimizations, know that these mechanisms already exist:
 | Mechanism | Location | What It Does |
 |:---|:---|:---|
 | Conditional loading | `context-budget.md` | Skip guardrails for tiny-fix/quick-win |
-| Skill cache policy | `.agent/config.yaml §skill_cache_policy` | Metadata-first loading, full SKILL.md only on cache miss |
+| Skills once | `shared-contracts.md §Phase-Entry Skill Loading` | Each skill is read once per conversation, only in its own phase |
 | User skill preferences | `.agentcortex/templates/user-preferences.yaml` | Pin/disable skills per user |
 | Work Log compaction | `.agent/config.yaml §worklog` | Auto-compact at 300 lines / 12KB |
 | Document lifecycle | `.agent/config.yaml §document_lifecycle` | Auto-archive SSoT entries |
@@ -169,7 +169,7 @@ Before building custom optimizations, know that these mechanisms already exist:
 Agentic OS is designed to improve over time. Here's how the framework evolves with usage:
 
 1. **`/retro` learns from mistakes** — Process failures are recorded as Global Lessons in the SSoT, which future sessions read and avoid.
-2. **Skill cache warms up** — After the first use of a skill, subsequent phases use cached Skill Notes (~22% of full SKILL.md size).
+2. **Skills stay loaded** — A skill that was read stays in the conversation; later phases do not read it again.
 3. **Work Log compaction** — Old entries are automatically archived, keeping context lean.
 4. **Classification accuracy improves** — As the archive index grows, the AI gets better at pattern-matching task types.
 

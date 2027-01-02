@@ -13,46 +13,28 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 
 ## When to Apply
 
-- **Classification**: ALL classifications that touch API endpoints
-- **Phase**: /implement (design & build), /review (compliance check), /test (contract verification)
-- **Trigger**: Task involves creating, modifying, or deprecating API endpoints
+An endpoint is created, changed or deprecated, in every class: `/implement`, `/review`, `/test`.
 
 ## Conventions
 
-> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist`: on a clash keep the security item and say so.
 
-### Endpoint Naming
-- Use nouns for resources, not verbs: `GET /users` not `GET /getUsers`
-- Plural resource names: `/users`, `/orders`, `/products`
-- Nested resources for relationships: `/users/:id/orders`
-- Use kebab-case for multi-word paths: `/order-items`
+- **Names**: plural resources (`/users`), kebab-case (`/order-items`), nested for what belongs to something (`/users/:id/orders`).
+- **Success**: 200; POST that creates 201; DELETE 204.
+- **List**: 20 per page.
 
-### HTTP Methods
-| Action | Method | Success Status | Idempotent |
-|---|---|---|---|
-| List | GET | 200 | Yes |
-| Get one | GET | 200 | Yes |
-| Create | POST | 201 | No |
-| Full update | PUT | 200 | Yes |
-| Partial update | PATCH | 200 | No |
-| Delete | DELETE | 204 | Yes |
-
-### Error Response Format
 ```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Email is required",
-    "details": {
-      "field": "email",
-      "constraint": "required"
-    }
-  }
-}
+{ "data": [...], "pagination": { "total": 100, "page": 1, "per_page": 20, "has_next": true } }
 ```
 
-### Standard Error Codes
-| HTTP Status | When | Error Code Pattern |
+- **Error**, the same form everywhere:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Email is required",
+             "details": { "field": "email", "constraint": "required" } } }
+```
+
+| Status | When | Code |
 |---|---|---|
 | 400 | Invalid input | VALIDATION_ERROR, INVALID_FORMAT |
 | 401 | Not authenticated | UNAUTHORIZED |
@@ -63,60 +45,25 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 | 429 | Rate limited | RATE_LIMITED |
 | 500 | Server error | INTERNAL_ERROR |
 
-### Pagination
-```json
-{
-  "data": [...],
-  "pagination": {
-    "total": 100,
-    "page": 1,
-    "per_page": 20,
-    "has_next": true
-  }
-}
-```
-
-### Versioning
-- URL path versioning: `/api/v1/users`
-- Breaking changes require new version
-- Deprecation: add `Sunset` header with date, keep old version for N months
-
-### Input Validation
-- Validate at the controller/route level BEFORE business logic
-- Return ALL validation errors at once (batch), not one at a time
-- Sanitize strings: trim whitespace, escape HTML where applicable
-- Enforce max lengths on all string fields
+- **Version** in the path (`/api/v1/users`). A breaking change needs a new one; the old one gets a `Sunset` header with the date and stays for N months.
+- **Input**: check it at the controller or route, BEFORE business logic. Return ALL validation errors at once, not one at a time. Trim strings, escape HTML where applicable.
 
 ## Checklist
 
-During /implement:
-- [ ] Every endpoint has input validation
-- [ ] Every endpoint returns consistent error format
-- [ ] Every endpoint has proper auth check (or explicit `public` annotation)
-- [ ] Pagination for list endpoints
-- [ ] Rate limiting consideration (at least documented in spec)
-- [ ] No sensitive data in URL parameters (use body or headers)
-- [ ] Request/response examples in spec match implementation
+`/implement` and `/review`:
+- [ ] Input validation on every endpoint; a maximum length on every string field
+- [ ] Auth check on every endpoint, or an explicit `public` annotation
+- [ ] No sensitive data in URL parameters: body or headers
+- [ ] Errors do not leak internals (stack traces, SQL, paths)
+- [ ] Rate limit considered, at least documented in the spec
+- [ ] CORS as the ADR says
+- [ ] Every list has pages and a default limit, and no N+1 query
+- [ ] PUT and DELETE are idempotent
+- [ ] One error form and a fitting status: a caught exception never becomes 200 with `{ success: false }`
+- [ ] API fields are mapped, not the names of the DB columns
+- [ ] Request and response examples in the spec match the code
 
-During /review:
-- [ ] No N+1 query patterns in list endpoints
-- [ ] Proper HTTP status codes (not everything is 200)
-- [ ] Idempotency for PUT/DELETE
-- [ ] Error messages don't leak internal details (stack traces, SQL, paths)
-- [ ] CORS configured per ADR policy
-
-## Anti-Patterns
-
-- **God endpoint**: One endpoint that does everything based on query params. Split into specific endpoints.
-- **Verb in URL**: `POST /createUser` → `POST /users`
-- **Inconsistent naming**: Mixing `/user` and `/products` (singular vs plural)
-- **Swallowing errors**: Catching exceptions and returning 200 with `{ success: false }`
-- **Leaking internals**: Returning DB column names directly as API fields without mapping
-- **Missing 404**: Returning empty 200 instead of 404 when resource doesn't exist
-- **Unbounded lists**: List endpoints without pagination or default limits
-
-## References
-
-- Project ADR: `docs/adr/ADR-00N-project-architecture.md` § API Design
-- Security guardrails: `.agent/rules/security_guardrails.md` (A01: Access Control, A03: Injection)
-- Spec template: `.agentcortex/templates/spec-app-feature.md` § API Contract
+`/test`:
+- [ ] Invalid input is refused in the one error form, and nothing is saved
+- [ ] Lists come in pages; each action has its status code (201, 204, 404, 422)
+- [ ] No stack trace, SQL or file path in an error

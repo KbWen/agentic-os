@@ -94,7 +94,7 @@ Every project has one canonical state file. AI agents read it first, write to it
     └── <branch-name>.md      # Per-task work log (isolated)
 ```
 
-- **Work Logs** track per-task progress, evidence, and gate receipts
+- **Work Logs** track per-task progress, evidence, and gate receipts; `work_record.py` writes them, and refuses a phase out of order
 - **SSoT** holds the project, its rules and its lessons; specs, decisions and ships are printed from their files (`project_lists.py`)
 - **Handoff** enables seamless AI-to-AI continuity across conversations
 

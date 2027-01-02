@@ -26,7 +26,7 @@ Lowering token usage must maintain the "Engineering Constitution":
 - `feature` / `architecture-change`: Recommended 3–6 turns to complete.
 
 > Turn counts are upper-limit reminders, not hard failure conditions.
-> **Soft heuristic only — not the handoff signal.** A task is NOT "due for handoff" because it hit a turn number. The canonical handoff trigger is **context-occupancy + phase boundary** (see `workflow-rules.md §Context Pruning` and §6.1 below); turn-count is a coarse fallback used only when occupancy can't be estimated.
+> **Soft heuristic only — not the handoff signal.** A task is NOT "due for handoff" because it hit a turn number. The canonical handoff trigger is a **context that is nearly full** (see `workflow-rules.md §Context Pruning` and §6.1 below); turn-count is a coarse fallback used only when occupancy can't be estimated.
 
 ## 2. Budget Overflow Handling (Cost Fallback)
 
@@ -59,7 +59,7 @@ If any check fails, it is considered "breaking governance for efficiency" and mu
 
 ### 5.1 `shared-contracts.md` and the 355k instrument (deliberate exclusion, ratchet-bounded)
 
-`analyze_token_lifecycle.py`'s `PHASE_WORKFLOW_MAP` maps the 8 phase workflow files only; `shared-contracts.md` — loaded at every non-`tiny-fix` phase entry per `workflow-rules.md §Shared Phase Contracts` — carries **zero weight** in the 355k aggregate (empirically: a +400-char probe moves the aggregate by 0, while `implement.md` multiplies ×12). This exclusion is **deliberate and recorded** (backlog #163, decided 2026-08-08): folding an every-phase doc into a per-phase-scenario instrument would redefine the aggregate's semantics and force a ~10k-token one-time ceiling rewrite; the real per-task load it would price in is deliberately left un-priced there and bounded here instead. The loophole it would otherwise open — moving governance text into `shared-contracts.md` to dodge the ratchet while still paying its real ~6×/task runtime cost — is closed **mechanically instead**: `tests/ci/test_shared_contracts_size_ratchet.py` caps the file's size at today's baseline + small slack, so any addition there is a visible, deliberate, cap-bumping edit rather than free hosting. When editing `shared-contracts.md`, bump that cap minimally in the same commit and say why — same discipline as the lifecycle ceiling (see the `[enforcement]` Global Lesson: unenforced prose is theatre; this section is the honest label, the test is the enforcement).
+`analyze_token_lifecycle.py`'s `PHASE_WORKFLOW_MAP` maps the 8 phase workflow files only; `shared-contracts.md` — loaded once per conversation of a workflow — carries **zero weight** in the 355k aggregate (empirically: a +400-char probe moves the aggregate by 0, while `implement.md` multiplies ×12). This exclusion is **deliberate and recorded** (backlog #163, decided 2026-08-08): folding an every-phase doc into a per-phase-scenario instrument would redefine the aggregate's semantics and force a ~10k-token one-time ceiling rewrite; the real per-task load it would price in is deliberately left un-priced there and bounded here instead. The loophole it would otherwise open — moving governance text into `shared-contracts.md` to dodge the ratchet while still paying its real cost in every task — is closed **mechanically instead**: `tests/ci/test_shared_contracts_size_ratchet.py` caps the file's size at today's baseline + small slack, so any addition there is a visible, deliberate, cap-bumping edit rather than free hosting. When editing `shared-contracts.md`, bump that cap minimally in the same commit and say why — same discipline as the lifecycle ceiling (see the `[enforcement]` Global Lesson: unenforced prose is theatre; this section is the honest label, the test is the enforcement).
 
 `AGENTS.md` and `.agent/rules/workflow-rules.md` are outside the aggregate too. `tests/guard/test_entry_file_stays_light.py` limits both (ADR-013).
 
@@ -90,12 +90,12 @@ Modern LLM providers support **context caching** — reusing attention computati
 
 ### 6.1 Cross-Platform Handoff Timing & Caching (canonical detail for `workflow-rules.md §Context Pruning`)
 
-The handoff trigger is **context-occupancy + phase boundary**, not turn-count — because the underlying facts are now uniform across platforms: each auto-caches the prompt prefix at ~0.1× read AND auto-compacts when the window fills. Two consequences:
+The handoff trigger is a **context that is nearly full**, not a phase boundary and not turn-count — because the underlying facts are now uniform across platforms: each auto-caches the prompt prefix at ~0.1× read AND auto-compacts when the window fills. Two consequences:
 
 1. A **premature handoff throws away a warm cache** and pays full price to re-prime a new session — so handing off "early" just to keep a session short is now a net cost, not a saving.
 2. The crash/overflow risk that turn-based auto-checkpointing once guarded against is largely handled by the platform's own compaction.
 
-So: hand off for **quality**, at a natural **phase boundary**, when occupancy is high — not on a turn counter. Turn-count survives only as a coarse fallback when occupancy can't be estimated.
+So: hand off for **quality**, when occupancy is high (a phase boundary is then a good place) — not at every boundary, and not on a turn counter. Turn-count survives only as a coarse fallback when occupancy can't be estimated.
 
 | Platform | Prompt caching (2026) | Auto-compaction | Context window | Handoff nuance |
 |---|---|---|---|---|
@@ -114,7 +114,7 @@ Use these defaults to keep handoff/state docs short across repositories:
 - `WORKLOG_KEEP_RECENT_ENTRIES=5`
 - `WORKLOG_ARCHIVE_DIR=.agentcortex/context/archive/work`
 
-Compaction procedure: follow `.agent/workflows/handoff.md` §6 (canonical; thresholds in `.agent/config.yaml` §worklog). Protected sections stay active verbatim: `## Gate Evidence`, `## Evidence`, `## Skill Notes`, `## Conflict Resolution`, `## Session Info`, latest `## Resume`; also keep latest `## Known Risk` and the latest N deltas. Older entries move append-only to `.agentcortex/context/archive/work/<worklog-key>-<YYYYMMDD>.md`, with a `Compacted: <date>, archive: <path>` pointer line.
+Compaction procedure: follow `.agent/when/log-too-long.md` (canonical; thresholds in `.agent/config.yaml` §worklog). Protected sections stay active verbatim: `## Gate Evidence`, `## Evidence`, `## Skill Notes`, `## Conflict Resolution`, `## Session Info`, `## Decisions`, latest `## Resume`; also keep latest `## Known Risk` and the latest N deltas. Older entries move append-only to `.agentcortex/context/archive/work/<worklog-key>-<YYYYMMDD>.md`, with a `Compacted: <date>, archive: <path>` pointer line.
 
 ## 8. Output Brevity (AI Response Token Discipline)
 

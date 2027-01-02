@@ -118,34 +118,10 @@ class SkillNotesContractTests(unittest.TestCase):
 """
         self.assertFalse(skill_phase_note_is_valid(skill_notes, "executing-plans", "implement"))
 
-    def test_phase_entry_contract_is_capability_by_presence(self) -> None:
-        """Capability-by-presence: shared-contracts.md keeps the detailed
-        conditional. Phase workflows reference AGENTS.md instead of repeating the prose."""
-        # workflow-rules.md has the pointer, shared-contracts.md has the detailed conditional text
-        agents_text = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
-        # Capability-by-presence: metadata is checked first, with an explicit
-        # fallback clause so missing metadata files MUST NOT block skill loading.
-        self.assertIn(
-            "`.agentcortex/metadata/trigger-compact-index.json`",
-            agents_text,
-            "AGENTS.md: Phase-Entry Skill Loading must reference the compact-index metadata path",
-        )
-        self.assertIn(
-            "If neither metadata file exists",
-            agents_text,
-            "AGENTS.md: Phase-Entry Skill Loading must carry the capability-by-presence fallback",
-        )
-        # workflow-rules.md §Shared Phase Contracts has the canonical config.yaml reference
-        self.assertIn(
-            "## Shared Phase Contracts",
-            agents_text,
-            "workflow-rules.md: must have a ## Shared Phase Contracts section",
-        )
-        self.assertIn(
-            "config.yaml",
-            agents_text,
-            "workflow-rules.md Shared Phase Contracts: must reference config.yaml skill_cache_policy",
-        )
+    def test_phases_point_to_the_one_place_that_says_how_a_skill_is_loaded(self) -> None:
+        shared = (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
+        self.assertIn("## Phase-Entry Skill Loading", shared)
+        self.assertNotIn("Skill Notes", shared, "notes about a skill cost more than they saved (v1.14.0)")
         # CLAUDE.md is intentionally simplified to @import AGENTS.md (commit 95ceafb); it must
         # NOT duplicate the skill_cache_policy reference that already lives in AGENTS.md above.
         # Phase workflow files reference AGENTS.md instead of repeating the skill-loading prose
@@ -170,8 +146,8 @@ class SkillNotesContractTests(unittest.TestCase):
 
 
 class HandoffCompactionContractTests(unittest.TestCase):
-    def test_handoff_workflow_mentions_protected_sections(self) -> None:
-        text = (ROOT / ".agent/workflows/handoff.md").read_text(encoding="utf-8")
+    def test_compaction_names_the_protected_sections(self) -> None:
+        text = (ROOT / ".agent/when/log-too-long.md").read_text(encoding="utf-8")
         self.assertIn("## Skill Notes", text)
         self.assertIn("## Conflict Resolution", text)
         self.assertIn("## Evidence", text)
@@ -261,9 +237,9 @@ Summary: fixture evidence
 class ShipWorkflowContractTests(unittest.TestCase):
     def test_ship_workflow_includes_mandatory_archive_checklist(self) -> None:
         text = (ROOT / ".agent/workflows/ship.md").read_text(encoding="utf-8")
-        self.assertIn("## Ship Checklist (mandatory — skip = ship fail)", text)
-        self.assertIn("Evidence recorded in Work Log", text)
-        self.assertIn("`current_state.md` updated", text)
+        self.assertIn("## Ship Checklist (in this order)", text)
+        self.assertIn("No evidence, no ship.", text)
+        self.assertIn(".agentcortex/context/current_state.md` only when something in it changed", text)
         self.assertIn("Active Work Log archived to `.agentcortex/context/archive/`", text)
 
 

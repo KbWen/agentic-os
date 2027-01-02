@@ -964,7 +964,7 @@ if ($phaseVerifyErrors -gt 0) {
 }
 
 # Gate evidence contract
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern '## Gate Evidence' -SuccessMessage 'bootstrap template includes Gate Evidence section' -FailureMessage 'bootstrap template missing Gate Evidence section'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'no-python.md') -Pattern '## Gate Evidence' -SuccessMessage 'bootstrap template includes Gate Evidence section' -FailureMessage 'bootstrap template missing Gate Evidence section'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'app-init.md') -Pattern 'merge-safe retrofit guidance' -SuccessMessage 'app-init includes merge-safe docs retrofit guidance' -FailureMessage 'app-init missing merge-safe docs retrofit guidance'
 Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'Partial adoption advisory' -SuccessMessage 'bootstrap includes bounded partial adoption advisory' -FailureMessage 'bootstrap missing bounded partial adoption advisory'
 Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'status: living' -SuccessMessage 'bootstrap requires status: living before L1 authority reads' -FailureMessage 'bootstrap missing L1 status: living gate'
@@ -1355,6 +1355,11 @@ if (Test-Path -Path $worklogDir -PathType Container) {
                 $normalized = $normalized.ToLowerInvariant()
                 if ($normalized.Length -gt 100) { $normalized = $normalized.Substring(0, 100) }
                 $curKey = $normalized
+                # A branch name in another script gets a code: one implementation, record_test_run.py.
+                if ($script:PythonCommand -and $curBranch -match '[^ -~]') {
+                    $coded = & $script:PythonCommand.Source (Join-NormalPath $root '.agentcortex/tools/record_test_run.py') key --root $root 2>$null
+                    if ($LASTEXITCODE -eq 0 -and $coded) { $curKey = "$coded".Trim() }
+                }
             }
         }
     } catch {}

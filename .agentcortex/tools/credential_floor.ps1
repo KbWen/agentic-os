@@ -16,19 +16,24 @@ $patterns = @(
 )
 $allow = 'pragma: allowlist secret'
 
-$files = & git diff --cached --name-only 2>$null
+# By blob id, as credential_floor.sh does: a name with other letters than ASCII opens nothing.
+$entries = & git -c core.quotepath=off -c diff.relative=false diff --cached --raw --no-abbrev --no-renames 2>$null
 if ($LASTEXITCODE -ne 0) { exit 3 }          # fail-closed: never a silent 'clean'
-if (-not $files) { exit 0 }
+if (-not $entries) { exit 0 }
 
 $hit = 0
-foreach ($f in $files) {
-    if ([string]::IsNullOrEmpty($f)) { continue }
-    $content = & git show ":$f" 2>$null
-    if ($LASTEXITCODE -ne 0) { continue }    # staged deletion -> nothing to scan
+$unread = 0
+foreach ($entry in @($entries)) {
+    if ([string]::IsNullOrEmpty($entry)) { continue }
+    $meta, $f = $entry -split "`t", 2
+    $meta = $meta -split ' '
+    if ($meta[1] -eq '000000' -or $meta[1] -eq '160000') { continue }    # a deletion or a submodule: no content here
+    $content = & git cat-file blob $meta[3] 2>$null
+    if ($LASTEXITCODE -ne 0) { $unread = 3; continue }
     $lineno = 0
     foreach ($line in @($content)) {
         $lineno++
-        if (-not [string]::IsNullOrEmpty($line) -and $line.Contains($allow)) { continue }
+        if (-not [string]::IsNullOrEmpty($line) -and $line.ToLowerInvariant().Contains($allow)) { continue }
         foreach ($p in $patterns) {
             if ($line -cmatch $p.re) {
                 [Console]::Error.WriteLine(('{0}:{1}: {2}' -f $f, $lineno, $p.name))
@@ -40,4 +45,5 @@ foreach ($f in $files) {
 if ($hit -ne 0) {
     [Console]::Error.WriteLine('ACX credential floor: high-confidence secret shape in staged content (redacted above). Rotate/remove it, then re-commit. (narrow no-python floor; a full scan needs the python scanner or CI secret scanning)')
 }
-exit $hit
+if ($hit -ne 0) { exit 1 }
+exit $unread

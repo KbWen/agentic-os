@@ -4,8 +4,7 @@ Locks the AC-25 heartbeat contract in `.agent/workflows/ship.md` and the
 `Update Sequence` field in the SSoT, so a careless ship.md edit cannot drop the
 heartbeat step or contradict the "Work Log SSoT Sequence is a bootstrap snapshot,
 not ship-incremented" invariant. Part of #16 (test coverage for critical
-governance paths). CI-gated (tests/guard/), unlike the legacy
-`.agentcortex/tests/test_ssot_completeness.py` which CI does not run.
+governance paths). CI-gated (tests/guard/).
 
 Verifies contract text presence/consistency, not running-agent behavior.
 """
@@ -33,10 +32,9 @@ class SsotHeartbeatContractTests(unittest.TestCase):
         self.assertIn("Update Sequence", self.ship)
         self.assertRegex(self.ship, r"increment.*Update Sequence")
 
-    def test_ship_writes_the_state_file_last(self) -> None:
-        """The increment MUST be ordered after the other ship writes (it reflects a
-        completed ship)."""
-        self.assertRegex(self.ship, r"Write it only when something in it changed.*last of the records")
+    def test_ship_writes_the_state_file_only_when_it_changed(self) -> None:
+        """Since v1.13.0 no list stands in it, so most ships do not touch it."""
+        self.assertRegex(self.ship, r"Write it only when something in it changed")
 
     def test_ship_preserves_worklog_sequence_snapshot_invariant(self) -> None:
         """The Work Log `SSoT Sequence` header is a bootstrap snapshot and MUST NOT

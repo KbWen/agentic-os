@@ -39,15 +39,25 @@ CONDITION = {
     "using-git-worktrees": "parallel-work",
 }
 
+# Our version of these skills says the same in its checklist; the condition file is for a project that wrote its own.
+IN_THE_SKILL = ("api-design", "auth-security")
+
 
 class TestMethodFloorDispositions(unittest.TestCase):
     def block(self, path: str, skill: str) -> str:
         """The phase file names the condition file; that file holds the floor under the phase's heading."""
         phase = Path(path).stem
         name = CONDITION[skill]
-        self.assertIn(f"`.agent/when/{name}.md`", (ROOT / path).read_text(encoding="utf-8"))
+        workflow = (ROOT / path).read_text(encoding="utf-8")
         shared = (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
-        self.assertRegex(shared, rf"`{skill}`[^→]*→ `{name}\.md`")
+        if skill in IN_THE_SKILL:
+            self.assertIn(f"`{skill}`", workflow)
+            self.assertRegex(shared, rf"has none for `/test`: [^\n]*`\.agent/when/{name}\.md`")
+            ours = (ROOT / f".agents/skills/{skill}/SKILL.md").read_text(encoding="utf-8").split("## Checklist", 1)[1]
+            self.assertIn("`/test`:", ours)
+        else:
+            self.assertIn(f"`.agent/when/{name}.md`", workflow)
+            self.assertRegex(shared, rf"`{skill}`[^→]*→ `{name}\.md`")
         text = (ROOT / f".agent/when/{name}.md").read_text(encoding="utf-8")
         if name == "parallel-work":
             return text

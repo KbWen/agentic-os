@@ -1,0 +1,38 @@
+{
+ "branch": "claude/upbeat-mccarthy-oco6q4",
+ "classification": "architecture-change",
+ "decisions": [
+  "ADR-016: one command writes the records"
+ ],
+ "log": "claude-upbeat-mccarthy-oco6q4--4-20270102.md",
+ "modules": [
+  ".agent/workflows/",
+  ".agentcortex/bin/",
+  ".agentcortex/eval/",
+  ".agentcortex/tests/",
+  ".agentcortex/tools/",
+  ".codex/",
+  ".gitattributes",
+  ".github/",
+  ".github/workflows/",
+  ".test_durations",
+  "CHANGELOG.md",
+  "docs/architecture/",
+  "docs/reviews/",
+  "docs/specs/",
+  "tests/ci/",
+  "tests/guard/"
+ ],
+ "patterns": [
+  "release",
+  "governance",
+  "tokens"
+ ],
+ "prev_sha": "dcc2d6eb",
+ "ref": "https://github.com/KbWen/agentic-os/pull/521",
+ "shipped": "2027-01-02",
+ "specs": [
+  "docs/specs/slimmer-flow-part-2.md"
+ ],
+ "what": "v1.14.0: one command writes the records, shorter rules, phase files and skills; the full flow costs 20% less with Opus and 24% less with Sonnet; the credential check no longer skips files with non-ASCII names"
+}

@@ -1,20 +1,19 @@
 # Workflow Rules
 
-The part of `AGENTS.md` that only a workflow needs, same rank. What holds only under a condition is in `.agent/when/<condition>.md`; the line that names such a file is a duty to open it, when the condition holds. Read once per conversation. An override of `AGENTS.md` applies here too.
+The part of `AGENTS.md` that only a workflow needs, same rank. What holds only under a condition is in `.agent/when/<condition>.md`; the line that names such a file is a duty to open it, when the condition holds. An override of `AGENTS.md` applies here too.
 
 ## Core Directives
 
 - **Learning Propagation Rule**: Only repeatable process mistakes MUST be recorded as reusable lessons and included in handoff; minor one-off mistakes stay local, and behavior-boundary changes MUST escalate to Spec/ADR.
-- **Read-Once Discipline**: Read governance files once at session start; do NOT re-read in later turns. **Safety Valve**: On genuine rule uncertainty, re-read ONE `##`-section only — MUST log in `## Drift Log` as `- Re-read: <file> §<section> — reason: <1-line>`. Un-logged re-reads = Token Leak violation. *(Exemption: `shared-contracts.md` is exempt from Read-Once.)*
-- **Context Pruning** *(handoff-timing SSoT)*: Suggest `/handoff` + a fresh conversation when **context occupancy is high OR you reach a phase boundary** (after a review PASS / ship / between work units); turn-count is a coarse fallback only. Advisory. Detail: `.agentcortex/docs/guides/token-governance.md §6.1`.
+- **Read-Once Discipline**: read rule and workflow files once per conversation; when you are unsure of a rule, read its section again.
+- **Context Pruning**: when the context is nearly full, suggest `/handoff` and a fresh conversation. Not at every phase boundary: starting again costs more. Detail: `.agentcortex/docs/guides/token-governance.md §6.1`.
 
 ## vNext State Model
 
-- **Lists**: specs, ADRs and ships are not listed in `current_state.md`; they come from the files (`python .agentcortex/tools/project_lists.py [specs|adrs|ships --about <word>]`, ADR-015). A list an older state file still holds may be out of date. A workflow file your project kept from before v1.13.0 still says to write these lists: leave that step out, do not create the headings again; the archive entry is the record, add `what` and `ref` to it (`append_chain_entry.py`).
-- **Write Isolation**: Agents write only to their own Work Log. Only `/ship` updates SSoT (`current_state.md`) via `guard_context_write.py`. Exception: `_product-backlog.md` updates during spec-intake/ship or by §Project Rules step 3, plus the `Pending → In Progress` status advance at bootstrap (`.agent/when/backlog.md`). No-Python, incl. zero-Python downstream: write/append directly and log the unguarded write in `## Drift Log`.
-- **Classification Freeze**: Locked after bootstrap; silent downgrade prohibited. Reclassification: rollback to `CLASSIFIED`, re-run gate. Scope creep mid-implement → stop, surface to user. `feature`/`architecture-change`/`hotfix`: `TESTED→SHIPPED`; `quick-win`: review/test optional. Every transition: `.agent/rules/state_machine.md`.
-- **Work Log Resolution**: Derive `<worklog-key>` from branch name (replace `/` with `-`). Missing logs are recoverable — create at `.agentcortex/context/work/<worklog-key>.md` before failing the gate.
-- **Work Log Contract**: Non-`tiny-fix` logs require header fields (`Branch`, `Classification`, `Owner`, `Current Phase`, `Checkpoint SHA`, etc.) and runtime sections (`## Session Info`, `## Drift Log`, `## Gate Evidence`, `## Evidence`, etc.). Missing sections → write `none`.
+- **Lists** of specs, ADRs and ships come from the files: `python .agentcortex/tools/project_lists.py [specs|adrs|ships --about <word>]` (ADR-015). A list in an older state file may be out of date; write none there, also when a workflow file your project kept from before v1.13.0 says so; the archive entry is the record, give it `what` and `ref`.
+- **Write Isolation**: Agents write only to their own Work Log, through `work_record.py` (`shared-contracts.md §Records`) or an edit of its sections. Only `/ship` updates SSoT (`current_state.md`) via `guard_context_write.py`. Exception: `_product-backlog.md` updates during spec-intake/ship or by §Project Rules step 3, plus the `Pending → In Progress` status advance at bootstrap (`.agent/when/backlog.md`).
+- **Classification Freeze**: Locked after bootstrap; silent downgrade prohibited. Reclassification: rollback to `CLASSIFIED`, re-run gate. Scope creep mid-implement → stop, surface to user. `feature`/`architecture-change`/`hotfix` ship after review and test (TESTED→SHIPPED); `quick-win`: review/test optional. Every transition: `.agent/rules/state_machine.md`.
+- **Work Log**: `.agentcortex/context/work/<worklog-key>.md`. The key is the branch name in lower case, each character outside `a-z 0-9 . _ -` replaced by `-` (letters of another script, like 座位: plus a short code); `start` prints the name and finds older ones too. Every class but `tiny-fix` has one. It is as long as the work: sections appear when there is something to write.
 
 > [!IMPORTANT]
 > **Non-ship SSoT write exceptions (exhaustive list)**:
@@ -24,38 +23,27 @@ The part of `AGENTS.md` that only a workflow needs, same rank. What holds only u
 
 ## Multi-Person / Multi-Session Collaboration
 
-**One branch = one owner** (no concurrent Work Log writes). Each session writes distinct `## Session Info`. Single-writer lock at `<worklog-key>.lock.json` (`worklog_lock.mode: blocking` by default — active other-holder lock = phase-entry Gate FAIL; contract: `shared-contracts.md §Phase-Entry Lock`). Ship checks `current_state.md` for cross-session drift. Multi-person: use `<owner>-<worklog-key>.md`.
+**One branch = one owner** (no concurrent Work Log writes). The lock next to the log holds one session at a time; held by another = Gate FAIL (`shared-contracts.md §Records`). An older log may be called `<owner>-<worklog-key>.md`. Sessions MUST NOT overwrite other sessions' Evidence or Drift sections.
 
 ## Delivery Gates
 
-- `feature` and `architecture-change` MUST name ✅doc path + ✅code path + work log path at `/ship`; `quick-win` and `hotfix` MUST provide evidence. `/handoff` is for handing unfinished work over, not a step before `/ship`. A commit without a Work Log: §Core Directives.
-- A `/review` phase that ends with `Verdict: NOT READY` does NOT satisfy the review gate. Ship requires a `Verdict: PASS` review receipt.
-- **Spec Intake Gate**: When external spec input is detected (user-provided spec, document, or raw material containing multiple features), AI MUST decompose into a Feature Inventory and obtain user selection BEFORE generating any individual feature spec. Skipping decomposition for multi-feature input = Gate FAIL. Single-feature input may proceed directly. Full workflow: `.agent/workflows/spec-intake.md`.
+- A `/review` that ends with `Verdict: NOT READY` does NOT satisfy the review gate. Ship MUST have a `PASS` review.
+- `/handoff` is for handing unfinished work over, not a step before `/ship`.
+- **Spec Intake Gate**: external spec input with several features (spec, document, raw material) → `/spec-intake`: Feature Inventory and the user's selection BEFORE any single feature spec. Skipping it = Gate FAIL. Single-feature input may proceed directly.
 
 ## Agentic OS Runtime v1
 
 2. **tiny-fix fast path**: < 3 files, no semantic change → execute directly (diff + 1-line verification). Semantic/logic change → escalate. What is never a tiny-fix: the table in `bootstrap.md §0`.
-3. **Bootstrap phase**: Execute bootstrap (load context, classify task, output report). NO code in bootstrap.
-4. **Gate requirement** (non tiny-fix): Before entering plan or ship phase, output this block FIRST (`/ship`: after `ship.md §Finish What Is Missing`):
-   `gate: plan|ship` / `classification: tiny-fix|quick-win|hotfix|feature|architecture-change` / `verdict: pass|fail` / `missing: []`
-5. If verdict=fail → print gate + missing items ONLY and STOP.
-6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file and do that phase in the same turn. Only an `architecture-change`, or a change for which the user wants somebody other than you to review, is reviewed by a subagent that did not write the code (`.agent/when/second-reviewer.md`): one look at the change, one by the same reviewer at your fixes, and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS. A task (`/bootstrap <task>` too) runs until it is done and checked with the project's own tests, then ends before `/ship`, naming that next step. A request for one phase (`/plan`, `/bootstrap` alone) ends after it.
+3. **Bootstrap phase**: load context, classify, output report. NO code in bootstrap.
+4. **Gate requirement** (non tiny-fix): check what a phase needs before you begin it, above all `/plan` and `/ship`; each phase file says what.
+5. A gate fails (`/ship`: after `ship.md §Finish What Is Missing`): answer only `gate: <phase> | classification: <tier> | verdict: fail | missing: [...]`, with the question if one is named there, and STOP.
+6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file and do that phase in the same turn. Only an `architecture-change`, or a change for which the user wants somebody other than you to review, is reviewed by a subagent that did not write the code (`.agent/when/second-reviewer.md`): one look at the change, one by the same reviewer at your fixes, and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS. A task (`/bootstrap <task>` too) runs until it is done and checked with the project's own tests, then ends before `/ship`, naming that next step. A command typed for one phase (`/plan`, `/implement`, `/review`, `/test`, `/bootstrap` without a task) does that phase and no other, with what its own gate says comes first, and ends by naming the next one: a `/review` changes no product code, a NOT READY and red tests are reported. When a turn ends with an open task, for this reason or for the user's OK, the lock goes: `--pause` (`shared-contracts.md §Records`).
 8. **Plan artifact rule**: a `feature`/`architecture-change` plan MUST include `docs/specs/<feature>.md`.
-
-### Skill Activation Triggers
-
-**Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order.
 
 ## Skill Safety & Precedence (Antigravity)
 
-1. **Skill Integration Rule**: Skills extend instructions; they MUST NOT bypass the Intent Router, Gate Engine or Evidence requirements.
-2. **Skill-vs-Workflow Precedence**: when a skill conflicts with a workflow, the workflow wins. Order for that conflict: `AGENTS.md` > `.agent/workflows/` > `.agent/skills/`. This ranks skill activation only, not `.agent/rules/`, the Constitution.
-3. **Dual Activation Model**: Auto (bootstrap §3.6 rule table — recommend ALL matching skills) or Manual (user explicit request — still respects `Skip when` rules). Manual activation blocked if rule table says skip for current classification.
-
-## Shared Phase Contracts
-
-At every non-`tiny-fix` phase entry of a workflow (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional**. A request without a command enters no phase.
+Trigger phrases: `.agent/workflows/routing.md §3`. A skill belongs to the CURRENT phase; it MUST NOT replace, skip, or alter the phase order, nor bypass a gate or evidence. Skill against workflow: the workflow wins (`AGENTS.md` > `.agent/workflows/` > skills; the Constitution in `.agent/rules/` is above all skills). `bootstrap.md §3.6` says which skills a task gets; one the user names is used, whatever the class.
 
 ## Context-Bound Confirmation
 
-If conversation context changes (e.g., branch switch), AI MUST re-confirm intent before proceeding — user approval applies to the original context, not transferable. Work Log header MUST contain `Owner` + `Branch` (missing = Gate FAIL). Sessions MUST NOT overwrite other sessions' Evidence or Drift sections.
+If conversation context changes (e.g., branch switch), AI MUST re-confirm intent before proceeding: user approval applies to the original context, not transferable.

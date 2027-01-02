@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "3a979405"
+      "content_hash": "a859b3d3"
     },
     {
       "id": "test-driven-development",
@@ -212,7 +212,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "885bc783"
+      "content_hash": "7da45c44"
     },
     {
       "id": "api-design",
@@ -238,7 +238,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "f29a7cce"
+      "content_hash": "93fb487e"
     },
     {
       "id": "database-design",
@@ -265,7 +265,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "5eb5cb7b"
+      "content_hash": "da7f882c"
     },
     {
       "id": "frontend-patterns",
@@ -291,7 +291,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "2d5869a3"
+      "content_hash": "4231f995"
     },
     {
       "id": "auth-security",
@@ -320,7 +320,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "833963b2"
+      "content_hash": "4ea3dcc0"
     },
     {
       "id": "doc-lookup",
@@ -346,7 +346,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "a0081622"
+      "content_hash": "8474fd37"
     },
     {
       "id": "dispatching-parallel-agents",
@@ -451,7 +451,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "14b089e6"
+      "content_hash": "68dbe944"
     }
   ]
 }

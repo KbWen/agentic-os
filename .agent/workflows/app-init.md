@@ -7,105 +7,56 @@ tasks:
 
 # /app-init
 
-> Triggered once per downstream project — when the brain is deployed but no project-level ADR exists yet.
+Once per project: the tech stack goes into an ADR, and the project's own rules into its skills. `/bootstrap` §0a names it when there is no project ADR.
 
-## 0. Detection (Called from /bootstrap)
+- **`--partial`**, or one layer is added to or decided in a project that has its ADR: §8, not §1.
+- **`--mode=onboard`**, or the user asks what state the repository is in, without a task: §10.
+- "新增 skill", "add skill for X": §3 and §5 for that skill only.
 
-This workflow is triggered when `/bootstrap` §0a finds:
-- `docs/adr/` contains NO project-specific ADR
-- AND the task is NOT a `tiny-fix`
-
-Bootstrap asks for this workflow only on an `architecture-change`; on other tiers it names `/app-init` in one report line and continues (`bootstrap.md` §0a).
-
----
+It writes no project code. It overwrites no existing ADR, document or customized skill. It assumes no technology the user has not confirmed, even an obvious one. Aim for at most 3 turns: ask, generate, confirm.
 
 ## 1. Tech Stack Discovery
 
-Ask the user ONE batched question set (max 5 questions). Do NOT ask one at a time:
+Ask in one message, never one question at a time:
 
 ```
-🏗️ Let's set up your project architecture. Please answer these:
+🏗️ Let's set up your project architecture. Please answer briefly; I'll write the full ADR for your review.
 
 1. **Project type**: Web app / Mobile app / Full-stack / API-only / Other?
 2. **Frontend**: React / Vue / Next.js / Flutter / React Native / None / Other?
 3. **Backend**: Node.js (Express/Fastify) / Python (FastAPI/Django) / Go / None / Other?
 4. **Database**: PostgreSQL / MySQL / MongoDB / SQLite / Supabase / Firebase / Other?
 5. **Auth strategy**: JWT / OAuth2 / Session-based / Third-party (Auth0/Clerk/Supabase Auth) / Other?
-6. **Official doc URLs**: For your main frameworks/libraries, paste the official doc URLs you'd like the AI to reference (e.g., `https://nextjs.org/docs`). Or type "auto" and I'll use well-known defaults.
 
-(Answer briefly — I'll generate the full ADR for your review.)
+Optional: official doc URLs you want me to use (e.g. `https://nextjs.org/docs`). Without them I take the well-known ones.
 ```
 
-**Adaptation rules**:
-- If user already described their stack in conversation, extract answers from context — do NOT re-ask.
-- If user says "not sure yet", use `[TBD]` in ADR and mark for future decision.
-- If user provides partial answers, fill what you can and ask ONLY about missing critical items (max 2 follow-up questions).
-
----
+- What the user already said in the conversation is not asked again.
+- "Not sure yet": `[TBD]` in the ADR.
+- Partial answers: fill in what you can, and ask only about critical items that are missing, at most 2 questions.
 
 ## 2. Generate Project ADR
 
-Create `docs/adr/ADR-001-project-architecture.md` using the template at `.agentcortex/templates/adr-tech-stack.md`.
+Write `docs/adr/ADR-001-project-architecture.md` (number taken: the next free one) from `.agentcortex/templates/adr-tech-stack.md`, all sections from the answers, the `[TBD]` items listed under `## Open Decisions`.
 
-**Numbering**: If `ADR-001` already exists, increment to next available number.
+Its head is its only entry, other sessions find it by that: `status: accepted`, `date` and `applies_to: ["**"]` (with the quotes). Leave out the template's lines `template`, `description` and `usage`.
 
-Fill in all sections from user answers. For `[TBD]` items, include a `## Open Decisions` section listing them.
-
-The ADR needs no entry anywhere else: other sessions find it by its head, `status: accepted`, `date` and `applies_to: ["**"]` (with the quotes). Leave out the template's lines `template`, `description` and `usage`.
-
----
+The user already has ADRs of their own: leave them as they are and offer to integrate them.
 
 ## 3. Generate Domain Skills (Scaffolds)
 
-Based on the tech stack, generate project-specific skill files. These are **scaffolds with sensible defaults** — the user can customize later.
+One skill per part of the stack, `.agents/skills/<skill-name>/SKILL.md`: backend `api-design`, frontend `frontend-patterns`, database `database-design`, auth `auth-security`, and `doc-lookup` as soon as any technology is chosen. They are starting points and belong to the user.
 
-**Skill generation rules**:
+- The file is not there: write it in the form of §5, with `## Conventions` for the chosen frameworks.
+- It is there and has `<!-- This is a SCAFFOLD skill -->`: put the project's decisions into its `## Conventions`.
+- **Project rules**: write every rule the user stated in Step 1 that a coder could not guess into `## Project rules` of its skill, one checkable line each, at most ten per skill, and replace the "None yet" paragraph with `This project chose these. They are binding and win over the conventions below.` Write nothing the user did not say; framework defaults stay in `## Conventions`. If a skill already holds project decisions inside `## Conventions` (older layout), leave them there and say so in the summary; no migration.
+- **`doc-lookup`**: one that is there without the scaffold comment is the user's own; ask `"📚 Existing doc-lookup skill detected. Keep current / Overwrite with framework defaults / Merge?"`. Its `## Doc URL Registry` gets one row for each chosen technology and each other library the user named (ORM, UI, tests), and no others, in place of the "None yet" paragraph: the user's URL, else the official page of the technology.
+- A new skill also gets its stub `.agent/skills/<skill-name>`, in the form of the stubs there: a head and three bullets.
 
-| Tech Stack Signal | Skill to Generate | Target Path |
-|---|---|---|
-| Any backend framework | `api-design` | `.agents/skills/api-design/SKILL.md` |
-| Any frontend framework | `frontend-patterns` | `.agents/skills/frontend-patterns/SKILL.md` |
-| Any database | `database-design` | `.agents/skills/database-design/SKILL.md` |
-| Any auth strategy | `auth-security` | `.agents/skills/auth-security/SKILL.md` |
-| Any tech stack chosen (always) | `doc-lookup` | `.agents/skills/doc-lookup/SKILL.md` |
+## 4a. Generate Domain Docs (AC-7)
 
-**How to generate**: Use the scaffold minimum structure defined in §5 below as the base. Customize the `## Conventions` section based on the user's specific framework choices from Step 1. Reference the corresponding full SKILL.md at `.agents/skills/<skill-name>/SKILL.md` — if it already contains generic scaffold content (marked with `<!-- This is a SCAFFOLD skill -->`), update its `## Conventions` section with the project-specific decisions. If the SKILL.md doesn't exist yet, create it following the §5 structure.
+Write a file in `docs/architecture/` only when the answers say something about how that part works, and write that into it. A file with nothing but `[TBD]` would be read as the current design, so there is none: `system-overview.md` for the whole, `auth-flow.md` auth, `data-flow.md` database, `ui-patterns.md` frontend, `api-design.md` backend.
 
-**Project rules**: write every rule the user stated in Step 1 that a coder could not guess into `## Project rules` of its skill, one checkable line each, at most ten per skill, and replace the "None yet" paragraph with `This project chose these. They are binding and win over the conventions below.` Write nothing the user did not say; framework defaults stay in `## Conventions`. If a skill already holds project decisions inside `## Conventions` (older layout), leave them there and say so in the output summary; no migration.
-
-**`doc-lookup` special handling**:
-- **Always generated** — as long as ANY tech stack choice is made (not all `[TBD]`).
-- **Existing skill detection**: If `.agents/skills/doc-lookup/SKILL.md` already exists AND is NOT a scaffold (no `<!-- This is a SCAFFOLD skill -->` comment), ask user: `"📚 Existing doc-lookup skill detected. Keep current / Overwrite with framework defaults / Merge?"`. This respects downstream projects that may have already created their own doc-lookup skill.
-- Customize `## Doc URL Registry` table: keep ONLY the technologies chosen in Step 1. If user answered "auto" for doc URLs, use the well-known defaults from the scaffold. If user provided custom URLs, use those.
-- Add any additional libraries the user mentioned (ORMs, UI libraries, testing frameworks) to the registry.
-
-**Important**: Each generated SKILL.md MUST begin with the YAML frontmatter from §5. Place the generated-file comments immediately after the closing `---` fence so native Skill discovery sees frontmatter as the first bytes while comment-based scaffold detection remains available:
-```markdown
-<!-- This is a SCAFFOLD skill -->
-<!-- Generated by /app-init. Customize for your project. -->
-<!-- Framework: [user's choice] | Generated: [date] -->
-```
-
-Also create the short summary in `.agent/skills/<skill-name>` (one-line file matching existing pattern).
-
----
-
-## 4a. Generate Domain Doc Skeletons (AC-7)
-
-Based on the tech stack answers from Step 1, generate Domain Doc L1 skeleton files at `docs/architecture/`. Create `docs/architecture/` if it does not exist.
-
-**Always generate**: `docs/architecture/system-overview.md` (one per project, always).
-
-**Conditional generation** (one per major tech layer chosen):
-
-| Tech Stack Signal | Domain Doc to Generate |
-|---|---|
-| Auth strategy chosen | `docs/architecture/auth-flow.md` |
-| Database chosen | `docs/architecture/data-flow.md` |
-| Frontend framework chosen | `docs/architecture/ui-patterns.md` |
-| Backend framework chosen | `docs/architecture/api-design.md` |
-
-**Skeleton format** for each generated file:
 ```markdown
 ---
 status: living
@@ -121,43 +72,24 @@ last_updated: <YYYY-MM-DD>
 
 ## Current Design
 
-[TBD] — Populated by /govern-docs --restructure after first /ship consolidation.
-
 ## Key Principles
 
-[TBD]
-
 ## Constraints
-
-[TBD]
 ```
 
-**Do NOT generate L2 files** (`.log.md`). L2 is created on first `/ship` knowledge consolidation.
-
-**Downstream-owned after creation**: Framework MUST NOT overwrite these files on re-run. If a file already exists, skip generation and note it in the output summary.
+Leave out a section that has no content. Write no `.log.md`. A file that exists is skipped, and the summary says so.
 
 ## 4b. Generate Docs Routing Skeleton (AC-2)
 
-Copy `.agentcortex/templates/docs-readme.md` to `docs/README.md`.
-
-**Downstream-owned**: If `docs/README.md` already exists, DO NOT overwrite. Output: `"docs/README.md already exists — skipping file generation. Provide merge-safe retrofit guidance by mapping the existing sections to the standard docs taxonomy headings: Naming Axiom, Retrofit Note, and Document Types & Canonical Paths. Do not delete or regenerate unless the user explicitly asks to replace it."`
+Copy `.agentcortex/templates/docs-readme.md` to `docs/README.md`. If it exists, do not overwrite it, and say: `"docs/README.md already exists — skipping file generation."` Give merge-safe retrofit guidance instead: which of its sections match the headings of the template. Replace it only when the user asks for that.
 
 ## 4c. Generate APP Feature Spec Template
 
-Copy `.agentcortex/templates/spec-app-feature.md` to `.agentcortex/templates/spec-app-feature-<project>.md` (where `<project>` is derived from the repo name or user input).
-
-Customize the template sections based on the tech stack:
-- If REST API → include endpoint definition block
-- If GraphQL → include query/mutation definition block
-- If has frontend → include route + component block
-- If has DB → include schema migration block
-- **Primary domain**: Set `primary_domain:` to the most relevant domain noun from the generated Domain Doc skeletons.
-
----
+Copy `.agentcortex/templates/spec-app-feature.md` to `.agentcortex/templates/spec-app-feature-<project>.md`, `<project>` from the repository name or the user. Keep the blocks the stack needs: endpoints (REST), queries and mutations (GraphQL), routes and components (frontend), schema migration (database). Set `primary_domain:` to the domain that fits most features.
 
 ## 5. Skill Scaffold Minimum Structure
 
-Every generated SKILL.md MUST contain at minimum:
+Every generated SKILL.md has at least:
 
 ```markdown
 ---
@@ -179,184 +111,55 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 [Classification triggers — which task types activate this skill]
 
 ## Conventions
-> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist`: on a clash keep the security item and say so.
 
 [Project-specific conventions derived from ADR]
 
 ## Checklist
-[Items to verify during /implement and /review]
-
-## Anti-Patterns
-[Common mistakes to avoid for this tech stack]
-
-## References
-[Link to ADR, external docs, or style guides]
+[What is easily missed with this tech stack, to check in /implement and /review]
 ```
 
-The frontmatter `name` MUST equal the `.agents/skills/<skill-id>/` directory name. `description` MUST be non-empty and include both capability and activation context. The first `---` MUST be the file's first bytes; do not put HTML comments before it.
+`name` equals the name of the folder. `description` is not empty and says what the skill does and when to use it. The first `---` is the first bytes of the file; do not put HTML comments before it.
 
-**Signal tier — machine-enforced upstream, unenforced in your tree**: the framework repo's own CI pins this template and instantiates a representative scaffold through the real compatibility checker, and its checked-in first-party Skills are fail-closed against the same contract. That checker is source-repo-only and is deliberately not deployed, so **nothing in your installed tree validates the contract above** — `validate.sh` does not read Skill frontmatter, and its skill checks only confirm that a stub and a `SKILL.md` exist. A generated Skill that breaks the contract fails quietly: a native host skips it while your validator still reports a pass. Read the frontmatter back after generating, or copy the checker out of the framework repo if you generate Skills often.
+**Signal tier**: this form is machine-enforced only in the framework's own repository. In yours nothing checks it, and a tool silently skips a skill with a broken head: read the head back after writing.
 
----
+## 6. Project Name
 
-## 6. Update Spec Intake Awareness
-
-After generating skills, append to `docs/specs/_product-backlog.md` (if exists) or note in `current_state.md`:
-
-```
-## Project Skills
-- api-design: [framework] conventions
-- frontend-patterns: [framework] conventions
-- database-design: [database] conventions
-- auth-security: [strategy] conventions
-- doc-lookup: official doc URLs for [tech list]
-```
-
-This allows `/spec-intake` to recommend relevant skills during feature decomposition.
-
----
+Set the line `- **Project Name**: <project>` in `current_state.md`, the same `<project>` as in §4c; `/spec-intake` finds the template by it. Edit the line directly: for `/app-init` this is allowed (`guard_context_write.py` cannot write a single section).
 
 ## 7. Output & Handoff
-
-**Write Project Name to SSoT (mandatory)**: Before outputting the summary, edit `current_state.md` directly to set the `**Project Name**` field to the project identifier derived in §4c (i.e., the same `<project>` value used in the spec template filename). Find the `- **Project Name**:` line and replace its value:
-
-```
-- **Project Name**: <project>
-```
-
-This is an `/app-init`-specific SSoT write exception (documented alongside the `/retro` exception). It is safe to write directly because `/app-init` runs at session start before any concurrent session is active. Do NOT use `guard_context_write.py` — no section-targeting capability.
-
-**Why mandatory**: `/spec-intake §3` reads this field to resolve the project-customized spec template filename (`spec-app-feature-<project>.md`) without a full glob. If this field is absent, every subsequent `/spec-intake` run must fall back to glob search and may silently use the wrong template.
-
-Output a summary:
 
 ```
 🏗️ App-Init Complete
 
 ## Generated Files
 1. ADR: docs/adr/ADR-00N-project-architecture.md
-2. Skills: [list of generated skill files]
+2. Skills: [files]
 3. Spec Template: .agentcortex/templates/spec-app-feature-<project>.md
-4. Domain Docs: [list of docs/architecture/*.md files created or skipped]
-5. Docs Routing Skeleton: docs/README.md (created or skipped)
+4. Domain Docs: [created; skipped, already there]
+5. docs/README.md: [created | skipped]
 
 ## Tech Stack
-- Frontend: [choice]
-- Backend: [choice]
-- Database: [choice]
-- Auth: [choice]
-
-## Doc Lookup
+- Frontend: [choice] | Backend: [choice] | Database: [choice] | Auth: [choice]
 - Official doc URLs configured for: [tech list]
-- Skill: .agents/skills/doc-lookup/SKILL.md
-
-## Domain Docs
-- Created: [list domain docs created with [TBD] sections]
-- Skipped (already exist): [list]
-- Note: L2 decision logs are created on first /ship consolidation.
 
 ## Open Decisions
-- [any TBD items]
+- [TBD items]
 
 ## Next Step
-Ready to proceed with your original task. Returning to /bootstrap.
+Returning to /bootstrap with your original task.
 ```
 
-Then return control to `/bootstrap` §1 (Initialization & Required Reading) with the newly created context available.
+Then go on with `/bootstrap` §1, with the new files.
 
----
+## 8. Partial Mode
 
-## 8. Partial Mode (Mid-Development Architecture Decisions)
+Open `.agent/when/new-layer.md` and follow it instead of §1 to §7.
 
-**Trigger**: `/app-init --partial` from bootstrap §0a, or user explicitly asks to add/update a tech layer mid-project.
+## 9. Full Re-Run
 
-**Common scenarios**:
-- Project started frontend-only, now adding a backend
-- Project had no auth, now needs login
-- Database choice was `[TBD]` and now needs to be decided
-- User says "我現在要加後端" or "help me set up the API layer"
+"重新設定架構", "re-init app": read the ADR, ask what changed, and change it only as `.agent/workflows/adr.md` step 1 says: with the user's OK, in place, with a line under `## History`. Then bring skills and template in line with it (§3, §4c).
 
-**Flow**:
+## 10. Onboard Mode
 
-1. READ existing ADR (`ADR-00N-project-architecture.md`).
-2. Identify which sections are `[TBD]` or missing.
-3. If triggered by bootstrap §0a: ask ONLY about the `[TBD]` sections relevant to the current task.
-4. If triggered by user intent: ask about the specific layer they mentioned.
-5. **Update** the existing ADR (not create a new one) — fill in the `[TBD]` sections.
-6. Generate any NEW skills that are now needed (e.g., if backend was added, generate `api-design` and `database-design` skills if they don't exist).
-7. If skills already exist but need updating (e.g., database skill exists but DB choice was TBD), update the skill's Conventions section.
-
-**Cost**: Partial mode reads only the existing ADR (~200-400 tokens) + asks 1-3 targeted questions. Much cheaper than full init.
-
-**Output**: Same as §7 but with `[UPDATED]` tags on changed sections.
-
----
-
-## 9. Re-Run and Manual Trigger Policy
-
-- **Full re-run**: User says "重新設定架構" or "re-init app". AI reads existing ADR, asks what changed, changes that ADR in place, with a line under `## History`.
-- **Partial update**: User says "加後端", "set up database", "define API conventions", etc. → Partial mode (§8).
-- **Add single skill**: User says "新增 skill" or "add skill for X". AI generates just that skill without re-running full app-init.
-- **Intent routing**: AGENTS.md Intent-Driven Routing recognizes these patterns:
-  - "設定架構", "init app", "define tech stack" → full /app-init
-  - "加 [layer]", "set up [layer]", "define [layer] conventions" → /app-init --partial
-  - "新增 skill", "add [name] skill" → skill-only generation (§3 only)
-
----
-
-## 10. Onboard Mode (Existing Repo, Read-Only)
-
-**Trigger**:
-- `/app-init --mode=onboard`
-- Natural language: "onboard me to this repo", "幫我熟悉這個專案", "what's the state of this project"
-- Auto-suggested by `/bootstrap` when a NEW session opens against a repo that already has `current_state.md` AND the user asks "where am I" / "what's going on" without a clear task.
-
-**Hard guarantee**: This mode is **read-only**. It MUST NOT create, modify, or delete any file. Output goes to stdout only.
-
-**Inputs read** (in order, abort early if any is missing):
-1. `.agentcortex/context/current_state.md` — Project Intent, Active Backlog, Active HIGH Global Lessons. Then `python .agentcortex/tools/project_lists.py`: specs, decisions, last ships.
-2. `git log --oneline -10` — recent commit cadence.
-3. `.agentcortex/context/work/*.md` (filenames + Header `Current Phase` only — do NOT read full bodies) — open Work Logs.
-4. `docs/specs/_product-backlog.md` if present — Pending count by Tier.
-
-**Output template** (terse, ≤ 25 lines):
-
-```
-🧭 Repo Onboard — <repo-name>
-
-## Intent
-<1-line from current_state.md Project Intent>
-
-## Active Work
-- Open Work Logs: <count> (<list of branch names + Current Phase>)
-- Most recent ship: <first line of the ships>
-
-## Backlog Snapshot
-- Pending features: <N>  · quick-wins: <N>  · architecture-changes: <N>
-- Top 3 by recency or priority: <names>
-
-## Recent Commits (10)
-<git log oneline>
-
-## Live Lessons (HIGH severity, capped at 5)
-<bullet list — read from current_state.md Global Lessons §HIGH>
-
-## Where to Start
-- For new contributor: read AGENTS.md (loaded every turn) → engineering_guardrails.md (when classification ≥ quick-win) → workflows under .agent/workflows/.
-- For continuation: pick a Pending row from Backlog Snapshot, run `/spec-intake` (multi-feature) or `/bootstrap` (single).
-- For a recap of an open session: `/recap` reads the active Work Log `## Phase Summary` (no extra cost).
-```
-
-**Token budget**: ≤ 1,500 tokens of input reads, ≤ 600 tokens of output. Strictly cheaper than re-running full `/bootstrap`.
-
-**Composition with `/recap`**: when the user asks for an open-session recap rather than a repo overview, point them at `/recap` (or do an inline 3-line summary from the active Work Log `## Phase Summary` — no new file).
-
-**No Doc Proliferation**: The summary MUST NOT be saved to `docs/guides/onboarding.md` or any other path. If the user wants a persisted onboarding artifact, escalate to `/govern-docs` — that workflow owns the permanence decision.
-
-## Hard Rules
-
-1. **Never write project code** during app-init. This is a configuration/governance workflow only.
-2. **Never assume tech stack** without user input. Even "obvious" choices must be confirmed.
-3. **Skills are scaffolds, not laws**. The generated SKILL.md files are starting points. Users own them.
-4. **Respect existing ADRs**. If the user already has ADRs from manual creation, do NOT overwrite. Offer to integrate.
-5. **Token budget**: App-init is a one-time cost. Aim for < 3 turns total (ask → generate → confirm).
+Read-only: it creates, changes and deletes no file. Open `.agent/when/onboard.md`.

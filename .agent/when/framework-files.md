@@ -15,6 +15,11 @@
 - Governance-rule-introducing specs declare `signal_tier:` in frontmatter (`none` when the spec adds no new rule) — an advisory validator WARN checks presence.
 - Per ADR-011, grandfathering has ENDED for the five phase-entry surfaces (AGENTS.md, workflow-rules.md, engineering_guardrails.md, security_guardrails.md, shared-contracts.md): each directive there carries an explicit tier in the ADR-011 enumeration, and growth is capped by a ratchet test. Elsewhere, rules stay grandfathered — retrofit opportunistically.
 
+## Before `/ship`
+
+- The change touches deploy, validator output or README: a `Demonstration:` line in `## Evidence`, recipe command and captured output (our CI: `test_deploy_manifest_snapshot`).
+- After the ship: `Next: /govern-docs (governance changed)`.
+
 ## In `/review`
 
 - **Governance-doc diffs** (advisory): verify Deletion-First compliance (a deletion cited in the change, or a 1-line net-add justification in the Work Log) and that any NEW MUST/NEVER/gate declares its signal tier.

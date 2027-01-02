@@ -13,130 +13,64 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 
 ## When to Apply
 
-- **Classification**: ALL classifications that touch auth, permissions, user data, or session management
-- **Phase**: /plan (auth flow design), /implement (auth logic), /review (MANDATORY for any auth-related change), /test (auth bypass testing)
-- **Trigger**: Task involves login, registration, password, token, session, role, permission, or access control
+Login, registration, password, token, session, role, permission, access control or user data is touched, in every class: `/plan`, `/implement`, `/review` (MANDATORY), `/test`.
 
 ## Relationship to Security Guardrails
 
-This skill **extends** `.agent/rules/security_guardrails.md` with APP-specific auth patterns. The security guardrails handle OWASP scanning and secret detection. This skill handles auth architecture and implementation patterns.
-
-**Precedence**: security_guardrails.md > this skill, its `## Project rules` included. If conflict, security guardrails win.
+**Precedence**: security_guardrails.md > this skill, its `## Project rules` included. That file has the OWASP scan and the secret detection, this one the login itself.
 
 ## Conventions
 
-> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist`: on a clash keep the security item and say so.
 
-### Authentication Flow (JWT Example)
+### Tokens
+- `POST /auth/login` with email and password gives an access token and a refresh token; requests carry `Authorization: Bearer <access>`; `POST /auth/refresh` gives a new pair.
+- **Access token**: 15-30 min. In memory only, NOT localStorage (XSS).
+- **Refresh token**: 7-30 days, in an httpOnly, secure, sameSite cookie. Each refresh issues a new one and invalidates the old one.
+- **Revocation**: a blocklist for compromised tokens, or short expiry + DB check.
 
-```
-Client                    Server                     DB
-  |-- POST /auth/login -->|                           |
-  |   {email, password}   |-- verify password hash -->|
-  |                       |<-- user record -----------|
-  |<-- {access_token,     |                           |
-  |     refresh_token} ---|                           |
-  |                       |                           |
-  |-- GET /api/resource ->|                           |
-  |   Authorization:      |-- verify token            |
-  |   Bearer <access>     |-- check permissions       |
-  |<-- 200 data ---------|                           |
-  |                       |                           |
-  |-- POST /auth/refresh->|                           |
-  |   {refresh_token}     |-- verify + rotate ------->|
-  |<-- {new_access,       |<-- new tokens ------------|
-  |     new_refresh} -----|                           |
-```
+### Passwords
+- bcrypt (cost 12+) or argon2id, NOT MD5 or SHA1. NEVER plaintext, not in logs, not even for a moment.
+- At least 8 characters; a maximum, if any, not below 128.
+- On registration, check against a breach database (HaveIBeenPwned API) if feasible.
+- 5 failed logins → temporary lockout with progressive delay.
 
-### Token Rules
-- **Access token**: Short-lived (15-30 min). Stored in memory only (NOT localStorage).
-- **Refresh token**: Longer-lived (7-30 days). Stored in httpOnly, secure, sameSite cookie.
-- **Token rotation**: Issue new refresh token on each refresh. Invalidate old one.
-- **Revocation**: Maintain a blocklist for compromised tokens (or use short expiry + DB check).
+### Roles (RBAC)
+- Tables `roles` (admin, editor, viewer), `permissions` (`users:read`, `posts:delete`), `user_roles`; roles have permissions, users have roles.
+- Order on every request: `authenticate(req)` → `authorize('posts:write')` → handler.
 
-### Password Rules
-- Hash with bcrypt (cost 12+) or argon2id
-- NEVER store plaintext passwords — not even in logs, not even temporarily
-- Minimum 8 characters, no maximum less than 128
-- Check against breach database (HaveIBeenPwned API) on registration if feasible
-- Rate limit login attempts: 5 failures → temporary lockout (progressive delay)
+### Sessions
+- Auth cookies: `httpOnly`, `secure`, `sameSite=strict`.
+- New session ID after login (session fixation).
+- A password change ends all sessions. "Logout everywhere" exists for compromised accounts.
 
-### Authorization (RBAC Pattern)
-
-```
-Users ──< UserRoles >── Roles ──< RolePermissions >── Permissions
-```
-
-| Concept | Example | Storage |
-|---|---|---|
-| Role | admin, editor, viewer | `roles` table |
-| Permission | users:read, users:write, posts:delete | `permissions` table |
-| Assignment | User A has role "editor" | `user_roles` junction table |
-
-**Middleware pattern** (pseudocode):
-```
-authenticate(req)          → verify token, attach user to request
-authorize('posts:write')   → check user's roles have this permission
-handler(req, res)          → business logic (user is authenticated + authorized)
-```
-
-### Session Security
-- Set `httpOnly`, `secure`, `sameSite=strict` on auth cookies
-- Regenerate session ID after login (prevent session fixation)
-- Invalidate all sessions on password change
-- Implement "logout everywhere" for compromised accounts
-
-### Input Security (Auth-Specific)
-- Sanitize email: lowercase, trim, validate format
-- Timing-safe comparison for tokens and passwords (prevent timing attacks)
-- Generic error messages: "Invalid email or password" (never reveal which one is wrong)
-- CAPTCHA or rate limiting on registration and login endpoints
+### Input
+- Email: lowercase, trim, check the format.
+- Compare tokens and passwords timing-safe.
 
 ## Checklist
 
-During /plan:
-- [ ] Auth flow documented in spec (which endpoints, which tokens, which storage)
-- [ ] Permission model defined (who can do what)
-- [ ] Session management strategy chosen (per ADR)
+`/plan`:
+- [ ] In the spec: the auth flow (endpoints, tokens, storage), who can do what, and the session strategy (per ADR)
 
-During /implement:
-- [ ] Passwords hashed with approved algorithm (bcrypt/argon2, NOT MD5/SHA1)
-- [ ] Tokens validated on EVERY protected endpoint (no missing auth middleware)
-- [ ] Refresh token rotation implemented
-- [ ] Rate limiting on auth endpoints
-- [ ] No sensitive data in JWT payload (no password, no PII beyond user ID)
-- [ ] CORS configured to restrict origins
+`/implement` and `/review`:
+- [ ] Password hashing, refresh token rotation, token storage and cookies as above
+- [ ] Tokens validated on EVERY protected endpoint, on every path to it
+- [ ] Roles checked on the server; the frontend only hides. Admin endpoints check the role, not just the login
+- [ ] Rate limit, or CAPTCHA, on login and registration; a rate limit on all auth endpoints
+- [ ] Messages do not say whether a user exists: "Invalid email or password" at login, "If this email exists..." at registration and reset
+- [ ] CSRF token on state-changing requests when a cookie authenticates them
+- [ ] Nothing sensitive in the JWT payload: no password, no PII beyond the user ID
+- [ ] No password in a log, also not through a logged request body
+- [ ] Reset token: single use, limited in time
+- [ ] CORS restricts origins
+- [ ] No credentials or API keys in the code; no shared admin token: per-user auth with an audit trail
 
-During /review:
-- [ ] No auth bypass paths (every protected route checked)
-- [ ] No hardcoded credentials or API keys
-- [ ] Error messages don't leak user existence (registration: "If this email exists...")
-- [ ] Password reset token is single-use and time-limited
-- [ ] Admin endpoints have role check (not just auth check)
-
-During /test:
-- [ ] Test: unauthenticated request → 401
-- [ ] Test: wrong role → 403
-- [ ] Test: expired token → 401
-- [ ] Test: manipulated token (wrong signature) → 401
-- [ ] Test: rate limit triggers after N failures
-- [ ] Test: password change invalidates old tokens
-
-## Anti-Patterns
-
-- **JWT in localStorage**: Vulnerable to XSS. Use httpOnly cookies or in-memory only.
-- **No refresh token rotation**: Stolen refresh token = permanent access. Always rotate.
-- **Role check in frontend only**: Frontend hides UI but backend doesn't enforce. ALWAYS check server-side.
-- **Password in logs**: Logging request body that includes password field. Exclude sensitive fields.
-- **Shared admin token**: One API key for all admin operations. Use per-user auth with audit trail.
-- **No rate limiting**: Brute force attacks on login become trivial.
-- **Email enumeration**: "No account with this email" on login. Use generic "Invalid credentials".
-- **Long-lived access tokens**: Access tokens valid for days. Use short-lived + refresh pattern.
-- **Missing CSRF protection**: For cookie-based auth, CSRF tokens are mandatory on state-changing requests.
-
-## References
-
-- Project ADR: `docs/adr/ADR-00N-project-architecture.md` § Auth & Security
-- Security guardrails: `.agent/rules/security_guardrails.md` (A01, A02, A07 — primary references)
-- Red team skill: `.agents/skills/red-team-adversarial/SKILL.md` (auth bypass testing)
-- Spec template: `.agentcortex/templates/spec-app-feature.md` § Auth & Permissions
+`/test`:
+- [ ] Unauthenticated request → 401
+- [ ] Wrong role → 403
+- [ ] Expired token → 401
+- [ ] Manipulated token (wrong signature) → 401
+- [ ] Rate limit triggers after N failures
+- [ ] Password change invalidates old tokens
+- [ ] Password stored as a hash: look at what is saved

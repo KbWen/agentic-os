@@ -640,13 +640,14 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
 
     def test_test_has_skill_aware_section(self) -> None:
         text = self._read_workflow("test")
-        self.assertIn("Skill-Aware", text)
+        self.assertIn("apply each one's test-phase rules", text)
         # Skill Notes cache contract is canonical in AGENTS.md / shared-contracts.md
         self.assertTrue("AGENTS.md" in text or "shared-contracts.md" in text)
 
     def test_ship_has_skill_aware_checks(self) -> None:
         text = self._read_workflow("ship")
-        self.assertIn("Skill-Aware", text)
+        self.assertIn("`Recommended Skills`", text)
+        self.assertIn("§Every Phase", text)
 
     def test_implement_mentions_tdd(self) -> None:
         text = self._read_workflow("implement")
@@ -661,13 +662,14 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         self.assertIn(f"## In `/{phase}`", text)
 
     def test_implement_mentions_auth_security(self) -> None:
-        self._assert_condition("implement", "auth-security", "login")
+        self.assertIn("the skill `auth-security`", self._read_workflow("implement"))  # its floor: test_method_floor_dispositions
 
     def test_implement_mentions_systematic_debugging(self) -> None:
         self._assert_condition("implement", "systematic-debugging", "bug")
 
     def test_test_mentions_auth_mandatory_cases(self) -> None:
-        self._assert_condition("test", "auth-security", "login")
+        self.assertIn("the `/test` cases of the skill `auth-security`", self._read_workflow("test"))
+        self.assertIn("All of them are mandatory", self._read_workflow("test"))
 
     def test_ship_points_to_five_gate_contract(self) -> None:
         text = self._read_workflow("ship")
@@ -679,10 +681,9 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         # Skill Notes cache contract is canonical in AGENTS.md / shared-contracts.md
         self.assertTrue("AGENTS.md" in text or "shared-contracts.md" in text)
 
-    def test_ship_mentions_skill_notes_cache(self) -> None:
-        # Skill Notes cache contract is canonical in AGENTS.md / shared-contracts.md
+    def test_a_skill_is_opened_once_per_conversation(self) -> None:
         agents_text = (ROOT / ".agent/rules/workflow-rules.md").read_text(encoding="utf-8") + (ROOT / ".agent/workflows/shared-contracts.md").read_text(encoding="utf-8")
-        self.assertIn("Skill Notes", agents_text)
+        self.assertIn("whose phase this is, once per conversation", agents_text)
         # Ship workflow references AGENTS.md or shared-contracts.md for the shared contract
         ship_text = self._read_workflow("ship")
         self.assertTrue("AGENTS.md" in ship_text or "shared-contracts.md" in ship_text)
@@ -701,12 +702,11 @@ class TestSharedPhaseContracts(unittest.TestCase):
         return path.read_text(encoding="utf-8") if path.is_file() else ""
 
     def test_agents_md_has_shared_phase_contracts_section(self) -> None:
-        self.assertIn("## Shared Phase Contracts", self.agents_text)
+        self.assertIn("# Shared Phase Contracts", self.agents_text)
 
     def test_agents_md_has_phase_entry_skill_loading_contract(self) -> None:
         self.assertIn("## Phase-Entry Skill Loading", self.agents_text)
-        self.assertIn("Skill Notes", self.agents_text)
-        self.assertIn("config.yaml", self.agents_text)
+        self.assertIn("Open the `SKILL.md` of each of the log's `Recommended Skills`", self.agents_text)
 
     def test_agents_md_has_verification_before_completion_gates(self) -> None:
         self.assertIn("## Verification Before Completion (5-Gate Sequence)", self.agents_text)
@@ -734,7 +734,7 @@ class TestSharedPhaseContracts(unittest.TestCase):
         self.assertEqual(
             prose_count, 0,
             f"Found {prose_count} workflow file(s) repeating the full skill-loading prose — "
-            "should be 0 after dedup into workflow-rules.md §Shared Phase Contracts",
+            "should be 0 after dedup into shared-contracts.md",
         )
 
     def test_verification_5gate_not_duplicated_in_workflows(self) -> None:
@@ -745,7 +745,7 @@ class TestSharedPhaseContracts(unittest.TestCase):
             self.assertNotIn(
                 five_gate_marker, text,
                 f"{phase}.md should not contain the full 5-gate prose — "
-                "reference workflow-rules.md §Shared Phase Contracts instead",
+                "reference shared-contracts.md instead",
             )
 
 

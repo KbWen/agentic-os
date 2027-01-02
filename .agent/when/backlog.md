@@ -5,11 +5,17 @@
 ## In `/bootstrap`
 
 - Read ONLY the Feature Inventory; report `Active Backlog: <path>`, `Progress: [N] shipped, [M] pending, [K] deferred`.
-- Intent matches a pending feature -> `/spec-intake` §8a, not fresh bootstrap.
+- Intent matches a pending feature -> `/spec-intake` §8a, not fresh bootstrap. Another order or priority, defer, cancel, merge, split -> `.agent/when/backlog-change.md`.
 - Starting a `Pending` row -> `In Progress`; never `Pending -> Shipped`.
 - Adding/updating a row: `Kind` precedence `review-finding` (`/review`, `/audit`) > `hotfix-spawn` > `quick-win` (no spec) > `feature`; a quick-win from a review is `review-finding`. Ask `Priority` if unset (`P0`, `P1`, `P2`, default `—`; do NOT block).
-- `quick-win` AND a `Labels` column: label the task (closest existing label; new only if none fits); 3+ pending items share it with no covering feature spec -> report `📎 [N] '[label]' backlog items have no parent spec; /spec-intake can unify them.` Skip `cluster-declined` labels (`spec-intake.md` §2b).
+- `quick-win` AND a `Labels` column: label the task (closest existing label; new only if none fits; unsure which: show the existing labels and ask the user to pick); 3+ pending items share it with no covering feature spec -> report `📎 [N] '[label]' backlog items have no parent spec; /spec-intake can unify them.` Skip declined labels (§In `/spec-intake`).
 - **`docs/specs/_raw-intake.md` (`status: raw`) with no `_product-backlog.md` or frozen external spec**: warn of the orphaned intake, ask `Resume spec-intake? (yes/no)`; yes -> `/spec-intake` from Step 2 (skip the rest of bootstrap §1).
+
+## In `/spec-intake`
+
+- **Labels**: the ones in use are in the `Labels` column. Take the closest one (`auth`, `login` and `authentication` are one domain: the one that is there); a new one only if none fits. Unsure which: show them and ask the user to pick.
+- **Declined clusters**: the user answers "never ask again" to the cluster question -> add `<!-- cluster-declined: <label> <YYYY-MM-DD> count:<N> -->` to `## Source Summary`, N = items with that label now. Do not ask about this label again until it has 3 items more than N or 90 days have passed, whichever comes first.
+- **Old columns**: `Kind`, `Labels` or `Priority` is missing -> add the missing ones in one go and fill the existing rows with `—`, before any new row.
 
 ## In `/review`: Findings for Later
 

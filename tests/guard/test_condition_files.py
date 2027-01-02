@@ -17,16 +17,17 @@ WHEN = ROOT / ".agent/when"
 WORKFLOWS = ROOT / ".agent/workflows"
 GUARDRAILS = ".agent/rules/engineering_guardrails.md"
 
-# What one small feature (an endpoint with a few rules) opens from /bootstrap to /ship. In the trial of
-# v1.11.0 the sessions opened exactly these; `test-classify.md` and `test-skeleton.md` are in `test.md` now.
+# What one small feature (an endpoint with a few rules) opens from /bootstrap to /ship. In the trial of v1.11.0 the
+# sessions opened these. Gone since: `test-classify.md`, `test-skeleton.md` (in `test.md`), `brainstorm.md` (only while the
+# direction is open) and `karpathy-principles` (only when the user names it).
 ONE_SMALL_FEATURE = [
     "AGENTS.md", "CLAUDE.md",
     ".agent/rules/workflow-rules.md", GUARDRAILS, ".agent/rules/security_guardrails.md", ".agent/rules/skill_conflict_matrix.md",
-    *(f".agent/workflows/{n}.md" for n in ("bootstrap", "shared-contracts", "brainstorm", "spec", "plan", "implement", "review", "test", "ship")),
-    *(f".agents/skills/{n}/SKILL.md" for n in ("karpathy-principles", "test-driven-development", "red-team-adversarial", "api-design")),
-    ".agent/when/api.md",
+    *(f".agent/workflows/{n}.md" for n in ("bootstrap", "shared-contracts", "spec", "plan", "implement", "review", "test", "ship")),
+    *(f".agents/skills/{n}/SKILL.md" for n in ("test-driven-development", "red-team-adversarial", "api-design")),
 ]
-FLOW_CAP = 130_000
+FLOW_CAP = 95_000
+PHASE_CAP = 15_000
 
 
 def read(rel: str) -> str:
@@ -40,6 +41,11 @@ def test_one_small_feature_reads_at_most_this_much() -> None:
         f"{total} characters, limit {FLOW_CAP}. Everybody who uses the full flow reads them for every feature. "
         f"A rule that only some tasks need belongs in `.agent/when/`; else shorten something in the same change. {sizes}"
     )
+
+
+def test_no_phase_file_is_longer_than_this() -> None:
+    sizes = {p.name: len(p.read_text(encoding="utf-8")) for p in WORKFLOWS.glob("*.md") if p.name != "routing.md"}
+    assert not {name: size for name, size in sizes.items() if size > PHASE_CAP}
 
 
 def run_tool(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -116,8 +122,8 @@ def test_a_project_from_before_these_files_passes(tmp_path: Path) -> None:
     ("bootstrap.md", "it asks the user before it goes on"),
     ("implement.md", "`Approved: pending` there → ask the user first"),
     ("bootstrap.md", "An override may narrow a rule, never relax a gate"),
-    ("bootstrap.md", "is a **Gate FAIL** here too: STOP"),
-    ("shared-contracts.md", "under `mode: blocking` (default): **Gate FAIL**"),
+    ("shared-contracts.md", "Show the holder and ask the user: wait, take it over (`--takeover`, only after their OK), or another branch"),
+    ("shared-contracts.md", "another live session works on this log: **Gate FAIL**"),
     ("ship.md", "warn and get user confirmation before merging"),
     ("ship.md", "a `draft` needs the user's approval first"),
     # the security checks
@@ -129,7 +135,7 @@ def test_a_project_from_before_these_files_passes(tmp_path: Path) -> None:
     ("review.md", "No design link, a missing element or a HIGH deviation → **Not Ready**"),
     ("review.md", "Any **CRITICAL/HIGH** finding → Review verdict = **Not Ready**"),
     ("review.md", "**CRITICAL** Red Team finding → Review verdict = **Not Ready**"),
-    ("review.md", "**Gate rule**: Any AC remaining `✗ UNPROVEN`"),
+    ("review.md", "**Gate rule**: Any row (an AC, or the expected behavior of a `quick-win` / `hotfix`) remaining `✗ UNPROVEN`"),
     ("review.md", "does not turn a NOT READY into a PASS"),
     # no PASS for what did not take place
     ("ship.md", "A step that did not take place gets no PASS"),
@@ -172,3 +178,13 @@ def test_no_pointer_to_a_section_that_moved() -> None:
         if gone := broken_pointers(path.read_text(encoding="utf-8")):
             broken[path.relative_to(ROOT).as_posix()] = gone
     assert not broken, broken
+
+
+def test_the_places_a_skill_names_in_the_registry_exist() -> None:
+    gone = []
+    for anchor in re.findall(r'(?m)^\s+- "?([\w./-]+\.md)#([^"\n]+)"?$', read(".agentcortex/metadata/trigger-registry.yaml")):
+        path = ROOT / anchor[0]
+        heads = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")] if path.is_file() else []
+        if not any(anchor[1] in head for head in heads):
+            gone.append("#".join(anchor))
+    assert not gone

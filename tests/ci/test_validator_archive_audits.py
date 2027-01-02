@@ -14,7 +14,6 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -102,7 +101,7 @@ PLANTED: dict[str, list[str]] = {
     "a/b/deep.md": ["[gone](missing-deep.md)"],
     "links.md": _log(FEATURE, SUMMARY, ALL_GATES) + [
         "",
-        "[one](missing-one.md) [two](../missing-two.md#part)",
+        "[one](missing-one.md) [two](../missing-two.md#part)", "[three](missing\\new\\Users.md)",
         "[web](https://example.com/x.md) [anchor](#here) [ok](clean.md) [part](clean.md#here)",
     ],
 }
@@ -184,12 +183,9 @@ def test_receipt_schema_audit(output: str) -> None:
 
 
 def test_relative_link_audit(output: str) -> None:
-    # links.md has two broken links, work/fragment.md one; a/b/deep.md is too deep.
-    assert _count(output, "archived markdown files contain broken relative links") == 3
+    # links.md has three broken links, work/fragment.md one; a/b/deep.md is too deep.
+    assert _count(output, "archived markdown files contain broken relative links") == 4
     listed = _listed(output, "  broken relative link in ")
     assert listed, "no broken link was listed"
-    # On Windows the list is cut short: `printf %b` reads the `\c` of
-    # `...\context\...` as "stop printing". Only the count is reliable there.
-    if sys.platform != "win32":
-        targets = sorted(line.rsplit(": ", 1)[1] for line in listed)
-        assert targets == ["../missing-two.md#part", "missing-in-work.md", "missing-one.md"]
+    targets = sorted(line.rsplit(": ", 1)[1].strip() for line in listed)  # backslashes stay what they are
+    assert targets == ["../missing-two.md#part", "missing-in-work.md", "missing-one.md", "missing\\new\\Users.md"]

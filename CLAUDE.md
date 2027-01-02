@@ -17,7 +17,7 @@
 
 ## Skills
 
-Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md`. Activation and cache policy: `workflow-rules.md §Skill Safety & Precedence` and `§Shared Phase Contracts`.
+Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md`. Activation and cache policy: `workflow-rules.md §Skill Safety & Precedence` and `shared-contracts.md §Phase-Entry Skill Loading`.
 
 ## Validate
 

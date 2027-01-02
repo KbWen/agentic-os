@@ -141,6 +141,7 @@ def test_a_bug_fix_is_finished_without_breaking_other_readers() -> None:
     assert len(line[0].encode()) <= 360
     for rel in (".agent/workflows/hotfix.md", ".agents/skills/systematic-debugging/SKILL.md"):
         assert "leaves no gap you can name" in read(rel), rel
+    assert "a gap in your own bug fix belongs to it" in read(".agent/rules/engineering_guardrails.md")
 
 
 @pytest.mark.parametrize("command", ["bootstrap", "hotfix"])

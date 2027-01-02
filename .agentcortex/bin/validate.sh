@@ -917,9 +917,9 @@ else
   record_result PASS "phase workflows include Phase Verification sections"
 fi
 
-# Gate evidence contract: bootstrap template must include Gate Evidence section
+# Gate evidence contract: the log form (written by hand without Python; else by work_record.py) must include Gate Evidence
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/no-python.md" \
   '## Gate Evidence' \
   "bootstrap template includes Gate Evidence section" \
   "bootstrap template missing Gate Evidence section"
@@ -1261,6 +1261,10 @@ if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --git-dir >/dev/nu
       | sed -E 's/[^a-zA-Z0-9._-]/-/g; s/-+/-/g; s/^[-.]+//; s/[-.]+$//' \
       | tr '[:upper:]' '[:lower:]' \
       | cut -c1-100)"
+    # A branch name in another script gets a code: one implementation, record_test_run.py.
+    if [[ -n "${PYTHON_BIN:-}" ]] && printf '%s' "$_cur_branch" | LC_ALL=C grep -q '[^ -~]'; then
+      cur_key="$("$PYTHON_BIN" "$ROOT/.agentcortex/tools/record_test_run.py" key --root "$ROOT" 2>/dev/null | tr -d '\r')" || true
+    fi
   fi
 fi
 if [[ -d "$WORKLOG_DIR" ]]; then
@@ -2215,12 +2219,11 @@ PYEOF
   file_count=${file_count:-0}
   if [[ "$file_count" =~ ^[0-9]+$ ]] && [[ "$file_count" -gt 0 ]]; then
     archive_broken_links=$file_count
-    diagnostic=$(printf '%s\n' "$broken_output" | head -n -1)
-    [[ -n "$diagnostic" ]] && archive_broken_link_list="${diagnostic}\n"
+    archive_broken_link_list="${broken_output%$'\n'*}"  # without the count; `head -n -1` does not exist on macOS
   fi
   if [[ "$archive_broken_links" -gt 0 ]]; then
     record_result WARN "archived markdown files contain broken relative links (depth mismatch — strip or fix links when archiving from current_state.md): ${archive_broken_links}"
-    printf '%b' "$archive_broken_link_list"
+    printf '%s\n' "$archive_broken_link_list"
   else
     record_result PASS "archived markdown files: no broken relative links detected"
   fi

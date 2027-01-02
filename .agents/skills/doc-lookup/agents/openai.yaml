@@ -10,7 +10,7 @@ agentcortex:
   load_policy: on-match
   cost_type: mixed
   cost_risk: low
-  runtime_anchor: [".agent/rules/workflow-rules.md#Skill Activation Triggers", ".agent/workflows/bootstrap.md#3.6", ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)", ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"]
+  runtime_anchor: [".agent/workflows/bootstrap.md#3.6", ".agent/workflows/bootstrap.md#3.6", ".agent/workflows/implement.md#Before Code", ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"]
   detect_by:
     classification: ["quick-win", "feature", "architecture-change", "hotfix"]
     intent_patterns: ["查文件", "check docs", "查官方文檔", "read the docs", "看文件再做"]

@@ -261,7 +261,7 @@ def load_data(path: Path) -> dict[str, Any]:
     This is the SINGLE authoritative loader for all Agentic OS metadata.
     All tools and tests should import and use this function.
     """
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8-sig")  # some editors on Windows write a BOM
 
     # 1. Try PyYAML if available (full YAML support)
     if path.suffix in (".yaml", ".yml"):
