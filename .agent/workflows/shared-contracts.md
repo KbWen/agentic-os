@@ -31,7 +31,7 @@ python .agentcortex/tools/work_record.py ship --what "<what a user gets>"
 
 ## Phase-Entry Skill Loading
 
-Open the `SKILL.md` of each of the log's `Recommended Skills` whose phase this is, once per conversation, and work by it; its **"During /<phase>:"** checklist applies too. Several skills: the log's `## Conflict Resolution` says which wins. What a skill means for each phase stands in `.agent/when/`, open it once: `api-design` → `api.md`, `database-design` → `database.md`, `auth-security` → `login.md`, `frontend-patterns` → `ui.md`, `systematic-debugging` → `bug.md`, `doc-lookup` → `external-library.md`, `kb-consult` → `knowledge-base.md`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees` → `parallel-work.md`.
+Open the `SKILL.md` of each of the log's `Recommended Skills` whose phase this is, once per conversation, and work by it; its **"During /<phase>:"** checklist applies too. Several skills: the log's `## Conflict Resolution` says which wins. What a skill means for each phase stands in `.agent/when/`, open it once: `database-design` → `database.md`, `frontend-patterns` → `ui.md`, `systematic-debugging` → `bug.md`, `doc-lookup` → `external-library.md`, `kb-consult` → `knowledge-base.md`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees` → `parallel-work.md`. `auth-security` and `api-design` say it in their `## Checklist`; your project's version has none with `/test` cases: `.agent/when/login.md`, `.agent/when/api.md`.
 
 ## Verification Before Completion (5-Gate Sequence)
 

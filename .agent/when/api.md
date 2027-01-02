@@ -1,6 +1,6 @@
 # API Endpoints
 
-**Open when** `api-design` is active: the change creates, modifies or deprecates an endpoint. The project's own rules stand in `.agents/skills/api-design/SKILL.md`.
+**Open when** the change creates, modifies or deprecates an endpoint, and your project's `.agents/skills/api-design/SKILL.md` has no `## Checklist` with `/test` cases (ours has one that says the same).
 
 ## In `/implement`
 

@@ -26,7 +26,7 @@ Enter and leave it per `shared-contracts.md §Every Phase` (Phase Verification, 
 ## When It Applies
 
 - **The change touches what users see**: the Design Approval Check of `.agent/when/ui.md`. UI rendering code without a verified design link in `## Design Reference` = **Gate FAIL**, back to `/plan`; `Approved: pending` there → ask the user first.
-- **Login, password, token, session or role**: `.agent/when/login.md`. **Endpoint**: `.agent/when/api.md`. **Table, schema or migration**: `.agent/when/database.md`.
+- **Login, password, token, session or role**: the skill `auth-security`. **Endpoint**: `api-design`. **Table, schema or migration**: `database-design` and `.agent/when/database.md`.
 - **A new library, an external API, or a framework call that depends on its version, that you are not sure of, or that failed**: `.agent/when/external-library.md`.
 - **Something fails that should not**: PAUSE, `.agent/when/bug.md`. 2 failed patches → STOP, defer to user.
 - **The plan has 3+ independent subtasks, 4+ target files, several modules or parallel workstreams** (`feature` / `architecture-change`, advisory): `.agent/when/parallel-work.md`.

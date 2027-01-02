@@ -31,7 +31,7 @@ List them before you write them (`/test-skeleton`), reuse names and the AC map a
 Load the skills of this phase, then apply each one's test-phase rules:
 
 - **IF `test-driven-development` is active:** every production piece written during `/implement` has a corresponding test; write missing tests NOW before proceeding. All tests MUST pass, no known failures.
-- **Login, password, token, session or role**: the mandatory cases of `.agent/when/login.md`. **Endpoint**: `.agent/when/api.md`. **Table or migration**: `.agent/when/database.md`. **UI**: `.agent/when/ui.md`.
+- **Login, password, token, session or role**: the `/test` cases of the skill `auth-security`. **Endpoint**: those of `api-design`. All of them are mandatory where they apply. **Table or migration**: `.agent/when/database.md`. **UI**: `.agent/when/ui.md`.
 - **A test fails that should not**: PAUSE test writing, `.agent/when/bug.md`. 2 failed patches → STOP, defer to user.
 - **No test runner installed?** `.agent/when/no-test-runner.md`. `feature` / `architecture-change` / `hotfix`: manual evidence is NOT permitted without explicit user sign-off.
 

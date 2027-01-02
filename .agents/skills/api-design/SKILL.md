@@ -50,6 +50,7 @@ An endpoint is created, changed or deprecated, in every class: `/implement`, `/r
 
 ## Checklist
 
+`/implement` and `/review`:
 - [ ] Input validation on every endpoint; a maximum length on every string field
 - [ ] Auth check on every endpoint, or an explicit `public` annotation
 - [ ] No sensitive data in URL parameters: body or headers
@@ -61,3 +62,8 @@ An endpoint is created, changed or deprecated, in every class: `/implement`, `/r
 - [ ] One error form and a fitting status: a caught exception never becomes 200 with `{ success: false }`
 - [ ] API fields are mapped, not the names of the DB columns
 - [ ] Request and response examples in the spec match the code
+
+`/test`:
+- [ ] Invalid input is refused in the one error form, and nothing is saved
+- [ ] Lists come in pages; each action has its status code (201, 204, 404, 422)
+- [ ] No stack trace, SQL or file path in an error

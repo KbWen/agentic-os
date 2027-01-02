@@ -25,7 +25,6 @@ ONE_SMALL_FEATURE = [
     ".agent/rules/workflow-rules.md", GUARDRAILS, ".agent/rules/security_guardrails.md", ".agent/rules/skill_conflict_matrix.md",
     *(f".agent/workflows/{n}.md" for n in ("bootstrap", "shared-contracts", "spec", "plan", "implement", "review", "test", "ship")),
     *(f".agents/skills/{n}/SKILL.md" for n in ("test-driven-development", "red-team-adversarial", "api-design")),
-    ".agent/when/api.md",
 ]
 FLOW_CAP = 95_000
 PHASE_CAP = 15_000

@@ -73,3 +73,4 @@ Login, registration, password, token, session, role, permission, access control 
 - [ ] Manipulated token (wrong signature) → 401
 - [ ] Rate limit triggers after N failures
 - [ ] Password change invalidates old tokens
+- [ ] Password stored as a hash: look at what is saved

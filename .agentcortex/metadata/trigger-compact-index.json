@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "7fe0d908"
+      "content_hash": "ad4165f5"
     },
     {
       "id": "test-driven-development",
@@ -238,7 +238,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "4e0e7ea8"
+      "content_hash": "93fb487e"
     },
     {
       "id": "database-design",
@@ -320,7 +320,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "143c6b76"
+      "content_hash": "4ea3dcc0"
     },
     {
       "id": "doc-lookup",

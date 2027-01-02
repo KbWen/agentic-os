@@ -662,13 +662,14 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         self.assertIn(f"## In `/{phase}`", text)
 
     def test_implement_mentions_auth_security(self) -> None:
-        self._assert_condition("implement", "auth-security", "login")
+        self.assertIn("the skill `auth-security`", self._read_workflow("implement"))  # its floor: test_method_floor_dispositions
 
     def test_implement_mentions_systematic_debugging(self) -> None:
         self._assert_condition("implement", "systematic-debugging", "bug")
 
     def test_test_mentions_auth_mandatory_cases(self) -> None:
-        self._assert_condition("test", "auth-security", "login")
+        self.assertIn("the `/test` cases of the skill `auth-security`", self._read_workflow("test"))
+        self.assertIn("All of them are mandatory", self._read_workflow("test"))
 
     def test_ship_points_to_five_gate_contract(self) -> None:
         text = self._read_workflow("ship")

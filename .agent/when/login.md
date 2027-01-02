@@ -1,6 +1,6 @@
 # Login, Passwords, Tokens, Sessions, Roles
 
-**Open when** `auth-security` is active: the change touches login, password, token, session, role or permission. The project's own rules stand in `.agents/skills/auth-security/SKILL.md`.
+**Open when** the change touches login, password, token, session, role or permission, and your project's `.agents/skills/auth-security/SKILL.md` has no `## Checklist` with `/test` cases (ours has one that says the same).
 
 ## In `/plan`
 
