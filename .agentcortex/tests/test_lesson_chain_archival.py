@@ -233,8 +233,14 @@ class LessonChainArchivalTests(unittest.TestCase):
             cs, idx, arc_md = self._fixture(Path(td), self._entries())
             where = ("--path", str(cs), "--archive-path", str(arc_md), "--index-jsonl", str(idx))
             self.assertEqual(run(APPEND_LESSON, "--archive", "--index", "4", "--user-ok", "  ", *where).returncode, 1)
+            before = cs.read_text(encoding="utf-8")
+            sys.path.insert(0, str(Path(APPEND_LESSON).parent))
+            import append_lesson
+            with self.assertRaises(ValueError):  # Big5 from a terminal: refused before anything is written
+                append_lesson.archive_lesson(cs, 4, arc_md, idx, user_ok="\udca6n")
+            self.assertEqual((cs.read_text(encoding="utf-8"), arc_md.exists(), idx.exists()), (before, False, False))
             for index in ("4", "1", "1"):  # the last, then the first twice: each leaves another gap
-                res = run(APPEND_LESSON, "--archive", "--index", index, "--user-ok", "yes, merge them", *where)
+                res = run(APPEND_LESSON, "--archive", "--index", index, "--user-ok", "yes,\u2028merge\nthem", *where)
                 self.assertEqual(res.returncode, 0, res.stderr)
                 self.assertEqual(self._check(cs, idx).returncode, 0)
             self.assertEqual(json.loads(idx.read_text(encoding="utf-8").splitlines()[0])["user_ok"], "yes, merge them")

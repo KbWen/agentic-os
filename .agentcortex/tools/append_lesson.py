@@ -203,6 +203,9 @@ def archive_lesson(
     """
     import datetime
 
+    # Before anything is written: one line, and words that can be written at all (the record comes last).
+    user_ok = " ".join((user_ok or "").split())
+    user_ok.encode("utf-8")
     lessons = parse_lessons(path)
     if not lessons:
         raise ValueError("no lessons to archive")
@@ -211,7 +214,7 @@ def archive_lesson(
 
     k = index - 1  # 0-based
     tcat, tsev, ttrig, tprev, tbody, _tln = lessons[k]
-    if tsev.strip() == "HIGH" and not (user_ok or "").strip():
+    if tsev.strip() == "HIGH" and not user_ok:
         raise ValueError(
             f"lesson #{index} is HIGH-severity (pinned): ask the user; "
             f"after their OK add `--user-ok \"<their words>\"`"
@@ -304,8 +307,8 @@ def archive_lesson(
         "archived_prev": bridge_prev,
         "archive_file": archive_path.as_posix(),
     }
-    if (user_ok or "").strip():
-        record["user_ok"] = user_ok.strip()
+    if user_ok:
+        record["user_ok"] = user_ok
     if successor is not None:
         record["successor_body_sha"] = successor["body_sha"]
         record["successor_new_prev"] = successor["new_prev"]

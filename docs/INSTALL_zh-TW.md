@@ -288,7 +288,7 @@ Make the order limit 10 instead of 5.
 | 已上軌道的專案，日常修改 | 用平常的話說要改什麼 | 對使用者是新東西就先寫規格 → 程式 → 測試 → 「出貨」 |
 | 需要留下紀錄的任務 | `/bootstrap <task>` | bootstrap → plan → implement → review → test → ship |
 
-> **為什麼這很重要**：把含有多個功能的原始構想直接丟給 `/bootstrap`，會被分類成單一任務，跳過 Feature Inventory（功能清單）和 `_product-backlog.md` 的拆解。Intent Router 多半能自動偵測到，但明確說出來比讓它推測好。
+> **為什麼這很重要**：把含有多個功能的原始構想直接丟給 `/bootstrap`，會被分類成單一任務，跳過 Feature Inventory（功能清單）和 `_product-backlog.md` 的拆解。只有含多個功能的文件會自動拆解；直接打在訊息裡的構想，請自己輸入 `/spec-intake`。
 
 使用 `/bootstrap` 時，AI 會自動分類你的任務，並照必要的階段進行：
 

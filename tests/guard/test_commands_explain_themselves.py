@@ -19,7 +19,8 @@ COMMANDS = sorted((ROOT / ".claude" / "commands").glob("*.md"))
 def test_command_says_what_it_does(path: Path) -> None:
     head = re.match(r'---\ndescription: ("?)(.{10,120})\1\ndisable-model-invocation: true\n---\n', path.read_text(encoding="utf-8"))
     assert head, f"{path.name}: needs a description of one line and disable-model-invocation: true"
-    assert head[1] or ": " not in head[2], "a text with ': ' needs quotes in YAML"
+    plain = head[2][0].isalpha() and ": " not in head[2] and " #" not in head[2]
+    assert '"' not in head[2] and (head[1] or plain), "this text needs double quotes around it in YAML"
 
 
 def test_all_commands_are_looked_at() -> None:

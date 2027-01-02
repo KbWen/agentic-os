@@ -23,7 +23,7 @@
   - `.agentcortex/docs/CODEX_PLATFORM_GUIDE.md`
   - `.agentcortex/docs/guides/token-governance.md` *(manual-only)*
   - `.agentcortex/docs/guides/context-budget.md` *(manual-only)*
-  - `docs/repo-gotchas.md`: the traps of this repository; read it before you edit a validator, the README, the installer or a rule file, and before a release
+  - `docs/repo-gotchas.md`: the traps of this repository; read it before you edit a validator, the README, the installer or a rule file, before a release, and before you branch from an unmerged pull request
 
 > [!NOTE]
 > This file is the Single Source of Truth for global project context only.

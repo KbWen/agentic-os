@@ -2449,7 +2449,7 @@ $globalLessonsMax = if ($env:GLOBAL_LESSONS_MAX) { [int]$env:GLOBAL_LESSONS_MAX 
 if (Test-Path -Path $currentStatePath -PathType Leaf) {
     $lessonsCount = ([regex]::Matches($csContent, '(?m)^- \[Category:')).Count
     if ($lessonsCount -gt $globalLessonsMax) {
-        Add-Result -Level 'WARN' -Message "Global Lessons exceeds cap ($lessonsCount > $globalLessonsMax); run /retro to archive LOW-severity entries"
+        Add-Result -Level 'WARN' -Message "Global Lessons exceeds cap ($lessonsCount > $globalLessonsMax); run /retro to merge or archive entries"
     }
     elseif ($lessonsCount -gt 0) {
         Add-Result -Level 'PASS' -Message "Global Lessons count within cap ($lessonsCount/$globalLessonsMax)"

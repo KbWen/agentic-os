@@ -325,7 +325,7 @@ Make the order limit 10 instead of 5.
 | Everyday change on an established project | the change, in plain words | spec if it is new for users → code → tests → "ship it" |
 | A task that needs the record | `/bootstrap <task>` | bootstrap → plan → implement → review → test → ship |
 
-> **Why this matters**: a multi-feature raw idea routed straight to `/bootstrap` is classified as a single task, skipping the Feature Inventory and `_product-backlog.md` decomposition. The Intent Router auto-detects this in most cases, but explicit beats inferred.
+> **Why this matters**: a multi-feature raw idea routed straight to `/bootstrap` is classified as a single task, skipping the Feature Inventory and `_product-backlog.md` decomposition. Only a document with several features is split by itself; for an idea in a message, type `/spec-intake`.
 
 With `/bootstrap` the AI classifies your task and follows the required phases automatically:
 

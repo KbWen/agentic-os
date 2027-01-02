@@ -1296,8 +1296,11 @@ def test_the_chinese_install_guide_keeps_step_with_the_english_one() -> None:
     en, zh = ((ROOT / "docs" / name).read_text(encoding="utf-8") for name in ("INSTALL.md", "INSTALL_zh-TW.md"))
     fences = [re.findall(r"(?ms)^```.*?^```", text) for text in (en, zh)]
     assert fences[0] == fences[1]
-    levels = [re.findall(r"(?m)^#+(?= )", re.sub(r"(?ms)^```.*?^```", "", text)) for text in (en, zh)]
+    prose = [re.sub(r"(?ms)^```.*?^```", "", text) for text in (en, zh)]
+    levels = [re.findall(r"(?m)^#+(?= )", text) for text in prose]
     assert levels[0] == levels[1]
+    names = [sorted(re.findall(r"`[^`\n]+`", text)) for text in prose]  # commands, files, settings, versions
+    assert names[0] == names[1]
 
 
 def test_framework_ships_no_custom_namespace_skill() -> None:
