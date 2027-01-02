@@ -189,8 +189,9 @@ class Place:
     def archived(self) -> list[Path]:
         folder = self.root / ARCHIVE
         rx = re.compile(rf"(?:.+-)?(?:{'|'.join(map(re.escape, runs.log_names(self.branch)))})(?:--\d+)?-\d{{8}}\.md", re.I)
-        return [p for p in sorted(folder.glob("*.md")) if rx.fullmatch(p.name)
+        mine = [p for p in sorted(folder.glob("*.md")) if rx.fullmatch(p.name)
                 and runs._header_branch(p) == self.branch] if folder.is_dir() else []
+        return sorted(mine, key=lambda p: (p.stem[-8:], int((re.search(r"--(\d+)-\d{8}$", p.stem) or (0, 1))[1])))  # the newest last
 
     def interrupted(self) -> Path | None:
         """A log that `ship` archived before it was killed: no entry yet, and its lock or its date shows that it was now."""
@@ -348,9 +349,10 @@ def unseen(root: Path, lines: list[str]) -> list[str]:
     base = field(lines, "Diff Base SHA")
     for main_line in ("origin/HEAD", "origin/main", "origin/master", "main", "master"):
         if mine and main_line != here and re.fullmatch(r"[0-9a-f]{40,64}", base):
-            moved, other = names(base, main_line), names(main_line, now)
-            if moved is not None and other is not None:  # the main branch changed it since, and we have it as it is there
-                mine -= moved - other
+            split = runs._git(root, "merge-base", base, main_line).stdout.strip()
+            own, other = names(split, then) if split else None, names(main_line, now)
+            if own is not None and other is not None:  # at the review not changed by us, now as it is in the main branch
+                mine &= own | other
     return sorted(mine)
 
 

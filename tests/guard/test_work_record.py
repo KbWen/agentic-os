@@ -365,6 +365,27 @@ def test_a_killed_ship_is_finished_by_the_next_one(run, project: Path, monkeypat
     refuses(run, project, "archived and recorded", "ship", "--what", "x")
 
 
+def test_a_killed_second_or_later_ship_of_a_day_is_finished_too(run, project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def killed(*args: object, **kwargs: object) -> None:
+        raise KeyboardInterrupt
+
+    for n in range(11):  # --10 comes after --9, and --2 after the one without a number
+        start(run, "quick-win")
+        assert run("step", "plan", "--did", "x", "--confidence", "95", "--rollback", "revert")[0] == 0
+        (project / "src/a.py").write_text(f"a = {n}\n", encoding="utf-8")
+        assert run("step", "implement", "--did", "built", "--confidence", "92", "--evidence", "ok")[0] == 0
+        test_run(project)
+        if n in (1, 10):
+            with monkeypatch.context() as broken:
+                broken.setattr(wr.chain, "record_ship", killed)
+                with pytest.raises(KeyboardInterrupt):
+                    run("ship", "--what", "x")
+            refuses(run, project, "was interrupted", "start", "--tier", "quick-win", "--request", "next")
+        code, out = run("ship", "--what", "x")
+        assert code == 0, out
+        assert len(list((project / ARCHIVE / "index").glob("*.json"))) == n + 1
+
+
 def test_a_second_task_on_the_branch_gets_its_own_log_and_archive(run, project: Path) -> None:
     for _ in range(2):
         until_tested(run, project)
@@ -515,6 +536,34 @@ def test_reviewed_code_that_goes_away_needs_a_new_review(run, project: Path, und
         (project / "src/guard.py").rename(project / "docs/guard.py")
     test_run(project)
     refuses(run, project, "changed after the review", "step", "test", "--did", "ok")
+
+
+@pytest.mark.parametrize("main_moves", [False, True])
+def test_code_from_before_this_task_cannot_go_away_after_the_review(run, project: Path, main_moves: bool) -> None:
+    """An earlier commit of the branch holds it; what equals the main branch again is not what was reviewed."""
+    (project / "src/a.py").write_text("a = 3\n", encoding="utf-8")
+    (project / "src/old_guard.py").write_text("g = 0\n", encoding="utf-8")
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "before this task")
+    start(run)
+    assert plan(run)[0] == 0
+    (project / "src/new.py").write_text("n = 1\n", encoding="utf-8")
+    assert run("step", "implement", "--did", "built", "--confidence", "92", "--evidence", "ok")[0] == 0
+    assert run("step", "review", "--did", "good", "--security", "none")[0] == 0
+    if main_moves:  # main changed the same file: taking theirs drops ours
+        git(project, "add", "-A")
+        git(project, "commit", "-qm", "mine")
+        git(project, "checkout", "-q", "main")
+        (project / "src/a.py").write_text("a = 9\n", encoding="utf-8")
+        git(project, "commit", "-qam", "theirs")
+        git(project, "checkout", "-q", "feat/seats")
+        git(project, "merge", "-q", "--no-edit", "-X", "theirs", "main")
+    else:
+        (project / "src/old_guard.py").unlink()
+        git(project, "checkout", "-q", "main", "--", "src/a.py")
+    test_run(project)
+    code, out = run("step", "test", "--did", "ok")
+    assert code != 0 and "src/a.py" in out and ("src/old_guard.py" in out) is not main_moves, out
 
 
 def test_old_archives_and_a_lock_of_another_phase_are_no_interrupted_ship(run, project: Path) -> None:

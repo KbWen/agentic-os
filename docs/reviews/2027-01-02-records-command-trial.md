@@ -100,7 +100,7 @@ changed the old rule, after saying so and asking:
 
 ## What the Reviews Found
 
-Two subagents that did not write the change, each with two looks: one broke the command, one worked by the texts. Before them, two others compared old and new
+Two subagents that did not write the change: one broke the command, one worked by the texts. Before them, two others compared old and new
 sentence by sentence ([the list](2027-01-02-step-3-duties.md)). The trial had shown none of what these found:
 
 - The logs of two branches with Chinese names shared one file, and the second one overwrote the first.
@@ -110,7 +110,10 @@ sentence by sentence ([the list](2027-01-02-step-3-duties.md)). The trial had sh
 - A feature could not be taken out: the command refused a `cancelled` spec.
 - `/review` in a new conversation met the lock that `/implement` had left there minutes before.
 
-All of these are repaired and have tests.
+- The command had a third look with the owner's OK. It found two more: the second ship of a day could not be finished after it was killed, and code from
+  an earlier commit of the branch could be taken out after the review.
+
+All of these are repaired and have tests. Nine small ones are open, in row 267 of the [backlog](../specs/_product-backlog.md).
 
 ## What This Does Not Show
 
