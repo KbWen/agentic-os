@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import os
 import re
 import shutil
@@ -110,14 +111,14 @@ def _now() -> str:
 
 
 def append_run(worklog: Path, line: str) -> None:
-    text = worklog.read_text(encoding="utf-8")
+    text = worklog.read_bytes().decode("utf-8")
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
     try:
         start = next(i for i, l in enumerate(lines) if l.strip() == SECTION)
     except StopIteration:
         lines += ["", SECTION, line]
-        worklog.write_text(nl.join(lines), encoding="utf-8", newline="")
+        worklog.write_bytes(nl.join(lines).encode("utf-8"))
         return
     end = start + 1
     while end < len(lines) and not (lines[end].startswith("## ") or lines[end].strip() == "---"):
@@ -130,7 +131,7 @@ def append_run(worklog: Path, line: str) -> None:
     else:
         at = (content[-1] + 1) if content else start + 1
         lines.insert(at, line)
-    worklog.write_text(nl.join(lines), encoding="utf-8", newline="")
+    worklog.write_bytes(nl.join(lines).encode("utf-8"))
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -172,10 +173,33 @@ def cmd_run(args: argparse.Namespace) -> int:
     return code
 
 
-def worklog_key(branch: str) -> str:
+def _plain_key(branch: str) -> str:
     key = re.sub(r"[^a-zA-Z0-9._-]", "-", branch)
     key = re.sub(r"-{2,}", "-", key).strip("-.").lower()
     return key[:100]
+
+
+def unique_key(branch: str) -> str:
+    """The key with a short code of the branch, for a name whose plain key another branch has too."""
+    return "-".join(t for t in (_plain_key(branch), hashlib.sha256(branch.encode("utf-8")).hexdigest()[:8]) if t)
+
+
+def worklog_key(branch: str) -> str:
+    """File name of a branch's log. Letters of another script would be lost, so such a name gets a code."""
+    return _plain_key(branch) if branch.isascii() and _plain_key(branch) else unique_key(branch)
+
+
+def log_names(branch: str) -> set[str]:
+    """Every name (lower case, no suffix) a log of this branch may have, older versions and by hand included."""
+    return {n for n in (worklog_key(branch), unique_key(branch), _plain_key(branch), branch.replace("/", "-").lower()) if n}
+
+
+def is_log_of(path: Path, branch: str) -> bool:
+    """<key>.md, unless its header names another branch with the same key; <owner>-<key>.md naming this branch."""
+    stem, names, header = path.stem.lower(), log_names(branch), _header_branch(path)
+    if stem in names:
+        return header is None or header == branch or _plain_key(header) != _plain_key(branch)
+    return header == branch and any(stem.endswith("-" + n) for n in names)
 
 
 def _header_branch(path: Path) -> str | None:
@@ -250,14 +274,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         print("WARN: test evidence freshness -- detached HEAD; the branch's Work Log cannot be resolved, not checked")
         return 0
     branch = br.stdout.strip()
-    key = worklog_key(branch)
-    logs = []
-    if work.is_dir():
-        for p in sorted(work.glob("*.md")):
-            if p.name == f"{key}.md":
-                logs.append(p)
-            elif p.name.endswith(f"-{key}.md") and _header_branch(p) == branch:
-                logs.append(p)  # multi-person variant <owner>-<key>.md of this branch
+    logs = [p for p in sorted(work.glob("*.md")) if is_log_of(p, branch)] if work.is_dir() else []
     recorded = [p for p in logs
                 if any(RUN_RE.match(l) for l in p.read_text(encoding="utf-8", errors="replace").splitlines())]
     # Tiers that require automated tests: a test/ship PASS with no recorded run is reported

@@ -225,11 +225,16 @@ def append_drift_log(worklog: Path, line: str) -> None:
     # full break set the validators split on (\r, \n, \v, \f, \x1c-\x1e,
     # \x85 NEL, U+2028 LS, U+2029 PS) — do NOT narrow this to just \r/\n.
     line = " ".join(line.splitlines()).strip()
-    text = worklog.read_text(encoding="utf-8") if worklog.exists() else ""
+    raw = worklog.read_bytes().decode("utf-8") if worklog.exists() else ""
+    text, newline = raw.replace("\r\n", "\n"), "\r\n" if "\r\n" in raw else "\n"
+
+    def save(new: str) -> None:  # with the line ends the file had
+        worklog.write_bytes(new.replace("\n", newline).encode("utf-8"))
+
     marker = "## Drift Log"
     if marker not in text:
         suffix = "\n\n" if text and not text.endswith("\n\n") else ""
-        worklog.write_text(f"{text}{suffix}{marker}\n\n{line}\n", encoding="utf-8")
+        save(f"{text}{suffix}{marker}\n\n{line}\n")
         return
 
     start = text.index(marker) + len(marker)
@@ -245,7 +250,7 @@ def append_drift_log(worklog: Path, line: str) -> None:
     kept = [existing for existing in section.splitlines() if existing.strip() and existing.strip() != "none"]
     kept.append(line)
     replacement = "\n" + "\n".join(kept) + "\n"
-    worklog.write_text(text[:section_start] + replacement + text[section_end:], encoding="utf-8")
+    save(text[:section_start] + replacement + text[section_end:])
 
 
 def _recovery_drift_line(decision: LockDecision, lock: Path, current: datetime) -> str:

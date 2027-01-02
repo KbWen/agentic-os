@@ -14,7 +14,7 @@ python .agentcortex/tools/work_record.py ship --what "<what a user gets>"
 
 - Repeatable options of all three: `--spec <path>`, `--risk "<risk: what prevents it>"`, `--evidence "<command: result>"`, `--ref "<document or official page: why>"`, `--security`, `--red-team`, `--feedback "<finding>"`, `--note "<deviation from the plan>"`. Once: `--rollback "<how to undo it>"`.
 - **`start`** opens the log of this branch. In a new conversation it takes an unfinished one up again and prints where it stands: run it first when the user names a phase there, without `--tier`. What it prints you read; `.agent/when/resumed-log.md`.
-- **`step`** comes at the end of a phase that took place, never for one that did not. Not passed: `--verdict "NOT READY"` (review) or `FAIL`. The turn ends here and the work goes on another day: `--pause`.
+- **`step`** comes at the end of a phase that took place, never for one that did not. Not passed: `--verdict "NOT READY"` (review) or `FAIL`. The turn ends here (only this phase was asked for, a question to the user, another day): `--pause`, so that the next conversation finds no lock (`start` has it too).
 - **REFUSED** = the gate fails: nothing was written, and the line says what is missing. Do what is missing, or show it to the user and STOP; never write a receipt by hand around it.
 - **ERROR** = a file could not be written: run it once more, then show it. It is no held lock.
 - **LOCKED** = another live session works on this log: **Gate FAIL**. Write nothing to it. Show the holder and ask the user: wait, take it over (`--takeover`, only after their OK), or another branch.
@@ -31,7 +31,7 @@ python .agentcortex/tools/work_record.py ship --what "<what a user gets>"
 
 ## Phase-Entry Skill Loading
 
-Open the `SKILL.md` of each of the log's `Recommended Skills` whose phase this is, once per conversation, and work by it; its **"During /<phase>:"** checklist applies too. Several skills: the log's `## Conflict Resolution` says which wins. What a skill means for each phase stands in `.agent/when/`, open it once: `database-design` → `database.md`, `frontend-patterns` → `ui.md`, `systematic-debugging` → `bug.md`, `doc-lookup` → `external-library.md`, `kb-consult` → `knowledge-base.md`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees` → `parallel-work.md`. `auth-security` and `api-design` say it in their `## Checklist`; your project's version has none with `/test` cases: `.agent/when/login.md`, `.agent/when/api.md`.
+Open the `SKILL.md` of each of the log's `Recommended Skills` whose phase this is, once per conversation, and work by it; its checklist for this phase applies too. Several skills: the log's `## Conflict Resolution` says which wins. What a skill means for each phase stands in `.agent/when/`, open it once: `database-design` → `database.md`, `frontend-patterns` → `ui.md`, `systematic-debugging` → `bug.md`, `doc-lookup` → `external-library.md`, `kb-consult` → `knowledge-base.md`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-git-worktrees` → `parallel-work.md`. `auth-security`, `api-design`: in their `## Checklist`; no `/test` cases there: `.agent/when/login.md`, `.agent/when/api.md`.
 
 ## Verification Before Completion (5-Gate Sequence)
 

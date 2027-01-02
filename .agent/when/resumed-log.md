@@ -9,7 +9,7 @@
 - Same `Owner` and `Branch`, any `Session` -> RESUME this log, say "Resuming". Read the sections it names; `Next` in `## Resume` says where to go on.
 - The user named a phase (`/plan`, `/review`, ...): do that one if it is legal now. If not, say which is missing.
 - The request is about something else than the log: leave the log alone, say so, and work without a command or on a branch of its own.
-- Different `Owner` -> note it, do NOT prompt: the lock verdict is the only concurrency check. If it lets you proceed, write `<owner>-<worklog-key>.md`, not their log.
+- Different `Owner` -> say whose log it is, do NOT prompt: the lock verdict is the only concurrency check. It lets you proceed: the task goes on in this one log. A task of your own belongs on a branch of its own.
 - No metadata -> warn: legacy log, verify ownership.
 - No `## Drift Log` / `## Evidence` -> the command adds them, no gate fail. `handoff` among the receipts of an older log is no gap.
 - Acknowledge `## Lessons`; read `## External References`, summarize `## Known Risk`.

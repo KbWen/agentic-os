@@ -13,7 +13,7 @@ Enter and leave it per `shared-contracts.md §Every Phase` (`Recommended Skills`
 
 ## Skill-Aware Review (Pre-Check)
 
-The **"During /review:"** checklists of the skills of this phase are additional review criteria.
+The checklists for `/review` in the skills of this phase are additional review criteria.
 
 ## Who Reviews
 
@@ -107,7 +107,7 @@ Ready to commit: yes | no — <reason>
 Details of findings and fix suggestions go to the log, and into the chat when the user asks. Findings that stay open after this session go to the backlog: `.agent/when/backlog.md`. A review the user ran elsewhere (for example a paid cloud review) counts as evidence only if they confirm it applies to the current head: `.agent/when/second-reviewer.md`. Never start a paid review yourself.
 
 ```bash
-python .agentcortex/tools/work_record.py step review --did "<verdict, spec compliance, number of findings>" --security "<finding | none: what was checked>" --red-team "<finding | none>"
+python .agentcortex/tools/work_record.py step review --did "<verdict, spec compliance, number of findings>" --security "<finding | none: what was checked>" --red-team "<finding | none>" --feedback "Reviewer: <same session | who>"
 ```
 
 ## Reverse Transition (Not Ready Verdict)

@@ -6,7 +6,7 @@ Spec: docs/specs/slimmer-flow-part-2.md, Rules 9 to 15. ADR-016.
   work_record.py start --tier <tier> --request "<the user's words>" [--paths <file>...]
       Opens the log of this branch. A log is there and not finished: takes it up again and
       prints where it stands. Another --tier (with --why): reclassifies, and bootstrap begins anew.
-  work_record.py step <bootstrap|plan|implement|review|test|handoff> --did "<one line>"
+  work_record.py step <plan|implement|review|test|handoff> --did "<one line>"
       Records the end of a phase. --verdict "NOT READY" or FAIL for one that did not pass.
       --pause: the work stops here for now, so the lock is released.
   work_record.py ship --what "<what a user gets>"
@@ -47,8 +47,11 @@ STATE = Path(".agentcortex/context/current_state.md")
 PLACEHOLDER = "Pending: bootstrap only"
 UNDO_RE = re.compile(r"roll(ed|ing)?[ -]?back|revert|undo|回滾|回滚|復原|还原|還原|撤銷|撤销|ロールバック|取り消", re.I)
 
-NOT_PRODUCT_RE = re.compile(r"(^|/)(tests?|specs?|__tests__|e2e|fixtures?|mocks?|testdata|docs|\.agentcortex)/|(^|[/._-])(test|spec|conftest)([._-]|$)"
-                            r"|Tests?\.\w+$|\.(md|txt|rst)$|(^|/)\.gitignore$")
+# A name that is not clearly a test counts as product code: one review too many, never one too few.
+NOT_PRODUCT_RE = re.compile(r"(^|/)(tests?|specs?|__tests__|e2e|fixtures?|mocks?|testdata|docs|\.agentcortex|__pycache__)/"
+                            r"|(^|/)(test[._-][^/]*|conftest\.py)$|[._](test|spec)s?\.\w+$|Tests?\.\w+$|\.(md|rst|pyc)$|(^|/)\.gitignore$")
+APPROVED = ("frozen", "shipped", "living")
+SPEC_LINE_RE = re.compile(r"\s*-\s*Spec:\s*`?(docs/specs/[^`|]*?\.md)")
 
 
 class Refused(Exception):
@@ -93,7 +96,10 @@ def add(lines: list[str], name: str, new: list[str]) -> None:
             lines.pop()
         lines += ["", f"## {name}", *new, ""]
         return
-    kept = [t for t in lines[at[0]:at[1]] if t.strip() != "none" and PLACEHOLDER not in t]
+    kept = lines[at[0]:at[1]]
+    said = [t.strip() for t in kept if t.strip() and not t.lstrip().startswith(">")]
+    if all(t in ("none", "- none") or t.startswith(f"- {PLACEHOLDER}") for t in said):  # nothing but the template's own words
+        kept = [t for t in kept if t.strip() not in said]
     while kept and not kept[-1].strip():
         kept.pop()
     lines[at[0]:at[1]] = [*kept, *([""] if kept and kept[-1].lstrip().startswith(">") else []), *new, ""]
@@ -139,7 +145,10 @@ class Place:
     def __init__(self, args: argparse.Namespace) -> None:
         self.root = Path(args.root).resolve()
         top = runs._git(self.root, "rev-parse", "--show-toplevel") if runs.shutil.which("git") else None
-        if top is not None and top.returncode == 0:
+        ours = next((p for p in (self.root, *self.root.parents) if (p / ".agentcortex").is_dir()), None)
+        if ours is not None:  # a project in a sub-directory of its repository has its records there
+            self.root = ours
+        elif top is not None and top.returncode == 0:
             self.root = Path(top.stdout.strip())
         found = runs._git(self.root, "symbolic-ref", "-q", "--short", "HEAD") if top is not None else None
         self.branch = args.branch or (found.stdout.strip() if found is not None and found.returncode == 0 else "")
@@ -159,9 +168,7 @@ class Place:
         folder = self.root / WORK
         if not folder.is_dir():
             return None
-        mine = [p for p in sorted(folder.glob("*.md")) if p.stem.lower() == self.key
-                or (p.stem.lower().endswith("-" + self.key) or p.stem == self.branch.replace("/", "-"))
-                and runs._header_branch(p) == self.branch]
+        mine = [p for p in sorted(folder.glob("*.md")) if runs.is_log_of(p, self.branch)]
         if len(mine) > 1:
             own = [p for p in mine if field(read(p), "Owner") == self.owner]
             if len(own) != 1:
@@ -171,17 +178,43 @@ class Place:
 
     def archived(self) -> list[Path]:
         folder = self.root / ARCHIVE
-        rx = re.compile(rf"(?:.+-)?{re.escape(self.key)}(?:--\d+)?-\d{{8}}\.md", re.I)
+        rx = re.compile(rf"(?:.+-)?(?:{'|'.join(map(re.escape, runs.log_names(self.branch)))})(?:--\d+)?-\d{{8}}\.md", re.I)
         return [p for p in sorted(folder.glob("*.md")) if rx.fullmatch(p.name)
                 and runs._header_branch(p) == self.branch] if folder.is_dir() else []
 
+    def interrupted(self) -> Path | None:
+        """A log that `ship` archived before it was killed: no entry yet, and its lock or its date shows that it was now."""
+        known = {e.get("log") for _, e in chain.all_entries(self.root / ARCHIVE / "INDEX.jsonl")}
+        left = [p for p in self.archived() if p.name not in known and "ship" in passed(read(p))
+                and (p.stem.endswith(self.day.replace("-", "")) or any((self.root / WORK / f"{n}.lock.json").exists()
+                                                                       for n in runs.log_names(self.branch)))]
+        return left[-1] if left else None
+
     def take_lock(self, log: Path, phase: str, takeover: bool) -> locks.LockDecision:
-        return locks.ensure_lock(log.with_suffix(".lock.json"), owner=self.owner, session=self.session, branch=self.branch,
-                                 phase=phase, worklog=log if log.exists() else None, takeover=takeover and log.exists())
+        lock = log.with_suffix(".lock.json")
+        if takeover and not log.exists():  # a start that was killed before it wrote the log
+            lock.unlink(missing_ok=True)
+        minutes = setting(self.root, "worklog_lock", "stale_timeout_minutes", "60")
+        found = locks.ensure_lock(lock, owner=self.owner, session=self.session, branch=self.branch, phase=phase,
+                                  worklog=log if log.exists() else None, takeover=takeover and log.exists(),
+                                  stale_timeout_minutes=int(minutes) if minutes.isdigit() and int(minutes) else 60)
+        if found.exit_code == 2 and setting(self.root, "worklog_lock", "mode", "blocking") == "advisory":
+            print(f"note: session {(found.holder or {}).get('session', '?')} works on this log too (the lock is advisory in config.yaml)")
+            return locks.LockDecision("advisory", found.reason, holder=found.holder)
+        return found
 
     def free_lock(self, log: Path) -> None:
         if locks.release_lock(log.with_suffix(".lock.json"), owner=self.owner, session=self.session).exit_code:
             print("note: the lock could not be released; it runs out by itself")
+
+
+def setting(root: Path, block: str, key: str, default: str) -> str:
+    """One value of a block in .agent/config.yaml."""
+    config = root / ".agent" / "config.yaml"
+    text = config.read_text(encoding="utf-8", errors="replace") if config.is_file() else ""
+    m = re.search(rf"^{block}:[ \t]*\r?\n((?:[ \t]+.*\r?\n|[ \t]*#.*\r?\n|[ \t]*\r?\n)*)", text + "\n", re.M)
+    m = re.search(rf"^[ \t]+{key}:[ \t]*([\w-]+)", m.group(1), re.M) if m else None
+    return m.group(1) if m else default
 
 
 def read(path: Path) -> list[str]:
@@ -217,15 +250,26 @@ def spec_problem(root: Path, spec: str) -> str | None:
     path = root / spec
     if not path.is_file():
         return f"the spec {spec} is not there"
-    status = head(path).get("status", "")
-    if status in ("draft", "cancelled", "raw"):
-        return f"the spec {spec} is `{status}`" + (": show it to the user and wait for the OK, then `status: frozen`" if status == "draft" else "")
+    status = head(path).get("status", "").strip().lower()
+    if status == "cancelled":  # taking a topic out is a change like any other
+        print(f"note: the spec {spec} is `cancelled`: right when this task takes that topic out, else name the spec that holds")
+    elif status not in APPROVED:
+        return f"the spec {spec} is `{status or 'without a status'}`: show it to the user and wait for the OK, then `status: frozen`"
     return None
 
 
 def spec_list(lines: list[str]) -> list[str]:
-    return list(dict.fromkeys(m.group(1) for t in body(lines, "External References")
-                              for m in re.finditer(r"(docs/specs/[\w./-]+\.md)", t) if "/_" not in m.group(1)))
+    out = []
+    for text in body(lines, "External References"):
+        named = SPEC_LINE_RE.match(text)
+        out += [named.group(1)] if named else re.findall(r"docs/specs/[\w./-]+\.md", text)
+    return [s for s in dict.fromkeys(out) if "/_" not in s]
+
+
+def own_specs(lines: list[str]) -> list[str]:
+    """The specs this task builds; one that was only read for a value does not hold it up."""
+    named = [m.group(1) for t in body(lines, "External References") if (m := SPEC_LINE_RE.match(t))]
+    return list(dict.fromkeys(named)) or spec_list(lines)
 
 
 def order_problems(name: str, before: list[str], after: list[str]) -> list[str]:
@@ -235,16 +279,38 @@ def order_problems(name: str, before: list[str], after: list[str]) -> list[str]:
     return [t.removeprefix("WARN: ") for t in new[0] + new[1] if t not in old[0] + old[1]]
 
 
+def not_seen_yet(done: list[str], tier: str, phase: str) -> list[str]:
+    """What `test` or `ship` still waits for, whatever else an old log did wrong before."""
+    steps = [p for p in done if p.rstrip("!") in order.STEPS]
+    steps = steps[max((i for i, p in enumerate(steps) if p == "bootstrap"), default=0):]
+    last = lambda name: max((i for i, p in enumerate(steps) if p == name), default=-1)  # noqa: E731
+    small, lacks = tier in ("quick-win", "tiny-fix"), []
+    if phase in ("test", "ship"):
+        if last("review!") > last("review"):
+            lacks.append("the last review was NOT READY: implement, then review again")
+        elif not small and last("review") < max(last("implement"), 0):
+            lacks.append("no review PASS after the last implement")
+    if phase == "ship":
+        lacks += [f"no {name} PASS" for name in ("plan", "implement") if last(name) < 0]
+        if last("test!") > max(last("test"), last("implement")):
+            lacks.append("the last test was a FAIL")
+        elif not small and last("test") < max(last("implement"), 0):
+            lacks.append("no test PASS after the last implement")
+    return lacks
+
+
 def next_step(lines: list[str]) -> str:
     done, tier = passed(lines), order.classification(lines)
     steps = [p for p in done if p.rstrip("!") in order.STEPS + ("ship",)]
     last = steps[-1] if steps else ""
     if not last:
-        return "bootstrap"
+        return "bootstrap: `start` once more, with --tier"
     if last.endswith("!"):
         return {"review!": "implement, then review again",
                 "test!": "test again; product code has to change for it: implement, review, test"}.get(last, last[:-1])
     if last == "implement" and tier == "quick-win":
+        if [p for p in steps if p.startswith("review")][-1:] == ["review!"]:
+            return "review again: the last one was NOT READY"
         return "done; /ship only when the user asks (review and test are optional)"
     if last == "test":
         return "done; /ship only when the user asks"
@@ -256,16 +322,19 @@ def unseen(root: Path, lines: list[str]) -> list[str]:
     then, now = field(lines, "Reviewed Tree"), runs.fingerprint(root)
     if not re.fullmatch(r"[0-9a-f]{40,64}", then) or not now:
         return []
-    done = runs._git(root, "-c", "core.quotepath=off", "diff", "--name-only", then, now)
-    return [] if done.returncode else [n for n in done.stdout.splitlines() if not NOT_PRODUCT_RE.search(n)]
+    names = lambda old: runs._git(root, "-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", old, now)  # noqa: E731
+    done = names(then)
+    mine = {n for n in done.stdout.splitlines() if not NOT_PRODUCT_RE.search(n)}
+    here = runs._git(root, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip()
+    for main_line in ("origin/HEAD", "origin/main", "origin/master", "main", "master"):  # merged from there: reviewed there
+        other = names(main_line) if mine and main_line != here else None
+        if other is not None and other.returncode == 0:
+            mine &= set(other.stdout.splitlines())
+    return sorted(mine)
 
 
 def size_note(root: Path, lines: list[str]) -> None:
-    config = root / ".agent" / "config.yaml"
-    text = config.read_text(encoding="utf-8", errors="replace") if config.is_file() else ""
-    block = text[text.find("\nworklog:"):] if "\nworklog:" in text else ""
-    limit = {k: int(m.group(1)) if (m := re.search(rf"^\s+{k}:\s*(\d+)", block, re.M)) else d
-             for k, d in (("max_lines", 300), ("max_kb", 12))}
+    limit = {k: int(v) if (v := setting(root, "worklog", k, d)).isdigit() else int(d) for k, d in (("max_lines", "300"), ("max_kb", "12"))}
     if len(lines) > limit["max_lines"] or len("\n".join(lines).encode()) > limit["max_kb"] * 1024:
         print("note: the log is long; shorten it by .agent/when/log-too-long.md before the next phase")
 
@@ -299,7 +368,11 @@ def cmd_start(args: argparse.Namespace, place: Place) -> int:
     for spec in args.spec or []:
         if not (place.root / spec).is_file():
             raise Refused(f"the spec {spec} is not there")
+    if place.interrupted():
+        raise Refused(f"the ship of {place.interrupted().name} was interrupted: run `ship` once more, it finishes the records")
     log = place.root / WORK / f"{place.key}.md"
+    if log.exists():  # another branch has the same key
+        log = log.with_name(f"{runs.unique_key(place.branch)}.md")
     state = place.root / STATE
     sequence = re.search(r"\*\*Update Sequence\*\*:\s*(\d+)", state.read_text(encoding="utf-8", errors="replace")) if state.is_file() else None
     full = args.tier != "quick-win"
@@ -328,6 +401,8 @@ def cmd_start(args: argparse.Namespace, place: Place) -> int:
     if old:
         print(f"note: earlier work on this branch: {old[-1].relative_to(place.root).as_posix()}")
     print("next:", next_step(lines))
+    if args.pause:
+        place.free_lock(log)
     return 0
 
 
@@ -337,6 +412,7 @@ def resume(args: argparse.Namespace, place: Place, log: Path) -> int:
     if "ship" in passed(lines):
         raise Refused(f"{log.name} was shipped and not archived: run `ship` again, it finishes the move")
     change = bool(args.tier and tier and args.tier != tier)
+    first = bool(args.tier) and not [p for p in passed(lines) if p.rstrip("!") in order.STEPS]  # an old log without receipts
     if change and not args.why:
         raise Refused(f"this log is `{tier}`. To make it `{args.tier}` say --why; something else for the user belongs on a branch of its own")
     phase = "bootstrap" if change else field(lines, "Current Phase") or "bootstrap"
@@ -347,12 +423,25 @@ def resume(args: argparse.Namespace, place: Place, log: Path) -> int:
     add(lines, "Session Info", [f"- Session: `{place.now}` `{place.session}` (resumed by {line(args.agent)})"])
     if change:
         add(lines, "Drift Log", [f"- Reclassified: {tier} -> {args.tier} — {line(args.why)}"])
+    if args.tier and (change or not tier):
         set_field(lines, "Classification", args.tier)
+    if change or first:
         set_field(lines, "Guardrails Mode", "Full" if args.tier != "quick-win" else "Quick")
         add(lines, "Gate Evidence", [receipt("bootstrap", "PASS", args.tier, place.now)])
         set_field(lines, "Current Phase", "bootstrap")
-    if args.request and change:
+    if args.request and (change or first):
         add(lines, "Task Description", [f"- User request (verbatim): \"{line(args.request)}\""])
+    elif args.request and line(args.request) not in "\n".join(lines):
+        print("note: your --request was not written: this log is about the request below. Something else: on a branch of its own")
+    for name, value in (("Recommended Skills", args.skills), ("Primary Domain Snapshot", args.domain)):
+        if value:
+            set_field(lines, name, line(value))
+    if args.paths:
+        names, said = coverage(place, args.paths)
+        add(lines, "Drift Log", [f"- ADR coverage check: {said}"])
+        have = " ".join(body(lines, "External References"))
+        add(lines, "External References", [f"- ADR: docs/adr/{n}" if n.endswith(".md") else f"- ADR: {n}" for n in names if n not in have])
+        print(f"ADR: {said}")
     given(args, lines)
     write(log, lines)
     print(f"{'reclassified' if change else 'resumed'}: {log.relative_to(place.root).as_posix()} | {args.tier or tier} | done: "
@@ -365,6 +454,8 @@ def resume(args: argparse.Namespace, place: Place, log: Path) -> int:
         print("note: a log of an old form, without receipts")
     print("next:", next_step(lines))
     size_note(place.root, lines)
+    if args.pause:
+        place.free_lock(log)
     return 0
 
 
@@ -387,12 +478,12 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
         lacks.append(f"confidence is {args.confidence}%: below 80 you stop and ask the user")
     if args.phase == "implement" and ok and not (args.evidence or body(lines, "Evidence")):
         lacks.append("--evidence: what you ran and what came out")
-    if args.phase == "review" and ok and tier != "quick-win" and not (args.security or body(lines, "Security Findings")):
+    if args.phase == "review" and ok and tier != "quick-win" and not (args.security or body(lines, "Security Findings") and "review" not in done):
         lacks.append("--security: the findings, or \"none\" and what you checked")
     if args.phase == "review" and not ok and not args.feedback:
         lacks.append("--feedback: what blocks, one finding each")
     if args.phase == "plan" and ok and tier in BIG:
-        specs = (args.spec or []) or spec_list(lines)
+        specs = (args.spec or []) or own_specs(lines)
         lacks += [p for s in specs if (p := spec_problem(place.root, s))] or ([] if specs else ["--spec docs/specs/<topic>.md, approved by the user"])
         if not (args.rollback or any(UNDO_RE.search(t) for t in body(lines, "Known Risk"))):
             lacks.append("--rollback: how to undo it")
@@ -411,7 +502,7 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
     new = list(lines)
     if not again:
         add(new, "Gate Evidence", [receipt(args.phase, verdict, tier or "unknown", place.now)])
-        lacks += order_problems(log.name, lines, new)
+        lacks += order_problems(log.name, lines, new) + (not_seen_yet(done, tier, args.phase) if ok else [])
     if lacks:
         raise Refused("; ".join(lacks) + f" | done so far: {', '.join(done) or 'nothing'} | next: {next_step(lines)}")
     now_in = args.phase if ok else "implement" if args.phase == "review" else args.phase
@@ -433,7 +524,7 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
     if args.phase == "review" and ok:
         set_field(new, "Reviewed Tree", runs.fingerprint(place.root) or "none")
     if args.phase == "test" and tier in BIG and not body(new, "Test Gate Results"):
-        add(new, "Test Gate Results", [f"- not recorded by a tool: {line(t)}" for t in args.evidence])
+        add(new, "Test Gate Results", [f"- not recorded by a tool: {line(t)}" for t in args.evidence or ["see ## Evidence"]])
     write(log, new)
     if args.pause or args.phase == "handoff" or next_step(new).startswith("done"):  # /ship may come from a new conversation
         place.free_lock(log)
@@ -445,8 +536,12 @@ def cmd_step(args: argparse.Namespace, place: Place) -> int:
 def changed_files(place: Place, base: str) -> list[str]:
     """What this task changed, without the records; whole folders when there are many."""
     names: set[str] = set()
+    if not runs.shutil.which("git"):
+        return []
     if re.fullmatch(r"[0-9a-fA-F]{7,64}", base or ""):
-        names.update(runs._git(place.root, "-c", "core.quotepath=off", "diff", "--name-only", base).stdout.splitlines())
+        names.update(runs._git(place.root, "-c", "core.quotepath=off", "diff", "--name-only", "--relative", base).stdout.splitlines())
+    else:  # the task began before the first commit
+        names.update(runs._git(place.root, "-c", "core.quotepath=off", "ls-files").stdout.splitlines())
     names.update(runs._git(place.root, "-c", "core.quotepath=off", "ls-files", "-o", "--exclude-standard").stdout.splitlines())
     names = {n for n in names if not n.startswith(".agentcortex/context/")}
     return sorted(names) if len(names) <= 30 else sorted({(n.rsplit("/", 1)[0] + "/") if "/" in n else n for n in names})
@@ -470,13 +565,12 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
     log = place.log()
     index = place.root / ARCHIVE / "INDEX.jsonl"
     if log is None:  # interrupted after the move? then the entry is what is missing
-        known = {e.get("log") for _, e in chain.all_entries(index)}
-        left = [p for p in place.archived() if p.name not in known and "ship" in passed(read(p))]
-        if not left:
-            raise Refused("there is no log for this branch" + ("; its last one is archived and recorded" if place.archived() else ""))
-        target = left[-1]
+        target = place.interrupted()
+        if target is None:
+            raise Refused("there is no log for this branch" + ("; its last one is archived and recorded, or was written by hand" if place.archived() else ""))
         file = finish(args, place, target, read(target), target)
-        place.free_lock(place.root / WORK / f"{place.key}.md")
+        for name in runs.log_names(place.branch):
+            place.free_lock(place.root / WORK / f"{name}.md")
         return say_shipped(place, target, file, read(target))
     lines = read(log)
     tier = order.classification(lines)
@@ -485,16 +579,19 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
     if "ship" not in passed(lines):
         lacks = []
         add(new, "Gate Evidence", [receipt("ship", "PASS", tier or "unknown", place.now)])
-        lacks += order_problems(log.name, lines, new)
+        lacks += order_problems(log.name, lines, new) + not_seen_yet(passed(lines), tier, "ship")
         if not body(new, "Evidence"):
             lacks.append("`## Evidence` is empty")
         fails, warns = runs.check_log(log, runs.fingerprint(place.root), shipping=True)
         lacks += fails
         if tier in BIG:
-            specs = spec_list(new)
+            specs = own_specs(new)
             lacks += [p for s in specs if (p := spec_problem(place.root, s))] or ([] if specs else ["--spec: no spec is named"])
             if not any(UNDO_RE.search(t) for t in body(new, "Known Risk")):
                 lacks.append("--rollback: how to undo it")
+        code = unseen(place.root, lines)
+        if code:
+            lacks.append("product code changed after the review: " + ", ".join(code[:5]) + "; implement, review and test again")
         at = section(new, "Decisions")
         if at:
             open_ones = [e.splitlines()[0] for e in decisions.parse_decision_entries(["## Decisions", *new[at[0]:at[1]]])
@@ -505,9 +602,6 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
             raise Refused("; ".join(lacks) + f" | done so far: {', '.join(passed(lines)) or 'nothing'} | next: {next_step(lines)}")
         for text in warns:
             print("note:", text)
-        later = unseen(place.root, lines)  # may be from the merge of the main branch: only the caller knows
-        if later:
-            print("note: changed after the review, look at it if it is not from the main branch: " + ", ".join(later[:5]))
     code = held(place.take_lock(log, "ship", args.takeover), log)
     if code:
         return code
@@ -575,6 +669,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     s.add_argument("--skills", help="skill (reason), ...")
     s.add_argument("--domain", help="primary domain of the spec")
     s.add_argument("--paths", nargs="+", help="files the task will change; says which ADRs cover them")
+    s.add_argument("--pause", action="store_true", help="the turn ends with a question to the user: hold no lock meanwhile")
     p = sub.add_parser("step", parents=[every], help="record the end of a phase")
     p.add_argument("phase", choices=PHASES[1:])
     p.add_argument("--did", required=True, help="what changed and what was decided, one line")
@@ -595,6 +690,12 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     args = parse(argv)
     try:
+        for name, value in vars(args).items():
+            if any(isinstance(v, str) and not v.strip() for v in (value if isinstance(value, list) else [value])):
+                raise Refused(f"--{name.replace('_', '-')} is empty")
+        if args.confidence is not None and not 0 <= args.confidence <= 100:
+            raise Refused("--confidence is a number from 0 to 100")
+        args.spec = [s.replace("\\", "/").removeprefix("./") for s in args.spec or []]
         return {"start": cmd_start, "step": cmd_step, "ship": cmd_ship}[args.cmd](args, Place(args))
     except Refused as why:
         print(f"REFUSED, nothing written: {why}")

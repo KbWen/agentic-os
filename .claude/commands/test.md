@@ -4,7 +4,7 @@ Execute the canonical workflow: `.agent/workflows/test.md`
 
 ## Required reads before execution
 
-1. Active Work Log — must contain implementation evidence
+1. Active Work Log, if there is one: it must contain implementation evidence
 
 ## Execution
 

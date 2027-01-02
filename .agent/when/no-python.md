@@ -1,10 +1,10 @@
 # No Python
 
-**Open when** `python` is not there or does not run. Say so once. The phases and their gates stay as they are; only the writing is done by hand, and nothing below turns into a PASS of its own. Log the first write by hand in `## Drift Log`.
+**Open when** `python` is not there or does not run. First try `python3`, then `py -3`: one that runs (3.9 or newer) takes its place in every command, and you need nothing below. None runs: say so once. The phases and their gates stay as they are; only the writing is done by hand, and nothing below turns into a PASS of its own. Log the first write by hand in `## Drift Log`.
 
 ## Opening the Log
 
-Write `.agentcortex/context/work/<worklog-key>.md`, before anything else is written. The key: the branch name in lower case, each character outside `a-z 0-9 . _ -` becomes `-`, several `-` become one, no `-` or `.` at the ends, at most 100 characters.
+Write `.agentcortex/context/work/<worklog-key>.md`, before anything else is written. The key: the branch name in lower case, each character outside `a-z 0-9 . _ -` becomes `-`, several `-` become one, no `-` or `.` at the ends, at most 100 characters. A branch name in another script (座位) keeps its letters, only `/` becomes `-`.
 
 ```markdown
 # Work Log: <branch-name>

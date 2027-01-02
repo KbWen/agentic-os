@@ -21,7 +21,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from record_test_run import _git, _header_branch, worklog_key
+from record_test_run import _git, is_log_of
 
 STEPS = ("bootstrap", "plan", "implement", "review", "test")
 # Out-of-band receipts: not steps, so they are skipped wherever they appear.
@@ -240,9 +240,7 @@ def current_logs(root: Path, logs: list[Path]) -> set[Path]:
     if head.returncode != 0:
         return set()
     branch = head.stdout.strip()
-    key = worklog_key(branch)
-    return {p for p in logs if p.name.lower() == f"{key}.md"
-            or (p.name.lower().endswith(f"-{key}.md") and _header_branch(p) == branch)}
+    return {p for p in logs if is_log_of(p, branch)}
 
 
 def main(argv: list[str] | None = None) -> int:

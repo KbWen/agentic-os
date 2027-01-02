@@ -35,7 +35,7 @@ A confidence below 80% in the log with no clarification recorded, or an error pa
 ## Ship Checklist (in this order)
 
 1. **Documents first**, so that one test run covers them too:
-   - the spec that is now fully built: `status: shipped`; another spec this task wrote and the user approved: `status: frozen`; not approved: it stays `draft`, and you name it. Documents with `status: living` or `raw` stay as they are.
+   - the spec that is now fully built: `status: shipped` (a topic taken out keeps `cancelled`); another spec this task wrote and the user approved: `status: frozen`; not approved: it stays `draft`, and you name it. Documents with `status: living` or `raw` stay as they are.
    - `docs/specs/_product-backlog.md` or `_raw-intake*.md` exists: `.agent/when/backlog.md` (the row becomes `Shipped`).
    - `feature` / `architecture-change` whose spec, or `Primary Domain Snapshot` in the log, names a domain other than `none`, or `docs/reviews/` holds structured `routing_actions` blocks with `status: pending` for that domain: `.agent/when/domain-doc.md`. The domain's L2 log gets its entry, or a stated reason why not; neither = ship gate fail.
    - `## Decisions` in the log holds an entry: `.agent/when/decisions.md`, one marker for each.

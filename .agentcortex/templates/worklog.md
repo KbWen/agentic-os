@@ -16,7 +16,7 @@ usage: Written by work_record.py, which opens a section when there is something 
 - Owner: `<session-id or username>`
 - Guardrails Mode: `<Full | Quick | Lite>`
 - Current Phase: `<bootstrap | plan | implement | review | test | ship>`
-- Diff Base SHA: `<git-sha or none>` <!-- immutable: set once on first /implement -->
+- Diff Base SHA: `<git-sha or none>` <!-- immutable: set once, at the plan -->
 - Checkpoint SHA: `<git-sha or none>` <!-- mutable: refresh each commit -->
 - Recommended Skills: `<comma-separated skill IDs or none>`
 - Primary Domain Snapshot: `<domain | none>`

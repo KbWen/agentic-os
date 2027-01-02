@@ -51,7 +51,7 @@ Look first, in one command: `ls .agentcortex/context/work .agentcortex/context/a
 python .agentcortex/tools/work_record.py start --tier <tier> --why "<1 line>" --request "<the user's words, including every constraint they stated>" --paths <target files> --skills "<from §3.6>" --domain <primary domain or none>
 ```
 
-Nothing is written before this (`shared-contracts.md §Records`; no Python: `.agent/when/no-python.md`). `--paths` makes it say which ADRs cover the files:
+Nothing is written before this (`shared-contracts.md §Records`; no Python: `.agent/when/no-python.md`). `feature` / `architecture-change`: with `--pause`, since the turn ends with the OK on the spec. `--paths` makes it say which ADRs cover the files:
 
 - covered: read them now.
 - `feature`, not covered: one report line. No ADR at all: `"🏗️ No architecture ADR yet; /app-init can set project conventions."` Go on.

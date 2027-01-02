@@ -26,6 +26,7 @@ Output Format:
 Checkpoints:
 
 - AC MUST be objectively verifiable.
+- A change that deletes, imports or bulk-changes saved data keeps every rule of the other specs, also one that holds only because of what is saved now: the default in your draft stores the value that rule needs. Mark such a rule `(changed …)` only when the user's words name it; a word that can mean something else ("ids are free again": which ids?) does not.
 - MUST check for conflicting legacy specs, and correct the old value wherever `docs/` or `README.md` still states it.
 - Say what holds ("closes at 22:00"), not what to avoid. The code can be wrong: in a spec written after it, a rule that only the code shows gets `(from the code, to confirm)`.
 - Non-goals MUST prevent scope creep.
