@@ -2,6 +2,11 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-claude-u1-remove-needless-stops-2026-12-22
+- Feature shipped: **a task runs to a checked result; the AI asks only when the answer matters.** One closed list of reasons to stop lives in `AGENTS.md` (Runtime v1 item 7); `/bootstrap <task>` continues through plan, implementation and checks; nothing is committed, pushed or shipped unasked, `/hotfix` included; a draft spec needs approval before planning; "OK" is a yes to the one thing asked. ADR-011 amended. Trial (478 sessions): small tasks working in the first turn 3/28 -> 55/56, cost per correct task down on all three models. Accepted limit: small models may miss a frozen spec, Haiku 4.5 pushed unasked in 2 of 13.
+- Review: fresh reviewer, four rounds (7 gaps, 4, 1, PASS); two edits beyond the owner's approval taken back.
+- Tests: full suite 1177 passed, 39 skipped, 0 failed; 30 stop-list guard cases; validate.sh fail=0; validate.ps1 on Windows CI. SSoT 236 -> 237; Spec Index +1, 1 folded; Ship History rotated at cap 10.
+
 ### Ship-claude-u2-install-result-honesty-2026-12-22
 - Feature shipped: **install, upgrade and `validate` say what really happened.** Whether the rules load is read from `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, not guessed from a leftover sidecar: a project whose own `CLAUDE.md` never imported the rules used to pass silently. An edited file gets a sidecar only when the framework changed it or the last offer is unmerged; kept files are named; an update that changes nothing leaves the manifest untouched. ADR-005 amended.
 - Review: independent reviewer (Fable 5.2, 4 real deploys) READY with one design gap (an offer lives in a gitignored file) and five small findings; fixed except one documented limit. Own test run caught an endless loop on blank lines before review.

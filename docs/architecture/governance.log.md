@@ -272,3 +272,10 @@ source_sha: 1b11c26
 - [CONSTRAINT] No duty is dropped without the owner's OK by name.
 - [TRADEOFF] The records command and the short files wait for Part 2, although they hold about half of the
   estimated saving: they carry most of the risk.
+
+### [governance][2027-01-02][claude/upbeat-mccarthy-oco6q4]
+source_spec: docs/specs/lighter-entry-file.md
+source_sha: cabafcc
+- [DECISION] `AGENTS.md` holds what every conversation needs; the full flow has a rule file of its own, read once.
+- [CONSTRAINT] The fenced safety block stays in `AGENTS.md`, unchanged.
+- [TRADEOFF] Text moves first, word for word. Shortening it comes later, with its own trial.
