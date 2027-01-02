@@ -38,7 +38,7 @@ class LifecycleContractTests(unittest.TestCase):
         self.assertIn("## Phase Output Compression", self.agents_text)
         self.assertIn("Each phase file has its own block", self.agents_text)
         for name, line in (("plan", "AC Coverage: AC-1"), ("implement", "Files: <list of files touched>"),
-                           ("review", "**Burden of Proof table** (mandatory"), ("test", "Result: <passed>/<total> passed"),
+                           ("review", "| # | Criterion | Verdict | Evidence |"), ("test", "Result: <passed>/<total> passed"),
                            ("ship", "Evidence: Ref: Work Log")):
             text = (ROOT / ".agent" / "workflows" / f"{name}.md").read_text(encoding="utf-8")
             self.assertIn(line, text, name)
@@ -67,8 +67,7 @@ class LifecycleContractTests(unittest.TestCase):
         test_text = (ROOT / ".agent" / "workflows" / "test.md").read_text(encoding="utf-8")
         self.assertIn("Everything else is terse.", review_text)
         self.assertIn("no task description, plan or AC prose", review_text)
-        self.assertIn("Output Compression Rule", test_text)
-        self.assertIn("Do not reprint the full test skeleton", test_text)
+        self.assertIn("A failing test: 1 line each", test_text)
 
     def test_review_invariant_proof_requires_boundary_evidence(self) -> None:
         """#203: a code citation must not prove an invariant, and a contradicting
@@ -77,18 +76,18 @@ class LifecycleContractTests(unittest.TestCase):
         self.assertIn("code evidence alone leaves the row `✗ UNPROVEN`", review_text)
         self.assertIn("hits the boundary", review_text)
         self.assertIn("of any severity that contradicts a `✅ PROVEN` row reverts it to `✗ UNPROVEN`", review_text)
-        self.assertIn("`✗ UNPROVEN` or `⚠️ PARTIAL` row without `[NEEDS_HUMAN]` makes the receipt `NOT READY`", review_text)
+        self.assertIn("**Gate rule**: Any AC remaining `✗ UNPROVEN`, or `⚠️ PARTIAL` without `[NEEDS_HUMAN]`", review_text)
         # The invariant rule must govern BOTH evidence lists, so it sits above the first one.
         self.assertLess(review_text.index("code evidence alone"),
-                        review_text.index("### For feature / architecture-change (Spec-Based)"))
+                        review_text.index("**feature / architecture-change**, against EVERY AC"))
         # The receipt is written after the Self-Check, so a reverted row never needs a re-issued receipt
         # (validate.sh ignores a NOT READY that follows a review PASS).
-        self.assertIn("After completing the table and the Self-Check Protocol below, emit the Gate Receipt", review_text)
+        self.assertLess(review_text.index("## Self-Check Protocol"), review_text.index("work_record.py step review"))
         self.assertNotIn("re-issue", review_text)
         self.assertLess(review_text.index("## Burden of Proof Protocol"), review_text.index("code evidence alone"))
-        # An untagged PARTIAL row must not satisfy the PASS bullet.
-        self.assertIn("**If every row is `✅ PROVEN` or tagged `[NEEDS_HUMAN]`**", review_text)
-        self.assertIn("Verdict: NOT READY | Classification: <classification> | Transition: REVIEWED", review_text)
+        # An untagged PARTIAL row must not count as proven.
+        self.assertIn("the user's acknowledgment cited in the row (a gap note is not a tag) → `NOT READY`", review_text)
+        self.assertIn('step review --verdict "NOT READY"', review_text)
 
     def test_quick_win_phases_exclude_review_and_test(self) -> None:
         """Quick-win required phases MUST NOT include review/test per hard rules."""

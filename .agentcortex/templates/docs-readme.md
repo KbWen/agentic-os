@@ -14,7 +14,7 @@ If your project already has a `docs/README.md`, keep that file and merge these h
 
 | Type | Path | Status | Lifecycle | Owner Workflow |
 |---|---|---|---|---|
-| Domain Doc (Synthesis) | `docs/architecture/<domain>.md` | `living` | Created by `/app-init`; read by `/bootstrap`; rewritten only by `/govern-docs --restructure` | `/govern-docs` |
+| Domain Doc (Synthesis) | `docs/architecture/<domain>.md` | `living` | Created by `/app-init` when there is content; read by `/bootstrap`; rewritten only by `/govern-docs --restructure` | `/govern-docs` |
 | Domain Doc (Decision Log) | `docs/architecture/<domain>.log.md` | `living` | Created on first `/ship` consolidation; append-only | `/ship` |
 | Feature Spec | `docs/specs/<feature>.md` | `draft → frozen → shipped` | Created by `/spec`; frozen on approval; shipped by `/ship` | `/spec`, `/ship` |
 | ADR | `docs/adr/ADR-NNN-<name>.md` | `accepted` | Created by `/adr` or `/app-init`; one per topic, changed in place with a `## History` line | `/adr` |

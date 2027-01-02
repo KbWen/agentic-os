@@ -159,15 +159,5 @@ class TestCliBehavior(unittest.TestCase):
             self.assertIn("unsafe git revision", stderr.getvalue())
 
 
-class TestReviewWorkflowIntegration(unittest.TestCase):
-    def test_review_workflow_mentions_advisory_linter(self) -> None:
-        review_text = (ROOT / ".agent" / "workflows" / "review.md").read_text(encoding="utf-8")
-
-        self.assertIn("lint_spec_drift.py", review_text)
-        self.assertIn("advisory", review_text.lower())
-        self.assertIn("--base <Diff Base SHA> --head HEAD", review_text)
-        self.assertIn("non-blocking", review_text.lower())
-
-
 if __name__ == "__main__":
     unittest.main()

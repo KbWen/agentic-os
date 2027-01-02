@@ -3,43 +3,22 @@ description: Workflow for importing external specs (from other LLMs, humans, or 
 ---
 # /spec-intake
 
-Accept an externally produced spec in any form and integrate it into the project governance system. The AI handles all organization and quality assessment — the user only needs to provide the raw material.
+Take a spec or an idea in any form, small or large, and turn it into a backlog and specs. The user brings the material; sorting it and judging its quality is the AI's work.
 
-> **Design Intent**: Token-efficient handoff between a "spec-producing" LLM and an "implementing" agent. The spec may be large (full product spec) or small (single feature). The AI adapts automatically.
-
----
+**Another entry**: the request is about features already in `_product-backlog.md` (the next one, another order or priority, defer, cancel, merge, split) → §8, not §1.
 
 ## 1. Receive Input
 
-Accept spec from the user in ANY of these forms — do NOT ask the user to reformat:
+Pasted text, a file path (read it at once), a description in plain words ("我要做一個 X，大概有 A、B、C 功能"), or a mix. Never ask the user to reformat, restructure or shorten it.
 
-- **Inline paste**: Raw text pasted into the conversation
-- **File path**: `"Spec is at docs/specs/draft.md"` or similar
-- **Natural language**: `"我要做一個 X，大概有 A、B、C 功能"`
-- **Mixed**: Partial spec + verbal description
+**Research files**: if `docs/specs/_research-*.md` exist, list them and ask: `"Found research files: <list>. Load which as background context for this intake? (all / specific / none)"`. Do not load them unasked: they may come from an abandoned session. Use what the user picks, and do not ask again for what is in it. Once the backlog or the single spec is written, delete the files that were used; for each of the others ask `"Delete stale research file <name>? (yes/no)"`.
 
-If the spec source is a file path, READ it immediately. Do NOT ask the user to paste it again.
+## 1a. Write First, Then Think
 
-### Pre-flight: Research Artifacts
-
-Before processing any input, glob `docs/specs/_research-*.md`:
-- If files exist: list them to the user and ask: `"Found research files: <list>. Load which as background context for this intake? (all / specific / none)"`. Do NOT auto-prepend — stale files from abandoned sessions cause cross-contamination.
-- On the user's selection: read the chosen files and use their content as background context. Do NOT ask the user to re-explain findings already captured there.
-- **After** the Feature Inventory is written to `_product-backlog.md` (or a single feature spec is generated), delete each **consumed** `_research-*.md` file (only the ones the user selected). Files the user rejected as irrelevant should also be flagged: `"Delete stale research file <name>? (yes/no)"` — delete on confirmation. These files are transient by design.
-
----
-
-## 1a. Context Budget: Persist Before Processing
-
-**Problem**: A large spec (5K–50K+ tokens) pasted into conversation stays in context history permanently. As the conversation continues through bootstrap → plan → implement, the original spec blob competes for context window space, and context compression may silently discard critical details.
-
-**Rule: Write first, think second.**
-
-1. **Check for existing intake artifacts**:
-   - If `docs/specs/_raw-intake.md` already exists, archive it to `docs/specs/_raw-intake-<date>.md` before writing the new one.
-   - If `docs/specs/_product-backlog.md` already exists, warn: `"⚠️ Active backlog exists with [N] features. Merge new spec into existing backlog, or start a separate backlog?"` STOP until user decides.
-
-2. **Immediately** write the raw input to `docs/specs/_raw-intake.md`:
+1. Look at what is there:
+   - `docs/specs/_raw-intake.md`: rename it to `_raw-intake-<date>.md` first.
+   - `docs/specs/_product-backlog.md`: open `.agent/when/backlog.md` §In `/spec-intake` (labels, old columns, declined clusters), ask `"⚠️ Active backlog exists with [N] features. Merge new spec into existing backlog, or start a separate backlog?"` and STOP until the user decides.
+2. Write the input at once to `docs/specs/_raw-intake.md`, word for word, also the content of a file the user named:
    ```markdown
    ---
    status: raw
@@ -50,243 +29,141 @@ Before processing any input, glob `docs/specs/_research-*.md`:
 
    <full original content, unmodified>
    ```
-   - If input was a file path, copy the file content into `_raw-intake.md` so the original path can be ignored later.
-   - If input was inline paste, write verbatim. Do NOT summarize or restructure at this stage.
+3. From here on read from this file, not from the conversation, and of it only the part you need.
+4. **Keep it until the last feature from it has shipped.** It (and a renamed `_raw-intake-<date>.md`) holds the user's own words; a backlog row is one line. `/ship` deletes it when all its features are Shipped or Cancelled. It is no spec and is in no list.
 
-3. **All subsequent steps read from `_raw-intake.md`**, NOT from conversation history.
-   - Step 2 (Size Classification): `read docs/specs/_raw-intake.md`
-   - Step 2a (Decomposition): read relevant sections of `_raw-intake.md`
-   - Step 3 (Feature Spec Generation): read ONLY the section of `_raw-intake.md` relevant to the selected feature
-
-4. **Keep it until the last feature from it has shipped.** `_raw-intake.md` (and a renamed `_raw-intake-<date>.md`) holds the user's own words; a backlog row is one line. `/ship` step 4 deletes the file when all its features are Shipped or Cancelled.
-
-**Why this matters**:
-- Conversation context stays lean: only the Feature Inventory table needs to be in active conversation, not the full spec
-- Context compression can safely discard the original paste without data loss — everything is in files
-- Cross-session resilience: if the user runs `/handoff` and starts a new conversation, the next session reads `_product-backlog.md` and individual specs, not a lost conversation blob
-- Aligns with `context-budget.md` principle: minimize governance reads per turn
-
----
-
-## 2. Size Classification
-
-After reading the input, classify it as one of:
+## 2. Size
 
 | Type | Signal | Path |
 |---|---|---|
-| **Single-feature spec** | One coherent goal, one set of ACs | → Step 2b (label & cluster check), then Step 3 |
-| **Multi-feature / product spec** | Multiple distinct features, epics, or modules | → Step 2a (decompose first) |
-| **Vague / incomplete intent** | No clear goal or ACs | → Ask ONE targeted question, append answer to `_raw-intake.md`, then re-enter Step 2 |
+| Single feature | One goal, one set of ACs | §2b, then §3 |
+| Several features, a product | Distinct features, epics or modules | §2a |
+| Vague | No clear goal or ACs | Ask ONE targeted question, add the answer to `_raw-intake.md`, begin §2 again |
 
-### 2b. Label & Cluster Check (for single-feature specs)
+**Kind, Labels, Priority** of every item:
+- Kind: what §6 says, by where the item comes from; from a user's spec `feature`, or `quick-win` by its size.
+- Labels: 1-2 domain words. Labels are in use already: take the closest one, a new one only if none fits. Unsure which: show the existing labels and ask the user to pick.
+- Priority: what others depend on is `P0`, what users mainly come for `P1`, polish `P2`. Unclear: `—`, and ask when you show the result.
 
-Before generating the feature spec, do a quick backlog scan:
+### 2a. Several Features
 
-1. **Assign Kind, Labels, and Priority**:
-   - **Kind**: `feature` (planned by user) · `review-finding` (surfaced by review/audit) · `quick-win` (small, no spec needed) · `hotfix-spawn` (systemic issue from a hotfix). Choose the one that best describes the origin.
-   - **Labels**: 1–2 domain words. **Label reuse rule**: if `_product-backlog.md` exists, read the existing label set first and reuse the closest match — do NOT invent a new label when an existing one fits. When ambiguous, show existing labels and ask the user to pick.
-   - **Priority**: Infer from context or ask: `P0` (blocking) · `P1` (high value) · `P2` (nice to have) · `—` (defer decision).
-
-2. **Scan existing backlog**: If `docs/specs/_product-backlog.md` exists, check for items sharing the same label.
-   - **Match found**: Surface it:
-     ```
-     📎 Related items found in backlog (label: '[label]'): #N <Feature>, #M <Feature>.
-     Treat this as part of that cluster, or as a standalone feature?
-     cluster    → adds this item to the backlog alongside the existing items (no new isolated entry)
-     standalone → treats this as an independent feature with its own backlog row
-     ```
-     If cluster → add this item to the backlog under that label instead of creating a new isolated spec entry. Check if 3+ same-label items now exist with no parent spec — if so, suggest creating one (same prompt as §2a step 2). **Suppression**: if the user replies "no, don't ask again" or equivalent, append `<!-- cluster-declined: <label> <YYYY-MM-DD> count:<N> -->` to the backlog's `## Source Summary` section (where `count` is the current same-label item count at decline time). Subsequent cluster checks MUST skip that label UNLESS the same-label item count has grown by ≥3 since decline, OR 90 days have passed — whichever comes first.
-   - **No match**: Proceed to Step 3 with the assigned label recorded.
-
-### 2a. Decomposition (for multi-feature / product specs)
-
-When the spec is large, read from `docs/specs/_raw-intake.md` (NOT from conversation memory):
-
-1. Extract a **Feature Inventory** — one row per distinguishable feature/module, assigning Kind, Labels, and rough Priority per item:
-
-   ```
-   ## Feature Inventory (extracted from spec)
-   | # | Feature | Kind | Labels | Priority | Rough Tier | Dependencies |
-   |---|---|---|---|---|---|---|
-   | 1 | User Auth | feature | auth | P0 | feature | — |
-   | 2 | Dashboard | feature | ui, analytics | P1 | feature | #1 |
-   | 3 | DB Schema | feature | infra | P2 | architecture-change | — |
-   ```
-
-   Rough Tier uses classification from `class-in-doubt.md §10.1`.
-
-   **Label reuse rule**: If `_product-backlog.md` already exists, extract the distinct label values currently in use (scan the `Labels` column). Match new items to existing labels first — only create a new label when none of the existing ones fit. This prevents vocabulary drift across sessions (`auth` vs `authentication` vs `login` are the same domain; pick whichever is already in the backlog). When unsure, show the existing label set and ask the user to pick.
-
-   **Kind assignment**: All items extracted from a user-provided spec default to `feature` or `quick-win` based on scope. Items surfaced by a `/review` or `/audit` session should be marked `review-finding`. Items that reveal a systemic issue during a hotfix are `hotfix-spawn`.
-
-   **Priority assignment**: Infer from spec signals (blocking dependencies → P0, core user-facing → P1, polish/optional → P2). When signals are ambiguous, default to `—` and ask the user after presenting the inventory.
-
-2. **Label cluster check**: Scan **the inventory just extracted** for internal clusters (3+ items in the same inventory sharing a label — these are candidates to unify before creating individual specs). Also read any existing `_product-backlog.md` `## Source Summary` for `<!-- cluster-declined: ... -->` markers and skip suppressed/unexpired labels. For each non-suppressed cluster found, surface it before saving:
+1. Extract a **Feature Inventory**, one row per feature or module, in the columns of §6 (`Tier` is a rough class by `class-in-doubt.md §10.1`).
+2. **Clusters**: 3 or more items of this inventory share a label, and the label was not declined (`.agent/when/backlog.md`): ask before saving:
    ```
    ⚠️ Label cluster detected: [N] items share label '[label]' with no parent spec.
    Recommend creating a feature spec to unify them before proceeding?
    yes → create unifying spec first, link items via Dependencies
    no  → proceed with individual items as-is
-   never ask again → records suppression marker; re-prompts if +3 items OR 90 days
+   never ask again → recorded; asked again after +3 items or 90 days
    ```
-   **Why scan the inventory, not the backlog**: on first import the backlog does not exist yet. Scanning only the saved backlog would make this check a no-op for the most common "first PRD" scenario.
-
-3. Save full product context to `docs/specs/_product-backlog.md` (see §6 for format). **Merge guard**: if an existing backlog lacks any of the new columns (`Kind`, `Labels`, `Priority`), add those columns and backfill existing rows with `—` before appending new rows. Apply all three together — do not add columns piecemeal across multiple sessions.
-
-4. **Present inventory to user and STOP**:
+3. Save everything to `docs/specs/_product-backlog.md` (§6).
+4. Show the inventory and STOP:
    ```
    Spec decomposed into [N] features. Which feature should we start with?
    (Reply with number or name — I'll generate the feature spec and run bootstrap.)
    ```
+5. Go on to §3 with **that feature only**. Also in a large product one feature at a time enters the implementation.
 
-5. After user selects, proceed to Step 3 for **that feature only**.
+### 2b. A Single Feature
 
----
+A backlog exists and has items with the same label: ask
+```
+📎 Related items found in backlog (label: '[label]'): #N <Feature>, #M <Feature>.
+Treat this as part of that cluster, or as a standalone feature?
+cluster    → a row beside the existing items, no spec of its own
+standalone → an independent feature with its own row
+```
+Cluster, and 3 or more items now share the label with no parent spec: the question of §2a step 2. No match: §3, and keep the label.
 
-## 3. Feature Spec Generation
+## 3. Write the Feature Spec
 
-Read ONLY the relevant section of `docs/specs/_raw-intake.md` (an older intake: `_raw-intake-<date>.md`) for the selected feature (use offset/limit or targeted search — do NOT re-read the entire file).
+**Before writing**
+- Specs on the same topic: `python .agentcortex/tools/project_lists.py specs`. One exists: change that one (§8b), write no second.
+- Dependencies must be `Shipped` or `In Progress`. Else ask: `"⚠️ Feature #N depends on #M which is still Pending. Proceed anyway or pick another?"`
+- Read only the part of `_raw-intake.md` (older intake: `_raw-intake-<date>.md`) about this feature. It is gone: `.agent/when/backlog-change.md` §Raw File Gone.
+- Of a spec it depends on, read only `## API / Data Contract` and `## Constraints`; keep to them, and mark what comes from there `[FROM-DEPENDENCY: <spec-name>]`.
 
-**Cross-feature content dependency**: If the selected feature has dependencies (per Feature Inventory), also read the dependency's frozen spec for API contracts, data schemas, or interface definitions that the current feature must conform to. Read only the `## API / Data Contract` and `## Constraints` sections of the dependency spec — do NOT read the full file. Mark fields derived from dependency specs as `[FROM-DEPENDENCY: <spec-name>]`.
+**Form**: `.agentcortex/templates/spec-app-feature-<project>.md`, where `<project>` is the `Project Name` in `current_state.md`. Name not set or no such file: the only other `spec-app-feature-*.md`; several: ask which. None: `spec-app-feature.md`. Keep only the sections this feature needs (the project ADR says what the project has). No template at all: the form below.
 
-**Fallback (if `_raw-intake.md` was deleted)**: This happens during continuation (§8a) when an older version of this framework deleted the raw spec after the first feature. In this case, generate the feature spec from: (1) `_product-backlog.md` Feature Inventory row + Source Summary, (2) any shipped feature specs as style reference, (3) dependency specs for API/contract alignment, (4) targeted questions if critical details are missing. Mark all non-obvious fields as `[INFERRED]`.
-
-**Template Selection**: Before generating, resolve the project-customized template:
-1. **Read `Project Name` from SSoT**: If `current_state.md` contains `- **Project Name**: <value>` and the value is not `(set by /app-init)` or empty, use that value as `<project>`. Check `.agentcortex/templates/spec-app-feature-<project>.md`.
-2. **Glob fallback** (if Project Name absent or template not found): glob `.agentcortex/templates/spec-app-feature-*.md`, exclude the base `spec-app-feature.md`. If exactly one match, use it. If multiple matches, surface the filenames and ask the user which to use.
-3. If no project-customized template found, check `.agentcortex/templates/spec-app-feature.md` (generic APP template).
-4. If neither exists, use the default format below.
-
-When an APP template is found, use it as the structure — include only the sections relevant to this feature (API, DB, Frontend, Auth). Remove sections that don't apply. Read the project ADR to determine which sections are applicable.
-
-Generate `docs/specs/<feature-name>.md` using the selected template or the default `/spec` workflow output format:
+Write `docs/specs/<feature-name>.md`, always as `status: draft`:
 
 ```markdown
 ---
 status: draft
 title: <Feature Name>
-source: external              ← marks this spec as externally sourced
-source_doc: <origin ref>      ← e.g. _product-backlog.md or "user-provided"
+source: external
+source_doc: <_product-backlog.md | "user-provided">
 created: <date>
-primary_domain: <domain|none> ← when clearly inferable from the source or existing domain docs
+primary_domain: <domain>      ← required for feature and architecture-change
 secondary_domains: []
 ---
 
 # <Feature Name>
 
 ## Goal
-...
+<which problem, for whom>
 
 ## Acceptance Criteria
-1. [INFERRED] ...   ← mark fields inferred from context
-2. ...
+1. [FROM-SOURCE] <one sentence: what holds, with exact values; no file, class or function names>
 
 ## Non-goals
-...
 
 ## Constraints
-...
 
 ## API / Data Contract
-...
+
+## Domain Decisions
+- [DECISION] | [TRADEOFF] | [CONSTRAINT] <one line: what, and why>
 
 ## File Relationship
 INDEPENDENT | REPLACES <existing-spec>
 ```
 
-**Tagging Rules**:
-- `[INFERRED]` — AI derived this from context, not stated explicitly in source
-- `[NEEDS-CONFIRMATION]` — required field but source was ambiguous
-- `[FROM-SOURCE]` — directly stated in the source spec (no inference)
+`## Domain Decisions`: required for `feature` and `architecture-change`, 1 to 10 entries, each with one of the three tags; `/ship` reads only this section for the Domain Docs.
 
-**Domain Doc L1 conflict check**:
-- If the generated spec declares `primary_domain` and `docs/architecture/<primary_domain>.md` exists with `status: living`, read that L1 before freeze.
-- Treat external source assumptions as candidate inputs, not authority. If the generated spec contradicts the L1 current design, surface the conflict in the Spec Review Report and require confirmation before freeze.
+**Tags**: `[FROM-SOURCE]` the source says it. `[INFERRED]` you derived it. `[NEEDS-CONFIRMATION]` needed, and the source is ambiguous.
 
----
+**Domain Doc L1 conflict check**: `docs/architecture/<primary_domain>.md` exists with `status: living`: read it before freezing. The source is a proposal, not an authority. Where it contradicts the current design, say so in the report; the user confirms the difference before the freeze.
 
-## 4. Quality Assessment
-
-After generating the spec, run quality check and output a **Spec Review Report**:
+## 4. Check the Quality
 
 ```
 ## Spec Review Report: <feature-name>
-
-✅ Confirmed (directly from source):
-- Goal: clear
-- AC #2, #3: verifiable
-
-⚠️ Inferred (AI-derived — please confirm):
-- AC #1: [INFERRED] assumed X because source said Y
-- Constraints: [INFERRED] assumed no mobile support based on scope
-
-⚠️ L1 conflict check:
-- Existing Domain Doc for <primary_domain>: aligned | conflicting | none
-- If conflicting: external source stays input-only until the user confirms the divergence
-
-❌ Missing (cannot proceed without):
-- (none)
-
+✅ From the source: <goal, AC numbers>
+⚠️ Inferred, please confirm: AC #1: assumed X because the source said Y
+⚠️ L1 conflict check, Domain Doc <primary_domain>: aligned | conflicting: <what> | none
+❌ Missing: <what, or none>
 Quality Tier: READY | NEEDS-ADJUSTMENT | INCOMPLETE
 ```
 
-| Quality Tier | Meaning | Next Action |
+| Tier | Meaning | Next |
 |---|---|---|
-| **READY** | All required fields present, no critical inference | → Step 5 (confirm & freeze) |
-| **NEEDS-ADJUSTMENT** | Some `[INFERRED]` or `[NEEDS-CONFIRMATION]` fields | → Ask targeted questions (max 3, batched) |
-| **INCOMPLETE** | Critical fields missing, cannot proceed | → Targeted Q&A, then regenerate spec |
+| READY | All required fields, no critical guess | §5 |
+| NEEDS-ADJUSTMENT | Open `[INFERRED]` or `[NEEDS-CONFIRMATION]` | Questions |
+| INCOMPLETE | A critical field is missing | Questions, then write the spec again |
 
-**Targeted Q&A Rules**:
-- Batch all questions into ONE message — never ask one at a time
-- Maximum 3 questions per round
-- Maximum 2 Q&A rounds total. If still `INCOMPLETE` after 2 rounds, escalate: `"⚠️ Spec remains incomplete after 2 rounds of Q&A. Options: (1) proceed with [INFERRED] fields marked, (2) defer this feature, (3) provide additional source material."`
-- Ask ONLY about `❌ Missing` and high-risk `[NEEDS-CONFIRMATION]` fields
-- Do NOT ask about non-goals, nice-to-haves, or already-clear fields
+**Questions**: all in one message, at most 3 per round, at most 2 rounds, only about what is missing and about high-risk `[NEEDS-CONFIRMATION]`. Still INCOMPLETE after 2 rounds: `"⚠️ Spec remains incomplete after 2 rounds of Q&A. Options: (1) proceed with [INFERRED] fields marked, (2) defer this feature, (3) provide additional source material."`
 
----
+## 4.5 Clarification Pass
 
-## 4.5 Clarification Pass (≤3 questions, optional)
-
-> Borrowed from spec-kit's Clarify gate, integrated as an in-step hook (not a new phase) to minimize governance friction.
-
-After Quality Assessment but **before** §5 Confirm & Freeze:
-
-1. Self-check: scan the generated spec for fields whose ambiguity would cause `/plan` to ask the user the same question later. Examples:
-   - Failure-mode policy that the spec leaves unspecified (e.g., "on validation error, retry / fail-fast / queue?")
-   - Boundary that affects API surface (e.g., "max payload size?")
-   - Cross-cutting policy (e.g., "logging required at boundary X?")
-2. If you find ≥1 such gap AND your `Confidence` for the spec is < 90%, batch up to **3** questions in a single message and STOP. Tag each question to the spec section it would resolve.
-3. If your `Confidence` for the spec is ≥ 90% (no critical ambiguity), SKIP this step entirely — do NOT ask theatrical questions. Proceed to §5.
-4. After user answers, write resolutions into a new spec section:
-   ```markdown
-   ## Clarifications Resolved
-   - <Q1 topic>: <answer applied to AC/Constraint/...>
-   - <Q2 topic>: ...
-   ```
-5. Hard cap: **one** Clarification Pass round per spec. If after answering, more questions surface, classify the spec as `INCOMPLETE` and route to existing §4 Q&A protocol (max 2 rounds, batched).
-
-**Anti-pattern**: do not use this pass to re-ask anything already answered in source material, dependency specs, or `current_state.md` Global Lessons. The pass exists to reduce `/plan` churn, not to perform interrogation.
+Once per spec, before §5. Look for what `/plan` would have to ask later: what happens on a failure (retry, stop, queue), a limit that shapes the API, a rule across the whole product. There is such a gap and your `Confidence` in the spec is below 90%: ask at most **3** questions in one message, each with the section it settles, and STOP. Otherwise ask nothing. Do not ask what the source, a dependency's spec or the Global Lessons already answer. Write the answers into the ACs and constraints. More questions come up: the spec is INCOMPLETE, §4.
 
 ## 5. Confirm & Freeze
 
-After the user approves the spec (an answer to one open item resolves only that item; keep the other tags until answered):
+Only after the user approves the spec. An answer to one open item settles only that item; the other tags stay until they are answered.
 
-1. Remove all `[INFERRED]` / `[NEEDS-CONFIRMATION]` tags (incorporate answers)
-2. Set `status: frozen` in frontmatter
-3. If multi-feature: update `_product-backlog.md` Feature Inventory `Spec File` column to point to the frozen spec.
-4. Output confirmation:
-   ```
-   ✅ Spec frozen: docs/specs/<feature-name>.md
-   Continuing to /bootstrap.
-   ```
-
----
+1. Take out the `[INFERRED]` and `[NEEDS-CONFIRMATION]` tags, with the answers worked in.
+2. Set `status: frozen`.
+3. A backlog exists: put the spec in the `Spec File` column of its row.
+4. Say `✅ Spec frozen: docs/specs/<feature-name>.md. Continuing to /bootstrap.`
 
 ## 6. Product Backlog Format (`docs/specs/_product-backlog.md`)
 
+Update it each time a feature changes status.
+
 ```markdown
 ---
-status: living          ← never frozen; updated as features are selected
+status: living
 title: Product Backlog
 source: <origin>
 created: <date>
@@ -296,139 +173,49 @@ last_updated: <date>
 # Product Backlog
 
 ## Source Summary
-<1-3 sentence summary of the original product spec>
+<1-3 sentences on the original product spec>
 
 ## Feature Inventory
 | # | Feature | Kind | Labels | Priority | Spec File | Tier | Status | Dependencies |
 |---|---|---|---|---|---|---|---|---|
 | 1 | User Auth | feature | auth | P0 | docs/specs/user-auth.md | feature | In Progress | — |
 | 2 | Dashboard | feature | ui, analytics | P1 | — | feature | Pending | #1 |
-| 3 | DB Schema | feature | infra | P2 | — | architecture-change | Pending | — |
-| 4 | Fix N+1 query in UserList | review-finding | api | P1 | — | quick-win | Pending | — |
 
 ## Column Reference
-- **Kind**: `feature` (planned) · `quick-win` (small planned) · `review-finding` (surfaced by review/audit) · `hotfix-spawn` (systemic issue from hotfix)
-- **Priority**: `P0` (blocking, do now) · `P1` (high value, next batch) · `P2` (nice to have) · `—` (not yet prioritized)
+- **Kind**: `feature` (planned) · `quick-win` (small, needs no spec) · `review-finding` (from a review or audit) · `hotfix-spawn` (systemic issue from a hotfix)
+- **Priority**: `P0` (blocking, do now) · `P1` (high value, next batch) · `P2` (nice to have) · `—` (not decided)
 
 ## Status Key
 - Pending: not yet started
 - In Progress: spec generated, bootstrap running
 - Shipped: feature shipped (`python .agentcortex/tools/project_lists.py ships`)
-- Deferred: explicitly deferred
+- Deferred: put off by the user
+- Cancelled: not wanted any more, or merged or split into other rows
 ```
 
-Update this file each time a feature moves status.
+`living` means: always up to date, never frozen, no spec in the sense of `engineering_guardrails.md §4.2`.
 
----
+## 7. Hand Off to Bootstrap
 
-## 7. Hand Off to Bootstrap (Lite)
+Run `/bootstrap` in the same turn: approving the spec was the user's decision (`AGENTS.md` Runtime v1 item 7a). It gets the path of the frozen spec and the class from the inventory, takes goal, ACs and constraints from the spec, and does not write the spec again.
 
-After spec is frozen, run `/bootstrap` with these pre-filled values (skip re-deriving them):
+## 8. Later Changes
 
-- Spec path: already known from Step 3
-- Task classification: derived from Feature Inventory tier
-- Goal / AC / Constraints: read from frozen spec
+### 8a. The Next Feature
 
-Bootstrap Step 2a (Spec Scope) MUST reference the frozen spec file. It does NOT re-generate the spec.
+"Next feature", "下一個", "繼續": `.agent/when/backlog-change.md` §The Next Feature, then §3.
 
-Run `/bootstrap` in the same turn: approving the spec was the user's decision (`AGENTS.md` Runtime v1 item 7a).
+### 8b. Change an Existing Spec
 
----
+| Status | What to do |
+|---|---|
+| `draft` | Edit it. |
+| `frozen` | Only with the user's approval (`engineering_guardrails.md §4.2`): unfreeze, edit, freeze again, and write `"Spec amended: [reason]"` in the Work Log. Check whether features that depend on it are affected. |
+| `shipped` | Same topic: add or change the ACs in place, `(changed <date>: <why>)`; the text says what holds now, git keeps the old text. A `feature`-size change: back to `status: draft` until the new ACs are approved. Another topic: a new spec that points to the rules of this one and does not repeat them. |
+| No longer wanted | With the user's OK set only `status: cancelled`. |
 
-## 8. Feature Lifecycle (Continuation, Amendment, Reorder)
+A `cancelled` spec is a record: in no list, not read as a rule, never frozen or unfrozen.
 
-After the first feature is shipped, the product backlog becomes the long-term coordination point. This section defines how subsequent features are selected, how specs evolve, and how errors decrease over time.
+### 8c. Reorder, Reprioritize, Defer, Cancel, Merge, Split
 
-### 8a. Continuation: Selecting the Next Feature
-
-**Trigger**: User says "next feature", "下一個", "繼續", or any intent indicating continuation of multi-feature work.
-
-**Flow** (skips decomposition — already done):
-
-```
-AI reads _product-backlog.md
-    ↓
-Shows remaining Pending and Deferred features with dependency status:
-  "Pending: #2 Dashboard (blocked by #1 ✅), #3 DB Schema (ready)
-   Deferred: #4 Notifications (deferred — say 'un-defer #4' to resume)"
-    ↓
-User selects → AI runs Step 3 (feature spec generation)
-    ↓
-Normal flow: spec → freeze → bootstrap → the classification's required phases → ship
-    ↓
-/ship updates _product-backlog.md: feature status → Shipped
-```
-
-**Token savings**: The backlog table selects the feature; Step 3 then builds its spec from that feature's raw section and dependency contracts, or from Step 3's Fallback when `_raw-intake.md` is gone (label inferences). No full re-read of the product spec. Each subsequent feature costs LESS context than the first because:
-- Of the shipped specs only the ones that cover the next feature are read
-- Backlog narrows → fewer rows to evaluate
-- Lessons from prior features accumulate in Work Log / Global Lessons
-
-**Dependency check**: Before generating a feature spec, verify all dependencies are `Shipped` or `In Progress`. If blocked, warn: `"⚠️ Feature #N depends on #M which is still Pending. Proceed anyway or pick another?"`
-
-### 8b. Spec Amendment (Changing an Existing Spec)
-
-Specs will change. How they change depends on when:
-
-| Timing | Spec Status | Action |
-|---|---|---|
-| **Before implementation** | `draft` | Edit directly. No ceremony needed. |
-| **During implementation** | `frozen` | Unfreeze per §4.2 (user approval required), edit, refreeze. Update Work Log: `"Spec amended: [reason]"`. |
-| **After shipping** | `shipped` | Same topic: add or change the ACs in place, `(changed <date>: <why>)`; the text says what holds now, git keeps the old text (`engineering_guardrails.md §4.2`). A `feature`-size change: back to `status: draft` until the new ACs are approved. Another topic: a NEW spec that points to this one's rules and does not repeat them. No longer wanted at all: with the user's OK set only `status: cancelled`: it is then in no list. |
-
-**Backlog update**: If the amendment is significant enough to be a new feature, add it to `_product-backlog.md` as a new row.
-
-### 8c. Reorder, Defer, Cancel
-
-| Action | Trigger | What AI does |
-|---|---|---|
-| **Reorder** | "先做 #5" | Update `_product-backlog.md` order. Check dependency conflicts. |
-| **Reprioritize** | "這個 P0", "升到優先", "#3 改成 P1" | **Before updating**: if upgrading to P0, count existing P0 pending items. If count ≥ 3, ask: `"You currently have N P0 items (#A, #B, #C). Confirm adding another P0, or tell me which to downgrade?"` — wait for user reply before writing. Then update `Priority` field for the named item(s). Append an audit line to backlog `## Source Summary`: `- <YYYY-MM-DD>: #N Priority <old>→<new>`. If multiple items conflict (two P0s with dependency), warn: `"⚠️ Both #N and #M are P0 but #M depends on #N — confirm ordering?"` |
-| **Defer** | "先不做 #3" | Set status → `Deferred` in backlog. If spec was already generated, leave it as `draft` (not frozen). |
-| **Un-defer** | "恢復 #3", "un-defer #3" | Set status → `Pending` in backlog. If spec exists as `draft`, it remains usable. |
-| **Cancel** | "不做 #3 了" | Set status → `Cancelled` in backlog. If spec exists, add `status: cancelled` to frontmatter: it is then in no list. |
-| **Merge** | "把 #2 和 #3 合成一個" | **Pre-check**: If any source feature is `In Progress` or has a Work Log, warn: `"⚠️ #N is in progress with existing work. Merge will require re-bootstrap. Proceed?"`. Create new combined spec. Old specs get `File Relationship: REPLACED-BY <new>`. Archive affected Work Logs. Update backlog. |
-| **Split** | "把 #2 拆開" | **Pre-check**: If feature is `In Progress`, warn: `"⚠️ #N is in progress. Split will require re-bootstrap for both new features. Proceed?"`. Create two new specs. Old spec gets `REPLACED-BY <new-a>, <new-b>`. Archive affected Work Log. Update backlog with new rows. |
-
-### 8d. Cross-Feature Learning (Error Reduction Over Time)
-
-Each shipped feature produces lessons (via `/retro` → Work Log `## Lessons` → `current_state.md` Global Lessons). These lessons compound:
-
-```
-Feature #1: ship → lesson: "API contract needs explicit error codes"
-Feature #2: bootstrap reads Global Lessons → AI applies lesson to spec generation
-Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's patterns
-```
-
-**Spec quality improves over time** because:
-1. Each feature spec generation references Global Lessons from prior features
-2. The AI's `[INFERRED]` accuracy improves as more project context exists
-3. Shipped specs serve as pattern references for new specs (same style, same depth)
-
-**Rule**: When generating a spec for feature N, AI MUST read `current_state.md` Global Lessons AND check ONE shipped feature spec (most similar to current feature) as a style reference. Cost: ~100 extra tokens. Value: significantly fewer amendment cycles.
-
-### 8e. Product Lifecycle Phases
-
-| Phase | Backlog State | Spec Behavior | Token Profile |
-|---|---|---|---|
-| **Early (0-30% shipped)** | Mostly Pending | Frequent amendments, reorders common, specs are rough | Higher — more Q&A, more inference |
-| **Mid (30-70% shipped)** | Mixed | Dependencies surface, cross-feature issues emerge, amendments to frozen specs | Medium — lessons reduce inference |
-| **Late (70-100% shipped)** | Mostly Shipped | Bug fixes, refinements, scope trimming | Lower — patterns established, specs stable |
-
-**AI behavior adapts by phase**:
-- **Early**: Expect spec changes. Be lenient on [INFERRED] fields. Ask more questions upfront.
-- **Mid**: Flag dependency conflicts proactively. When amending a frozen spec, check if downstream features are affected.
-- **Late**: Default to changing the existing spec. Discourage scope expansion. Focus on completion.
-
----
-
-## Hard Rules
-
-1. **Burden on AI**: The user must never be asked to reformat, restructure, or pre-process the spec.
-2. **One feature at a time**: Even for large product specs, only ONE feature enters the implementation workflow at a time.
-3. **Draft before frozen**: Spec MUST start as `status: draft`. Never write `status: frozen` before user confirmation.
-4. **Backlog is living**: `_product-backlog.md` is never frozen. It is updated throughout the product lifecycle.
-5. **Conflict check**: Before writing a new spec, look for existing specs that overlap (`python .agentcortex/tools/project_lists.py specs`). Same topic: change that spec (§8b).
-6. **`living` status**: `_product-backlog.md` uses `status: living` in frontmatter. This is a distinct status from `draft`/`frozen` — it signals a persistent tracking document that MUST NOT be frozen or treated as a spec artifact by §4.2 Spec Freezing rules. AI MUST NOT attempt to freeze or review `living`-status documents for freeze compliance.
-7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input, kept until its last feature has shipped (§1a step 4). It is NOT a spec and is in no list. `/ship` step 4 deletes it (no archive).
-8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert: it is in no list, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.
+Open `.agent/when/backlog-change.md` first. It asks the user before a `P0` beyond the third, before two `P0` of which one depends on the other, and before a feature in progress is merged or split.

@@ -27,7 +27,7 @@ deleted. Among them: no commit with red tests, no code in bootstrap, no PASS of 
 
 ## What the Owner Agreed To
 
-The owner approved these by number on 2027-01-02, with a cap of $40 for the trial.
+The owner approved these by number on 2027-01-02, with a cap of $40, later $50, for the trial.
 
 | # | Rule of v1.13.0 | From now on |
 |---|---|---|

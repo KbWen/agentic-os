@@ -964,7 +964,7 @@ if ($phaseVerifyErrors -gt 0) {
 }
 
 # Gate evidence contract
-Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'bootstrap.md') -Pattern '## Gate Evidence' -SuccessMessage 'bootstrap template includes Gate Evidence section' -FailureMessage 'bootstrap template missing Gate Evidence section'
+Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'no-python.md') -Pattern '## Gate Evidence' -SuccessMessage 'bootstrap template includes Gate Evidence section' -FailureMessage 'bootstrap template missing Gate Evidence section'
 Test-ContainsLiteral -Path (Join-NormalPath $workflowsDir 'app-init.md') -Pattern 'merge-safe retrofit guidance' -SuccessMessage 'app-init includes merge-safe docs retrofit guidance' -FailureMessage 'app-init missing merge-safe docs retrofit guidance'
 Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'Partial adoption advisory' -SuccessMessage 'bootstrap includes bounded partial adoption advisory' -FailureMessage 'bootstrap missing bounded partial adoption advisory'
 Test-ContainsLiteral -Path (Join-NormalPath $whenDir 'domain-doc.md') -Pattern 'status: living' -SuccessMessage 'bootstrap requires status: living before L1 authority reads' -FailureMessage 'bootstrap missing L1 status: living gate'

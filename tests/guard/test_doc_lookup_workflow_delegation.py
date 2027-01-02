@@ -23,35 +23,31 @@ class TestDocLookupWorkflowDelegation(unittest.TestCase):
     def test_workflows_delegate_to_existing_skill_sections(self) -> None:
         skill = self.read(SKILL)
         for heading in (
-            "### Hard Rule", "#### When to Fetch", "#### When You May Skip",
-            "#### Platform Awareness", "## Doc URL Registry", "## Fetch Protocol",
-            "### Trust Boundary", "### Failure Handling", "## Checklist",
+            "## Doc URL Registry", "## When to Apply", "## Fetch Protocol",
+            "### Trust Boundary", "### Failure Handling", "### Docs Against Existing Code", "## Checklist",
         ):
             self.assertIn(heading, skill)
         # implement.md no longer carries the training-data caveat inline; the skill must.
         self.assertIn("// TODO: verify against official docs", skill)
-        self.assertIn("As in `/implement`, by the skill.", self.clause("review"))
+        self.assertIn("by the same rule (§When to Apply of the skill)", self.clause("review"))
         for text in (self.clause("implement"),):
             self.assertIn(f"[doc-lookup](../../{SKILL})", text)
             self.assertIn("Doc URL Registry", text)
             self.assertIn("Fetch Protocol", text)
-            self.assertIn("shared phase-entry metadata/cache protocol", text)
-            self.assertIn("partial, or stale", text)
 
     def test_implement_preserves_only_the_four_workflow_skip_cases(self) -> None:
         clause = self.clause("implement")
         for expected in (
             "standard-library-only", "same page fetched this session",
             "local typed source covering the exact API", "non-code changes without framework APIs",
-            "permits skipping lookup only for",
         ):
             self.assertIn(expected, clause)
         # The skill must not allow skips the workflow forbids.
-        skips = self.read(SKILL).split("#### When You May Skip", 1)[1].split("#### Platform Awareness", 1)[0]
+        skips = self.read(SKILL).split("Not needed:", 1)[1].split("\n## ", 1)[0]
         for removed in ("Trivial config", "stable APIs"):
             self.assertNotIn(removed, skips)
         for expected in (
-            "Before any framework/library API use", "signature", "parameter names",
+            "pinned version", "signature", "parameter names",
             "return type", "defaults", "against official docs", "Ref: [URL]", "in the Work Log",
         ):
             self.assertIn(expected, clause)

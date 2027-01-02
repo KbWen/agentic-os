@@ -488,11 +488,11 @@ class TestTokenBudgetBounds(unittest.TestCase):
             "aggregate current/projected totals should reconcile with the summed deltas",
         )
 
-    def test_aggregate_codex_delta_exceeds_20k_tokens(self) -> None:
+    def test_aggregate_codex_delta_exceeds_16k_tokens(self) -> None:
         delta_total = sum(result["platforms"]["codex"]["delta_vs_current_tokens"] for result in self.results.values())
         self.assertGreater(
             delta_total,
-            20_000,
+            16_000,  # was 20_000: v1.14.0 shortened the skills, so there is less left to save
             f"aggregate codex savings too small: {delta_total}",
         )
 
@@ -540,7 +540,7 @@ class TestSharedContractDedup(unittest.TestCase):
                 full_prose_marker,
                 text,
                 f"{phase}.md should not contain the full skill-loading prose — "
-                "it belongs in workflow-rules.md §Shared Phase Contracts",
+                "it belongs in shared-contracts.md",
             )
 
     def test_verification_5gate_prose_not_duplicated_in_completion_workflows(self) -> None:
@@ -552,7 +552,7 @@ class TestSharedContractDedup(unittest.TestCase):
                 five_gate_marker,
                 text,
                 f"{phase}.md should not contain the old '5-gate' prose — "
-                "reference workflow-rules.md §Shared Phase Contracts instead",
+                "reference shared-contracts.md instead",
             )
 
     def test_shared_contracts_file_has_both_contracts(self) -> None:

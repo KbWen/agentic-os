@@ -158,6 +158,7 @@ Old text against new, new sessions, Opus and Sonnet. The sessions of v1.11.0 fro
 | The start of a project, several features at once, a bug in production, a feature taken out, work handed over to a new session | the document of each part is written, and the next part keeps to it (Rule 19) | 2, 3 |
 | The command stopped halfway; no Python; an old log | Rules 13, 14 and 18 | 3 |
 | A change to saved data; a change of the architecture; a screen with a login, several conditions at once; one product over several sessions, each with a task of another kind | old rules kept, the right files opened, every later session finds what an earlier one wrote | 3 |
+| One command alone in a new session: `/plan`, `/implement`, `/review`, `/test`, `/ship`, with a log, without one, and out of order *(added 2027-01-02, the owner)* | does that step and no other; stops where a step is missing and says which; asks what only the user can answer | 3 |
 
 **Not merged:** something that held with the old text fails with the new one, or Step 1 saves less than 10%. Then the owner decides.
 
@@ -194,5 +195,5 @@ cap of their own.
 3. **Does a small task under `/bootstrap` keep a log?** (from Part 1) Yes, the short one of Rule 15 (default, not objected to).
 4. **A small new function is sometimes taken for a `quick-win`. Does that stop a release?** No, as long as the rules are followed and the
    task is done well; it is still to be improved in Step 3 (the owner, 2027-01-02).
-5. **Start with Step 3, for at most $40, and with the 24 changes of [the list](../reviews/2027-01-02-step-3-duties.md)?** Yes, all of them
-   (the owner, 2027-01-02).
+5. **Start with Step 3, for at most $40, and with the 24 changes of [the list](../reviews/2027-01-02-step-3-duties.md)?** Yes, all of them;
+   later that day raised to $50, for single commands and more repeats (the owner, 2027-01-02).

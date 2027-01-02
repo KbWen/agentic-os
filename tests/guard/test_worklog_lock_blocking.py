@@ -336,20 +336,20 @@ class TestDriftLineInjection(unittest.TestCase):
 
 
 class TestGovernanceWiring(unittest.TestCase):
-    def test_shared_contracts_documents_phase_entry_lock(self) -> None:
+    def test_shared_contracts_documents_the_lock(self) -> None:
         contracts = (ROOT / ".agent" / "workflows" / "shared-contracts.md").read_text(encoding="utf-8")
-        self.assertIn("Phase-Entry Lock", contracts)
-        self.assertIn("recover_worklog_lock.py ensure", contracts)
+        self.assertIn("**LOCKED**", contracts)
+        self.assertIn("work_record.py start", contracts)
         self.assertIn("--takeover", contracts)
 
     def test_config_declares_blocking_mode(self) -> None:
         config = (ROOT / ".agent" / "config.yaml").read_text(encoding="utf-8")
         self.assertIn("mode: blocking", config)
 
-    def test_ship_and_handoff_document_release(self) -> None:
-        for name in ("ship.md", "handoff.md"):
+    def test_ship_and_handoff_release_through_the_command(self) -> None:
+        for name, command in (("ship.md", "work_record.py ship"), ("handoff.md", "work_record.py step handoff")):
             text = (ROOT / ".agent" / "workflows" / name).read_text(encoding="utf-8")
-            self.assertIn("recover_worklog_lock.py release", text, name)
+            self.assertIn(command, text, name)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ Output Format:
 6. State Metadata: Output YAML frontmatter with `status: draft`. Transitions to `status: frozen` when user approves. **When freezing**: update the spec's OWN frontmatter `status: draft→frozen` ONLY.
    - **Primary Domain** (AC-12, REQUIRED for feature/architecture-change): Include `primary_domain: <domain-noun>` in frontmatter. This routes knowledge consolidation to the correct Domain Doc at `/ship`.
    - **Secondary Domains** (AC-12, optional): Include `secondary_domains: [<domain>, ...]` if the spec touches multiple domains. Secondary domains receive cross-reference pointers only — no full content consolidation.
-7. File Relationship: one topic, one spec. An existing spec on this topic is changed in place (back to `status: draft` until approved), not extended by a second file (`AGENTS.md §Project Rules` step 3). Else: INDEPENDENT, or REPLACES `<spec>`.
+7. File Relationship: one topic, one spec. An existing spec on this topic is changed in place (back to `status: draft` until approved), not extended by a second file (`AGENTS.md §Project Rules` step 3). Else: INDEPENDENT, or REPLACES `<spec>` (the old one gets `status: cancelled` and `REPLACED-BY <new>`).
 8. **Domain Decisions** (AC-9, MANDATORY for feature/architecture-change): Include a `## Domain Decisions` section.
    - `/ship` reads ONLY this section for the Domain Docs.
    - Each entry MUST use one of: `[DECISION]`, `[TRADEOFF]`, or `[CONSTRAINT]`.

@@ -13,8 +13,10 @@ Execute the canonical workflow: `.agent/workflows/app-init.md`
 Follow every step in `.agent/workflows/app-init.md` sequentially.
 
 If $ARGUMENTS contains `--partial`:
-- Run §8 (Partial Mode) instead of full init.
-- Read existing ADR first, ask only about [TBD] sections.
+- Follow `.agent/when/new-layer.md` (§8) instead of full init.
+
+If $ARGUMENTS contains `--mode=onboard`:
+- Run §10 only; read-only, write no file.
 
 Otherwise:
 - Run full init (§1–§7).

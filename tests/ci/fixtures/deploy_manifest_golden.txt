@@ -10,6 +10,7 @@ core .agent/rules/state_machine.md
 core .agent/rules/workflow-rules.md
 core .agent/when/adr-missing.md
 core .agent/when/api.md
+core .agent/when/backlog-change.md
 core .agent/when/backlog.md
 core .agent/when/bug.md
 core .agent/when/class-in-doubt.md
@@ -21,16 +22,21 @@ core .agent/when/external-tool.md
 core .agent/when/framework-files.md
 core .agent/when/given-material.md
 core .agent/when/knowledge-base.md
+core .agent/when/log-too-long.md
 core .agent/when/login.md
+core .agent/when/new-layer.md
+core .agent/when/no-file-access.md
 core .agent/when/no-python.md
 core .agent/when/no-test-runner.md
 core .agent/when/old-project.md
+core .agent/when/onboard.md
 core .agent/when/parallel-work.md
 core .agent/when/private-settings.md
 core .agent/when/resumed-log.md
 core .agent/when/scope-grows.md
 core .agent/when/second-reviewer.md
 core .agent/when/state-file-full.md
+core .agent/when/time-series.md
 core .agent/when/ui.md
 core .agent/workflows/adr.md
 core .agent/workflows/app-init.md
@@ -132,6 +138,7 @@ core .agentcortex/tools/scan_credentials.py
 core .agentcortex/tools/sync_skills.sh
 core .agentcortex/tools/text_integrity_baseline.txt
 core .agentcortex/tools/validate_downstream_capabilities.py
+core .agentcortex/tools/work_record.py
 core .antigravity/rules.md
 core .claude/agents/acx-handoff.md
 core .claude/agents/acx-implementer.md

@@ -33,10 +33,9 @@ class SsotHeartbeatContractTests(unittest.TestCase):
         self.assertIn("Update Sequence", self.ship)
         self.assertRegex(self.ship, r"increment.*Update Sequence")
 
-    def test_ship_writes_the_state_file_last(self) -> None:
-        """The increment MUST be ordered after the other ship writes (it reflects a
-        completed ship)."""
-        self.assertRegex(self.ship, r"Write it only when something in it changed.*last of the records")
+    def test_ship_writes_the_state_file_only_when_it_changed(self) -> None:
+        """Since v1.13.0 no list stands in it, so most ships do not touch it."""
+        self.assertRegex(self.ship, r"Write it only when something in it changed")
 
     def test_ship_preserves_worklog_sequence_snapshot_invariant(self) -> None:
         """The Work Log `SSoT Sequence` header is a bootstrap snapshot and MUST NOT

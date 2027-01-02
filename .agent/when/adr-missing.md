@@ -5,7 +5,7 @@
 - **Exit 2, `no_adr_at_all`**: ask `"🏗️ No architecture ADR in this project. Run /app-init first? (yes/skip)"`; yes -> run it, return. Log `"ADR coverage check: no ADR found"`.
 - **Exit 1, `no_covering_adr`**: ask `"📐 No ADR covers [files]. Available: [list]. Run /adr before /spec? (yes/skip)"`; yes -> `/adr`, return. Log `"ADR coverage check: not covered — <task>"`. ADRs that stderr lists without `applies_to:` should be retro-fitted (one-line PR).
 
-`feature`/`architecture-change` and a covering ADR's `[TBD]` decides this task -> ask to fill it now (`/app-init` partial mode, app-init.md §8). Other `[TBD]`: one report line, use generic conventions.
+`feature`/`architecture-change` and a covering ADR's `[TBD]` decides this task -> ask to fill it now (`.agent/when/new-layer.md`). Other `[TBD]`: one report line, use generic conventions.
 
 User says "設定架構", "init app", "define tech stack" or similar at ANY point -> `/app-init`.
 

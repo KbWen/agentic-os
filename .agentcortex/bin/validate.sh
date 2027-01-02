@@ -917,9 +917,9 @@ else
   record_result PASS "phase workflows include Phase Verification sections"
 fi
 
-# Gate evidence contract: bootstrap template must include Gate Evidence section
+# Gate evidence contract: the log form (written by hand without Python; else by work_record.py) must include Gate Evidence
 check_contains_literal \
-  "$WORKFLOWS_DIR/bootstrap.md" \
+  "$WHEN_DIR/no-python.md" \
   '## Gate Evidence' \
   "bootstrap template includes Gate Evidence section" \
   "bootstrap template missing Gate Evidence section"

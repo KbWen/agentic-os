@@ -33,14 +33,10 @@ def test_the_handoff_gives_the_line_to_start_with() -> None:
 def test_ship_writes_its_pass_as_the_last_line_of_the_log() -> None:
     """A log that holds the PASS counts as finished (`AGENTS.md` Runtime item 1), so nothing that can
     still stop the ship or needs the user's answer may come between the PASS and the archive."""
-    gate = _section(".agent/workflows/ship.md", "## Gate Engine")
-    assert "`verdict: pass` → no receipt yet." in gate
-    assert "`verdict: fail`, here or in any later step → append it with `FAIL`" in gate
-    closure = _section(".agent/workflows/ship.md", "## Skill-Aware Ship Checks")
-    assert closure.index("git merge origin/") < closure.index("`record_test_run.py check --ship` must then exit 0")
-    assert "`PASS` receipt" not in closure
-    archive = _section(".agent/workflows/ship.md", "## State Update & Archival")
-    order = ("**Ship Guard", "**Decision Disposition**", "settle first what can still stop the ship or needs the user's answer",
-             "append the `PASS` receipt and **move**")
-    assert [archive.index(s) for s in order] == sorted(archive.index(s) for s in order)
+    entry = _section(".agent/workflows/ship.md", "## Entry Conditions (HARD)")
+    assert "Settle here everything that needs the user's answer." in entry
+    checklist = _section(".agent/workflows/ship.md", "## Ship Checklist (in this order)")
+    order = ("**Documents first**", "`.agent/when/decisions.md`", "**Commit**", "git merge origin/", "**Test** once more after that",
+             "**Records**", "work_record.py ship", "**Last commit**")
+    assert [checklist.index(s) for s in order] == sorted(checklist.index(s) for s in order)
     assert "unless it holds `Gate: ship | Verdict: PASS`" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")

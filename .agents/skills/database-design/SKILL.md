@@ -13,91 +13,50 @@ None yet. `/app-init` or you add them here, one line each; from then on they are
 
 ## When to Apply
 
-- **Classification**: ALL classifications that touch tables, schema, migrations, or data access
-- **Phase**: /plan (schema design), /implement (migration creation), /review (schema review), /test (data integrity)
-- **Trigger**: Task involves creating tables, modifying schema, writing migrations, or changing data access patterns
+Tables, schema, migrations or data access patterns are created or changed, in every class: `/plan`, `/implement`, `/review`, `/test`.
 
 ## Conventions
 
-> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist` or `## Anti-Patterns`: on a clash keep the security item and say so.
+> Defaults for what `## Project rules` and the existing code leave open. Neither lifts `security_guardrails.md` or a security item in `## Checklist`: on a clash keep the security item and say so.
 
-### Table Design
-- Every table MUST have: `id` (primary key), `created_at`, `updated_at`
-- Use UUIDs or auto-increment IDs consistently (per ADR decision)
-- Soft delete: add `deleted_at` column if ADR specifies soft delete
-- Table names: plural, snake_case (e.g., `users`, `order_items`)
-- Column names: snake_case (e.g., `first_name`, `is_active`)
+### Tables
+- Every table has `id` (primary key), `created_at`, `updated_at`.
+- UUID or auto-increment IDs: one of them everywhere (per ADR).
+- Soft delete (`deleted_at`) if the ADR says so.
+- Names: snake_case; tables plural (`order_items`), columns like `first_name`, `is_active`, `user_id`; a many-to-many table like `user_roles (user_id, role_id)`.
+- More than 30 columns: split by domain.
 
-### Relationship Patterns
-| Relationship | Implementation | Example |
-|---|---|---|
-| One-to-Many | Foreign key on "many" side | `orders.user_id → users.id` |
-| Many-to-Many | Junction table | `user_roles (user_id, role_id)` |
-| One-to-One | Foreign key + unique constraint | `user_profiles.user_id (UNIQUE) → users.id` |
-| Self-referencing | Foreign key to same table | `categories.parent_id → categories.id` |
+### Indexes
+- Every foreign key column has an index; most databases do not add one.
+- An index for columns often used in WHERE; in a composite one the most selective column first. No more than that: each slows writes.
+- A unique constraint for what must be unique in the business (email, username).
 
-### Index Strategy
-- Every foreign key column MUST have an index
-- Columns used in WHERE clauses frequently → add index
-- Composite indexes: put the most selective column first
-- Unique constraints for business uniqueness rules (email, username, etc.)
-- DO NOT over-index: every index slows writes
+### Migrations
+- **One migration per logical change**, as a file, never by hand against the DB and not by ORM auto-sync alone.
+- **Reversible by default**: every `up` has a `down`, unless the project ADR picks forward-only (`engineering_guardrails.md` §12.3).
+- **Never modify a shipped migration**: write a new one.
+- **Schema first, data second**: a backfill is a migration of its own.
 
-### Migration Rules
-- **One migration per logical change** (don't mix table creation with data backfill)
-- **Reversible by default**: every `up` has a `down`, unless the project ADR picks forward-only (`engineering_guardrails.md` §12.3)
-- **Never modify a shipped migration**: create a new migration instead
-- **Data migrations separate from schema migrations**: schema first, data second
-- **Test rollback** (reversible strategy): verify `down` works cleanly
+### Integrity
+- The database enforces it, not the application alone: foreign keys, NOT NULL on required fields, CHECK for enum-like fields and ranges, sensible defaults.
 
-### Query Patterns
-- Use parameterized queries / ORM bindings — NEVER string concatenation for SQL
-- Limit SELECT columns: `SELECT id, name` not `SELECT *`
-- Add `LIMIT` to all list queries (even if paginated — belt and suspenders)
-- Use transactions for multi-table writes
-- Batch inserts for bulk operations (not one INSERT per row)
-
-### Data Integrity
-- Foreign key constraints enforced at DB level (not just application level)
-- NOT NULL on required fields (don't rely on application validation alone)
-- CHECK constraints for enum-like fields or value ranges
-- Default values for fields that have sensible defaults
+### Queries
+- Parameterized queries or ORM bindings, NEVER string concatenation.
+- Name the columns, no `SELECT *`. `LIMIT` on every list query, also a paginated one.
+- A transaction around writes to several tables. Bulk inserts in batches.
 
 ## Checklist
 
-During /plan:
-- [ ] Schema changes documented in spec (new tables, modified columns)
-- [ ] Indexes planned for query patterns
-- [ ] Migration rollback strategy defined
-- [ ] Data backfill plan (if modifying existing tables with data)
+`/plan`:
+- [ ] In the spec: new tables, changed columns
+- [ ] Planned: indexes for the queries, the way back, a backfill when the table already holds data
 
-During /implement:
-- [ ] Migration file created (not manual SQL against DB)
-- [ ] Foreign keys have indexes
-- [ ] NOT NULL and DEFAULT constraints set appropriately
-- [ ] Migration tested: up → verify → down → verify → up (if reversible)
-- [ ] No raw SQL string concatenation (use parameterized queries)
-
-During /review:
-- [ ] No N+1 queries (use eager loading / JOIN where appropriate)
-- [ ] Transaction boundaries correct (all-or-nothing for related writes)
-- [ ] No schema changes without migration file
-- [ ] Backward compatibility: old code can still function until deployed together
-- [ ] Sensitive data columns identified (for encryption/hashing per security guardrails)
-
-## Anti-Patterns
-
-- **Schema via ORM only**: Relying on ORM auto-sync without migration files. No rollback, no history, no review.
-- **God table**: One table with 30+ columns. Normalize or split by domain.
-- **Missing indexes on FK**: Every foreign key needs an index. Databases don't add them automatically (except some).
-- **String-typed everything**: Using VARCHAR for dates, numbers, booleans. Use proper types.
-- **No migration rollback**: `up` without `down` under a reversible strategy.
-- **Mixing DDL and DML**: Schema changes and data backfill in the same migration. Split them.
-- **SELECT * in production code**: Fetching all columns when you need two. Wastes memory and bandwidth.
-- **Trusting application-only validation**: No DB constraints means bad data WILL get in eventually.
-
-## References
-
-- Project ADR: `docs/adr/ADR-00N-project-architecture.md` § Database Design
-- Security guardrails: `.agent/rules/security_guardrails.md` (A03: SQL Injection, A02: Secrets in connection strings)
-- Spec template: `.agentcortex/templates/spec-app-feature.md` § Database Schema
+`/implement` and `/review`:
+- [ ] No SQL built from strings
+- [ ] Sensitive columns are named, for encryption or hashing by the security guardrails; no secret in a connection string in the code
+- [ ] No schema change without a migration file
+- [ ] **Test rollback** (reversible strategy): up → verify → down → verify → up (if reversible)
+- [ ] The old code still works until both are deployed
+- [ ] Foreign keys, their indexes, NOT NULL and defaults are set
+- [ ] Transactions are all-or-nothing for related writes
+- [ ] No N+1 queries

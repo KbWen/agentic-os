@@ -66,7 +66,7 @@ During `/bootstrap`, if a Work Log contains `## Decisions`:
 
 ## 5. Promotion & Disposition
 
-At `/ship` (all classifications except `tiny-fix`), every `## Decisions` entry receives one disposition marker per `ship.md §State Update` step 2b:
+At `/ship` (all classifications except `tiny-fix`), every `## Decisions` entry receives one disposition marker per `.agent/when/decisions.md`:
 
 - `→ promoted: ADR-<id>` — project-wide impact (multiple branches/modules/future tasks, a reusable precedent, or reversing a durable decision): author that ADR, or change it with the user's OK, in the same ship.
 - `→ consolidated: L2 <domain>` — folded into the ship L2 domain-log entry.
@@ -76,8 +76,4 @@ At `/ship` (all classifications except `tiny-fix`), every `## Decisions` entry r
 
 ## 6. Compaction Rule
 
-During Work Log compaction (§6 of `/handoff`):
-
-- Keep ALL decisions from the current session.
-- Archive decisions from prior sessions (they are in the archived Work Log).
-- Exception: Decisions referenced by the latest `## Resume` block MUST be retained.
+`## Decisions` stays whole in the log when it is compacted (`.agent/when/log-too-long.md`): later sessions follow it.

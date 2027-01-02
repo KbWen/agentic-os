@@ -10,16 +10,15 @@ cluster:
 
 worklog:
   # Compaction triggers — when a Work Log exceeds either threshold,
-  # compact per /handoff §6 before proceeding with the current phase.
+  # compact per .agent/when/log-too-long.md before proceeding with the current phase.
   max_lines: 300
   max_kb: 12
   # During compaction, keep the N most recent delta entries
   # (plus Session Info, latest Resume, latest Risks).
   keep_recent_entries: 5
 
-# Skill Notes cache policy — single source of truth.
-# Phase workflows reference this section instead of restating rules inline.
-# Contract: workflow-rules.md §Skill Safety & Precedence, §Shared Phase Contracts.
+# Skill Notes of a Work Log written before v1.14.0. Phases no longer write or read such notes
+# (shared-contracts.md §Phase-Entry Skill Loading); the tools still check the ones that are there.
 skill_cache_policy:
   # A Skill Notes block for a given phase is considered VALID (cache hit)
   # when ALL of the following are true:
@@ -32,11 +31,11 @@ skill_cache_policy:
   min_body_chars: 50
   # NOTE: prefer_hash_when_available was removed in 2026-04-25 cleanup.
   # No validator computed cached_hash in practice; the structural check
-  # above (1-4) is the actual cache predicate. See workflow-rules.md §Skill Safety & Precedence.
+  # above (1-4) is the actual cache predicate. 
 
 # Work Log locking — single-writer guarantee per branch Work Log.
 # Contract: workflow-rules.md §Multi-Person / Multi-Session Collaboration.
-# Phase-entry consumption: .agent/workflows/shared-contracts.md §Phase-Entry Lock.
+# Phase-entry consumption: .agent/workflows/shared-contracts.md §Records.
 worklog_lock:
   # Lock file: .agentcortex/context/work/<worklog-key>.lock.json
   # Schema: { "owner", "session", "branch", "phase", "updated_at", "stale_timeout_minutes", "pid"? }

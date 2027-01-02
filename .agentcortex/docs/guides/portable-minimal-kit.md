@@ -12,7 +12,7 @@ Reduce handoff and state-document verbosity while preserving evidence and audita
 
 1. **Compact `/handoff` shape (2 layers)**
 - Layer 1: <=10 lines (`Goal`, `Current State`, `Next`, `Blocker`, `Owner`, `Last Verified Command`).
-- Layer 2: traceability details (`Done`, `In Progress`, `Risks`, `References`).
+- Layer 2: the `## Resume` block of the Work Log (`Completed`, `Next`, `Context`, Read Map, Skip List).
 
 2. **Delta-only work log writing**
 - Append only new changes from this turn.

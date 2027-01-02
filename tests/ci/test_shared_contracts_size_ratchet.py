@@ -1,7 +1,6 @@
 """Cap-at-today size ratchet for `.agent/workflows/shared-contracts.md` (backlog #163).
 
-Why this file is special: `workflow-rules.md §Shared Phase Contracts` mandates loading it
-at EVERY non-`tiny-fix` phase entry, yet `analyze_token_lifecycle.py`'s
+Why this file is special: every workflow of every class but `tiny-fix` loads it, yet `analyze_token_lifecycle.py`'s
 `PHASE_WORKFLOW_MAP` maps only the 8 per-phase workflow files — so text placed
 here carries ZERO weight in the 355k lifecycle aggregate while still costing its
 real ~6x-per-task runtime load. The 2026-08-08 govern-audit tenth-man pass
@@ -18,6 +17,7 @@ message — never pad it for headroom (mirror of the 355k ceiling discipline in
 
 Baseline audit trail:
   2026-08-08  6906 chars measured -> cap 7306 (+400 slack, ~100 tokens)
+  2027-01-02  4620 chars after v1.14.0 (read once per conversation) -> cap 4900
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / ".agent" / "workflows" / "shared-contracts.md"
 
-CAP_CHARS = 7306
+CAP_CHARS = 4900
 
 
 def test_shared_contracts_exists() -> None:

@@ -1,6 +1,6 @@
 # Domain Documents
 
-**Open when** `docs/architecture/` exists, or the spec or the log's `Primary Domain Snapshot` names a `primary_domain` other than `none`. `feature` / `architecture-change` only.
+**Open when** `docs/architecture/` exists, or the spec or the log's `Primary Domain Snapshot` names a `primary_domain` other than `none` (`feature` / `architecture-change`); `docs/reviews/` holds `routing_actions` with `status: pending`; or a `quick-win` / `hotfix` changed how a module works in a non-obvious way.
 
 ## In `/bootstrap`
 
@@ -38,3 +38,9 @@ e. For each `secondary_domain` in the spec's `secondary_domains` list: append a 
    cross-ref: See [<primary_domain>][<YYYY-MM-DD>][<branch-name>] in docs/architecture/<primary_domain>.log.md
    ```
 f. **Restructure Advisory** (AC-19): Count L2 entries in the `primary_domain` log. If any section has ≥ `domain_doc.restructure_threshold` entries (default: 5 from `.agent/config.yaml`), output advisory: `"Domain doc '<domain>' has N entries. Consider /govern-docs --restructure <domain>."`
+
+**Pending routing actions**: a review snapshot in `docs/reviews/` whose `routing_actions` have `status: pending` for files of this `primary_domain` -> resolve them before ship, or record the deferral and its reason in the log.
+
+## After a Small Change
+
+A `quick-win` or `hotfix` that changed how a module works in a non-obvious way -> one line after the ship, *"Worth one line in `docs/architecture/<domain>.log.md`: <the decision or constraint>?"* (domain from the task or the changed paths; unclear: name none). If the user agrees, append a minimal L2 entry (date, branch, 1-line decision/constraint), creating the file if missing.

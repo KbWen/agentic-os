@@ -64,7 +64,7 @@ def problems(texts: dict) -> list:
         found.append("state machine plans from an unapproved draft")
     if "`missing: [unfreeze approval]`, and ask" not in texts[".agent/workflows/plan.md"]:
         found.append("plan gate does not ask before a frozen spec changes")
-    if "with `status: frozen`; a `draft` goes through the approval step above first" not in texts[".agent/workflows/plan.md"]:
+    if "with `status: frozen`; a `draft` goes through the approval step first" not in texts[".agent/workflows/plan.md"]:
         found.append("plan accepts an unapproved draft spec")
     if "Do not run `git commit` or `git push`" not in agents:
         found.append("commit rule does not name the commands")
