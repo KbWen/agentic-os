@@ -37,7 +37,7 @@ def test_ship_does_the_missing_review_and_test() -> None:
                    "would change a rule of the spec, or give the user something the spec does not say: stop and ask first",
                    "a review or test that had already failed, with no new implement PASS after it"):
         assert clause in text, clause
-    assert "(`/ship`: after `ship.md §Finish What Is Missing`)" in read("AGENTS.md")
+    assert "(`/ship`: after `ship.md §Finish What Is Missing`)" in read(".agent/rules/workflow-rules.md")
     assert read(".agent/workflows/ship.md").index("## Finish What Is Missing") < read(".agent/workflows/ship.md").index("## Gate Engine")
 
 

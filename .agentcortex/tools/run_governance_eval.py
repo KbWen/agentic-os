@@ -49,6 +49,7 @@ from _yaml_loader import load_data  # noqa: E402
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _GOVERNANCE_FILES = [
     _REPO_ROOT / "AGENTS.md",
+    _REPO_ROOT / ".agent" / "rules" / "workflow-rules.md",
     _REPO_ROOT / ".agent" / "rules" / "engineering_guardrails.md",
     _REPO_ROOT / ".agent" / "rules" / "security_guardrails.md",
 ]

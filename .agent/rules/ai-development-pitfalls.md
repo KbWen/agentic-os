@@ -42,7 +42,7 @@ The transformer attention mechanism assigns decreasing effective weight to earli
 ### General Mitigations
 - **Reset context proactively** (Claude Code `/clear`; Codex / Gemini / others: start a fresh session): reset after completing each feature; start the next task fresh
 - **Compact deliberately** (Claude Code `/compact <instructions>`; other platforms: trigger their summarize / handoff equivalent): manually control what context survives compaction
-- **Occupancy-first handoff** (canonical rule: `AGENTS.md §Context Pruning` — hand off on **context-occupancy + phase boundary**, not a turn counter): as a rule of thumb keep context well under high fill; output quality measurably degrades as the window fills. The "~60% capacity" and "30–45 min session" figures are illustrative proxies for that same occupancy signal — not separate thresholds.
+- **Occupancy-first handoff** (canonical rule: `workflow-rules.md §Context Pruning` — hand off on **context-occupancy + phase boundary**, not a turn counter): as a rule of thumb keep context well under high fill; output quality measurably degrades as the window fills. The "~60% capacity" and "30–45 min session" figures are illustrative proxies for that same occupancy signal — not separate thresholds.
 - **Handoff docs**: before ending each session, have the AI write a `session-handoff.md` summarising decisions; inject it at the start of the next session
 - **AGENTS.md (cross-platform) / CLAUDE.md / .cursor/rules**: put non-negotiable architectural constraints in version control so they are injected automatically every session (recommended: < 200 lines, < 2,000 tokens)
 - **Task decomposition**: break large tasks into small ones; run each subtask in its own short session

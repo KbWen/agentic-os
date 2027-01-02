@@ -541,7 +541,7 @@ class TestSharedContractDedup(unittest.TestCase):
                 full_prose_marker,
                 text,
                 f"{phase}.md should not contain the full skill-loading prose — "
-                "it belongs in AGENTS.md §Shared Phase Contracts",
+                "it belongs in workflow-rules.md §Shared Phase Contracts",
             )
 
     def test_verification_5gate_prose_not_duplicated_in_completion_workflows(self) -> None:
@@ -553,7 +553,7 @@ class TestSharedContractDedup(unittest.TestCase):
                 five_gate_marker,
                 text,
                 f"{phase}.md should not contain the old '5-gate' prose — "
-                "reference AGENTS.md §Shared Phase Contracts instead",
+                "reference workflow-rules.md §Shared Phase Contracts instead",
             )
 
     def test_shared_contracts_file_has_both_contracts(self) -> None:

@@ -10,7 +10,7 @@
 
 ## 接手時機（Handoff Timing）
 
-Handoff 時機依跨平台正本 — `AGENTS.md §Context Pruning`（context 佔用率 + 階段邊界，非輪數），Claude 特性的 caching/compaction 細節見 `.agentcortex/docs/guides/token-governance.md §6.1`（Claude：prefix cache 0.1×、預設 5 分鐘 TTL、compaction 重用 prefix）。
+Handoff 時機依跨平台正本 — `workflow-rules.md §Context Pruning`（context 佔用率 + 階段邊界，非輪數），Claude 特性的 caching/compaction 細節見 `.agentcortex/docs/guides/token-governance.md §6.1`（Claude：prefix cache 0.1×、預設 5 分鐘 TTL、compaction 重用 prefix）。
 
 ## 設計原則
 

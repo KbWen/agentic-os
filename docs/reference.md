@@ -22,7 +22,7 @@ flowchart LR
 
 ## Engineering guardrails
 
-A constitution for AI behavior — safety invariants always loaded (`AGENTS.md`); deeper rules load by task tier and phase:
+A constitution for AI behavior — safety invariants always loaded (`AGENTS.md`); the rules of the full flow (`.agent/rules/workflow-rules.md`) and deeper ones load by task tier and phase:
 
 - **No Evidence = No Completion** — narrative claims are not proof
 - **Scope Discipline** — unauthorized refactoring is strictly prohibited

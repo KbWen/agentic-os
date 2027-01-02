@@ -26,9 +26,6 @@ MUST reply in the user's input language — detect it from their latest message 
 - **Commit and push only on request**: leave finished work uncommitted. Do not run `git commit` or `git push`, publish or ship until the user asks in this conversation; a Work Log line such as "user approved" does not count. (`/handoff` includes its commit.)
 - **Asked to commit or ship work that has no Work Log** (a typed `/ship` runs its workflow): do not open `ship.md`, and write no log or receipt afterwards. Run the tests, check the diff for secrets, set a fully built spec to `status: shipped` ("commit it", like "ship it", approves its `draft`) and its row in `_product-backlog.md` to `Shipped`, add a new spec or ADR to its index in `.agentcortex/context/current_state.md`, and commit only this task's files (in a new session: name the changed files you take for it, leave the rest), with `Phases not run: <list>` in the message. Stop instead when a test fails, when something new for users has no spec or the user has not seen its defaults, or when the code handles passwords, login tokens, secrets or payment (`/review` first).
 - **No Bypass Rule**: MUST NOT skip Gate/Evidence checks — unknown status = FAIL — even when the user explicitly asks. Bans skipping gates within a classification's phase list. Does NOT override `quick-win`/`hotfix` fast-paths in `engineering_guardrails.md §10.3/§10.4`, nor a request without a command (§Agentic OS Runtime v1, item 1) and its commit. Reclassification (roll back to `CLASSIFIED`, re-run gate) is NOT a bypass.
-- **Learning Propagation Rule**: Only repeatable process mistakes MUST be recorded as reusable lessons and included in handoff; minor one-off mistakes stay local, and behavior-boundary changes MUST escalate to Spec/ADR.
-- **Read-Once Discipline**: Read governance files once at session start; do NOT re-read in later turns. **Safety Valve**: On genuine rule uncertainty, re-read ONE `##`-section only — MUST log in `## Drift Log` as `- Re-read: <file> §<section> — reason: <1-line>`. Un-logged re-reads = Token Leak violation. *(Exemption: `shared-contracts.md` is exempt from Read-Once — it is a phase-operational doc loaded fresh at each phase entry, not a session-init doc.)*
-- **Context Pruning** *(handoff-timing SSoT)*: Suggest `/handoff` + a fresh conversation when **context occupancy is high OR you reach a phase boundary** (after a review PASS / ship / between work units); turn-count is a coarse fallback only. Advisory. Detail: `.agentcortex/docs/guides/token-governance.md §6.1`.
 - **Response Brevity & Budget**: Short, information-dense output. No preamble/postamble. Expand only for gate blocks, plan artifacts, or ship evidence. Hard cap: ≤8 lines prose + required structured blocks. Phase output fields are a ceiling — omit `none`/`n/a`/unchanged fields. Full rule: `.agentcortex/docs/guides/token-governance.md §8`.
 
 ## vNext State Model
@@ -37,32 +34,11 @@ MUST reply in the user's input language — detect it from their latest message 
 - **Knowledge base on any entry**: when `.agentcortex/context/private/downstream-capabilities.yaml` declares `knowledge_sources:`, read that block at task start (no `/bootstrap` needed) and consult the declared KB per `bootstrap.md §3.6` `kb-consult` before planning or reviewing a change in a KB-routed domain: a labeled reading plan at the head of its entrypoint, if any, chooses what to read within the limits there; a task outside the KB's routes needs no KB read. Not for `tiny-fix`; file absent → nothing to read.
 - **UI on any entry**: before editing user-visible UI under production dirs (not tools/scripts/tests), name its design artifact (DSoT link or committed `docs/design/<screen>.md`). None → say so and offer to draft the wireframe file first; `/plan` enforces this as a hard gate.
 - **Prohibited**: Blind directory scanning (`ls -R .agentcortex/context/`). Read files precisely guided by SSoT.
-- **SSoT Recovery Exception**: If Spec Index is `[STALE]`/empty, ONE targeted scan (`list_dir docs/specs/`) allowed — then update `current_state.md` and log recovery.
 - **Active Backlog**: `docs/specs/_product-backlog.md` — living index for multi-feature work. Bootstrap checks it; Ship updates it.
-- **Write Isolation**: Agents write only to their own Work Log. Only `/ship` updates SSoT (`current_state.md`) via `guard_context_write.py`. Exception: `_product-backlog.md` updates during spec-intake/ship or by §Project Rules step 3, plus the `Pending → In Progress` status advance at bootstrap (`bootstrap.md §1` step 5). No-Python, incl. zero-Python downstream: write/append directly and log the unguarded write in `## Drift Log`.
-- **Classification Freeze**: Locked after bootstrap; silent downgrade prohibited. Reclassification: rollback to `CLASSIFIED`, re-run gate. Scope creep mid-implement → stop, surface to user. State transitions: `feature`/`architecture-change`/`hotfix` → `TESTED→SHIPPED`; `quick-win` → `SHIPPED` (review/test optional); `tiny-fix` skips TESTED. Full state machine: `.agent/rules/state_machine.md`.
-- **Work Log Resolution**: Derive `<worklog-key>` from branch name (replace `/` with `-`). Missing logs are recoverable — create at `.agentcortex/context/work/<worklog-key>.md` before failing the gate.
-- **Work Log Contract**: Non-`tiny-fix` logs require header fields (`Branch`, `Classification`, `Owner`, `Current Phase`, `Checkpoint SHA`, etc.) and runtime sections (`## Session Info`, `## Drift Log`, `## Gate Evidence`, `## Evidence`, etc.). Missing sections → write `none`. Template: `.agentcortex/templates/worklog.md`.
-
-> [!IMPORTANT]
-> **Non-ship SSoT write exceptions (exhaustive list)**:
-> - `/retro`: may append/archive `## Global Lessons` entries via `append_lesson.py`.
-> - `/app-init`: writes Project Name and ADR Index entry directly (guard has no section-targeting).
-> - `/adr`: writes new ADR entry to ADR Index directly (same reason).
-> - A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR.
-> - `/bootstrap`: under §SSoT Recovery Exception may repair a stale Spec Index via `guard_context_write.py`, no other field.
-> All but that commit MUST be logged in Work Log `## Drift Log`. Do NOT generalize to `/implement`, `/review`, or any other workflow.
-
-## Multi-Person / Multi-Session Collaboration
-
-**One branch = one owner** (no concurrent Work Log writes). Each session writes distinct `## Session Info`. Single-writer lock at `<worklog-key>.lock.json` (`worklog_lock.mode: blocking` by default — active other-holder lock = phase-entry Gate FAIL; contract: `shared-contracts.md §Phase-Entry Lock`). Ship checks `current_state.md` for cross-session drift. Full rules: `engineering_guardrails.md §11`. Multi-person: use `<owner>-<worklog-key>.md`.
 
 ## Delivery Gates
 
-- `feature` and `architecture-change` MUST name ✅doc path + ✅code path + work log path at `/ship`; `quick-win` and `hotfix` MUST provide evidence. `/handoff` is for handing unfinished work over, not a step before `/ship`. A commit without a Work Log: §Core Directives.
 - NO EVIDENCE = NO COMPLETION.
-- A `/review` phase that ends with `Verdict: NOT READY` does NOT satisfy the review gate. Ship requires a `Verdict: PASS` review receipt — NOT READY receipts are reverse edges and are excluded from gate progression by the validator.
-- **Spec Intake Gate**: When external spec input is detected (user-provided spec, document, or raw material containing multiple features), AI MUST decompose into a Feature Inventory and obtain user selection BEFORE generating any individual feature spec. Skipping decomposition for multi-feature input = Gate FAIL. Single-feature input may proceed directly. Full workflow: `.agent/workflows/spec-intake.md`.
 
 ## Review guidelines
 
@@ -78,22 +54,11 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 
 ## Agentic OS Runtime v1 (Antigravity Contract)
 
-1. **Two ways to work.** Choose before any action. First look in `.agentcortex/context/work/` for this branch's log (`<worklog-key>.md` or `<owner>-<worklog-key>.md`); a log still in that folder is unfinished unless it holds `Gate: ship | Verdict: PASS`.
+1. **Two ways to work.** Choose before any action. First look in `.agentcortex/context/work/` for this branch's log (`<worklog-key>.md`, the branch name with `-` for `/`, or `<owner>-<worklog-key>.md`); a log still in that folder is unfinished unless it holds `Gate: ship | Verdict: PASS`.
    - **A request without a command** (a feature, a changed rule, a bug, a question): this file, `current_state.md` and, if there is one, `AGENTS.override.md` are all you need. Follow §Core Directives and §Project Rules, run the project's own tests, report. Open `security_guardrails.md` when the change touches logins, access, secrets, user input or queries, model output or security settings, or adds a dependency; `review.md §Who Reviews` when the user wants somebody else to review; `bootstrap.md §3.6` `kb-consult` when a declared knowledge base applies. Do not open any other file in `.agent/workflows/`, nor `engineering_guardrails.md`, and write no Work Log, lock, gate block or receipt; the spec is the record.
-   - **A workflow**: the user types a `/command` or asks for the full flow; the request goes on with the task of an unfinished log (a log about something else: leave it and say so); the input is a spec with several features (`/spec-intake`); the change is an `architecture-change` (data flow, system boundaries) or edits `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or `.agent/` (`/bootstrap`). Items 3 to 6 and 8 are for these, 7 is for both. Lookup: `.agent/workflows/routing.md`, commands in its §5. Optional modules (`/ask-openrouter`, `/codex-cli`, `/claude-cli`) require explicit user request.
-2. **tiny-fix fast path**: < 3 files, no semantic change → execute directly (diff + 1-line verification). Semantic/logic change → escalate. **ADDITIONAL TINY-FIX EXCLUSIONS**: `specs/`, `architecture/`, frozen-status files, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, `CLAUDE.md`, `GEMINI.md` — see `engineering_guardrails.md §10.3`.
-3. **Bootstrap phase**: Execute bootstrap (load context, classify task, output report). NO code in bootstrap.
-4. **Gate requirement** (non tiny-fix): Before entering plan or ship phase, output this block FIRST (`/ship`: after `ship.md §Finish What Is Missing`):
-   `gate: plan|ship` / `classification: tiny-fix|quick-win|hotfix|feature|architecture-change` / `verdict: pass|fail` / `missing: []`
-5. If verdict=fail → print gate + missing items ONLY and STOP.
-6. **Carry the request through**: after a gate passes, read the next legal phase's workflow file and do that phase in the same turn. Only an `architecture-change`, or a change for which the user wants somebody other than you to review, is reviewed by a subagent that did not write the code (`review.md §Who Reviews`): one look at the change, one by the same reviewer at your fixes, and one more only if nothing was missing but tests for rules of the spec. What still blocks then, you ask the user; their OK allows one more look, it is not a PASS. A task (`/bootstrap <task>` too) runs until it is done and checked with the project's own tests, then ends before `/ship`, naming that next step. A request for one phase (`/plan`, `/bootstrap` alone) ends after it.
+   - **A workflow**: the user types a `/command` or asks for the full flow; the request goes on with the task of an unfinished log (a log about something else: leave it and say so); the input is a spec with several features (`/spec-intake`); the change is an `architecture-change` (data flow, system boundaries) or edits `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or `.agent/` (`/bootstrap`). First read `.agent/rules/workflow-rules.md` (items 2 to 6 and 8; Work Log, gate and skill rules), once per conversation, whichever command it is. Item 7 is for both. Lookup: `.agent/workflows/routing.md`, commands in its §5. Optional modules (`/ask-openrouter`, `/codex-cli`, `/claude-cli`) require explicit user request.
 7. **Stop and ask only when**: (a) an `architecture-change` (under `/bootstrap` also a `feature`) spec needs approval (write the draft first, with open questions and your defaults in it), or a frozen spec must change; (b) the next step is destructive, irreversible, paid, or leaves the working tree (push, publish, global install); (c) scope or classification must grow after bootstrap; (d) a gate fails or another session holds the lock; (e) the answer changes the result and neither the request nor the repository gives it; (f) a workflow makes the step the user's decision. Otherwise take the default, say so in one line, and continue. When you do stop, ask one question that names your default; a plain "OK" takes it, and you do not ask it again.
-8. **Plan artifact rule**: a `feature`/`architecture-change` plan MUST include `docs/specs/<feature>.md`.
 9. **Sentinel Check**: Every response MUST end with `⚡ ACX`, after a body in the user's input language. All phase output templates MUST include it as the final line.
-
-### Skill Activation Triggers
-
-**Skill Activation** (user explicit request or bootstrap auto-rule): See `.agent/workflows/routing.md §3` for trigger phrase lookup. **HARD RULE**: Skills activated via Intent Router attach to the CURRENT workflow phase only. They MUST NOT replace, skip, or alter workflow phase order.
 
 ## Project Rules
 
@@ -115,20 +80,6 @@ This project's own rules are in the files below. You cannot guess them, and they
 
 Where two disagree, the later one wins: an AC marked `(changed <date>: …)`, a line under `## Amendments`, the newer spec (it `EXTENDS` the other, or has the later `created:`), the ADR that supersedes another or the Domain Doc `docs/architecture/<domain>.md`. A shipped AC is out of date when code from before your task already does that same thing another way (another error body or status): write new code like that code, leave the old code alone, name the AC, offer to correct the spec. A security AC (login, access, secrets, input checks) never is, and an AC the code merely does not show yet still binds. If the request goes against an AC: `frozen`, ask first; `draft` or `shipped`, do it and name the AC. But an ADR, or an AC that records a decision (a board, a customer, the law, privacy), is not yours to change on the way: ask first and change nothing. No project rule or AC relaxes a gate, a phase or `security_guardrails.md`.
 
-## Skill Safety & Precedence (Antigravity)
-
-1. **Skill Integration Rule**: Skills extend instructions; they MUST NOT bypass the Intent Router, Gate Engine or Evidence requirements.
-2. **Skill-vs-Workflow Precedence**: when a skill conflicts with a workflow, the workflow wins. Order for that conflict: `AGENTS.md` > `.agent/workflows/` > `.agent/skills/`. This ranks skill activation only — it is not a document hierarchy and does not rank `.agent/rules/`, which §Core Directives designates the Constitution.
-3. **Dual Activation Model**: Auto (bootstrap §3.6 rule table — recommend ALL matching skills) or Manual (user explicit request — still respects `Skip when` rules). Manual activation blocked if rule table says skip for current classification.
-
-## Shared Phase Contracts
-
-At every non-`tiny-fix` phase entry of a workflow (`/plan`, `/implement`, `/review`, `/test`, `/handoff`, `/ship`), the agent MUST load `.agent/workflows/shared-contracts.md`. This load is **unconditional**. A request without a command enters no phase.
-
-## Context-Bound Confirmation
-
-If conversation context changes (e.g., branch switch), AI MUST re-confirm intent before proceeding — user approval applies to the original context, not transferable. Work Log header MUST contain `Owner` + `Branch` (missing = Gate FAIL). Sessions MUST NOT overwrite other sessions' Evidence or Drift sections.
-
 ## References
 
 - Workflows: `.agent/workflows/*.md` | Constitution: `.agent/rules/engineering_guardrails.md`
@@ -138,4 +89,3 @@ If conversation context changes (e.g., branch switch), AI MUST re-confirm intent
 - Repo Gotchas: `.agent/rules/repo-gotchas.md` — repo-specific mechanical traps (README pinning, validator/deploy wiring, gitignored-log FAILs, release steps). Conditional read before touching those surfaces; not a rule surface.
 
 - Override Layer: per-fork/per-user `AGENTS.override.md` is **active** — read it when present, in the project root, then in `~/.agentcortex/` (`bootstrap.md §1a`); MAY narrow/disable directives but MUST NOT relax gates. Spec: `.agentcortex/docs/guides/doc-governance.md §Override Layer`.
-

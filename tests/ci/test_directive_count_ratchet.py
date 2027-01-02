@@ -1,7 +1,7 @@
 """Directive-count ratchet test (AC-11, docs/specs/directive-enforcement-audit.md).
 
-Machine-checked GROWTH ratchet for hard-directive keyword hits on the four
-phase-entry surfaces (AGENTS.md, engineering_guardrails.md,
+Machine-checked GROWTH ratchet for hard-directive keyword hits on the five
+phase-entry surfaces (AGENTS.md, workflow-rules.md, engineering_guardrails.md,
 security_guardrails.md, shared-contracts.md). Mirrors the repo's 355k
 token-ceiling pattern (.agentcortex/tests/test_lifecycle_token_consumption.py
 / tests/ci/test_lifecycle_baseline_drift.py) but for directive DENSITY
@@ -46,15 +46,16 @@ ENUMERATION_PATH = (
 DIRECTIVE_PATTERN = r"MUST NOT|MUST|NEVER|PROHIBITED|STRICTLY|Gate FAIL"
 _DIRECTIVE_RE = re.compile(DIRECTIVE_PATTERN)
 
-# The four phase-entry surfaces this ratchet covers (repo-relative, POSIX-style).
+# The five phase-entry surfaces this ratchet covers (repo-relative, POSIX-style).
 SURFACES = [
     "AGENTS.md",
+    ".agent/rules/workflow-rules.md",
     ".agent/rules/engineering_guardrails.md",
     ".agent/rules/security_guardrails.md",
     ".agent/workflows/shared-contracts.md",
 ]
 
-# Baseline keys that are metadata, not one of the four counted surfaces.
+# Baseline keys that are metadata, not one of the five counted surfaces.
 _BASELINE_METADATA_KEYS = {"_doc", "pattern", "date", "note"}
 
 
@@ -139,7 +140,7 @@ def test_baseline_schema() -> None:
         "DIRECTIVE_PATTERN this module documents and enforces"
     )
     assert isinstance(data["date"], str) and data["date"]
-    # Exactly the four surfaces (repo-relative paths) plus known metadata keys —
+    # Exactly the five surfaces (repo-relative paths) plus known metadata keys —
     # no more, no fewer.
     assert set(data) == set(SURFACES) | _BASELINE_METADATA_KEYS
     for rel_path in SURFACES:

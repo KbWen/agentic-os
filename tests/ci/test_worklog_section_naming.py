@@ -1,6 +1,6 @@
 """Work Log risk section is named `## Known Risk` everywhere (backlog #145, S2).
 
-The template, `AGENTS.md §Work Log Contract` and the validator all use `## Known Risk`.
+The template, `workflow-rules.md §Work Log Contract` and the validator all use `## Known Risk`.
 Four workflow sites and one guide used `## Risks` instead — including
 `handoff.md`, which named BOTH, seven lines apart: its preserve-list said
 `## Known Risk` while its compaction step said keep "latest `## Risks`". An agent
@@ -63,7 +63,7 @@ def test_no_stale_risks_section_on_live_surfaces() -> None:
 
     assert not offenders, (
         "governance surface(s) name a Work Log `## Risks` section; the template, the "
-        f"AGENTS.md Work Log Contract and the validator all use `{CANONICAL}`:\n  "
+        f"workflow-rules.md §Work Log Contract and the validator all use `{CANONICAL}`:\n  "
         + "\n  ".join(offenders)
     )
 

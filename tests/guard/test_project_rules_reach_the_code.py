@@ -118,7 +118,7 @@ def test_plain_work_is_committed_honestly_or_stopped() -> None:
 
 
 def test_a_plain_commit_may_write_its_index_line_and_nothing_else() -> None:
-    text = read("AGENTS.md")
+    text = read(".agent/rules/workflow-rules.md")
     allowed = text.split("**Non-ship SSoT write exceptions (exhaustive list)**", 1)[1].split("\n\n", 1)[0]
     assert "A commit without a Work Log (§Core Directives): the index line of its own new spec or ADR." in allowed
     assert "work without a Work Log: the commit rule in `AGENTS.md §Core Directives` (an `AGENTS.md` without that rule: `/ship`)" in read(".agent/workflows/routing.md")

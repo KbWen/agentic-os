@@ -1,5 +1,5 @@
 ---
-status: draft
+status: shipped
 title: A Lighter Entry File
 created: 2027-01-02
 classification: architecture-change
@@ -10,14 +10,14 @@ signal_tier: T1
 
 # A Lighter Entry File
 
-Waits for the owner's OK. Nothing of it is built.
+The owner approved this spec and the cap of $40 for the trial on 2027-01-02.
 
 ## Goal
 
 Whoever installs Agentic OS pays for `AGENTS.md` in every conversation, also for a one-line question. It should hold
 what every conversation needs. What only the full flow needs is read when the full flow starts.
 
-**Measured** on a fresh install of v1.10.1 (characters / 4):
+**Measured** on a fresh install of v1.10.0 with the fixes of #262 and #265 (characters / 4):
 
 | Read at the start of every session | Tokens |
 |---|---|
@@ -109,9 +109,8 @@ Two runs per model, version and row first, more where the two differ. Cap: $40.
 - [CONSTRAINT] The fenced safety block stays in `AGENTS.md`, unchanged.
 - [TRADEOFF] Text moves first, word for word. Shortening it comes later, with its own trial.
 
-## Open Questions
+## Settled Questions
 
-1. **Together with Part 2 of `slimmer-flow.md`?** The owner, 2027-01-02: would like to go straight to v1.11.0 with Part 2,
-   if it saves many tokens, keeps the AI as capable, suits current models and still makes good products. Default: both in
-   v1.11.0, this one first, each as its own PR with its own trial. Part 2 gets its rules written out and its own OK before.
-2. **Is $40 for the trial all right?** Default: yes, with a report after the first round.
+1. **Together with Part 2 of `slimmer-flow.md`?** No. The owner, 2027-01-02: a release that every adopter notices, so this one
+   ships now, together with the fixes of #262 and #265, which were finished but not released. Part 2 follows with rules and an OK of its own.
+2. **$40 for the trial?** Yes (the owner, 2027-01-02).

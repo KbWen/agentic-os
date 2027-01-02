@@ -160,7 +160,7 @@ Agentic OS 已經強制執行這個規則（參見 `AGENTS.md §Response Brevity
 | Work Log 壓縮 | `.agent/config.yaml §worklog` | 超過 300 行 / 12KB 自動壓縮 |
 | 文件生命週期 | `.agent/config.yaml §document_lifecycle` | 自動歸檔 SSoT 條目 |
 | 輸出精簡 | `token-governance.md §8` | AI 回應 ≤ 8 行 + 結構化區塊 |
-| 讀一次原則 | `AGENTS.md §Core Directives` | 治理文件絕不重讀 |
+| 讀一次原則 | `workflow-rules.md §Read-Once Discipline` | 治理文件絕不重讀 |
 | Context 快取 | `token-governance.md §6` | 供應商端快取，零配置 |
 
 ---

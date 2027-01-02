@@ -21,7 +21,7 @@
 - `feature` / `architecture-change`：建議 3–6 回合完成。
 
 > 回合數是上限提醒，不是硬性失敗條件。
-> **僅為啟發式 — 不是 handoff 訊號。** 任務不會因為「到了某個輪數」就該 handoff。正本 handoff 觸發是 **context 佔用率 + 階段邊界**（見 `AGENTS.md §Context Pruning` 與 §6.1）；輪數只是無法估計佔用率時的粗略 fallback。（英文版為準）
+> **僅為啟發式 — 不是 handoff 訊號。** 任務不會因為「到了某個輪數」就該 handoff。正本 handoff 觸發是 **context 佔用率 + 階段邊界**（見 `workflow-rules.md §Context Pruning` 與 §6.1）；輪數只是無法估計佔用率時的粗略 fallback。（英文版為準）
 
 ## 2. 超標處置（Cost Fallback）
 
@@ -55,7 +55,7 @@
 
 現代 LLM 平台都支援 **prompt caching** — 對穩定前綴（系統指令、AGENTS.md、guardrails）重用計算。本專案實測 **97–98% 快取命中率**（2026-05-13~05-26），約 97% input token 以 0.1× 計價。快取為平台自動啟用（Claude / OpenAI / Gemini 2026 皆預設開啟），無需框架改動。
 
-### 6.1 跨平台接手時機與快取（`AGENTS.md §Context Pruning` 正本細節）
+### 6.1 跨平台接手時機與快取（`workflow-rules.md §Context Pruning` 正本細節）
 
 接手觸發是 **context 佔用率 + 階段邊界**，不是輪數 — 因為各平台底層事實已趨一致：都自動以 ~0.1× 快取前綴、且在視窗將滿時自動壓縮。兩個後果：(1) **過早 handoff 丟棄溫快取**，需全價重建新 session — 為縮短 session 而提早 handoff 現在是淨成本；(2) 輪數型自動存檔原本要防的崩潰／溢位風險，大多已由平台自身壓縮覆蓋。所以：在**佔用率高**時、於自然**階段邊界**為了**品質**而 handoff，而非看輪數計時器。輪數僅在無法估計佔用率時作為粗略 fallback。
 

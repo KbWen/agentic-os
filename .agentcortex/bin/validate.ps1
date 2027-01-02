@@ -783,6 +783,7 @@ Test-ContainsLiteral -Path $rootDeployCmd -Pattern 'deploy_brain.ps1' -SuccessMe
 
 $worklogContractFiles = @(
     (Join-NormalPath $root 'AGENTS.md'),
+    (Join-NormalPath $root '.agent/rules/workflow-rules.md'),
     (Join-NormalPath $root '.agent/rules/engineering_guardrails.md'),
     (Join-NormalPath $root '.agent/rules/security_guardrails.md'),
     (Join-NormalPath $root '.agent/rules/state_machine.md'),
@@ -1286,7 +1287,7 @@ if (Test-Path -Path $worklogDir -PathType Container) {
     else {
         Add-Result -Level 'PASS' -Message 'active work logs pass structural integrity check'
     }
-    # Work Log evidence chain check (per AGENTS.md Work Log Contract)
+    # Work Log evidence chain check (per workflow-rules.md §Work Log Contract)
     $phaseFieldMissing = 0
     $checkpointMissing = 0
     $checkpointViolationList = New-Object System.Collections.Generic.List[string]
@@ -2292,7 +2293,7 @@ if (Test-Path -Path $currentStatePath -PathType Leaf) {
 }
 
 # Backlog Feature Inventory check (MEDIUM-2): spec-intake multi-feature decomposition gate
-# requires a ## Feature Inventory section per AGENTS.md §Delivery Gates.
+# requires a ## Feature Inventory section per workflow-rules.md §Delivery Gates.
 $backlogFile = Join-NormalPath $root 'docs/specs/_product-backlog.md'
 if (Test-Path -Path $backlogFile -PathType Leaf) {
     $backlogRaw = Get-NormalizedContent -Path $backlogFile

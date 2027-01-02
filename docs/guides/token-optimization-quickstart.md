@@ -160,7 +160,7 @@ Before building custom optimizations, know that these mechanisms already exist:
 | Work Log compaction | `.agent/config.yaml §worklog` | Auto-compact at 300 lines / 12KB |
 | Document lifecycle | `.agent/config.yaml §document_lifecycle` | Auto-archive SSoT entries |
 | Output brevity | `token-governance.md §8` | AI response ≤ 8 lines + structured blocks |
-| Read-Once Discipline | `AGENTS.md §Core Directives` | Governance docs never re-read |
+| Read-Once Discipline | `workflow-rules.md §Read-Once Discipline` | Governance docs never re-read |
 | Context caching | `token-governance.md §6` | Provider-side caching, zero config |
 
 ---

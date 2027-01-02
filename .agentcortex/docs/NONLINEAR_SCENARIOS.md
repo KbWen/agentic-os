@@ -6,7 +6,7 @@
 
 ## Rule 1: Auto-Checkpoint (Prevents Session Crash Data Loss)
 
-**Trigger**: AI detects it has completed **3+ turns of implementation work** without a Work Log update. *(This is a cheap in-place Work-Log checkpoint — NOT a handoff or new conversation. Handoff timing follows Rule 6 / `AGENTS.md §Context Pruning`: occupancy + phase boundary.)*
+**Trigger**: AI detects it has completed **3+ turns of implementation work** without a Work Log update. *(This is a cheap in-place Work-Log checkpoint — NOT a handoff or new conversation. Handoff timing follows Rule 6 / `workflow-rules.md §Context Pruning`: occupancy + phase boundary.)*
 
 **AI MUST**:
 
@@ -125,7 +125,7 @@
 
 ## Rule 6: Auto-Handoff Timing (Occupancy + Phase Boundary)
 
-**Canonical rule: `AGENTS.md §Context Pruning`** (handoff-timing SSoT). Handoff timing is driven by **context occupancy + phase boundary**, NOT turn count — see `.agentcortex/docs/guides/token-governance.md §6.1` for the cross-platform caching/compaction rationale. This rule adds the escalation behavior layered on that signal:
+**Canonical rule: `workflow-rules.md §Context Pruning`** (handoff-timing SSoT). Handoff timing is driven by **context occupancy + phase boundary**, NOT turn count — see `.agentcortex/docs/guides/token-governance.md §6.1` for the cross-platform caching/compaction rationale. This rule adds the escalation behavior layered on that signal:
 
 **AI SHOULD** (advisory — not an enforced gate):
 

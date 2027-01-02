@@ -8,7 +8,7 @@
 
 1. **Choose the way to work before any file edit, not at the edit moment** (`AGENTS.md §Agentic OS Runtime v1`, item 1):
    - No command → what that item names; §Project Rules come before the first edit. Do not open the workflow files.
-   - A `/command`, the task of an unfinished Work Log, or another case named there → its workflow, which says what to read.
+   - A `/command`, the task of an unfinished Work Log, or another case named there → `.agent/rules/workflow-rules.md`, then its workflow, which says what else to read.
 2. If `.agentcortex/context/private/downstream-capabilities.yaml` declares `knowledge_sources:`, read that block; before planning or reviewing a change in a KB-routed domain, consult the declared KB per `AGENTS.md §vNext State Model`. A task outside the KB's routes needs no KB read. *(Skip for tiny-fix; absent file = nothing to read.)*
 
 ## Slash Commands
@@ -17,7 +17,7 @@
 
 ## Skills
 
-Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md`. Activation and cache policy: `AGENTS.md §Skill Safety & Precedence` and `§Shared Phase Contracts`.
+Skill metadata: `.agent/skills/*`. Full instructions: `.agents/skills/*/SKILL.md`. Activation and cache policy: `workflow-rules.md §Skill Safety & Precedence` and `§Shared Phase Contracts`.
 
 ## Validate
 

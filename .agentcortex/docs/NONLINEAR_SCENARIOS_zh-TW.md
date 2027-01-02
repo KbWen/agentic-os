@@ -6,7 +6,7 @@
 
 ## 規則 1：自動存檔（預防 Session 崩潰數據遺失）
 
-**觸發條件**：AI 偵測到已完成 **3 輪以上的實作工作** 但未更新 Work Log。*(這是廉價的原地 Work-Log 存檔 — 不是 handoff 或開新對話。handoff 時機依規則 6 / `AGENTS.md §Context Pruning`：佔用率 + 階段邊界。)*
+**觸發條件**：AI 偵測到已完成 **3 輪以上的實作工作** 但未更新 Work Log。*(這是廉價的原地 Work-Log 存檔 — 不是 handoff 或開新對話。handoff 時機依規則 6 / `workflow-rules.md §Context Pruning`：佔用率 + 階段邊界。)*
 
 **AI 必須**：
 
@@ -125,7 +125,7 @@
 
 ## 規則 6：接手時機（佔用率 + 階段邊界）
 
-**正本規則：`AGENTS.md §Context Pruning`**（handoff 時機 SSoT）。接手時機由 **context 佔用率 + 階段邊界** 驅動，**不是輪數** — 跨平台快取/壓縮的理由見 `.agentcortex/docs/guides/token-governance.md §6.1`。本規則在該訊號之上加上升級行為：
+**正本規則：`workflow-rules.md §Context Pruning`**（handoff 時機 SSoT）。接手時機由 **context 佔用率 + 階段邊界** 驅動，**不是輪數** — 跨平台快取/壓縮的理由見 `.agentcortex/docs/guides/token-governance.md §6.1`。本規則在該訊號之上加上升級行為：
 
 **AI 應該**（建議性，非強制 gate）：
 

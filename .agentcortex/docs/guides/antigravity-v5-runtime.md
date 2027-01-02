@@ -8,7 +8,7 @@ Date: 2026-04-17
 > **Two version axes — do not conflate.** "Runtime v5" throughout this file is this
 > anti-drift *engine spec's* own generation number; the canonical Antigravity runtime
 > **contract** version is **Runtime v1** (see `AGENTS.md §Agentic OS Runtime v1`). The
-> framework release version (v1.10.1) is tracked separately in `CHANGELOG.md`.
+> framework release version (v1.11.0) is tracked separately in `CHANGELOG.md`.
 Scope: **Antigravity environments** (token-generation agents where shell exit codes don’t halt execution)
 
 ### Why v5 exists
@@ -20,7 +20,7 @@ Agentic OS already enforces strong process gates via workflows:
 * `/implement` has a hard gate `state >= IMPLEMENTABLE` and scope escalation checks
 * `/ship` does a missing review or test first, requires state TESTED and named references, then updates SSoT via guarded writes. `/retro` is the only non-ship SSoT write exception, and only for structured Global Lessons.
 * AGENTS.md is injected every turn and already defines write isolation + evidence requirements
-* Handoff timing follows the cross-platform SSoT `AGENTS.md §Context Pruning` (context occupancy + phase boundary, NOT turn-count); per-platform caching/compaction detail in `.agentcortex/docs/guides/token-governance.md §6.1`. Antigravity/Gemini's large window (1M–2M) + implicit caching means fewer handoffs — reason in occupancy %, not absolute turns.
+* Handoff timing follows the cross-platform SSoT `workflow-rules.md §Context Pruning` (context occupancy + phase boundary, NOT turn-count); per-platform caching/compaction detail in `.agentcortex/docs/guides/token-governance.md §6.1`. Antigravity/Gemini's large window (1M–2M) + implicit caching means fewer handoffs — reason in occupancy %, not absolute turns.
 
 **Remaining issue:** Antigravity sometimes “continues anyway” even when a workflow says STOP (because STOP is still text).
 Runtime v5 adds **hard generation-path checkpoints** that are short, deterministic, and token-cheap.
@@ -215,13 +215,13 @@ This keeps the agent inside a deterministic “verify first” path.
 
 ## 3) Continue or stop
 
-When to continue and when to stop: `AGENTS.md` Runtime v1 items 6-7; no `PROCEED-*` reply is needed. Before writing code, cite the Work Log plan section (path + heading).
+When to continue and when to stop: Runtime v1 items 6 (`workflow-rules.md`) and 7 (`AGENTS.md`); no `PROCEED-*` reply is needed. Before writing code, cite the Work Log plan section (path + heading).
 
 ---
 
 ## 4) After /bootstrap
 
-* No code inside bootstrap. The next phase follows in the same turn (`AGENTS.md` Runtime v1 item 6).
+* No code inside bootstrap. The next phase follows in the same turn (`workflow-rules.md` Runtime v1 item 6).
 
 ---
 
@@ -240,7 +240,7 @@ Docs:
 
 To avoid the model “choosing tiny-fix because it’s easiest,” add this deterministic boundary:
 
-* `< 3 files` and **no semantic change** → `tiny-fix` (canonical threshold — see `AGENTS.md §Agentic OS Runtime v1` rule 2 / `engineering_guardrails.md §10.1, §10.3`)
+* `< 3 files` and **no semantic change** → `tiny-fix` (canonical threshold — see `workflow-rules.md §Agentic OS Runtime v1` rule 2 / `engineering_guardrails.md §10.1, §10.3`)
 * **bug fix** isolated to one area/module → `hotfix`
 * **new behavior** / cross-file / new module → `feature`
 
@@ -271,7 +271,7 @@ Every response MUST end with `⚡ ACX`. If this marker is missing, the prompt in
 In Antigravity, for any high-risk task:
 
 1. Gate YAML printed first
-2. PASS → the next legal phase in the same turn (`AGENTS.md` Runtime v1 items 6-7)
+2. PASS → the next legal phase in the same turn (Runtime v1 items 6, `workflow-rules.md`, and 7, `AGENTS.md`)
 3. `feature` / `architecture-change`: spec approved by the user before the plan
 4. code changes (scoped)
 5. evidence recorded

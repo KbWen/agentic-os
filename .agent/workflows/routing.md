@@ -118,7 +118,7 @@ These tables hold inside a workflow, or when the user asks for the full flow. In
 
 > **This table IS the canonical skill index** — it maps every user-facing trigger phrase to a skill ID. For "what skills are available?" questions, this is the answer. Skill bodies live in `.agents/skills/<skill>/SKILL.md`; trigger metadata (phases, cost_risk, load_policy) lives in `.agentcortex/metadata/trigger-compact-index.json` when present.
 >
-> Skills activated via the Intent Router attach to the **current workflow phase only**. They MUST NOT replace, skip, or alter phase order. See AGENTS.md §Skill Safety & Precedence for the full hard rule.
+> Skills activated via the Intent Router attach to the **current workflow phase only**. They MUST NOT replace, skip, or alter phase order. See workflow-rules.md §Skill Safety & Precedence for the full hard rule.
 
 | Phrases | Skill |
 |---|---|
@@ -164,7 +164,7 @@ The `⚡ ACX` runtime sentinel is **primary-emitted**. A harness-dispatched suba
 
 2. **Optional module ambiguity**: A phrase like "用 claude" requires clear delegation intent. Ambiguous phrasing (e.g., "can Claude do this?") does NOT trigger `/claude-cli`. Require explicit delegation request before routing to any optional module.
 
-3. **tiny-fix vs quick-win escalation**: Modifying `docs/specs/`, `docs/architecture/`, any file with `status: frozen`, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, or platform adapter entry files (`CLAUDE.md`, `GEMINI.md`) always escalates to quick-win minimum — even if fewer than 3 files are touched. (Canonical list: `engineering_guardrails.md §10.3`; mirrored in AGENTS.md §Agentic OS Runtime v1 rule 2 and bootstrap.md §0, kept in sync by `tests/guard/test_classification_escalation.py`.)
+3. **tiny-fix vs quick-win escalation**: Modifying `docs/specs/`, `docs/architecture/`, any file with `status: frozen`, `AGENTS.md`, `.agent/rules/*.md`, `.agent/config.yaml`, `.agentcortex/templates/*`, `.agentcortex/bin/validate.*`, or platform adapter entry files (`CLAUDE.md`, `GEMINI.md`) always escalates to quick-win minimum — even if fewer than 3 files are touched. (Canonical list: `engineering_guardrails.md §10.3`; mirrored in workflow-rules.md §Agentic OS Runtime v1 rule 2 and bootstrap.md §0, kept in sync by `tests/guard/test_classification_escalation.py`.)
 
 4. **Skill vs workflow**: If a user's request matches both a skill phrase (§3) and a workflow route (§1), route to the workflow phase first and activate the skill within that phase. Skills do not replace phase routing.
 

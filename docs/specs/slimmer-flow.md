@@ -12,7 +12,7 @@ signal_tier: T1
 # A Slimmer Flow from Request to Ship
 
 **Shipped: Part 1, in v1.10.0.** Results: [`docs/reviews/2026-12-23-slimmer-flow-trial.md`](../reviews/2026-12-23-slimmer-flow-trial.md).
-Of Part 2 only #262 is built (v1.10.1).
+Of Part 2 only #262 is built (v1.11.0).
 
 Owner approved Part 1 (v1.10.0) on 2026-12-23, with the defaults below and a trial cap of $50. Part 2 is
 written down so that nothing is lost; it is not approved and gets its own approval, with the numbers of
@@ -157,15 +157,15 @@ Together about $23 at today's prices. **Cap: $50** (owner, 2026-12-23), which le
 before. Tokens, messages and review rounds are reported, not a condition: with so few runs a small difference
 means nothing. A clear increase goes to the owner.
 
-## Part 2: Planned for v1.11.0, Not Approved Yet
+## Part 2: Planned for v1.12.0, Not Approved Yet
 
 **One item is approved (owner, 2026-12-23): a decision the user states at the handoff counts as their OK** and goes
 into the spec at once, a `frozen` one too. The closing message of `/handoff` also gives the user the sentence with
-which the next session starts. (#262) **Shipped in v1.10.1**, together with #265: `/ship` writes its PASS receipt
+which the next session starts. (#262) **Shipped in v1.11.0**, together with #265: `/ship` writes its PASS receipt
 as the last line before it archives the log, so a ship that stops earlier counts as unfinished.
 
-The owner, 2027-01-02, would like to go straight on to v1.11.0 with the rest, if quality holds. Before it comes
-[`lighter-entry-file.md`](./lighter-entry-file.md) (#266).
+The owner, 2027-01-02, would like the rest soon, if quality holds. [`lighter-entry-file.md`](./lighter-entry-file.md) (#266)
+came first, as v1.11.0, because every adopter gets something from it.
 
 The rest, in this order:
 

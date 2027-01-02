@@ -52,7 +52,7 @@ Before a rule text claims an effect, measure it in fresh sessions:
 
 ## Maintenance Rules
 
-- Keep shared rules in `AGENTS.md`.
+- Keep rules that every conversation needs in `AGENTS.md`; it has a size limit. Rules that only a `/command` needs go into `.agent/rules/workflow-rules.md` (ADR-013).
 - Keep adapters short and tool-specific.
 - Put long workflow detail in `.agent/workflows/` or `.agent/rules/`.
 - Add or update guard tests when adapter structure or size matters.
