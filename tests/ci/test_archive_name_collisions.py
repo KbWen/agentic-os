@@ -135,6 +135,17 @@ def test_d4_explicit_work_prefix_resolves_as_written(archive: Path) -> None:
     assert _d4(archive)[-1].startswith("PASS|"), _d4(archive)
 
 
+def test_d4_reads_the_files_of_single_ships_too(archive: Path) -> None:
+    """ADR-003, amended 2027-01-02: one file per ship, with or without an old INDEX.jsonl."""
+    (archive / "index").mkdir()
+    (archive / "index" / "a.json").write_text(json.dumps({"log": PAIR}, indent=1), encoding="utf-8")
+    (archive / "index" / "b.json").write_text(json.dumps({"log": "gone-20270102.md"}, indent=1), encoding="utf-8")
+    (archive / PAIR).write_bytes(b"# final\n")
+    assert f"{D4_DANGLING}: 1" in _d4(archive)[-1]
+    (archive / "gone-20270102.md").write_bytes(b"# final\n")
+    assert _d4(archive) == ["PASS|INDEX.jsonl referenced logs all present on disk (2 checked)"]
+
+
 def test_d4_log_found_nowhere_is_dangling(archive: Path) -> None:
     _write_index(archive, "never-written-20261006.md")
     out = _d4(archive)

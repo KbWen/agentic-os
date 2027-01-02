@@ -9,6 +9,7 @@ mode that let the original tail-truncation gap ship unnoticed.
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".agentcortex/tools"))
+
+from append_chain_entry import append_chained  # noqa: E402
 VALIDATE_SH = ROOT / ".agentcortex" / "bin" / "validate.sh"
 VALIDATE_PS1 = ROOT / ".agentcortex" / "bin" / "validate.ps1"
 
@@ -178,17 +182,10 @@ def _witness_line(output: str) -> str:
 
 
 def _append_entry(target: Path, log_name: str) -> None:
-    """Append one hash-chained INDEX.jsonl entry (prev_sha computed by the
-    helper) and create the referenced log file on disk (quiets D4)."""
+    """Append one hash-chained line to INDEX.jsonl, as `/ship` did before every ship got a
+    file of its own, and create the referenced log file on disk (quiets D4)."""
     idx = target / ".agentcortex" / "context" / "archive" / "INDEX.jsonl"
-    proc = subprocess.run(
-        [sys.executable,
-         str(target / ".agentcortex" / "tools" / "append_chain_entry.py"),
-         "append", "--path", str(idx),
-         "--entry", _ENTRY_TEMPLATE.format(log=log_name)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    assert proc.returncode == 0, f"append_chain_entry failed:\n{proc.stderr}"
+    append_chained(idx, json.loads(_ENTRY_TEMPLATE.format(log=log_name)))
     (idx.parent / log_name).write_bytes(f"# archived log {log_name}\n".encode("utf-8"))
 
 

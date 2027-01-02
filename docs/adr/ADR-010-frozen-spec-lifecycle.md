@@ -15,7 +15,7 @@ lifecycle:
   review_cadence: on-event
   review_trigger: "When /ship's Spec Index write behavior changes, or a new lifecycle status is introduced to the spec frontmatter taxonomy"
   supersedes: none
-  superseded_by: none
+  superseded_by: "ADR-015, for the Spec Index only"
 ---
 
 # ADR-010: Frozen-Spec Lifecycle Fix

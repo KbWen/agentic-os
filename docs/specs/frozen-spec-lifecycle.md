@@ -13,6 +13,10 @@ applies_to:
 
 # Frozen-Spec Lifecycle Fix
 
+> (changed 2027-01-02: [ADR-015](../adr/ADR-015-lists-from-the-files.md)) There is no Spec Index any more: specs of every status are found by the head of their file, and no validator asks
+> for a line in a list. AC-1, AC-2, AC-5 and the constraint on the Spec Index below no longer apply; AC-3 and AC-4 hold: `/spec` writes
+> the spec alone, and its status is read from the file.
+
 ## Goal
 
 Close the impossible-SSoT cycle that blocks legal `status: frozen` specs created before /ship:

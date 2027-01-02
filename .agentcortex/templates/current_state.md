@@ -7,26 +7,8 @@
 - **Project Name**: (set by /app-init)
 - **Last Updated**: (updated by /ship)
 - **Update Sequence**: 0
-- **ADR Index**: (none yet)
+- **Specs, decisions, ships**: not listed here. `python .agentcortex/tools/project_lists.py` prints them from the files; without Python: `ls docs/adr docs/specs .agentcortex/context/archive`.
 - **Active Backlog**: (none yet)
-- **Spec Index** (project specs at `docs/specs/`):
-  - (none shipped yet — use `/spec-intake` or `/spec` to create new specs)
-  - Approved specs that are not shipped are not listed here. Before changing behaviour, find them: `grep -rl "^status: frozen" docs/specs`
-- **Canonical Commands**:
-  - `/spec-intake`: Import external specs (from other LLMs, documents, or natural language). Handles large product specs via decomposition. Runs before `/bootstrap`.
-  - `/bootstrap`: Task initialization & classification freeze.
-  - `/plan`: Define target files, steps, risks, and rollback.
-  - `/implement`: Execute implementation only when `IMPLEMENTABLE`.
-  - `/review`: Check AC alignment & scope creep.
-  - `/test`: Report test coverage via Test Skeleton.
-  - `/handoff`: Hand unfinished work over (resumable state summary).
-  - `/decide`: Record key decisions with reasoning to prevent cross-session re-derivation.
-  - `/test-classify`: Auto-select test depth and evidence format based on task classification.
-  - `/ship`: Consolidate evidence and update/archive state.
-  - `ask-openrouter`: [OPTIONAL] External model delegation. See `.agent/workflows/ask-openrouter.md`.
-  - `codex-cli`: [OPTIONAL] Codex CLI delegation. See `.agent/workflows/codex-cli.md`.
-  - `claude-cli`: [OPTIONAL] Claude CLI delegation. See `.agent/workflows/claude-cli.md`.
-  - `ask-local`: [OPTIONAL] Local-model (OpenAI-compatible endpoint) delegation. See `.agent/workflows/ask-local.md`.
 
 > [!NOTE]
 > This file is the Single Source of Truth for global project context only.
@@ -40,7 +22,3 @@
 > `/implement` reviews active HIGH-severity lessons before code changes. `/retro` may append new structured entries via guarded write.
 
 (none yet)
-
-## Ship History
-
-(none yet — use `/ship` to record completed work)

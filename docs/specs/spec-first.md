@@ -109,7 +109,7 @@ The text of `AGENTS.md`, the only file every plain request reads, as shipped. Th
 
 §Project Rules, second and third step, after "open the rule files":
 
-> 2. Run `ls docs/adr; grep -rlE "^status: (draft|frozen|shipped)" docs/specs; cat
+> 2. Run `ls docs/adr; grep -rLE "^status: *cancelled" docs/specs --include="*.md"; cat
 >    .agentcortex/context/private/downstream-capabilities.yaml` (no folder or file: skip; no `grep`:
 >    any search): decisions and specs, whose rules the code may not show yet, and the declared
 >    knowledge base. Read every one about the thing you change (for a function on orders: all about

@@ -51,6 +51,8 @@ GUARDED_WRITES_LINT="$ROOT/.agentcortex/tools/lint_governed_writes.py"
 LIFECYCLE_FRONTMATTER_CHECK="$ROOT/.agentcortex/tools/check_lifecycle_frontmatter.py"
 AUDIT_CHAIN_CHECK="$ROOT/.agentcortex/tools/check_audit_chain.py"
 ARCHIVE_INDEX_JSONL="$ROOT/.agentcortex/context/archive/INDEX.jsonl"
+# One file per ship (ADR-003, amended 2027-01-02); INDEX.jsonl holds what was there before.
+ARCHIVE_ENTRY_DIR="$ROOT/.agentcortex/context/archive/index"
 LESSON_CHAIN_CHECK="$ROOT/.agentcortex/tools/check_lesson_chain.py"
 SSOT_CURRENT_STATE="$ROOT/.agentcortex/context/current_state.md"
 COMMAND_SYNC_CHECK="$ROOT/.agentcortex/tools/check_command_sync.py"
@@ -420,10 +422,10 @@ run_python_check_source_only "source-only tool, not deployed by design (safe to 
 # .agentcortex/tools/append_chain_entry.py. Capability-by-presence: file
 # absent or empty → no-op (PASS). External observer for an otherwise
 # honor-system rule on archive integrity.
-if [[ -f "$ARCHIVE_INDEX_JSONL" ]]; then
-  run_python_check "audit chain integrity (INDEX.jsonl)" FAIL "$AUDIT_CHAIN_CHECK" --path "$ARCHIVE_INDEX_JSONL" --quiet
+if [[ -d "${ARCHIVE_ENTRY_DIR%/index}" ]]; then
+  run_python_check "audit chain integrity (archive index)" FAIL "$AUDIT_CHAIN_CHECK" --path "$ARCHIVE_INDEX_JSONL" --quiet
 else
-  record_result SKIP "audit chain integrity -- archive INDEX.jsonl not present"
+  record_result SKIP "audit chain integrity -- no archive yet"
 fi
 
 # D4: INDEX.jsonl referenced-file existence. The hash chain + git witness above
@@ -438,7 +440,7 @@ fi
 # final log's basename, so a fragment never satisfies an entry. The Python below
 # is byte-identical to validate.ps1's (tests/ci/test_archive_name_collisions.py)
 # and prints detail lines, then a final `LEVEL|message` line, or `error`.
-if [[ -f "$ARCHIVE_INDEX_JSONL" ]]; then
+if [[ -f "$ARCHIVE_INDEX_JSONL" || -d "$ARCHIVE_ENTRY_DIR" ]]; then
   if [[ -n "$PYTHON_BIN" ]]; then
     _acx_index_refs_py=$(cat <<'PYEOF'
 import json, os, sys
@@ -448,25 +450,33 @@ missing = []
 misplaced = []
 seen = 0
 try:
-    with open(idx, encoding='utf-8') as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            log = entry.get('log') if isinstance(entry, dict) else None
-            if not isinstance(log, str) or not log:
-                continue
-            seen += 1
-            if os.path.exists(os.path.join(archive, log)):
-                continue
-            if os.path.exists(os.path.join(archive, 'work', log)):
-                misplaced.append(log)
-            else:
-                missing.append(log)
+    entries = []
+    if os.path.isfile(idx):
+        with open(idx, encoding='utf-8') as fh:
+            entries = fh.readlines()
+    folder = os.path.join(archive, 'index')
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith('.json'):
+            with open(os.path.join(folder, name), encoding='utf-8') as fh:
+                entries.append(fh.read())
+    for line in entries:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        log = entry.get('log') if isinstance(entry, dict) else None
+        if not isinstance(log, str) or not log:
+            continue
+        seen += 1
+        if os.path.exists(os.path.join(archive, log)):
+            continue
+        if os.path.exists(os.path.join(archive, 'work', log)):
+            misplaced.append(log)
+        else:
+            missing.append(log)
 except Exception:
     print('error')
     sys.exit(0)
@@ -527,9 +537,13 @@ if [[ -f "$ARCHIVE_INDEX_JSONL" ]]; then
   if ! command -v git >/dev/null 2>&1 || ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
     record_result WARN "INDEX.jsonl append-only witness -- git unavailable or not a git repo"
   else
-    # Best-effort: make origin/main available (no-op when offline / no remote).
+    # Best-effort: make origin/main available (no-op when offline / no remote). --depth only
+    # where the clone is shallow already: in a whole one it would cut the user's history off.
     if ! git -C "$ROOT" rev-parse --verify -q origin/main >/dev/null 2>&1; then
-      git -C "$ROOT" fetch -q --depth=1 origin main >/dev/null 2>&1 || true
+      witness_depth=""
+      [[ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" == "true" ]] && witness_depth="--depth=1"
+      # shellcheck disable=SC2086
+      git -C "$ROOT" fetch -q --no-tags $witness_depth origin +refs/heads/main:refs/remotes/origin/main >/dev/null 2>&1 || true
     fi
     witness_base="$(git -C "$ROOT" merge-base origin/main HEAD 2>/dev/null || true)"
     if [[ -z "$witness_base" ]]; then
@@ -703,17 +717,15 @@ else
   record_result SKIP "safety nucleus freshness -- generator not deployed (safe to ignore)"
 fi
 
-# ADR-006: advisory SSoT section-cap check (Ship History + Spec Index growth) as
-# a Python tool behind run_python_check (new checks = tools, not native lines, so
-# the native ratchet does not move). WARN-tier / never-FAIL: the tool ALWAYS exits
-# 0 and prints any over-cap finding, so an over-cap SSoT surfaces as advisory output
-# rather than a validator failure; the fix is the rotation procedure the tool names
-# (ship.md §State Update). No-python host -> WARN (advisory); tool absent -> SKIP
-# (run_python_check handles both). Caps live in .agent/config.yaml §document_lifecycle.
-run_python_check "ssot section caps (ship history + spec index)" WARN "$ROOT/.agentcortex/tools/check_ssot_caps.py" --root "$ROOT"
+# ADR-006: advisory size of the state file, as a Python tool that always exits 0.
+run_python_check "state file size" WARN "$ROOT/.agentcortex/tools/check_ssot_caps.py" --root "$ROOT"
 # ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
 # one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
 run_python_check "condition files (.agent/when) exist and are named" WARN "$ROOT/.agentcortex/tools/check_when_files.py" --root "$ROOT"
+# ADR-006/ADR-015: specs and ADRs are found by the head of each file. FAIL: one that main has is
+# gone here and no document says what became of it. WARN: no `status`, a number used twice, lists
+# of an older state file that have not moved yet.
+run_python_check "specs and ADRs are there and can be found" WARN "$ROOT/.agentcortex/tools/project_lists.py" check --root "$ROOT"
 
 # ADR-006: advisory decision-disposition check (archived Work Log `## Decisions`
 # entries missing a ship-time marker) as a Python tool behind run_python_check.
@@ -2304,124 +2316,11 @@ else
   record_result PASS ".gitignore preserves persistent SSoT artifacts"
 fi
 
-# SSoT completeness checks — verify current_state.md indexes match disk reality
-# Always run when current_state.md exists. Projects may legitimately have no ADRs
-# (bootstrap allows skipping /app-init) but still own specs and backlog entries.
+# SSoT consistency: the backlog that current_state.md names is there, and the other way round.
+# The lists of specs and ADRs come from the files (ADR-015): project_lists.py check, above.
 CURRENT_STATE="$ROOT/.agentcortex/context/current_state.md"
 if [[ -f "$CURRENT_STATE" ]]; then
   cs_content="$(cat "$CURRENT_STATE" 2>/dev/null)" || { record_result WARN "cannot read current_state.md — skipping state checks"; }
-
-  # ADR Index completeness
-  # NOTE: feed awk via here-string, NOT `printf | awk`. awk's `exit` closes the
-  # pipe early; with set -o pipefail the upstream printf's SIGPIPE (141) would
-  # fail the whole script intermittently when $cs_content is large. <<< reads a
-  # temp file, so early exit cannot break a pipe.
-  # The header line itself counts: the template ends in "(none yet)", and an AI replaces that in place (#254).
-  adr_index_section="$(awk '/\*\*ADR Index\*\*:/{found=1; print; next} found && /^- \*\*/{exit} found{print}' <<<"$cs_content")"
-  adr_missing_count=0
-  adr_missing_list=""
-  adr_phantom_count=0
-  adr_phantom_list=""
-  for adr_dir in "$ROOT/docs/adr" "$ROOT/.agentcortex/adr"; do
-    if [[ -d "$adr_dir" ]]; then
-      for adr_file in "$adr_dir"/ADR-*.md; do
-        [[ -f "$adr_file" ]] || continue
-        rel_path="${adr_file#$ROOT/}"
-        if ! grep -qF "$rel_path" <<< "$adr_index_section"; then
-          adr_missing_count=$((adr_missing_count + 1))
-          adr_missing_list="$adr_missing_list  not indexed: $rel_path\n"
-        fi
-      done
-    fi
-  done
-  # Reverse check: indexed ADR paths that no longer exist on disk
-  while IFS= read -r indexed_adr; do
-    [[ -z "$indexed_adr" ]] && continue
-    if [[ ! -f "$ROOT/$indexed_adr" ]]; then
-      adr_phantom_count=$((adr_phantom_count + 1))
-      adr_phantom_list="$adr_phantom_list  phantom index entry: $indexed_adr\n"
-    fi
-  done < <(printf '%s' "$adr_index_section" | tr '`(' '  ' | grep -oE '[^ ]+\.md' | grep -i 'ADR-')
-  if [[ "$adr_missing_count" -gt 0 || "$adr_phantom_count" -gt 0 ]]; then
-    adr_msg=""
-    [[ "$adr_missing_count" -gt 0 ]] && adr_msg="${adr_missing_count} disk ADR(s) not in index"
-    if [[ "$adr_phantom_count" -gt 0 ]]; then
-      [[ -n "$adr_msg" ]] && adr_msg="$adr_msg; "
-      adr_msg="${adr_msg}${adr_phantom_count} indexed ADR(s) not on disk"
-    fi
-    record_result FAIL "SSoT ADR Index completeness: $adr_msg"
-    printf '%b' "$adr_missing_list"
-    printf '%b' "$adr_phantom_list"
-    echo "  fix: update ADR Index in .agentcortex/context/current_state.md via /ship"
-  else
-    record_result PASS "SSoT ADR Index completeness: all disk ADRs are indexed"
-  fi
-
-  # Spec Index completeness.
-  # Scope = the live index block PLUS the `## Spec Index Archive` section, which
-  # ship.md §State Update collapses over-cap shipped entries into. A folded entry
-  # is still an index entry here; it is only excluded from the bootstrap auto-read.
-  # Without the second pass the documented collapse remedy turns this check into a
-  # FAIL, so the remedy was un-executable and had never been run (#143).
-  # The live-index pass also stops at `^##` (any heading depth, matching
-  # validate.ps1's `\n##` lookahead) — otherwise an archive section placed adjacent
-  # to the index rather than at file bottom is read on one platform only.
-  # `!found` on the archive header keeps a duplicated header from re-arming capture:
-  # awk would otherwise union every such section while ps1's -match takes the first,
-  # so a second section would be indexed on Linux and FAIL on Windows.
-  spec_index_section="$(awk '/\*\*Spec Index\*\*/{found=1; next} found && (/^- \*\*/ || /^##/){exit} found{print}' <<<"$cs_content")
-$(awk '!found && /^## Spec Index Archive/{found=1; next} found && /^##/{exit} found{print}' <<<"$cs_content")"
-  spec_missing_count=0
-  spec_missing_list=""
-  for spec_dir in "$ROOT/docs/specs" "$ROOT/.agentcortex/specs"; do
-    if [[ -d "$spec_dir" ]]; then
-      for spec_file in "$spec_dir"/*.md; do
-        [[ -f "$spec_file" ]] || continue
-        basename_spec="$(basename "$spec_file")"
-        # Skip files starting with _
-        [[ "$basename_spec" == _* ]] && continue
-        # Skip files with status: draft, frozen, or cancelled in frontmatter
-        # (pre-ship intermediate states — not yet required in Spec Index; /ship indexes on ship)
-        if grep -qm1 '^status:[[:space:]]*\(draft\|frozen\|cancelled\)' "$spec_file" 2>/dev/null; then
-          continue
-        fi
-        rel_path="${spec_file#$ROOT/}"
-        if ! grep -qF "$rel_path" <<< "$spec_index_section"; then
-          spec_missing_count=$((spec_missing_count + 1))
-          spec_missing_list="$spec_missing_list  not indexed: $rel_path\n"
-        fi
-      done
-    fi
-  done
-  # Reverse check: indexed spec paths that no longer exist on disk
-  spec_phantom_count=0
-  spec_phantom_list=""
-  while IFS= read -r indexed_spec; do
-    [[ -z "$indexed_spec" ]] && continue
-    if [[ ! -f "$ROOT/$indexed_spec" ]]; then
-      spec_phantom_count=$((spec_phantom_count + 1))
-      spec_phantom_list="$spec_phantom_list  phantom index entry: $indexed_spec\n"
-    fi
-    # Extract indexed spec paths format-robustly: anchor on the spec dirs, NOT
-    # on a preceding "]" — real index entries put the path before the [Shipped]
-    # tag (`- docs/specs/X.md — ..., [Shipped ...]`), so the old bracket-anchored
-    # sed matched nothing and this reverse check was silently dead. Mirror the
-    # ADR reverse check's robust extraction.
-  done < <(printf '%s' "$spec_index_section" | grep -oE '(docs/specs|\.agentcortex/specs)/[^[:space:]]+\.md')
-  if [[ "$spec_missing_count" -gt 0 || "$spec_phantom_count" -gt 0 ]]; then
-    spec_msg=""
-    [[ "$spec_missing_count" -gt 0 ]] && spec_msg="${spec_missing_count} shipped/living spec(s) not in index"
-    if [[ "$spec_phantom_count" -gt 0 ]]; then
-      [[ -n "$spec_msg" ]] && spec_msg="$spec_msg; "
-      spec_msg="${spec_msg}${spec_phantom_count} indexed spec(s) not on disk"
-    fi
-    record_result FAIL "SSoT Spec Index completeness: $spec_msg"
-    printf '%b' "$spec_missing_list"
-    printf '%b' "$spec_phantom_list"
-    echo "  fix: update Spec Index in .agentcortex/context/current_state.md via /ship"
-  else
-    record_result PASS "SSoT Spec Index completeness: all shipped/living specs are indexed"
-  fi
 
   # Active Backlog consistency
   PRODUCT_BACKLOG="$ROOT/docs/specs/_product-backlog.md"
@@ -2667,7 +2566,7 @@ fi
 # Ship History pending-SHA guard: commit references must be resolved SHAs.
 # "pending" is a valid placeholder only during the ship branch; after merge
 # it must be replaced with the real SHA. Warn so CI surfaces the gap.
-if [[ -f "$CURRENT_STATE" ]]; then
+if [[ -f "$CURRENT_STATE" ]] && grep -q '^## Ship History' "$CURRENT_STATE"; then
   pending_sha_count="$(grep -c '^- Commits: pending' "$CURRENT_STATE" 2>/dev/null | tr -d '\n' || echo 0)"
   pending_sha_count="${pending_sha_count:-0}"
   if [[ "$pending_sha_count" -gt 0 ]]; then

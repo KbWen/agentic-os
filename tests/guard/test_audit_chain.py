@@ -130,7 +130,7 @@ class TestAppend(unittest.TestCase):
             second = run({"log": "main-20261006.md", "decisions": ["ship 2"]})
             self.assertEqual(second.returncode, 1)
             self.assertIn("main--2-20261006.md", second.stderr)
-            self.assertEqual(len(list(ace.iter_entries(path))), 1)
+            self.assertEqual(len(list(ace.all_entries(path))), 1)
 
 
 class TestMigrate(unittest.TestCase):

@@ -87,7 +87,6 @@ Agentic OS 已經在 `.agent/config.yaml` 中設定了自動限制：
 | 設定 | 預設值 | 用途 |
 |:---|:---|:---|
 | `global_lessons_max_entries` | 20 | 自動歸檔舊教訓 |
-| `spec_index_max_entries` | 30 | 摺疊已交付的規格 |
 | `worklog.max_lines` | 300 | 觸發壓縮 |
 | `worklog.max_kb` | 12 | 觸發壓縮 |
 
@@ -172,7 +171,7 @@ Agentic OS 的設計允許它隨著使用而自動改進：
 1. **`/retro` 從錯誤中學習** — 流程失敗會被記錄為 SSoT 中的 Global Lessons，後續 Session 會讀取並避免重蹈覆轍。
 2. **技能快取逐漸暖化** — 首次使用技能後，後續階段使用快取的 Skill Notes（約完整 SKILL.md 大小的 22%）。
 3. **Work Log 自動壓縮** — 舊條目自動歸檔，保持 Context 精簡。
-4. **分類精準度提升** — 隨著 SSoT 累積交付歷史，AI 能更好地進行任務類型的模式匹配。
+4. **分類精準度提升** — 隨著交付紀錄累積，AI 能更好地進行任務類型的模式匹配。
 
 > **給框架貢獻者**：如果你想提議結構性的 Token 優化（例如合併 Workflow 檔案、精簡 Guardrails），請開 Issue 或提交 PR。[生命週期基準測試](https://github.com/KbWen/agentic-os/blob/main/docs/LIFECYCLE_BENCHMARK_zh-TW.md) 提供了可量測的基線數據。
 

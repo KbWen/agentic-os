@@ -1,0 +1,26 @@
+{
+ "branch": "claude/upbeat-mccarthy-oco6q4",
+ "classification": "architecture-change",
+ "decisions": [
+  "ADR-015: lists come from the files; ADR-003 amended: one entry file per ship"
+ ],
+ "log": "claude-upbeat-mccarthy-oco6q4--3-20270102.md",
+ "modules": [
+  ".agentcortex/tools/project_lists.py",
+  ".agentcortex/tools/append_chain_entry.py",
+  ".agentcortex/tools/check_audit_chain.py",
+  ".agent/workflows/ship.md"
+ ],
+ "patterns": [
+  "release-cut",
+  "subtraction",
+  "old-against-new trial"
+ ],
+ "prev_sha": "d72c06fe",
+ "ref": "PR 520",
+ "shipped": "2027-01-02",
+ "specs": [
+  "docs/specs/slimmer-flow-part-2.md"
+ ],
+ "what": "v1.13.0: specs, decisions and ships are listed from the files; two branches that both ship do not conflict"
+}

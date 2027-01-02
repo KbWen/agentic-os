@@ -1,12 +1,13 @@
 ---
 status: accepted
 date: 2026-04-25
-amended: 2026-05-29
+amended: 2027-01-02
 classification: architecture-change
 primary_domain: document-governance
 deciders: "@kbwen + Claude Opus 4.7 (1M context) + 3-expert roundtable (Red Team / Subtraction / External Critic with WebFetch citations)"
 applies_to:
   - ".agentcortex/context/archive/INDEX.jsonl"
+  - ".agentcortex/context/archive/index/**"
   - ".agentcortex/tools/append_chain_entry.py"
   - ".agentcortex/tools/check_audit_chain.py"
   - ".agentcortex/bin/validate.sh"
@@ -150,6 +151,26 @@ This is tamper-**evidence**, not tamper-**prevention**. An agent with write acce
 | `.agentcortex/bin/validate.ps1` | witness mirror (C1, parity) |
 | `tests/guard/test_audit_chain.py` | C2 migrate tests (AC-1/2/3) |
 | `tests/ci/test_audit_witness.py` | NEW — witness structural + parity tests (AC-4/5/6) |
+
+## Amendment 2027-01-02: One File per Ship
+
+Decided by the project owner on 2027-01-02, for Rule 7 of `docs/specs/slimmer-flow-part-2.md`: two branches that each ship something
+must not conflict (#259). Every ship wrote the last line of `INDEX.jsonl`, so two open branches always did, and the second one had to
+rebuild its entry by hand. GitHub does not apply `merge=union` from `.gitattributes`.
+
+**Decision**: the entry of an archived log is a file of its own, `archive/index/<log without .md>.json`.
+
+- The lines that are in `INDEX.jsonl` stay there, word for word, and stay checked as before. Records without a `log` (an archived lesson) are still added to it.
+- `prev_sha` of a file names **every** entry that no other entry names yet, separated by commas. After two branches merged, the next ship names both.
+- The hash of a file covers its own `prev_sha` too. A line stands behind the one it names; a file could otherwise name another without a trace.
+- `check_audit_chain.py` fails when a file names a hash no entry has (something was edited or deleted), when the file name is not its `log`, and when an entry file of the merge-base with `origin/main` is changed or gone here. The last one is the C1 witness for files: the newest entries are named by nobody yet.
+- No merge-base: a visible WARN, as for C1.
+
+**What stays as it was**: tamper-evidence, not prevention; `append_chain_entry.py` is the only way to write, with the same command.
+An entry that one branch wrote and removed again before it reached `main` is not noticed, as before. On `main` itself the last commit and the one before are compared.
+
+**Rejected**: no hash for files, git alone as the witness (a project without a remote would lose the evidence); a merge driver (every
+user would have to install it, and GitHub does not run it).
 
 ## References
 

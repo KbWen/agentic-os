@@ -152,17 +152,16 @@ def append_lesson(
     )
 
     # Find the end of the ## Global Lessons section: insert before the next
-    # ## heading (typically "## Ship History").
+    # ## heading, or at the end of the file when the section is the last one.
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines(keepends=False)
     section_start, insert_at, lesson_idxs = _section_bounds(lines)
     if insert_at is None and lesson_idxs:
         insert_at = lesson_idxs[-1] + 1
+    if insert_at is None and section_start is not None:
+        insert_at = len(lines)  # the last section of the file, and its first lesson
     if insert_at is None:
-        raise ValueError(
-            "Could not locate insertion point; expected '## Global Lessons' "
-            "followed by either '## <next-section>' or existing lesson bullets."
-        )
+        raise ValueError("Could not locate insertion point; expected a '## Global Lessons' section.")
 
     # Insert with surrounding blank handling: the existing pattern is
     # `<lesson>\n<lesson>\n\n## Ship History`. Preserve the trailing blank.

@@ -319,6 +319,8 @@ $guardedWritesLint = Join-NormalPath $root '.agentcortex/tools/lint_governed_wri
 $lifecycleFrontmatterCheck = Join-NormalPath $root '.agentcortex/tools/check_lifecycle_frontmatter.py'
 $auditChainCheck = Join-NormalPath $root '.agentcortex/tools/check_audit_chain.py'
 $archiveIndexJsonl = Join-NormalPath $root '.agentcortex/context/archive/INDEX.jsonl'
+# One file per ship (ADR-003, amended 2027-01-02); INDEX.jsonl holds what was there before.
+$archiveEntryDir = Join-NormalPath $root '.agentcortex/context/archive/index'
 $lessonChainCheck = Join-NormalPath $root '.agentcortex/tools/check_lesson_chain.py'
 $ssotCurrentState = Join-NormalPath $root '.agentcortex/context/current_state.md'
 $commandSyncCheck = Join-NormalPath $root '.agentcortex/tools/check_command_sync.py'
@@ -507,10 +509,10 @@ Invoke-PythonCheck -Label 'lifecycle frontmatter (governance docs)' -MissingPyth
 Invoke-PythonCheck -Label 'skill provenance + compatibility floor' -MissingPythonLevel 'FAIL' -ScriptPath $skillProvenanceCheck -Arguments @('--root', $root) -AbsentReason 'source-only tool, not deployed by design (safe to ignore downstream)'
 
 # Verify the hash chain on the archive INDEX.jsonl.
-if (Test-Path -Path $archiveIndexJsonl -PathType Leaf) {
-    Invoke-PythonCheck -Label 'audit chain integrity (INDEX.jsonl)' -MissingPythonLevel 'FAIL' -ScriptPath $auditChainCheck -Arguments @('--path', $archiveIndexJsonl, '--quiet')
+if (Test-Path -Path (Split-Path -Parent $archiveEntryDir) -PathType Container) {
+    Invoke-PythonCheck -Label 'audit chain integrity (archive index)' -MissingPythonLevel 'FAIL' -ScriptPath $auditChainCheck -Arguments @('--path', $archiveIndexJsonl, '--quiet')
 } else {
-    Add-Result -Level 'SKIP' -Message 'audit chain integrity -- archive INDEX.jsonl not present'
+    Add-Result -Level 'SKIP' -Message 'audit chain integrity -- no archive yet'
 }
 
 # D4: INDEX.jsonl referenced-file existence. Mirror of validate.sh. The hash
@@ -525,7 +527,7 @@ if (Test-Path -Path $archiveIndexJsonl -PathType Leaf) {
 # final log's basename, so a fragment never satisfies an entry. The Python below
 # is byte-identical to validate.sh's (tests/ci/test_archive_name_collisions.py)
 # and prints detail lines, then a final `LEVEL|message` line, or `error`.
-if (Test-Path -Path $archiveIndexJsonl -PathType Leaf) {
+if ((Test-Path -Path $archiveIndexJsonl -PathType Leaf) -or (Test-Path -Path $archiveEntryDir -PathType Container)) {
     if ($script:PythonCommand) {
         # Pass the path as an argv (sys.argv[1]), NOT interpolated into the Python
         # source — a repo path containing an apostrophe (e.g. C:\Users\O'Brien\...)
@@ -545,25 +547,33 @@ missing = []
 misplaced = []
 seen = 0
 try:
-    with open(idx, encoding='utf-8') as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                entry = json.loads(line)
-            except ValueError:
-                continue
-            log = entry.get('log') if isinstance(entry, dict) else None
-            if not isinstance(log, str) or not log:
-                continue
-            seen += 1
-            if os.path.exists(os.path.join(archive, log)):
-                continue
-            if os.path.exists(os.path.join(archive, 'work', log)):
-                misplaced.append(log)
-            else:
-                missing.append(log)
+    entries = []
+    if os.path.isfile(idx):
+        with open(idx, encoding='utf-8') as fh:
+            entries = fh.readlines()
+    folder = os.path.join(archive, 'index')
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith('.json'):
+            with open(os.path.join(folder, name), encoding='utf-8') as fh:
+                entries.append(fh.read())
+    for line in entries:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        log = entry.get('log') if isinstance(entry, dict) else None
+        if not isinstance(log, str) or not log:
+            continue
+        seen += 1
+        if os.path.exists(os.path.join(archive, log)):
+            continue
+        if os.path.exists(os.path.join(archive, 'work', log)):
+            misplaced.append(log)
+        else:
+            missing.append(log)
 except Exception:
     print('error')
     sys.exit(0)
@@ -621,7 +631,13 @@ if (Test-Path -Path $archiveIndexJsonl -PathType Leaf) {
         Add-Result -Level 'WARN' -Message 'INDEX.jsonl append-only witness -- git unavailable or not a git repo'
     } else {
         Invoke-GitQuiet -C $root rev-parse --verify -q origin/main | Out-Null
-        if ($LASTEXITCODE -ne 0) { Invoke-GitQuiet -C $root fetch -q --depth=1 origin main | Out-Null }
+        if ($LASTEXITCODE -ne 0) {
+            # --depth only where the clone is shallow already: in a whole one it would cut the user's history off.
+            $mainRef = '+refs/heads/main:refs/remotes/origin/main'
+            $isShallow = (Invoke-GitQuiet -C $root rev-parse --is-shallow-repository | Select-Object -First 1)
+            if ($isShallow -eq 'true') { Invoke-GitQuiet -C $root fetch -q --no-tags --depth=1 origin $mainRef | Out-Null }
+            else { Invoke-GitQuiet -C $root fetch -q --no-tags origin $mainRef | Out-Null }
+        }
         $witnessBase = (Invoke-GitQuiet -C $root merge-base origin/main HEAD | Select-Object -First 1)
         if (-not $witnessBase) {
             Add-Result -Level 'WARN' -Message 'INDEX.jsonl append-only witness -- no merge-base with origin/main (offline, no remote, or unrelated history)'
@@ -877,16 +893,13 @@ if (Test-Path $safetyNucleusGen) {
 } else {
     Add-Result -Level 'SKIP' -Message 'safety nucleus freshness -- generator not deployed (safe to ignore)'
 }
-# ADR-006: advisory SSoT section-cap check (Ship History + Spec Index growth) as a
-# Python tool behind Invoke-PythonCheck (new checks = tools, not native lines, so the
-# native ratchet does not move). WARN-tier / never-FAIL: the tool ALWAYS exits 0 and
-# prints any over-cap finding, so an over-cap SSoT surfaces as advisory output rather
-# than a failure; fix = the rotation procedure it names. No-python -> WARN; tool absent
-# -> SKIP (Invoke-PythonCheck handles both).
-Invoke-PythonCheck -Label 'ssot section caps (ship history + spec index)' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_ssot_caps.py') -Arguments @('--root', $root)
+# ADR-006: advisory size of the state file, as a Python tool that always exits 0.
+Invoke-PythonCheck -Label 'state file size' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_ssot_caps.py') -Arguments @('--root', $root)
 # ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
 # one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
 Invoke-PythonCheck -Label 'condition files (.agent/when) exist and are named' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_when_files.py') -Arguments @('--root', $root)
+# ADR-006/ADR-015: mirror of validate.sh.
+Invoke-PythonCheck -Label 'specs and ADRs are there and can be found' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/project_lists.py') -Arguments @('check', '--root', $root)
 # ADR-006: advisory decision-disposition check (archived Work Log `## Decisions`
 # entries missing a ship-time marker). WARN-tier / never-FAIL (tool ALWAYS exits 0);
 # silent no-op until a fork sets document_lifecycle.decision_disposition_since.
@@ -2155,90 +2168,11 @@ else {
     Add-Result -Level 'PASS' -Message '.gitignore preserves persistent SSoT artifacts'
 }
 
-# SSoT completeness checks — verify current_state.md indexes match disk reality
-# Always run when current_state.md exists. Projects may legitimately have no ADRs
-# (bootstrap allows skipping /app-init) but still own specs and backlog entries.
+# SSoT consistency: the backlog that current_state.md names is there, and the other way round.
+# The lists of specs and ADRs come from the files (ADR-015): project_lists.py check, above.
 $currentStatePath = Join-NormalPath $root '.agentcortex/context/current_state.md'
 if (Test-Path -Path $currentStatePath -PathType Leaf) {
     $csContent = Get-Content -Path $currentStatePath -Raw -Encoding utf8
-
-    # ADR Index completeness
-    $adrIndexSection = ''
-    if ($csContent -match '(?ms)\*\*ADR Index\*\*:(.*?)(?=\n-\s*\*\*|\n##|\z)') {
-        $adrIndexSection = $Matches[1]
-    }
-    # Same rule as validate.sh: any ADR path in the section, also on the header line, in backticks or in a link (#254).
-    $indexedAdrPaths = @([regex]::Matches($adrIndexSection, '[^\s`(]+\.md') | ForEach-Object { $_.Value } | Where-Object { $_ -match 'ADR-' })
-    $diskAdrFiles = @()
-    foreach ($adrGlob in @('docs/adr/ADR-*.md', '.agentcortex/adr/ADR-*.md')) {
-        $adrDir = Join-NormalPath $root ($adrGlob -replace '/ADR-\*\.md', '')
-        if (Test-Path -Path $adrDir -PathType Container) {
-            $diskAdrFiles += @(Get-ChildItem -Path $adrDir -Filter 'ADR-*.md' -ErrorAction SilentlyContinue |
-                ForEach-Object { ($_.FullName.Replace($root + [System.IO.Path]::DirectorySeparatorChar, '').Replace('\', '/')) })
-        }
-    }
-    $adrMissing = @($diskAdrFiles | Where-Object { $_ -notin $indexedAdrPaths })
-    $adrPhantom = @($indexedAdrPaths | Where-Object { $_ -and ($_ -notin $diskAdrFiles) })
-    if ($adrMissing.Count -gt 0 -or $adrPhantom.Count -gt 0) {
-        $adrMsg = @()
-        if ($adrMissing.Count -gt 0) { $adrMsg += "$($adrMissing.Count) disk ADR(s) not in index" }
-        if ($adrPhantom.Count -gt 0) { $adrMsg += "$($adrPhantom.Count) indexed ADR(s) not on disk" }
-        Add-Result -Level 'FAIL' -Message "SSoT ADR Index completeness: $($adrMsg -join '; ')"
-        foreach ($m in $adrMissing) { Write-Output "  not indexed: $m" }
-        foreach ($m in $adrPhantom) { Write-Output "  phantom index entry: $m" }
-        Write-Output "  fix: update ADR Index in .agentcortex/context/current_state.md via /ship"
-    }
-    else {
-        Add-Result -Level 'PASS' -Message 'SSoT ADR Index completeness: all disk ADRs are indexed'
-    }
-
-    # Spec Index completeness.
-    # Scope = the live index block PLUS the `## Spec Index Archive` section, which
-    # ship.md §State Update collapses over-cap shipped entries into. A folded entry
-    # is still an index entry here; it is only excluded from the bootstrap auto-read.
-    # Without the second match the documented collapse remedy turns this check into
-    # a FAIL, so the remedy was un-executable and had never been run (#143).
-    $specIndexSection = ''
-    if ($csContent -match '(?ms)\*\*Spec Index\*\*[^:]*:(.*?)(?=\n-\s*\*\*|\n##|\z)') {
-        $specIndexSection = $Matches[1]
-    }
-    if ($csContent -match '(?ms)^## Spec Index Archive[^\n]*\n(.*?)(?=\n##|\z)') {
-        $specIndexSection += "`n" + $Matches[1]
-    }
-    $diskSpecFiles = @()
-    foreach ($specGlob in @('docs/specs', '.agentcortex/specs')) {
-        $specDir = Join-NormalPath $root $specGlob
-        if (Test-Path -Path $specDir -PathType Container) {
-            $diskSpecFiles += @(Get-ChildItem -Path $specDir -Filter '*.md' -ErrorAction SilentlyContinue |
-                Where-Object { $_.Name -notmatch '^[_.]' } |
-                ForEach-Object {
-                    $relPath = $_.FullName.Replace($root + [System.IO.Path]::DirectorySeparatorChar, '').Replace('\', '/')
-                    $fileContent = Get-Content -Path $_.FullName -Raw -ErrorAction SilentlyContinue
-                    # Skip pre-ship intermediate states: draft, frozen, cancelled
-                    # (not yet required in Spec Index; /ship indexes on ship)
-                    if ($fileContent -and $fileContent -match '(?m)^status:\s*(draft|frozen|cancelled)') { return }
-                    $relPath
-                })
-        }
-    }
-    $specMissing = @($diskSpecFiles | Where-Object { $_ -and ($specIndexSection -notmatch [regex]::Escape($_)) })
-    # Format-robust extraction: anchor on the spec dirs, NOT on a preceding "]"
-    # (real entries put the path before the [Shipped] tag, so the old bracket-
-    # anchored pattern silently matched nothing — sh/ps1 parity fix).
-    $indexedSpecPaths = @([regex]::Matches($specIndexSection, '(?:docs/specs|\.agentcortex/specs)/[\w./-]+\.md') | ForEach-Object { $_.Value.Trim() })
-    $specPhantom = @($indexedSpecPaths | Where-Object { $_ -and -not (Test-Path -Path (Join-NormalPath $root $_) -PathType Leaf) })
-    if ($specMissing.Count -gt 0 -or $specPhantom.Count -gt 0) {
-        $specMsg = @()
-        if ($specMissing.Count -gt 0) { $specMsg += "$($specMissing.Count) shipped/living spec(s) not in index" }
-        if ($specPhantom.Count -gt 0) { $specMsg += "$($specPhantom.Count) indexed spec(s) not on disk" }
-        Add-Result -Level 'FAIL' -Message "SSoT Spec Index completeness: $($specMsg -join '; ')"
-        foreach ($m in $specMissing) { Write-Output "  not indexed: $m" }
-        foreach ($m in $specPhantom) { Write-Output "  phantom index entry: $m" }
-        Write-Output "  fix: update Spec Index in .agentcortex/context/current_state.md via /ship"
-    }
-    else {
-        Add-Result -Level 'PASS' -Message 'SSoT Spec Index completeness: all shipped/living specs are indexed'
-    }
 
     # Active Backlog consistency
     $productBacklog = Join-NormalPath $root 'docs/specs/_product-backlog.md'
@@ -2285,8 +2219,8 @@ else {
 # Ship History pending-SHA guard: commit references must be resolved SHAs.
 # A "pending" placeholder is valid for at most the duration of the ship branch;
 # after merge it must be replaced. Warn so CI surfaces unresolved references.
-if (Test-Path -Path $currentStatePath -PathType Leaf) {
-    $csRaw = Get-NormalizedContent -Path $currentStatePath
+$csRaw = if (Test-Path -Path $currentStatePath -PathType Leaf) { Get-NormalizedContent -Path $currentStatePath } else { '' }
+if ($csRaw -cmatch '(?m)^## Ship History') {
     $pendingCount = ([regex]::Matches($csRaw, '(?m)^- Commits: pending')).Count
     if ($pendingCount -gt 0) {
         Add-Result -Level 'WARN' -Message "Ship History has $pendingCount unresolved 'pending' commit reference(s) — replace with real SHAs after merge"

@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.13.0] - 2027-01-02
+
+**Two people can add a spec or ship at the same time without a conflict, and the file every session reads stops growing.** The lists of specs, decisions and ships come from the files themselves.
+
+- **`current_state.md` holds the state, not the history (#259, ADR-015).** It keeps the project, its rules, the backlog and the lessons. `python .agentcortex/tools/project_lists.py` prints the specs, the decisions and what was shipped; `ships --about <word>` finds earlier work on a file. Nobody keeps a list by hand, so none is out of date. Here the file went from 34 to 19 KB.
+- **Each ship is a small file of its own** in `.agentcortex/context/archive/index/`, still hash-chained (ADR-003, amended). `validate` fails when one that `main` has was edited or deleted.
+- **A spec or a decision that disappears is noticed.** `validate` fails when `main` has one that is gone here and no document says what replaced it. It also names documents without a `status`, and two decisions with one number.
+- **The AI finds specs with any status**, also `living` ones and old ones without a status; before, a search by status left them out.
+- **A ship without Python** now leaves a line in its log on what was shipped.
+- **Checks no longer cut your git history.** In a clone of a single branch `validate` could turn it into a shallow one.
+- **Tried in 44 runs with Opus 5.6 and Sonnet 5.6**, and not only with new features: starting a project, three features in one message, a bug in production, a feature taken out, work handed over, an upgrade. Two branches that both ship merged without a conflict in 4 of 4; old rules and decisions were found in 4 of 4. Numbers and limits: `docs/reviews/2027-01-02-small-state-file-trial.md`. Where each sentence went: `docs/reviews/2027-01-02-step-2-duties.md`.
+- **What it saves** grows with your history: a new project saves nothing; in one with 28 specs a plain request cost 9% less with Opus and 3% less with Sonnet.
+- **Upgrading:** nothing to do. An old state file stays valid; at the first `/ship` its lists move word for word into `.agentcortex/context/archive/state/`, and the closing message names the file. If you kept your own older `ship.md`, it goes on working: the lists it asks for are left out. Branches that were open during the move can conflict once in `current_state.md`; how to settle it: `.agent/when/state-file-full.md`.
+
 ## [1.12.0] - 2027-01-02
 
 **The full flow costs 16% less with Opus and 19% less with Sonnet, and no rule was dropped.** From `/bootstrap` to `/ship` the AI now reads what the task needs, and the rest only when it applies.

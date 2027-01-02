@@ -2,18 +2,12 @@
 template: true
 description: ADR template for downstream projects to define their technology stack and architectural decisions.
 usage: Used by /app-init workflow to generate project-specific ADR.
+status: accepted
+date: <YYYY-MM-DD>
 applies_to: ["**"]
 ---
 
 # ADR-00N: Project Architecture & Tech Stack
-
-## Status
-
-Accepted | Superseded by ADR-00X
-
-## Date
-
-<YYYY-MM-DD>
 
 ## Context
 

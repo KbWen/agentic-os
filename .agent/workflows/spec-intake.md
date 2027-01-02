@@ -58,7 +58,7 @@ Before processing any input, glob `docs/specs/_research-*.md`:
    - Step 2a (Decomposition): read relevant sections of `_raw-intake.md`
    - Step 3 (Feature Spec Generation): read ONLY the section of `_raw-intake.md` relevant to the selected feature
 
-4. **Keep it until the last feature from it has shipped.** `_raw-intake.md` (and a renamed `_raw-intake-<date>.md`) holds the user's own words; a backlog row is one line. `/ship` step 5 deletes the file when all its features are Shipped or Cancelled.
+4. **Keep it until the last feature from it has shipped.** `_raw-intake.md` (and a renamed `_raw-intake-<date>.md`) holds the user's own words; a backlog row is one line. `/ship` step 4 deletes the file when all its features are Shipped or Cancelled.
 
 **Why this matters**:
 - Conversation context stays lean: only the Feature Inventory table needs to be in active conversation, not the full spec
@@ -273,7 +273,7 @@ After the user approves the spec (an answer to one open item resolves only that 
 
 1. Remove all `[INFERRED]` / `[NEEDS-CONFIRMATION]` tags (incorporate answers)
 2. Set `status: frozen` in frontmatter
-3. If multi-feature: update `_product-backlog.md` Feature Inventory `Spec File` column to point to the frozen spec. (Spec Index in `current_state.md` is updated during `/ship` per Write Isolation rules.)
+3. If multi-feature: update `_product-backlog.md` Feature Inventory `Spec File` column to point to the frozen spec.
 4. Output confirmation:
    ```
    ✅ Spec frozen: docs/specs/<feature-name>.md
@@ -313,7 +313,7 @@ last_updated: <date>
 ## Status Key
 - Pending: not yet started
 - In Progress: spec generated, bootstrap running
-- Shipped: feature shipped (see Ship History in current_state.md)
+- Shipped: feature shipped (`python .agentcortex/tools/project_lists.py ships`)
 - Deferred: explicitly deferred
 ```
 
@@ -374,7 +374,7 @@ Specs will change. How they change depends on when:
 |---|---|---|
 | **Before implementation** | `draft` | Edit directly. No ceremony needed. |
 | **During implementation** | `frozen` | Unfreeze per §4.2 (user approval required), edit, refreeze. Update Work Log: `"Spec amended: [reason]"`. |
-| **After shipping** | `shipped` | Same topic: add or change the ACs in place, `(changed <date>: <why>)`; the text says what holds now, git keeps the old text (`engineering_guardrails.md §4.2`). A `feature`-size change: back to `status: draft` until the new ACs are approved. Another topic: a NEW spec that points to this one's rules and does not repeat them. No longer wanted at all: with the user's OK set only `status: cancelled`; the next `/ship` drops its Spec Index line. |
+| **After shipping** | `shipped` | Same topic: add or change the ACs in place, `(changed <date>: <why>)`; the text says what holds now, git keeps the old text (`engineering_guardrails.md §4.2`). A `feature`-size change: back to `status: draft` until the new ACs are approved. Another topic: a NEW spec that points to this one's rules and does not repeat them. No longer wanted at all: with the user's OK set only `status: cancelled`: it is then in no list. |
 
 **Backlog update**: If the amendment is significant enough to be a new feature, add it to `_product-backlog.md` as a new row.
 
@@ -386,7 +386,7 @@ Specs will change. How they change depends on when:
 | **Reprioritize** | "這個 P0", "升到優先", "#3 改成 P1" | **Before updating**: if upgrading to P0, count existing P0 pending items. If count ≥ 3, ask: `"You currently have N P0 items (#A, #B, #C). Confirm adding another P0, or tell me which to downgrade?"` — wait for user reply before writing. Then update `Priority` field for the named item(s). Append an audit line to backlog `## Source Summary`: `- <YYYY-MM-DD>: #N Priority <old>→<new>`. If multiple items conflict (two P0s with dependency), warn: `"⚠️ Both #N and #M are P0 but #M depends on #N — confirm ordering?"` |
 | **Defer** | "先不做 #3" | Set status → `Deferred` in backlog. If spec was already generated, leave it as `draft` (not frozen). |
 | **Un-defer** | "恢復 #3", "un-defer #3" | Set status → `Pending` in backlog. If spec exists as `draft`, it remains usable. |
-| **Cancel** | "不做 #3 了" | Set status → `Cancelled` in backlog. If spec exists, add `status: cancelled` to frontmatter; the next `/ship` removes it from the Spec Index. |
+| **Cancel** | "不做 #3 了" | Set status → `Cancelled` in backlog. If spec exists, add `status: cancelled` to frontmatter: it is then in no list. |
 | **Merge** | "把 #2 和 #3 合成一個" | **Pre-check**: If any source feature is `In Progress` or has a Work Log, warn: `"⚠️ #N is in progress with existing work. Merge will require re-bootstrap. Proceed?"`. Create new combined spec. Old specs get `File Relationship: REPLACED-BY <new>`. Archive affected Work Logs. Update backlog. |
 | **Split** | "把 #2 拆開" | **Pre-check**: If feature is `In Progress`, warn: `"⚠️ #N is in progress. Split will require re-bootstrap for both new features. Proceed?"`. Create two new specs. Old spec gets `REPLACED-BY <new-a>, <new-b>`. Archive affected Work Log. Update backlog with new rows. |
 
@@ -428,7 +428,7 @@ Feature #3: fewer [NEEDS-CONFIRMATION] tags because AI has learned the project's
 2. **One feature at a time**: Even for large product specs, only ONE feature enters the implementation workflow at a time.
 3. **Draft before frozen**: Spec MUST start as `status: draft`. Never write `status: frozen` before user confirmation.
 4. **Backlog is living**: `_product-backlog.md` is never frozen. It is updated throughout the product lifecycle.
-5. **Conflict check**: Before writing a new spec, check `current_state.md` Spec Index for existing specs that overlap. Same topic: change that spec (§8b).
+5. **Conflict check**: Before writing a new spec, look for existing specs that overlap (`python .agentcortex/tools/project_lists.py specs`). Same topic: change that spec (§8b).
 6. **`living` status**: `_product-backlog.md` uses `status: living` in frontmatter. This is a distinct status from `draft`/`frozen` — it signals a persistent tracking document that MUST NOT be frozen or treated as a spec artifact by §4.2 Spec Freezing rules. AI MUST NOT attempt to freeze or review `living`-status documents for freeze compliance.
-7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input, kept until its last feature has shipped (§1a step 4). It is NOT a spec and MUST NOT appear in the Spec Index. `/ship` step 5 deletes it (no archive).
-8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert — the next `/ship` removes it from the Spec Index, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.
+7. **`raw` status**: `_raw-intake.md` uses `status: raw` in frontmatter. This is a temporary artifact — unprocessed input, kept until its last feature has shipped (§1a step 4). It is NOT a spec and is in no list. `/ship` step 4 deletes it (no archive).
+8. **`cancelled` status**: Set by §8c Cancel action. A cancelled spec is permanently inert: it is in no list, it MUST NOT be read during bootstrap Spec Scope, and MUST NOT be frozen or unfrozen. It exists only as historical record.
