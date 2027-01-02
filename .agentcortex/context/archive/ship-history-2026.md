@@ -2,6 +2,11 @@
 
 Archived from `current_state.md ## Ship History` to stay within the 10-entry cap. Entries are rotated out verbatim (per ship.md §205 — never edited), newest-archived first.
 
+### Ship-claude-u2-install-result-honesty-2026-12-22
+- Feature shipped: **install, upgrade and `validate` say what really happened.** Whether the rules load is read from `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`, not guessed from a leftover sidecar: a project whose own `CLAUDE.md` never imported the rules used to pass silently. An edited file gets a sidecar only when the framework changed it or the last offer is unmerged; kept files are named; an update that changes nothing leaves the manifest untouched. ADR-005 amended.
+- Review: independent reviewer (Fable 5.2, 4 real deploys) READY with one design gap (an offer lives in a gitignored file) and five small findings; fixed except one documented limit. Own test run caught an endless loop on blank lines before review.
+- Tests: 15 new cases (bash batch and per-file, pwsh 7, PowerShell 5.1); real upgrade from v1.8.41; full suite on the ship commit recorded in the PR; validate.sh/ps1 fail=0. SSoT 235 -> 236; Ship History rotated at cap 10.
+
 ### Ship-claude-a3-backlog-cleanup-2026-12-22
 - Shipped: **Every Pending backlog row settled as do, refine or close: 83 -> 35.** Each row was checked against the code; 20 folded into a row with the same cause or code site, 28 closed with a reopen signal, #96 done, #251 (cheaper task start) added. Queue: #193 (install results), #125 (needless stops), #251, #212. 26 routing actions in four audit reports settled; two draft specs resolved. Earlier wording is in the backlog archive.
 - Review: independent reviewer NOT READY (false closure reason for #106, wrong model named in #235, reworded text not preserved) -> fixed; re-review PASS.
