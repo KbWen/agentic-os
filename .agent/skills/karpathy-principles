@@ -7,7 +7,7 @@ trigger_priority: advisory
 load_policy: phase-entry
 cost_type: read
 cost_risk: low
-runtime_anchor: [".agent/rules/workflow-rules.md#Skill Activation Triggers", ".agent/workflows/bootstrap.md#3.6", ".agent/workflows/plan.md#Skill-Aware Planning (Auto-Enforced)", ".agent/workflows/implement.md#Skill Execution Overrides", ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"]
+runtime_anchor: [".agent/rules/workflow-rules.md#Skill Activation Triggers", ".agent/workflows/bootstrap.md#3.6", ".agent/workflows/plan.md#What This Plan Needs", ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)", ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"]
 ---
 
 # Karpathy Coding Principles

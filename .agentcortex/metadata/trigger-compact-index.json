@@ -139,7 +139,7 @@
         ]
       },
       "load_policy": "always",
-      "content_hash": "430d319e"
+      "content_hash": "3a979405"
     },
     {
       "id": "test-driven-development",
@@ -212,7 +212,7 @@
         ]
       },
       "load_policy": "on-match",
-      "content_hash": "059ba49a"
+      "content_hash": "885bc783"
     },
     {
       "id": "api-design",
@@ -426,7 +426,7 @@
         ]
       },
       "load_policy": "phase-entry",
-      "content_hash": "37c02235"
+      "content_hash": "29442ddf"
     },
     {
       "id": "production-readiness",

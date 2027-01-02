@@ -59,8 +59,8 @@ class TestPolicyLoad(unittest.TestCase):
         with tempfile.TemporaryDirectory() as base_dir:
             base = Path(base_dir)
             policy = gw.load_guard_policy(base)
-            # Falls back to DEFAULT_PROTECTED_PATHS (9 entries)
-            self.assertEqual(len(policy["protected_paths"]), 9)
+            # Falls back to DEFAULT_PROTECTED_PATHS (10 entries)
+            self.assertEqual(len(policy["protected_paths"]), 10)
 
 
 class TestPathMatching(unittest.TestCase):
@@ -71,6 +71,7 @@ class TestPathMatching(unittest.TestCase):
             ".agentcortex/context/**",
             "AGENTS.md",
             ".agent/workflows/**",
+            ".agent/when/**",
             "docs/architecture/*.log.md",
             "docs/specs/_product-backlog.md",
         ]
@@ -81,6 +82,7 @@ class TestPathMatching(unittest.TestCase):
     def test_recursive_glob(self) -> None:
         self.assertTrue(gw.match_protected_path(".agentcortex/context/work/foo.md", self.globs))
         self.assertTrue(gw.match_protected_path(".agent/workflows/bootstrap.md", self.globs))
+        self.assertTrue(gw.match_protected_path(".agent/when/second-reviewer.md", self.globs))
 
     def test_single_segment_glob(self) -> None:
         self.assertTrue(gw.match_protected_path("docs/architecture/foo.log.md", self.globs))

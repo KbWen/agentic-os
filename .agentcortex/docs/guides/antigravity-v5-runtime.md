@@ -8,7 +8,7 @@ Date: 2026-04-17
 > **Two version axes — do not conflate.** "Runtime v5" throughout this file is this
 > anti-drift *engine spec's* own generation number; the canonical Antigravity runtime
 > **contract** version is **Runtime v1** (see `AGENTS.md §Agentic OS Runtime v1`). The
-> framework release version (v1.11.0) is tracked separately in `CHANGELOG.md`.
+> framework release version (v1.12.0) is tracked separately in `CHANGELOG.md`.
 Scope: **Antigravity environments** (token-generation agents where shell exit codes don’t halt execution)
 
 ### Why v5 exists
@@ -240,7 +240,7 @@ Docs:
 
 To avoid the model “choosing tiny-fix because it’s easiest,” add this deterministic boundary:
 
-* `< 3 files` and **no semantic change** → `tiny-fix` (canonical threshold — see `workflow-rules.md §Agentic OS Runtime v1` rule 2 / `engineering_guardrails.md §10.1, §10.3`)
+* `< 3 files` and **no semantic change** → `tiny-fix` (canonical threshold — see `workflow-rules.md §Agentic OS Runtime v1` rule 2 / `class-in-doubt.md §10.1, §10.3`)
 * **bug fix** isolated to one area/module → `hotfix`
 * **new behavior** / cross-file / new module → `feature`
 

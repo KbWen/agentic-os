@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2027-01-02
+
+**The full flow costs 16% less with Opus and 19% less with Sonnet, and no rule was dropped.** From `/bootstrap` to `/ship` the AI now reads what the task needs, and the rest only when it applies.
+
+| One small feature, `/bootstrap` to `/ship` | v1.11.0 | v1.12.0 | |
+|---|---|---|---|
+| Rules to read | 210,500 characters | 129,800 | -38% |
+| Cost, Opus 5.6 | $1.54 | $1.25 | -19% |
+| Cost, Sonnet 5.6 | $0.94 | $0.74 | -22% |
+
+- **Rules with a condition have files of their own (#260).** UI work, a login, a migration, a new library, a resumed log, no Python: 24 files in `.agent/when/`, opened when the condition is met. The phase files keep what every task needs, one line per condition, and everything that protects you: the stops, your OK on the spec, the security checks, what blocks a review. In the trial (62 sessions) every prepared task for a new screen, a login and a log that was already there opened its file. Why: ADR-014. Numbers and limits: `docs/reviews/2027-01-02-read-less-trial.md`. Where each sentence went: `docs/reviews/2027-01-02-step-1-duties.md`.
+- **`/ship` is not your OK for a spec you have not seen.** Sonnet sometimes took the typed command as that, in v1.11.0 too. The rule is now written down; in the seven sessions with it the AI stopped and asked.
+- **New check:** `validate` fails when a rule file names a condition file that does not exist, and warns about one that nobody names. A test limits what one small feature may read.
+- A plain request without a command costs what it did: it does not read these files.
+- **Upgrading:** commands, specs and Work Logs stay as they are; an unfinished log goes on. If you edited a file in `.agent/`, the update puts ours in its place and saves yours next to it as `<file>.acx-local`. Move your own lines over; or put your whole file back, which also works, but then that phase reads as much as before. If you edited `AGENTS.md`, merge its `.acx-incoming` copy.
+
 ## [1.11.0] - 2027-01-02
 
 **Every session starts about 3,200 tokens lighter, and no rule was dropped.** `AGENTS.md` is a third shorter.

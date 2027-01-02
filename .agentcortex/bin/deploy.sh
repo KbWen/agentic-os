@@ -33,7 +33,7 @@ TARGET="${TARGET:-.}"
 while [ "$TARGET" != "${TARGET%/}" ]; do TARGET="${TARGET%/}"; done
 
 MANIFEST_FILE="$TARGET/.agentcortex-manifest"
-ACX_VERSION="1.11.0"
+ACX_VERSION="1.12.0"
 
 # --- Self-deploy guard ---
 TARGET_ABS="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
@@ -141,7 +141,7 @@ get_tier() {
         # updates when the manifest hash matches). The reserved custom-* namespace
         # is never shipped by the framework, so it only ever hits the SKIP branch.
         # NOTE: framework-authoritative paths (.agent/rules/*, .agent/workflows/*,
-        # .agent/config.yaml, validate.*, deploy.*, platform entries, tools/**,
+        # .agent/when/*, .agent/config.yaml, validate.*, deploy.*, platform entries, tools/**,
         # metadata/**) deliberately fall through to core below — they MUST keep
         # force-updating so governance/security fixes always land (no drift).
         .agent/skills/*|.agents/skills/*) echo "scaffold" ;;
@@ -913,7 +913,7 @@ if $DRY_RUN; then
     echo ""
     echo "Directories that would be created:"
     for d in \
-        ".agent/rules" ".agent/workflows" ".agent/skills" \
+        ".agent/rules" ".agent/workflows" ".agent/when" ".agent/skills" \
         ".antigravity" ".agents/skills" ".claude/commands" ".claude/agents" \
         ".codex" "codex/rules" ".github/ISSUE_TEMPLATE" \
         ".agentcortex/bin" ".agentcortex/metadata" ".agentcortex/tools" \
@@ -928,7 +928,7 @@ if $DRY_RUN; then
     _dry_count=0
     # Enumerate only the files that are actually deployed (mirrors real deploy logic).
     # Runtime Python tools are a whitelist — NOT all *.py in tools/.
-    _runtime_tools="guard_context_write.py _yaml_loader.py check_command_sync.py check_text_integrity.py check_text_integrity.ps1 text_integrity_baseline.txt sync_skills.sh lint_governed_writes.py check_lifecycle_frontmatter.py check_audit_chain.py check_lesson_chain.py check_ssot_caps.py check_decision_disposition.py record_test_run.py check_gate_progression.py check_adr_coverage.py append_chain_entry.py append_lesson.py recover_worklog_lock.py lint_spec_drift.py run_governance_eval.py scan_credentials.py credential_floor.sh credential_floor.ps1 generate_safety_nucleus.py validate_downstream_capabilities.py"
+    _runtime_tools="guard_context_write.py _yaml_loader.py check_command_sync.py check_text_integrity.py check_text_integrity.ps1 text_integrity_baseline.txt sync_skills.sh lint_governed_writes.py check_lifecycle_frontmatter.py check_audit_chain.py check_lesson_chain.py check_ssot_caps.py check_when_files.py check_decision_disposition.py record_test_run.py check_gate_progression.py check_adr_coverage.py append_chain_entry.py append_lesson.py recover_worklog_lock.py lint_spec_drift.py run_governance_eval.py scan_credentials.py credential_floor.sh credential_floor.ps1 generate_safety_nucleus.py validate_downstream_capabilities.py"
     _dry_print_file() {
         local src="$1"
         local rel="$2"
@@ -943,7 +943,7 @@ if $DRY_RUN; then
              "$REPO_ROOT"/installers/deploy_brain.sh "$REPO_ROOT"/installers/deploy_brain.ps1 "$REPO_ROOT"/installers/deploy_brain.cmd \
              "$REPO_ROOT"/.antigravity/rules.md "$REPO_ROOT"/codex/rules/default.rules \
              "$REPO_ROOT"/.agent/rules/*.md "$REPO_ROOT"/.agent/config.yaml \
-             "$REPO_ROOT"/.agent/workflows/*.md \
+             "$REPO_ROOT"/.agent/workflows/*.md "$REPO_ROOT"/.agent/when/*.md \
              "$REPO_ROOT"/.agentcortex/bin/deploy.sh "$REPO_ROOT"/.agentcortex/bin/deploy.ps1 \
              "$REPO_ROOT"/.agentcortex/bin/validate.sh "$REPO_ROOT"/.agentcortex/bin/validate.ps1 \
              "$REPO_ROOT"/.agentcortex/metadata/trigger-registry.yaml "$REPO_ROOT"/.agentcortex/metadata/trigger-compact-index.json \
@@ -1012,6 +1012,7 @@ fi
 # --- Create directory structure ---
 mkdir -p "$TARGET/.agent/rules"
 mkdir -p "$TARGET/.agent/workflows"
+mkdir -p "$TARGET/.agent/when"
 mkdir -p "$TARGET/.agent/skills"
 mkdir -p "$TARGET/.antigravity"
 mkdir -p "$TARGET/.agents/skills"
@@ -1074,6 +1075,12 @@ deploy_file "$REPO_ROOT/.agent/config.yaml" ".agent/config.yaml"
 for f in "$REPO_ROOT"/.agent/workflows/*.md; do
     [ -f "$f" ] || continue
     deploy_file "$f" ".agent/workflows/${f##*/}"
+done
+
+# --- Deploy: condition files (core) ---
+for f in "$REPO_ROOT"/.agent/when/*.md; do
+    [ -f "$f" ] || continue
+    deploy_file "$f" ".agent/when/${f##*/}"
 done
 
 # --- Deploy: skills (core) ---
@@ -1159,6 +1166,7 @@ runtime_tools=(
   check_audit_chain.py
   check_lesson_chain.py
   check_ssot_caps.py
+  check_when_files.py
   check_decision_disposition.py
   record_test_run.py
   check_gate_progression.py

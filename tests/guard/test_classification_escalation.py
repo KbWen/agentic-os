@@ -1,6 +1,6 @@
 """Contract-regression test: classification & escalation rules.
 
-Locks the governance contract in `.agent/rules/engineering_guardrails.md §10`
+Locks the governance contract in `.agent/when/class-in-doubt.md` (guardrails §10.1 to §10.4)
 (Escalation Rules / Gate Standards / fast-path exclusions) and its cross-file
 agreement with `AGENTS.md`, so a careless edit cannot silently drop an
 escalation trigger, weaken a governance-file exclusion, or let the two files
@@ -19,7 +19,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GUARDRAILS = ROOT / ".agent" / "rules" / "engineering_guardrails.md"
+# §10.1 to §10.4 stand in the condition file since v1.12.0; §10 of the guardrails names it.
+GUARDRAILS = ROOT / ".agent" / "when" / "class-in-doubt.md"
 WORKFLOW_RULES = ROOT / ".agent/rules/workflow-rules.md"
 ROUTING = ROOT / ".agent" / "workflows" / "routing.md"
 BOOTSTRAP = ROOT / ".agent" / "workflows" / "bootstrap.md"
@@ -31,6 +32,7 @@ STATE_MACHINE = ROOT / ".agent" / "rules" / "state_machine.md"
 GOVERNANCE_EXCLUSION_TOKENS = [
     "AGENTS.md",
     ".agent/rules/",
+    ".agent/when/",
     ".agent/config.yaml",
     ".agentcortex/templates/",
     ".agentcortex/bin/validate.",
@@ -44,12 +46,12 @@ CLASSIFICATION_TIERS = ["tiny-fix", "quick-win", "feature", "architecture-change
 
 
 def _subsection(text: str, heading_prefix: str) -> str:
-    """Body of a `### <heading_prefix>...` section up to the next `### ` / `## `."""
+    """Body of a `## <heading_prefix>...` section up to the next `## `."""
     m = re.search(
-        rf"^###\s+{re.escape(heading_prefix)}.*?$(.*?)(?=^###\s|^##\s|\Z)",
+        rf"^##\s+{re.escape(heading_prefix)}.*?$(.*?)(?=^##\s|\Z)",
         text, flags=re.MULTILINE | re.DOTALL,
     )
-    assert m, f"engineering_guardrails.md is missing the '### {heading_prefix}' section"
+    assert m, f"class-in-doubt.md is missing the '## {heading_prefix}' section"
     return m.group(1)
 
 
@@ -227,21 +229,14 @@ class ClassificationEscalationContractTests(unittest.TestCase):
 
     # --- cross-file drift guard (the core #16 protection) ---------------
     def test_agents_md_tinyfix_exclusions_match_guardrails(self) -> None:
-        """AGENTS.md's tiny-fix exclusion CLAUSE MUST list the same governance files
-        as §10.3 — a drift between the two files is exactly the silent regression
-        #16 exists to catch. Scope the match to the exclusion clause itself, NOT the
-        whole file: most tokens also appear elsewhere in AGENTS.md, so a whole-file
-        match would silently pass even after a token is dropped from the list."""
-        m = re.search(r"ADDITIONAL TINY-FIX EXCLUSIONS.*?§10\.3", self.agents, re.DOTALL)
-        self.assertIsNotNone(
-            m, "AGENTS.md is missing the 'ADDITIONAL TINY-FIX EXCLUSIONS … §10.3' clause",
-        )
-        clause = m.group(0)
-        for token in GOVERNANCE_EXCLUSION_TOKENS:
-            self.assertIn(
-                token, clause,
-                f"AGENTS.md tiny-fix exclusion clause drifted from §10.3: missing '{token}'",
-            )
+        """The rule every workflow reads sends to the one table that decides, and the table
+        names every file (`test_bootstrap_fastcheck_table_matches_guardrails`). So do the guardrails."""
+        self.assertIn("What is never a tiny-fix: the table in `bootstrap.md §0`.", self.agents)
+        guardrails = (ROOT / ".agent/rules/engineering_guardrails.md").read_text(encoding="utf-8")
+        section = guardrails.split("## 10. vNext Governance & Classification", 1)[1].split("\n### 10.5", 1)[0]
+        self.assertIn("`.agent/when/class-in-doubt.md`", section)
+        for part in ("10.1", "10.2", "10.3", "10.4"):
+            self.assertIn(f"§{part}", section)
 
     def test_routing_escalation_rule_matches_guardrails(self) -> None:
         """routing.md §4's tiny-fix↔quick-win escalation rule MUST enumerate the

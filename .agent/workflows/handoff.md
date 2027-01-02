@@ -18,11 +18,11 @@ Hands work over. Writes the `## Resume` block and a gate receipt to the Work Log
 
 ## 1a. Phase Verification
 
-**Phase Verification** (per bootstrap §2b): Read `Current Phase` from the Work Log header and write it as `State` in the Resume block, so that the next session goes on from there; leave the header as it is. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
+**Phase Verification** (`shared-contracts.md §Every Phase`): Read `Current Phase` from the Work Log header and write it as `State` in the Resume block, so that the next session goes on from there; leave the header as it is. If a new commit was created since the last `Checkpoint SHA`, SHOULD refresh `Checkpoint SHA` (AC-4: refresh `Checkpoint SHA` only; `Diff Base SHA` is immutable). If the SSoT `Update Sequence` differs from the Work Log `SSoT Sequence`, warn: another session updated the SSoT.
 
 **User decisions at handoff**: what the user decides in their own words during `/handoff` is their OK, for a `frozen` spec too (`engineering_guardrails.md §4.2`). Put it into the spec before the WIP commit, `(changed <date>: <who decided>)`; no spec yet: into `## Decisions` and `## Resume`. What you conclude from it is not their decision: list it as an open question.
 
-**Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, or `git status --porcelain` lists changes of this task, the agent MUST commit the WIP, or stash it with a unique tag (`git stash push -u -m <tag>`), before completing handoff, then record the resulting commit or stash SHA in the Resume Block (capture and restore by SHA: `implement.md §Mid-Execution Guard`).
+**Uncommitted WIP guard**: If `Checkpoint SHA` is `none`, empty, or does not match `git rev-parse HEAD`, or `git status --porcelain` lists changes of this task, the agent MUST commit the WIP, or stash it with a unique tag (`git stash push -u -m <tag>`), before completing handoff, then record the resulting commit or stash SHA in the Resume Block (capture and restore by SHA: `.agent/when/scope-grows.md`).
 
 **Interrupted handoff resume**: If the Work Log already contains a `## Resume` block from a prior partial handoff execution, DO NOT re-run from scratch. Instead:
 1. Read the existing `## Resume` block and the `## Phase Summary` handoff line.

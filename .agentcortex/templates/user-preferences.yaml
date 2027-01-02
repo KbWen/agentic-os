@@ -2,7 +2,7 @@
 # Copy this file to: .agentcortex/context/private/user-preferences.yaml
 # This file is gitignored and personal to your environment.
 #
-# Docs and merge rules: .agent/workflows/bootstrap.md §3.6a
+# Docs and merge rules: .agent/when/private-settings.md §Skill Preferences
 
 skill_preferences:
   # Skills to always include in Recommended Skills (on top of auto-detected).

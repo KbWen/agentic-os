@@ -43,7 +43,7 @@ implement 交給 claude: [task description]
 AI MUST perform these steps **before** invoking `claude` (canonical order per `engineering_guardrails.md` §8.2):
 
 1. **Record `Requested Executor: Claude CLI`** in the Work Log **first**. `/claude-cli` is an explicit user request, so any later fallback MUST be disclosed (step 3), never silent.
-2. **Classify** the task per `engineering_guardrails.md` §10.1, then **Create/Update Work Log** at `.agentcortex/context/work/<worklog-key>.md` with classification, goal, target files, constraints, and whether the delegated step is implementation, testing, or both.
+2. **Classify** the task per `class-in-doubt.md` §10.1, then **Create/Update Work Log** at `.agentcortex/context/work/<worklog-key>.md` with classification, goal, target files, constraints, and whether the delegated step is implementation, testing, or both.
 3. **Availability + Auth Check**: run `claude -v` and `claude auth status --text` (cache per session). On failure, fall back to native execution, **disclose** the substitution to the user (final handoff at latest), and record `Actual Executor: native (reason: cli-missing | auth-missing)`. On success, record `Actual Executor: Claude CLI`.
 4. **Baseline Capture** (§8.2): `git status --porcelain` + `git diff` before invoking `claude`; paths already **dirty at baseline** are not Claude's. Prefer an isolated git worktree for write-capable runs.
 5. **Generate the Claude command** by injecting governance context and a constrained target-file list.
@@ -107,7 +107,7 @@ AI MUST perform these steps **after Claude returns — or after any abnormal exi
    - Files actually modified
    - Test results
    - Whether the orchestrating agent accepted or rejected the delegated output
-5. **Gate check**: Apply the standard gate for the classification tier (see `engineering_guardrails.md` §10.2).
+5. **Gate check**: Apply the standard gate for the classification tier (see `class-in-doubt.md` §10.2).
 
 ## 4. Example Session
 

@@ -316,14 +316,13 @@ class TestAnalyzerOutputCorrectness(unittest.TestCase):
                 f"{scenario_id}: compact probe slice should cost less than reading current candidate detail probes",
             )
 
-    def test_scoped_workflow_reads_reduce_cost_for_long_phase_files(self) -> None:
-        for scenario_id in ("feature-core-logic-tdd", "feature-api-auth-db", "architecture-multi-agent", "hotfix-debug-loop"):
-            result = self.results[scenario_id]
-            self.assertLess(
-                result["workflow_scoped_tokens"],
-                result["workflow_tokens"],
-                f"{scenario_id}: scoped workflow reads should be cheaper than full workflow reads",
-            )
+    def test_phase_files_have_no_part_to_skip(self) -> None:
+        """Since v1.12.0 a phase file holds only what every task needs (slimmer-flow-part-2.md Rule 1).
+
+        "Read only these sections" notes are gone: the trials showed whole files being read anyway.
+        """
+        for scenario_id, result in self.results.items():
+            self.assertEqual(result["workflow_scoped_tokens"], result["workflow_tokens"], scenario_id)
 
     def test_heading_scope_parser_has_no_fallbacks(self) -> None:
         for scenario_id, result in self.results.items():

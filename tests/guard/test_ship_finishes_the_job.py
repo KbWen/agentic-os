@@ -61,10 +61,16 @@ def test_every_duty_has_a_place() -> None:
 
 def test_raw_notes_live_until_their_last_feature_ships() -> None:
     """Backlog #248: `/ship` kept them, `/spec-intake` deleted them after the first spec."""
-    intake, ship = read(".agent/workflows/spec-intake.md"), read(".agent/workflows/ship.md")
+    intake, ship = read(".agent/workflows/spec-intake.md"), read(".agent/when/backlog.md").split("## In `/ship`", 1)[1]
+    assert "`_raw-intake*.md` exists: `.agent/when/backlog.md`" in read(".agent/workflows/ship.md")
     assert "**Keep it until the last feature from it has shipped.**" in intake
     assert "`_raw-intake.md` MUST be deleted" not in intake
     assert "Delete such a file when ALL features from it are `Shipped` or `Cancelled`" in ship
+
+
+def test_ship_alone_approves_no_spec_the_user_never_saw() -> None:
+    """Trial of v1.12.0: with the old text and with the new one, Sonnet took a typed /ship as the OK on an unseen draft."""
+    assert "a `draft` not approved before is approved by `/ship` only if the user was shown it in this conversation" in read(".agent/workflows/ship.md")
 
 
 def test_an_ok_settles_a_question() -> None:

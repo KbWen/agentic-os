@@ -17,9 +17,13 @@ class TestDebugWorkflowDelegation(unittest.TestCase):
         return (ROOT / path).read_text(encoding="utf-8")
 
     def phase_block(self, path: str) -> str:
-        text = self.read(path)
-        start = text.index("**IF `systematic-debugging` is active")
-        return text[start:].split("\n\n", 1)[0]
+        """The phase file keeps the condition, the stop and the file; the floor stands in that file."""
+        phase = self.read(path)
+        line = next(ln for ln in phase.splitlines() if "`.agent/when/bug.md`" in ln)
+        self.assertIn("PAUSE", line)
+        self.assertIn("2 failed patches → STOP, defer to user", line)
+        text = self.read(".agent/when/bug.md")
+        return text.split(f"## In `/{Path(path).stem}`", 1)[1].split("\n## ", 1)[0]
 
     def assert_common_floor(self, block: str) -> None:
         for invariant in (

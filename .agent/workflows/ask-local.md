@@ -99,7 +99,7 @@ CONSTRAINTS: [from Work Log / current plan step]
 2. `code` mode: verify the response satisfies the Patch Contract and stays within the target files → primary reviews the patch → primary applies it → run tests where applicable → verify scope with `git diff`.
 3. `review` mode: record the advisory in the Work Log; the primary decides what to adopt.
 4. Update Work Log: execution result, model + endpoint, files touched, any deviation.
-5. Gate check per classification tier (`engineering_guardrails.md` §10.2). Delegation never skips a phase.
+5. Gate check per classification tier (`class-in-doubt.md` §10.2). Delegation never skips a phase.
 
 ## 7. Error Handling
 

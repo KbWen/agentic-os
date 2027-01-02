@@ -1,5 +1,5 @@
 ---
-status: draft
+status: frozen
 title: A Slimmer Flow, Part 2
 created: 2027-01-02
 classification: architecture-change
@@ -13,8 +13,8 @@ signal_tier: T1
 
 EXTENDS [`slimmer-flow.md`](./slimmer-flow.md). Its Rules 1 to 15 stay.
 
-**Draft, waits for the owner.** To approve now: the rules, and Step 1 with its cap. Steps 2 and 3 each get a report of
-the step before and an OK of their own.
+The owner approved the rules and Step 1, with its cap of $40, on 2027-01-02. Steps 2 and 3 each get a report of the step
+before and an OK of their own.
 
 ## Goal
 
@@ -152,8 +152,8 @@ cap of their own.
 - [CONSTRAINT] No duty is dropped without the owner's OK by name.
 - [TRADEOFF] Three releases instead of one: more work on our side, and each loss can be traced and undone.
 
-## Open Questions
+## Settled Questions
 
-1. **Start with Step 1, for at most $40?** Default: yes.
-2. **Three releases or one?** Default: three, each as soon as it passes.
-3. **Does a small task under `/bootstrap` keep a log?** (from Part 1) Default: yes, the short one of Rule 15.
+1. **Start with Step 1, for at most $40?** Yes (the owner, 2027-01-02).
+2. **Three releases or one?** Three, each as soon as it passes (default, not objected to).
+3. **Does a small task under `/bootstrap` keep a log?** (from Part 1) Yes, the short one of Rule 15 (default, not objected to).

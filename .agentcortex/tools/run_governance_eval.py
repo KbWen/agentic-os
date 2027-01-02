@@ -52,6 +52,8 @@ _GOVERNANCE_FILES = [
     _REPO_ROOT / ".agent" / "rules" / "workflow-rules.md",
     _REPO_ROOT / ".agent" / "rules" / "engineering_guardrails.md",
     _REPO_ROOT / ".agent" / "rules" / "security_guardrails.md",
+    # Rules that hold only under a condition (ADR-014).
+    *sorted((_REPO_ROOT / ".agent" / "when").glob("*.md")),
 ]
 
 _DEFAULT_EVAL_PATH = _REPO_ROOT / ".agentcortex" / "eval" / "governance.yaml"

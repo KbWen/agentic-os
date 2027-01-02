@@ -319,7 +319,9 @@ class TestWorklogLockRecovery(unittest.TestCase):
 
     def test_bootstrap_documents_recovery_helper(self) -> None:
         bootstrap = (ROOT / ".agent" / "workflows" / "bootstrap.md").read_text(encoding="utf-8")
-        self.assertIn(".agentcortex/tools/recover_worklog_lock.py ensure", bootstrap)
+        self.assertIn("`recover_worklog_lock.py ensure` with `--phase bootstrap`, as in `shared-contracts.md §Phase-Entry Lock`", bootstrap)
+        shared = (ROOT / ".agent" / "workflows" / "shared-contracts.md").read_text(encoding="utf-8")
+        self.assertIn(".agentcortex/tools/recover_worklog_lock.py ensure", shared)
         self.assertIn("Drift Log", bootstrap)
 
 

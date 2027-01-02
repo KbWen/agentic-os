@@ -1,0 +1,30 @@
+# The Product Backlog
+
+**Open when** `docs/specs/_product-backlog.md` or `docs/specs/_raw-intake*.md` exists, or a review leaves findings for later.
+
+## In `/bootstrap`
+
+- Read ONLY the Feature Inventory; report `Active Backlog: <path>`, `Progress: [N] shipped, [M] pending, [K] deferred`.
+- Intent matches a pending feature -> `/spec-intake` §8a, not fresh bootstrap.
+- Starting a `Pending` row -> `In Progress`; never `Pending -> Shipped`.
+- Adding/updating a row: `Kind` precedence `review-finding` (`/review`, `/audit`) > `hotfix-spawn` > `quick-win` (no spec) > `feature`; a quick-win from a review is `review-finding`. Ask `Priority` if unset (`P0`, `P1`, `P2`, default `—`; do NOT block).
+- `quick-win` AND a `Labels` column: label the task (closest existing label; new only if none fits); 3+ pending items share it with no covering feature spec -> report `📎 [N] '[label]' backlog items have no parent spec; /spec-intake can unify them.` Skip `cluster-declined` labels (`spec-intake.md` §2b).
+- **`docs/specs/_raw-intake.md` (`status: raw`) with no `_product-backlog.md` or frozen external spec**: warn of the orphaned intake, ask `Resume spec-intake? (yes/no)`; yes -> `/spec-intake` from Step 2 (skip the rest of bootstrap §1).
+
+## In `/review`: Findings for Later
+
+If the review produces actionable findings that are NOT immediately fixed in this session, log them in `docs/specs/_product-backlog.md` via `/spec-intake` (or directly if the backlog already exists):
+- Set `Kind: review-finding`
+- Set `Labels` to the affected domain (e.g., `api`, `auth`, `infra`)
+- Set `Priority` based on severity: CRITICAL/HIGH → P0 or P1; MEDIUM → P1 or P2; LOW → P2 or `—`
+
+## In `/ship`
+
+**Product Backlog Update**, if this feature is listed:
+- Update feature status: `In Progress` → `Shipped`
+- Update `last_updated` in frontmatter
+- If ALL features are now `Shipped` or `Deferred`/`Cancelled`, output: "🎉 Product backlog complete. All features shipped or resolved."
+- If Pending features remain, output: "Backlog: [N] features remaining. Next session can run `/spec-intake` §8a to continue."
+- Update `current_state.md` **Active Backlog** field to `docs/specs/_product-backlog.md` (if not already set). This is the only mechanism that persists backlog awareness across sessions via SSoT.
+
+**Raw Intake Cleanup**: `docs/specs/_raw-intake*.md` hold the user's own words. Delete such a file when ALL features from it are `Shipped` or `Cancelled` (no backlog: when its one feature ships), not before. These are temporary artifacts; the structured specs are now the SSoT. Log deletion in Work Log.

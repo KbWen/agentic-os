@@ -49,7 +49,7 @@ If user simply says "help me plan this", AI uses its own capabilities via the st
 Before invoking `ask-openrouter`, AI MUST:
 
 1. **Availability Check**: On first use per session, run `python -m ask_openrouter --help`. If fails → silently fall back. Cache result.
-2. **Classify** the task per `engineering_guardrails.md` §10.1.
+2. **Classify** the task per `class-in-doubt.md` §10.1.
 3. **Cost-Tier Confirmation**: `--profile fast` → auto-execute. `--profile quality`/`max` → confirm with user.
 4. **Update Work Log**: Add `Executor: ask-openrouter` to current entry.
 

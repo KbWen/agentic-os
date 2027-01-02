@@ -634,7 +634,7 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
 
     def test_implement_has_skill_overrides_section(self) -> None:
         text = self._read_workflow("implement")
-        self.assertIn("Skill Execution Overrides", text)
+        self.assertIn("A loaded skill **changes how you implement**", text)
         # Skill Notes cache contract is canonical in AGENTS.md / shared-contracts.md
         self.assertTrue("AGENTS.md" in text or "shared-contracts.md" in text)
 
@@ -652,17 +652,22 @@ class TestWorkflowPhaseHooks(unittest.TestCase):
         text = self._read_workflow("implement")
         self.assertIn("test-driven-development", text)
 
+    def _assert_condition(self, phase: str, skill: str, name: str) -> None:
+        """The phase file names the condition file, the shared table ties it to the skill, the file has the phase."""
+        self.assertIn(f"`.agent/when/{name}.md`", self._read_workflow(phase))
+        self.assertIn(f"`{skill}` → `{name}.md`", self._read_workflow("shared-contracts"))
+        text = (ROOT / ".agent" / "when" / f"{name}.md").read_text(encoding="utf-8")
+        self.assertIn(f"`{skill}` is active", text)
+        self.assertIn(f"## In `/{phase}`", text)
+
     def test_implement_mentions_auth_security(self) -> None:
-        text = self._read_workflow("implement")
-        self.assertIn("auth-security", text)
+        self._assert_condition("implement", "auth-security", "login")
 
     def test_implement_mentions_systematic_debugging(self) -> None:
-        text = self._read_workflow("implement")
-        self.assertIn("systematic-debugging", text)
+        self._assert_condition("implement", "systematic-debugging", "bug")
 
     def test_test_mentions_auth_mandatory_cases(self) -> None:
-        text = self._read_workflow("test")
-        self.assertIn("auth-security", text)
+        self._assert_condition("test", "auth-security", "login")
 
     def test_ship_points_to_five_gate_contract(self) -> None:
         text = self._read_workflow("ship")

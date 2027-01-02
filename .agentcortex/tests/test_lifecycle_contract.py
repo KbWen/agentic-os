@@ -36,9 +36,12 @@ class LifecycleContractTests(unittest.TestCase):
     def test_phase_output_compression_contract_is_canonical(self) -> None:
         """shared-contracts.md should define the shared compression contract used by phase workflows."""
         self.assertIn("## Phase Output Compression", self.agents_text)
-        self.assertIn("`/plan` \u2192 gate + plan", self.agents_text)
-        self.assertIn("`/review` \u2192 burden-of-proof table", self.agents_text)
-        self.assertIn("`/test` \u2192 commands + pass/fail + coverage delta", self.agents_text)
+        self.assertIn("Each phase file has its own block", self.agents_text)
+        for name, line in (("plan", "AC Coverage: AC-1"), ("implement", "Files: <list of files touched>"),
+                           ("review", "**Burden of Proof table** (mandatory"), ("test", "Result: <passed>/<total> passed"),
+                           ("ship", "Evidence: Ref: Work Log")):
+            text = (ROOT / ".agent" / "workflows" / f"{name}.md").read_text(encoding="utf-8")
+            self.assertIn(line, text, name)
 
     def test_plan_workflow_does_not_require_extra_wait_after_explicit_request(self) -> None:
         """Plan output follows its gate in the same turn."""
@@ -62,8 +65,8 @@ class LifecycleContractTests(unittest.TestCase):
         """Review/test should keep delta-only output guidance instead of re-expanding prose."""
         review_text = (ROOT / ".agent" / "workflows" / "review.md").read_text(encoding="utf-8")
         test_text = (ROOT / ".agent" / "workflows" / "test.md").read_text(encoding="utf-8")
-        self.assertIn("Phase Output Compression", review_text)
-        self.assertIn("Do not reprint the full task description", review_text)
+        self.assertIn("Everything else is terse.", review_text)
+        self.assertIn("no task description, plan or AC prose", review_text)
         self.assertIn("Output Compression Rule", test_text)
         self.assertIn("Do not reprint the full test skeleton", test_text)
 

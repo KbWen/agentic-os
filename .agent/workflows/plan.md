@@ -7,9 +7,7 @@ tasks:
 
 # /plan
 
-> Canonical state & transitions: `.agent/rules/state_machine.md` (only when a transition is unclear)
-
-NO CODING YET. Planning phase ONLY.
+NO CODING YET. Planning phase ONLY. Enter and leave it per `shared-contracts.md §Every Phase` (Phase Verification): lock, `Current Phase: plan`, `Recommended Skills`; at the end the line in `## Phase Summary` and the receipt.
 
 ## Gate Engine (Turn 1 — Antigravity Hard Path)
 
@@ -30,20 +28,9 @@ missing: []
 - If `verdict: fail` → output ONLY the gate block with populated `missing` list, plus the question if one is named below. STOP.
 - **Frozen specs**: search for them (e.g. `grep -rlE "^status: (draft|frozen|shipped)" docs/specs`). Read the `## Goal` and ACs of any that covers a target file. A covering `shipped` one: name it in the plan and keep its ACs; conflicts per `AGENTS.md §Project Rules`. A `frozen` one not written for this task in this conversation that the request or the plan contradicts → `verdict: fail`, `missing: [unfreeze approval]`, and ask: "⚠️ [file] is governed by Frozen Spec [name]: [the rule it breaks]. Unfreeze? (yes/no)"
 - `feature` / `architecture-change` with a spec still at `status: draft`, or a `shipped` one whose rules this task changed and the user has not approved (set it back to `draft`) → `verdict: fail`, `missing: [spec approval]`: show the spec and end the turn. On approval, set `status: frozen` and run this gate again.
-- Evaluate `worklog_exists` only after resolving the active Work Log path for the current `<worklog-key>`.
-- If the active Work Log is missing but recoverable, create or recover it, warn the user, and continue. Only unresolved Work Log lookup failures should set `verdict: fail`.
-- **Phase Verification** (per bootstrap §2b): Read `Current Phase` from Work Log header. Verify transition to `plan` is legal. If illegal, STOP. Otherwise update `Current Phase: plan`.
-- After the gate passes, output the plan in the same turn.
-
-## Gate Receipt
-
-After outputting the gate block, append a compact gate receipt to the Work Log under `## Gate Evidence`:
-
-```markdown
-- Gate: plan | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>
-```
-
-If `verdict: fail`, the receipt records the failure and missing items. This makes gate progression auditable by `validate` without requiring a runtime hard blocker.
+- The log of the current `<worklog-key>` is missing but recoverable: create or recover it, warn the user, continue. Only an unresolved one sets `worklog_exists: no`, and that is `verdict: fail`.
+- After the gate passes, output the plan in the same turn, with no "gate passed, waiting" line.
+- A `verdict: fail` gets its receipt too, with the missing items.
 
 ## Pre-Conditions (Existing)
 
@@ -52,65 +39,24 @@ If `verdict: fail`, the receipt records the failure and missing items. This make
   - If no spec exists: STOP. Output: "⚠️ No specification found. Run `/spec` first."
 - `tiny-fix`, `quick-win`, and `hotfix` are EXEMPT from this gate.
 
+## What This Plan Needs
+
+- **User-visible UI changes**: the Design Gate of `.agent/when/ui.md`. No design artifact (link or `docs/design/<screen>.md`) → `verdict: fail`, `missing: [design_link]`.
+- **A repo-external library, external API, package manager change or unfamiliar platform capability**: `.agent/when/external-library.md`. No official source in `## External References` → flag the gap and stop before `/implement`.
+- **A skill that lists `/plan`**: its file (`shared-contracts.md §Phase-Entry Skill Loading`) before you shape steps, verification and rollback.
+
 ## Pre-Plan Advisory Suggestions (Advisory — never blocks)
 
-> **Output format**: Single compact line. Emit ONLY when ≥1 condition triggers; emit NOTHING otherwise. Full reasoning goes to Drift Log, not chat.
-> **Template**: `Advisory: <item1> · <item2> · <item3>`
+One line, `Advisory: <item1> · <item2>`, only when a condition triggers:
 
-Trigger conditions (check silently; emit only matches):
 - Classification `feature` or `architecture-change` + no `/brainstorm` or `/research` phase in Work Log → `/brainstorm (no exploration)`
 - Plan step selects a tech stack component (language, framework, database, infrastructure) → `/adr (tech choice)`
 - Plan step reveals a design fork (two valid approaches, OR/Either in step descriptions) → `/decide (design fork)`
-- Plan's declared Blast Radius / Target Files exceeds the frozen classification's size ceiling (Ref: `engineering_guardrails.md` §10.1) → `re-tier before locking (size vs frozen tier)`
+- Plan's declared Blast Radius / Target Files exceeds the frozen classification's size ceiling (Ref: `class-in-doubt.md` §10.1) → `re-tier before locking (size vs frozen tier)`
 
-Skip → record reason in `## Drift Log` as `Skipped: <advisory> — <1-line reason>`. No reason required beyond 1 line.
-
-## Design Gate (UI Tasks — Auto-Enforced)
-
-> Ref: `engineering_guardrails.md` §4.4 — Design-First Rule
-
-If the planned changes modify **user-visible UI** (screens, components, layouts, styling, navigation):
-
-1. **Design Artifact Required**: The plan MUST include a `Design:` entry — a DSoT link (Stitch/Figma/Pencil) **or** a committed wireframe file (`docs/design/<screen>.md`).
-2. **No Artifact = Plan Incomplete**: No design artifact → verdict **fail** (`missing: [design_link]`). Agent MUST stop: "⚠️ UI changes but no design link — provide a DSoT URL or a committed wireframe file (`docs/design/<screen>.md`) first."
-3. **Design Scope Coverage**: Every UI-affecting step in the plan MUST reference which screen/component in the DSoT it implements. Orphan UI steps (no DSoT mapping) = plan quality gate fail.
-
-**Exempt**: `tiny-fix`, backend-only changes, CLI tools, infrastructure, or non-visual config changes.
-
-When the design link is present, record in the Work Log under `## Design Reference`:
-```markdown
-## Design Reference
-- Tool: stitch|figma|pencil|other
-- Link: <URL or file path>
-- Approved: yes|pending
-- Coverage: [list of screens/components mapped to plan steps]
-```
-
-## External References Gate
-
-If the plan depends on a repo-external library, external API, package manager change, or unfamiliar platform capability:
-
-1. Run `/research` first or verify equivalent official references already exist in the active Work Log.
-2. Record them in `## External References` using authoritative sources only.
-3. If the section is empty or `none`, planning MUST flag the gap and stop before `/implement`.
-
-## Skill-Aware Planning (Auto-Enforced)
-
-Apply the Phase-Entry Skill-Loading Protocol (shared-contracts.md §Phase-Entry Skill Loading) for all skills listing `/plan` in their phases. Read `Recommended Skills` from the active Work Log before selecting which skill guidance to apply in this phase. Then apply planning-specific constraints from those skills when shaping steps, verification, and rollback.
-
-**Plan structure (always applies during /plan):**
-- Required fields: Goals & Non-goals, Blast Radius (files/modules), Step-by-step, Verification commands + expected results, Risks & Rollback plans.
-- Keep every step independently verifiable and revertible. Small reversible steps before larger ones. No scope crossing without confirmation.
-
-**IF `database-design` is active:**
-- Include migration safety, rollback shape, and schema verification in the plan.
-
-**IF `auth-security` is active:**
-- Include auth/permission risk checks and security verification in the plan.
+Reasoning goes to `## Drift Log`, not the chat. Skip → `Skipped: <advisory> — <1-line reason>` in `## Drift Log`.
 
 ## Expected Output Format
-
-Apply the shared `Phase Output Compression` contract from `shared-contracts.md §Phase Output Compression → /plan`.
 
 **Chat response is the compact block below. NO section headers when the whole plan is < 15 lines. NO re-narration of the spec or task description.**
 
@@ -127,22 +73,21 @@ Confidence: <N>% — <assumption if ≤90%, else "high">
 ⚡ ACX
 ```
 
-> **Confidence field** (Ref: `engineering_guardrails.md` §4.1): Always output the number. If `<80%`, this gate is auto-fail — STOP and clarify. `80–90%` means state the assumption explicitly on this line. `>90%` may render as `Confidence: 95% — high` without extended rationale. This keeps the gate auditable in the Work Log even when confidence is high.
+> **Confidence field** (Ref: `engineering_guardrails.md` §4.1): Always output the number. `<80%`: this gate fails, STOP and clarify. `80–90%`: the assumption on this line.
 
 Rules:
 - Each step MUST be **Functionally Atomic** — one logical unit of change (e.g., "Implement Data Schema"), NOT a 2-paragraph explanation.
 - Each step MUST have a 1-line verification method (test command, grep, or logic check). No 3-bullet sub-checklists per step.
 - List ONLY files being modified (prevent scope creep).
 - Detail that belongs in the Work Log (cited spec sections, rejected alternatives, design doc links) goes to `## Known Risk` and `## External References` sections of the Work Log — NOT the chat block. Reference by `Ref: Work Log §<section>`.
-- If the user asks for more detail, expand. Default is terse.
 
 ## Quality Gates (ALL MUST PASS)
 
-- Every AC MUST map to at least 1 step.
-- Step granularity: Module/File/Function level.
+- Steps are at the level of a module, file or function, and the plan names its goal and its Blast Radius (modules). Each verification has an expected result, in the evidence form of the class (`test.md` Step 1).
+- Every AC MUST map to at least 1 step; every step MUST be independently verifiable and revertible, small reversible ones first.
 - MUST identify at least 1 Risk + viable Rollback.
-- List ONLY files being modified (Prevent scope creep).
 - MUST explicitly cite documentation (e.g., `Ref: docs/specs/auth.md`).
+- No scope crossing without confirmation.
 - Implementing this task's own frozen spec needs no unfreeze (§4.2); editing that spec file routes via §Spec Feedback Loop.
 
 ## Spec Feedback Loop
@@ -156,27 +101,9 @@ Rules:
 
 ## Work Log Update (Mandatory)
 
-After the plan is written, AI MUST append to the current Work Log:
+After the plan is written, AI MUST append to the current Work Log: each risk with its mitigation under `## Known Risk`, each official doc, API or release note with why it is needed under `## External References`.
 
-```markdown
-## Known Risk
-- [Risk 1]: [brief description + mitigation]
-- [Risk 2]: ...
-- [Risk 3]: ...
-
-## External References
-- [Official doc / API / package release note] | [why it is needed]
-```
-
-This block persists across sessions. On resume, /bootstrap reads it immediately.
-
-## Token Budget Checkpoint
-
-- Detailed rules: `Ref: .agentcortex/docs/guides/token-governance.md`.
-
-## Phase Summary Update
-
-After the plan is written, append one line to `## Phase Summary` in the Work Log. **MUST include the `Confidence:` value** so `/ship`'s Confidence Trace Audit can read it from a persistent location (the chat-only compact block is ephemeral across sessions):
+The line in `## Phase Summary` MUST carry the confidence, `/ship` reads it there:
 
 ```
 - plan: [1-line summary — key decisions, target files count] | Confidence: <N>% — <high | 1-line rationale>
@@ -186,4 +113,3 @@ After the plan is written, append one line to `## Phase Summary` in the Work Log
 
 - Upon passing gates, state transitions from `PLANNED` to `IMPLEMENTABLE`.
 - Automatically offer `/test-skeleton` in the same turn.
-- Output the gate block and the plan back-to-back, with no "gate passed, waiting" line.

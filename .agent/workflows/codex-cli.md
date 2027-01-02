@@ -38,7 +38,7 @@ Run this via Codex CLI: [task description]
 AI MUST perform these steps **before** invoking `codex` (canonical order per `engineering_guardrails.md` §8.2):
 
 1. **Record `Requested Executor: Codex CLI`** in the Work Log **first** — `/codex-cli` is an explicit user request, so unavailability MUST be surfaced (step 3), never silently swapped.
-2. **Classify** the task per `engineering_guardrails.md` §10.1, then **Create/Update Work Log** at `.agentcortex/context/work/<worklog-key>.md` with classification, goal, target files, and constraints.
+2. **Classify** the task per `class-in-doubt.md` §10.1, then **Create/Update Work Log** at `.agentcortex/context/work/<worklog-key>.md` with classification, goal, target files, and constraints.
 3. **Availability Check**: run `codex --version` (cache per session). If unavailable, surface the install/login step and STOP (see §6) rather than silently swapping executors; if the user then approves native fallback, record `Actual Executor: native (reason: codex-missing)`. On success, record `Actual Executor: Codex CLI`.
 4. **Baseline Capture** (§8.2): `git status --porcelain` + `git diff` before invoking `codex`; paths already **dirty at baseline** are not Codex's. Prefer an isolated git worktree for write-capable runs.
 5. **Generate the Codex command** by injecting governance context:
