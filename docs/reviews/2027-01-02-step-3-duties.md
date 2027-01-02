@@ -65,3 +65,10 @@ Places that contradicted each other. Where one was stricter, the stricter one ho
 - A spec that is merged into another or split becomes `cancelled`, so its old rules stop binding.
 - One way to make the name of a Work Log.
 - Medium security findings, test results and a missing rollback plan: one place and one consequence each.
+
+## After the Change
+
+Two subagents compared old and new text sentence by sentence, two others worked by the new text and tried to break the command. What they missed in the new
+text, or found weaker than the list says, is back or repaired; among it: an unapproved spec stays a `draft` at `/ship`, one unproven row blocks a small task too,
+a canceled task can be archived, `/brainstorm` comes before a change of the architecture, and a file that cannot be written is no held lock. The test cases
+for logins and endpoints stand in the skills `auth-security` and `api-design`; `login.md` and `api.md` are for a project whose own version has none.

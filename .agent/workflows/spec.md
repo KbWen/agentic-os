@@ -3,7 +3,7 @@ description: Workflow for spec
 ---
 # /spec
 
-Convert requirements into verifiable specs and verify consistency with existing `docs/specs/`.
+Turn requirements into verifiable specs that fit the existing `docs/specs/`.
 
 Output Format:
 
@@ -25,9 +25,9 @@ Output Format:
 
 Checkpoints:
 
-- AC MUST be objectively verifiable.
+- Each AC is objectively verifiable.
 - **Saved data is deleted, imported or bulk-changed**: every rule of the other specs goes on holding, also one that holds only through what is saved now. Your default stores the value it needs. Only the user's words about that very rule change it: "ids are free again" means the ids no rule protects. A person who is to be forgotten leaves no trace, no hash; say which rule that breaks.
-- MUST check for conflicting legacy specs, and correct the old value wherever `docs/` or `README.md` still states it.
+- Check for conflicting legacy specs; correct the old value wherever `docs/` or `README.md` still states it.
 - Say what holds ("closes at 22:00"), not what to avoid. The code can be wrong: in a spec written after it, a rule that only the code shows gets `(from the code, to confirm)`.
 - Non-goals MUST prevent scope creep.
 - Each constraint in the Work Log's `User request (verbatim)` is an AC or a Non-goal; ask about one that fits neither.

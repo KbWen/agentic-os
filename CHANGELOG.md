@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.14.0] - 2027-01-02
+
+**The full flow costs 20% less with Opus and 24% less with Sonnet than v1.13.0, and about half of what it cost in v1.11.0.** One command writes the records, and the AI reads a good quarter less of our rules.
+
+| One small feature, `/bootstrap` to `/ship` | v1.13.0 | v1.14.0 | |
+|---|---|---|---|
+| Rules to read | 119,000 to 129,000 characters | 84,000 to 94,000 | about -28% |
+| Cost, Opus 5.6 | $1.05 | $0.85 | -20% |
+| Cost, Sonnet 5.6 | $0.63 | $0.47 | -24% |
+
+- **One command writes the records (#260, #135, ADR-016).** `work_record.py` opens the Work Log, writes the receipts, holds the lock, and archives at `/ship`. It refuses what the rules do not allow: a step out of order, a plan on a spec nobody approved, a ship with red tests, and, new, code that changed after the review. The log holds what there is to say instead of 19 sections. Without Python the AI writes the same by hand, as before.
+- **Rules, phase files and skills are shorter.** What a current model knows by itself and what stood in two places is gone. Output formats, hard rules, the traps that are easily missed and everything that protects you stayed: your OK on the spec, the security checks, what blocks a review, evidence before claims. 24 old habits ended with the owner's OK, for example `/brainstorm` before every feature or a feature flag around every change. Each sentence and where it went: `docs/reviews/2027-01-02-step-3-duties.md`.
+- **Each command also works alone, in a new conversation.** `/review` changes no code, `/test` asks for the review first, `/ship` does what is missing or says why not. A lock that the last conversation left behind no longer stands in the way.
+- **Clean-ups keep your old promises.** If you delete or import saved data, a rule like "a ticket number is never given twice" now goes on holding, also where the code kept it only by chance. Sonnet missed this in 2 of 4 runs with v1.13.0, and in none of 4 now.
+- **Branches with Chinese, Japanese or other names** each have a log of their own; before, two of them could share one. Work Logs with Windows line ends keep them, and test runs are recorded with Python 3.9 too.
+- **Tried in 105 runs with Opus 5.6 and Sonnet 5.6:** every command alone, what must never be shipped, one product over several sessions, a login, a screen, a change of the architecture, a feature taken out, work handed over, no Python, an upgrade. Numbers and limits: `docs/reviews/2027-01-02-records-command-trial.md`.
+- **Upgrading:** nothing to do. An unfinished Work Log goes on. If you edited a file in `.agent/`, yours is saved as `<file>.acx-local`; your whole old file still works, but that phase then reads as much as before. Skills you changed stay as they are.
+
 ## [1.13.0] - 2027-01-02
 
 **Two people can add a spec or ship at the same time without a conflict, and the file every session reads stops growing.** The lists of specs, decisions and ships come from the files themselves.

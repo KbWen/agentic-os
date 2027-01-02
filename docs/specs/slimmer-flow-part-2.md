@@ -145,6 +145,9 @@ Worked out from the recorded sessions, by shortening what was read and leaving o
 Step 2, in a project like this repository: about 5,800 tokens less at every start. In a new project: nothing.
 A plain request saves nothing from Steps 1 and 3; it does not read these files.
 
+**What it did save** (the trials of the three steps): the whole flow costs about 45% less than v1.11.0 with Opus and 50% with Sonnet; Step 3 alone 20%
+and 24% (Rule 5: [report](../reviews/2027-01-02-records-command-trial.md)).
+
 ## Trial
 
 Old text against new, new sessions, Opus and Sonnet. The sessions of v1.11.0 from the last trial count as "old" for Step 1.
