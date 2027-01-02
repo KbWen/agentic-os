@@ -8,6 +8,7 @@ validator to lower a value instead of rejecting, these exit-1 assertions fail.
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -283,7 +284,6 @@ def test_forbidden_token_inside_value_is_not_false_positive(tmp_path, body):
     ("${ACX_KB_PATH}", "index.md", {}, "ACX_KB_PATH is not set"),
     ("${ACX_KB_PATH}", "index.md", {"ACX_KB_PATH": "@kb"}, None),
     ("moved", "index.md", {"CI": "true"}, None),
-    ("x" * 5000, "index.md", {}, "cannot be read"),
 ])
 def test_a_knowledge_base_that_is_not_there_is_named(tmp_path, path, entry, env, needle):
     """Backlog #168: advice beside the verdict. The file is gate-safe either way."""
@@ -297,3 +297,17 @@ def test_a_knowledge_base_that_is_not_there_is_named(tmp_path, path, entry, env,
     r = subprocess.run([sys.executable, str(VALIDATOR), "--root", str(tmp_path)], capture_output=True, encoding="utf-8", env=clean)
     assert r.returncode == 0 and "gate-safe" in r.stdout, (r.returncode, r.stderr)
     assert (needle in r.stdout) if needle else ("WARN" not in r.stdout), r.stdout
+
+
+def test_a_knowledge_base_nobody_may_read_is_advice_too(tmp_path, monkeypatch):
+    """A locked mount ended in a traceback, and validate called the file unsafe. Systems differ in what raises, so it is raised here."""
+    spec = importlib.util.spec_from_file_location("vdc", VALIDATOR)
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+
+    def locked(self):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(tool.Path, "exists", locked)
+    notes = tool.missing_sources({"knowledge_sources": [{"id": "team", "path": "kb", "entrypoint": "index.md"}]}, tmp_path)
+    assert notes == ["knowledge source 'team': kb cannot be read (PermissionError)"]
