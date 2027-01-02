@@ -50,16 +50,15 @@ entries:
     cost_risk: medium
     runtime_anchor:
       - ".agent/workflows/shared-contracts.md#Phase-Entry Skill Loading"
-      - ".agent/workflows/plan.md#What This Plan Needs"
-      - ".agent/workflows/implement.md#Pre-Execution Check"
+      - ".agent/workflows/plan.md#Gate (before any plan content)"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
-      - ".agent/workflows/handoff.md#3a"
-      - ".agent/workflows/ship.md#Skill-Aware Ship Checks"
+      - ".agent/workflows/handoff.md#2. Write the Resume Block"
+      - ".agent/workflows/ship.md#Entry Conditions (HARD)"
     block_if_missed: true
     fallback_behavior: >
-      Use the stable phase-entry workflow checks, prefer Work Log Skill Notes
-      when present, and fall back to full SKILL.md files only on cache miss.
+      Read the full SKILL.md once per conversation, in the phase it belongs to.
 
   # ── Heading-scope metadata ──
   # Skills with detail_ref_headings support phase-entry scoped reads.
@@ -87,9 +86,9 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
     fallback_behavior: >
@@ -115,9 +114,9 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
+      - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/hotfix.md#1"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
     fallback_behavior: >
@@ -174,9 +173,9 @@ entries:
     cost_type: mixed
     cost_risk: medium
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -205,9 +204,9 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -236,9 +235,9 @@ entries:
     cost_type: mixed
     cost_risk: medium
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: false
@@ -267,9 +266,9 @@ entries:
     cost_type: mixed
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
       - ".agent/workflows/test.md#Step 3"
     block_if_missed: true
@@ -298,9 +297,9 @@ entries:
     cost_type: mixed
     cost_risk: low
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
     block_if_missed: false
     fallback_behavior: >
@@ -326,9 +325,9 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
     block_if_missed: false
     fallback_behavior: >
       Use the stable /implement flow and keep work sequential if decomposition is unclear.
@@ -352,9 +351,9 @@ entries:
     cost_type: execution
     cost_risk: high
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/implement.md#Before Code"
     block_if_missed: false
     fallback_behavior: >
       Use the stable /implement flow and avoid subagents unless contracts are clear.
@@ -378,10 +377,10 @@ entries:
     cost_type: execution
     cost_risk: medium
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
+      - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/bootstrap.md#3.6"
       - ".agent/workflows/worktree-first.md"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/implement.md#Before Code"
     block_if_missed: false
     fallback_behavior: >
       Use the stable bootstrap or worktree-first workflow before changing branches.
@@ -407,10 +406,10 @@ entries:
     cost_type: read
     cost_risk: low
     runtime_anchor:
-      - ".agent/rules/workflow-rules.md#Skill Activation Triggers"
       - ".agent/workflows/bootstrap.md#3.6"
-      - ".agent/workflows/plan.md#What This Plan Needs"
-      - ".agent/workflows/implement.md#Pre-Execution Check (Mandatory)"
+      - ".agent/workflows/bootstrap.md#3.6"
+      - ".agent/workflows/plan.md#Gate (before any plan content)"
+      - ".agent/workflows/implement.md#Before Code"
       - ".agent/workflows/review.md#Skill-Aware Review (Pre-Check)"
     block_if_missed: false
     fallback_behavior: >
@@ -437,9 +436,9 @@ entries:
     cost_type: output
     cost_risk: low
     runtime_anchor:
-      - "engineering_guardrails.md#5.2a"
-      - ".agent/workflows/review.md#Error Observability Compliance"
-      - ".agent/workflows/ship.md#Ship Checklist (mandatory — skip = ship fail)"
+      - ".agent/rules/engineering_guardrails.md#5.2a"
+      - ".agent/workflows/review.md#Minimum Checks"
+      - ".agent/workflows/ship.md#Entry Conditions (HARD)"
     block_if_missed: false
     fallback_behavior: >
       Use stable kernel review/ship checks for error handling patterns.

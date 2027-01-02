@@ -154,7 +154,7 @@ Agentic OS 已經強制執行這個規則（參見 `AGENTS.md §Response Brevity
 | 機制 | 位置 | 功能 |
 |:---|:---|:---|
 | 條件式載入 | `context-budget.md` | tiny-fix/quick-win 跳過 guardrails |
-| 技能快取策略 | `.agent/config.yaml §skill_cache_policy` | Metadata 優先載入，僅 cache miss 時讀完整 SKILL.md |
+| 技能只讀一次 | `shared-contracts.md §Phase-Entry Skill Loading` | 每個技能在同一段對話只讀一次，而且只在它所屬的階段讀 |
 | 使用者技能偏好 | `.agentcortex/templates/user-preferences.yaml` | 每位使用者可 pin/disable 技能 |
 | Work Log 壓縮 | `.agent/config.yaml §worklog` | 超過 300 行 / 12KB 自動壓縮 |
 | 文件生命週期 | `.agent/config.yaml §document_lifecycle` | 自動歸檔 SSoT 條目 |
@@ -169,7 +169,7 @@ Agentic OS 已經強制執行這個規則（參見 `AGENTS.md §Response Brevity
 Agentic OS 的設計允許它隨著使用而自動改進：
 
 1. **`/retro` 從錯誤中學習** — 流程失敗會被記錄為 SSoT 中的 Global Lessons，後續 Session 會讀取並避免重蹈覆轍。
-2. **技能快取逐漸暖化** — 首次使用技能後，後續階段使用快取的 Skill Notes（約完整 SKILL.md 大小的 22%）。
+2. **技能讀過就留著** — 讀過的技能留在對話裡，後面的階段不再重讀。
 3. **Work Log 自動壓縮** — 舊條目自動歸檔，保持 Context 精簡。
 4. **分類精準度提升** — 隨著交付紀錄累積，AI 能更好地進行任務類型的模式匹配。
 

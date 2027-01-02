@@ -10,7 +10,7 @@ agentcortex:
   load_policy: phase-entry
   cost_type: output
   cost_risk: low
-  runtime_anchor: ["engineering_guardrails.md#5.2a", ".agent/workflows/review.md#Error Observability Compliance", ".agent/workflows/ship.md#Ship Checklist (mandatory — skip = ship fail)"]
+  runtime_anchor: [".agent/rules/engineering_guardrails.md#5.2a", ".agent/workflows/review.md#Minimum Checks", ".agent/workflows/ship.md#Entry Conditions (HARD)"]
   detect_by:
     classification: ["feature", "architecture-change"]
     intent_patterns: ["observability check", "production readiness", "觀測性檢查"]

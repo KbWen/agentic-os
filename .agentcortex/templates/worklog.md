@@ -1,7 +1,7 @@
 ---
 template: true
-description: Work Log template for all non-tiny-fix tasks. Tracks session context, phase progress, gate evidence, and handoff state.
-usage: Used by /bootstrap workflow when creating a new Work Log at .agentcortex/context/work/<worklog-key>.md. Fill all fields; write "none" for empty sections.
+description: The form of a Work Log, every section it can have. Tracks session context, phase progress, gate evidence, and handoff state.
+usage: Written by work_record.py, which opens a section when there is something to write (without Python - .agent/when/no-python.md). This file says what belongs where; it is not copied.
 ---
 
 # Work Log: <branch-name>
@@ -21,17 +21,17 @@ usage: Used by /bootstrap workflow when creating a new Work Log at .agentcortex/
 - Recommended Skills: `<comma-separated skill IDs or none>`
 - Primary Domain Snapshot: `<domain | none>`
 - SSoT Sequence: `<N>`
+- Reviewed Tree: `<git tree of the code at the last review PASS>` <!-- written by the command -->
 
 ---
 
 ## Session Info
 
-> Written by /bootstrap. Update on each new session.
+> Written at the start; a later session adds its lines.
 
 - Agent: `<model-name>`
 - Session: `<YYYY-MM-DD HH:MM UTC>`
 - Platform: `<claude-code | codex-app | codex-web | gemini-cli | antigravity | api>`
-- Files Read: `<integer>` (optional — running count of file reads across this session for token-budget instrumentation; bootstrap may seed `0`, later phases may increment when material).
 
 ---
 
@@ -45,7 +45,7 @@ none
 
 ## Phase Sequence
 
-> Record each phase entry in order. Update `Current Phase` in the Header on entry.
+> Logs from before v1.14.0. The order is in `## Gate Evidence` now.
 
 | Phase | Status | Entered | Notes |
 |---|---|---|---|
@@ -109,14 +109,6 @@ none
 ## Conflict Resolution
 
 > Record skill conflicts resolved during bootstrap (from skill_conflict_matrix.md). Format: `<skill-A> vs <skill-B>: <chosen approach>`.
-
-none
-
----
-
-## Skill Notes
-
-> Cache for loaded skills. Written by phase-entry skill loading. Leave as `none` until populated.
 
 none
 

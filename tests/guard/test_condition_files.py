@@ -179,3 +179,13 @@ def test_no_pointer_to_a_section_that_moved() -> None:
         if gone := broken_pointers(path.read_text(encoding="utf-8")):
             broken[path.relative_to(ROOT).as_posix()] = gone
     assert not broken, broken
+
+
+def test_the_places_a_skill_names_in_the_registry_exist() -> None:
+    gone = []
+    for anchor in re.findall(r'(?m)^\s+- "?([\w./-]+\.md)#([^"\n]+)"?$', read(".agentcortex/metadata/trigger-registry.yaml")):
+        path = ROOT / anchor[0]
+        heads = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")] if path.is_file() else []
+        if not any(anchor[1] in head for head in heads):
+            gone.append("#".join(anchor))
+    assert not gone
