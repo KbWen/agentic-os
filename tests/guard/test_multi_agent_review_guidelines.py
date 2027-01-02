@@ -39,7 +39,8 @@ class TestMultiAgentReviewGuidelines(unittest.TestCase):
         self.assertLess(len(text), 4000)
         self.assertIn("AGENTS.md", text)
         self.assertIn("Review guidelines", text)
-        self.assertIn("tests/guard/", text)
+        # It is installed into other projects, which have no tests/guard/ (#192).
+        self.assertNotIn("tests/guard/", text)
 
     def test_copilot_governance_review_instruction_exists(self) -> None:
         text = self.read(".github/instructions/governance-review.instructions.md")

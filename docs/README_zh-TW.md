@@ -39,7 +39,7 @@ bash agentic-os/installers/deploy_brain.sh /path/to/your-project             # �
 
 專案裡已經有 `AGENTS.md` 或 `CLAUDE.md` 的話，你的會保留，新的會存在旁邊，檔名結尾是 `.acx-incoming`。兩份合併後規則才會載入，可以請 agent 幫你合併。其他同名的檔案（例如 `.claude/commands/review.md`）會先備份成 `.acx-local` 再換掉。
 
-Windows、更新和客製化，請看[安裝與使用](INSTALL.md)。
+Windows、更新和客製化，請看[安裝與使用](INSTALL_zh-TW.md)。
 
 ## 使用
 
@@ -77,7 +77,7 @@ cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit
 chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 ```
 
-它會取代你現有的 hook。原本就有 `AGENTS.md` 的話要先合併，不然每次 commit 都會被擋。Windows 指令看[安裝說明](INSTALL.md)，CI 看[這一節](INSTALL.md#turn-on-the-ci-floor-required-status-check)。
+它會取代你現有的 hook。原本就有 `AGENTS.md` 的話要先合併，不然每次 commit 都會被擋。Windows 指令看[安裝說明](INSTALL_zh-TW.md)，CI 看[這一節](INSTALL_zh-TW.md#開啟-ci-底線必要的狀態檢查)。
 
 不用安裝也能試跑掃描：`bash agentic-os/demo/run.sh`（Windows：`pwsh agentic-os/demo/run.ps1`）。
 
@@ -105,7 +105,7 @@ chmod +x .githooks/pre-commit && git config core.hooksPath .githooks
 
 ## 文件
 
-- [安裝與客製化](INSTALL.md)
+- [安裝與客製化](INSTALL_zh-TW.md)
 - [指令、skill 與架構](reference.md)
 - [選擇模型](AGENT_MODEL_GUIDE_zh-TW.md)
 - 平台說明：[Claude](../.agentcortex/docs/CLAUDE_PLATFORM_GUIDE_zh-TW.md)、[Codex](../.agentcortex/docs/CODEX_PLATFORM_GUIDE_zh-TW.md)

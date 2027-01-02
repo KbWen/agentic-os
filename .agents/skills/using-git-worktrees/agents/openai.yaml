@@ -1,6 +1,6 @@
 version: 1
 display_name: using-git-worktrees
-short_description: Skill for using git worktrees workflows.
+short_description: Work on two branches side by side without mixing them.
 icon_small: wrench
 agentcortex:
   summary_ref: .agent/skills/using-git-worktrees

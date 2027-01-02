@@ -1,3 +1,7 @@
+---
+description: Look into a question and report, without changing code.
+disable-model-invocation: true
+---
 # /research
 
 Execute the canonical workflow: `.agent/workflows/research.md`

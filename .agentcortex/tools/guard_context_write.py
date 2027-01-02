@@ -96,7 +96,6 @@ def load_guard_policy(root: Path) -> dict:
         "lock_stale_seconds": int(policy.get("lock_stale_seconds", LOCK_STALE_SECONDS)),
         "receipt_dir": str(policy.get("receipt_dir", DEFAULT_RECEIPT_DIR.as_posix())),
         "per_target_receipts": bool(policy.get("per_target_receipts", True)),
-        "legacy_receipt_mirror": bool(policy.get("legacy_receipt_mirror", True)),
     }
 
 
@@ -187,7 +186,7 @@ def parse_args() -> argparse.Namespace:
     write.add_argument(
         "--receipt",
         default=str(DEFAULT_RECEIPT),
-        help="Legacy receipt path (used when legacy_receipt_mirror is enabled)",
+        help="Receipt path when per_target_receipts is off in .agent/config.yaml",
     )
     write.add_argument(
         "--mode",
@@ -524,7 +523,7 @@ def write_receipt(
     mode: str = "replace",
     policy: dict | None = None,
 ) -> Path:
-    """Write the per-target receipt; optionally also mirror to the legacy path.
+    """Write the receipt of the target (`receipt_arg` when per-target receipts are off).
 
     Returns the per-target receipt path (the new canonical location).
     """
@@ -544,13 +543,6 @@ def write_receipt(
         receipt = (root / receipt_arg).resolve()
     receipt.parent.mkdir(parents=True, exist_ok=True)
     receipt.write_text(payload_json, encoding="utf-8")
-
-    # Legacy mirror (AC-22 — Phase 1 dual-write)
-    if policy is not None and policy.get("legacy_receipt_mirror", True):
-        legacy = (root / receipt_arg).resolve()
-        if legacy != receipt:  # avoid double-write when receipt_arg already targets per-target dir
-            legacy.parent.mkdir(parents=True, exist_ok=True)
-            legacy.write_text(payload_json, encoding="utf-8")
 
     return receipt
 

@@ -38,7 +38,7 @@ tasks:
 3. **Verify before report (findings are hypotheses)**: every finding — from a
    subagent, a heuristic, or a hunch — MUST be verified against the actual code
    path (read BOTH cited sides) before it may appear in the report. Same-vendor
-   subagent findings have a documented high false-alarm rate ([audit-verification]
+   subagent findings have a documented high false-alarm rate ([audit-method]
    Global Lesson); a dropped false alarm is recorded with its refutation.
 4. **Disposition funnel (no "deferred")**: every surviving finding resolves to
    exactly ONE of: **do-now** (fix in a follow-up classified task), **backlog**

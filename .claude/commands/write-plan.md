@@ -1,3 +1,7 @@
+---
+description: The same as /plan.
+disable-model-invocation: true
+---
 # /write-plan → alias for /plan
 
 Alias for `/plan` (parity with the Codex/Antigravity alias flow documented in

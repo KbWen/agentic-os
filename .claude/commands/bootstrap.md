@@ -1,3 +1,7 @@
+---
+description: "Full flow, step 1: size the task and open its record; with a task it goes on to just before /ship."
+disable-model-invocation: true
+---
 # /bootstrap
 
 Execute the canonical workflow: `.agent/workflows/bootstrap.md`

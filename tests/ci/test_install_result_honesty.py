@@ -380,3 +380,19 @@ def test_updated_counts_writes_only(installed: Path) -> None:
     assert counts["updated"] == 2 and counts["kept"] == 1
     assert (installed / core).read_text(encoding="utf-8") != "older core text\n"
     assert "@AGENTS.md" in (installed / rel).read_text(encoding="utf-8")
+
+
+@pytest.mark.slow
+@requires_bash
+def test_no_receipt_yet_is_no_warning(tmp_path: Path) -> None:
+    """Receipts are gitignored, so each fresh install and each clone began with a WARN nobody could act on (#172)."""
+    target = _project(tmp_path)
+    _deploy(target)
+    for run in _validate(target):
+        assert "[SKIP] guard receipt: no guarded write in this clone yet" in run.stdout, _why(run.stdout)
+        assert "[WARN]" not in run.stdout, _why(run.stdout)
+    receipts = target / ".agentcortex/context/.guard_receipts"
+    receipts.mkdir()
+    (receipts / "0123456789abcdef.json").write_text("{}\n", encoding="utf-8")
+    for run in _validate(target):
+        assert "[PASS] guard receipt present" in run.stdout, _why(run.stdout)

@@ -37,7 +37,7 @@ Each AC has a stable ID for spec-test traceability per `engineering_guardrails.m
 - **AC-2** `guard_context_write.py write` rejects targets that match no `protected_paths` glob with exit code 1 unless `--allow-outside` is passed AND `guard_policy.allow_outside_paths: true`.
 - **AC-3** `guard_context_write.py write --mode append` writes a single line via `O_WRONLY|O_CREAT|O_APPEND`; raises if `--expected-sha` is also provided (programmer-error catch).
 - **AC-4** Two concurrent `--mode append` invocations against the same target produce two non-interleaved lines (count == 2, every line is valid JSON when input is JSON).
-- **AC-5** Per-target receipts written to `<receipt_dir>/<sha256(rel_posix)[:16]>.json`; legacy `.guard_receipt.json` mirror written when `legacy_receipt_mirror: true` (default Phase 1).
+- **AC-5** Per-target receipts written to `<receipt_dir>/<sha256(rel_posix)[:16]>.json`; no legacy mirror (changed 2027-01-02: ADR-002, amendment).
 - **AC-6** `clear_stale_lock` reads `pid` from the lock JSON; if `pid` exists and is alive (verified via `os.kill(pid, 0)` on POSIX, `OpenProcess` on Windows), do NOT clear regardless of age. If pid is dead OR age > `lock_stale_seconds`, clear.
 - **AC-7** `lock_stale_seconds` honors `.agent/config.yaml §guard_policy.lock_stale_seconds` (default 900); env var `ACX_GUARD_STALE_SECONDS` still overrides per existing behavior.
 - **AC-8** `lock_group(paths)` exposed as importable function; single-path invocation works identically to existing `file_lock`; multi-path stub raises `NotImplementedError("multi-path lock_group reserved for ADR-003 D3")`.
@@ -63,7 +63,7 @@ Each AC has a stable ID for spec-test traceability per `engineering_guardrails.m
 ### Cross-cutting
 
 - **AC-21** Existing `guard_context_write` callers (every site that runs in `validate.sh` today) remain green with identical exit codes.
-- **AC-22** Phase 1 dual-write: every successful guarded write produces BOTH the new per-target receipt AND the legacy `.guard_receipt.json`. Validator paths can read either.
+- **AC-22** Every successful guarded write produces the per-target receipt and nothing else; validators look in `.guard_receipts/` and say SKIP when it is empty (changed 2027-01-02: ADR-002, amendment; was a dual write with `.guard_receipt.json`).
 - **AC-23** `docs/audit/governance-lifecycle-2026-04-25.md` updated to include `lifecycle:` frontmatter (lead-by-example).
 - **AC-24** `AGENTS.md §Document Lifecycle Governance` adds a 1-paragraph pointer to the new ownership matrix doc.
 - **AC-25** `docs/guides/governance-doc-lifecycle-matrix.md` created with the Architect's Part 2 matrix + 3 explicit ownership gaps marked as Spec Seeds.
@@ -87,7 +87,7 @@ Each AC has a stable ID for spec-test traceability per `engineering_guardrails.m
 - [TRADEOFF] Keep `guard_context_write` name vs rename — keep name to preserve muscle memory
 - [TRADEOFF] Per-target receipt directory vs append-only JSONL — chose directory for O(1) latest-receipt lookup
 - [CONSTRAINT] Stdlib-only Python; no new dependencies
-- [CONSTRAINT] Backward compat for one full release via `legacy_receipt_mirror`
+- [CONSTRAINT] Backward compat for one full release via `legacy_receipt_mirror` (over since 2027-01-02)
 - [CONSTRAINT] Liveness check works on Windows + POSIX without external libs
 
 ## 5. Test Strategy
@@ -99,7 +99,7 @@ Per `test-classify.md` for `architecture-change`: Full + Beast Mode adversarial.
 - AC-1: load config, verify default `protected_paths` content
 - AC-2: target outside policy → exit 1; with `--allow-outside` + config flag → succeeds
 - AC-3: append mode rejects `--expected-sha`; replace mode requires it
-- AC-5: receipt files appear at correct paths in both new + legacy locations
+- AC-5: receipt files appear at the correct path
 - AC-7: env override + config + default precedence
 - AC-8: `lock_group([single_path])` works; `lock_group([a, b])` raises NotImplementedError
 - AC-10/11: lint detects each pattern; resolves path literals; WARN for variables

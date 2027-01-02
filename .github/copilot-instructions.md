@@ -16,4 +16,3 @@ Use `AGENTS.md` as the shared source of truth for this repository's agent behavi
 - Claude adapter: `CLAUDE.md`
 - Gemini adapter: `GEMINI.md`
 - Governance workflows: `.agent/workflows/*.md`
-- Guard tests: `tests/guard/`

@@ -16,7 +16,7 @@ It does NOT contain governance rules — those remain in `AGENTS.md`.
 
 ## 1. Workflow Trigger Map
 
-These tables hold inside a workflow, or when the user asks for the full flow. In a request without a command, do what the phrase says as `AGENTS.md §Agentic OS Runtime v1`, item 1, describes; of the tables only `/spec-intake` (several features at once), `/adr` and `/app-init` count then.
+These tables hold inside a workflow, or when the user asks for the full flow. In a request without a command, do what the phrase says as `AGENTS.md §Agentic OS Runtime v1`, item 1, describes; of the tables only `/spec-intake` (a document with several features), `/adr` and `/app-init` count then.
 
 > **Auto-suggest when** column: Present only in sections where phase-lifecycle or classification context can trigger the workflow without an explicit user phrase. Core Phase Workflows, Spec & Intake, Emergency & Fix, Testing Helpers, and Utility sections do not have this column — they are routed explicitly or through governance gates.
 
@@ -30,7 +30,7 @@ These tables hold inside a workflow, or when the user asks for the full flow. In
 | "review this", "幫我看看", "code review" | `/review` |
 | "run tests", "跑測試", "verify" | `/test` |
 | "typo", "rename variable" | tiny-fix (execute directly) |
-| "I want to add X", "我想加 X", "新增功能 X", "我要實作 X", "加一個 X", "幫我做 X" | `/bootstrap` (single feature) — if multi-feature intent detected, route to `/spec-intake` instead |
+| "I want to add X", "我想加 X", "新增功能 X", "我要實作 X", "加一個 X", "幫我做 X" | `/bootstrap`; a document with several features: `/spec-intake`; several wishes in a message: one after another, each with its spec |
 | "review failed", "review 沒過", "review 不通過", "fix review findings", "補齊 review" | `/implement` — REVIEWED→IMPLEMENTING reverse transition |
 | "tests failed", "test 沒過", "tests are failing", "修測試", "fix test failures" | `/implement` — TESTED→IMPLEMENTING reverse transition |
 

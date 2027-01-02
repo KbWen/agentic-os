@@ -1,3 +1,7 @@
+---
+description: List the tests to write, without writing them.
+disable-model-invocation: true
+---
 # /test-skeleton
 
 Execute the canonical workflow: `.agent/workflows/test-skeleton.md`

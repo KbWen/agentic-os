@@ -211,6 +211,10 @@ irreversible data loss — not wasted tokens. A 3-expert panel review concluded:
 
 ---
 
+### Amendment (2027-01-02, the owner): no `production_paths` setting
+
+The key in `.agent/config.yaml` is deleted. Nothing ever read it, and each upgrade overwrote what a project wrote there, while its comment said that a project MUST set it. The rule stays bound to folders (Decision 2): the two texts that state it, `.agent/when/ui.md` and `engineering_guardrails.md` §5.2a, now name the usual folders "or where this project keeps its product code", so `server/` or `pages/` count without a setting. The third rule above, the third row of Affected Files and step 5 below are history.
+
 ## Implementation Plan
 
 1. Update `engineering_guardrails.md` with §5.2b and directory-scope clarifications

@@ -2000,11 +2000,11 @@ else
   record_result SKIP "guard capability not installed"
 fi
 
-GUARD_RECEIPT="$ROOT/.agentcortex/context/.guard_receipt.json"
-if [[ -f "$GUARD_RECEIPT" ]]; then
+# Receipts are gitignored: a fresh install or clone has none, and that is no problem (ADR-002, amendment 2027-01-02).
+if compgen -G "$ROOT/.agentcortex/context/.guard_receipts/*.json" >/dev/null; then
   record_result PASS "guard receipt present"
 else
-  record_result WARN "no guard receipt found at $GUARD_RECEIPT; guarded writes remain advisory"
+  record_result SKIP "guard receipt: no guarded write in this clone yet"
 fi
 
 if [[ -f "$OPTIONAL_GUARD_HOOK" ]]; then
@@ -2562,7 +2562,7 @@ GLOBAL_LESSONS_MAX="${GLOBAL_LESSONS_MAX:-20}"
 if [[ -f "$CURRENT_STATE" ]]; then
   lessons_count="$(grep -c '^\- \[Category:' "$CURRENT_STATE" 2>/dev/null || true)"
   if [[ "$lessons_count" -gt "$GLOBAL_LESSONS_MAX" ]]; then
-    record_result WARN "Global Lessons exceeds cap (${lessons_count} > ${GLOBAL_LESSONS_MAX}); run /retro to archive LOW-severity entries"
+    record_result WARN "Global Lessons exceeds cap (${lessons_count} > ${GLOBAL_LESSONS_MAX}); run /retro to merge or archive entries"
   elif [[ "$lessons_count" -gt 0 ]]; then
     record_result PASS "Global Lessons count within cap (${lessons_count}/${GLOBAL_LESSONS_MAX})"
   fi

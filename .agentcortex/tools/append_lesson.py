@@ -40,6 +40,9 @@ Two operations:
 The lesson is inserted at the end of the ## Global Lessons section,
 BEFORE the next ## section heading (typically "## Ship History").
 
+A HIGH lesson is pinned: it is archived only with `--user-ok "<the user's words>"`, which the
+audit record keeps. To merge lessons that say the same: archive each, then append the one text.
+
 Exit codes:
   0  succeeded
   1  parse / IO / cap / index error
@@ -134,8 +137,8 @@ def append_lesson(
     if len(lessons) >= GLOBAL_LESSONS_CAP:
         raise ValueError(
             f"Global Lessons at cap ({len(lessons)} >= {GLOBAL_LESSONS_CAP}); "
-            f"run /retro to archive LOW-severity entries first "
-            f"(use `--archive --index <n>` to make room)"
+            f"merge lessons that say the same, or archive the oldest LOW one "
+            f"(`--archive --index <n>`; see /retro)"
         )
 
     if not lessons:
@@ -188,6 +191,7 @@ def archive_lesson(
     index_jsonl: Path,
     *,
     date: str | None = None,
+    user_ok: str | None = None,
 ) -> dict:
     """Chain-aware archival of ONE lesson by 1-based index within §Global Lessons.
 
@@ -199,6 +203,9 @@ def archive_lesson(
     """
     import datetime
 
+    # Before anything is written: one line, and words that can be written at all (the record comes last).
+    user_ok = " ".join((user_ok or "").split())
+    user_ok.encode("utf-8")
     lessons = parse_lessons(path)
     if not lessons:
         raise ValueError("no lessons to archive")
@@ -207,10 +214,10 @@ def archive_lesson(
 
     k = index - 1  # 0-based
     tcat, tsev, ttrig, tprev, tbody, _tln = lessons[k]
-    if tsev.strip() == "HIGH":
+    if tsev.strip() == "HIGH" and not user_ok:
         raise ValueError(
-            f"lesson #{index} is HIGH-severity (pinned); HIGH lessons are exempt "
-            f"from archival and can only be removed by explicit user request"
+            f"lesson #{index} is HIGH-severity (pinned): ask the user; "
+            f"after their OK add `--user-ok \"<their words>\"`"
         )
 
     # Predecessor hash the archived entry currently declares (== chain of k-1,
@@ -300,6 +307,8 @@ def archive_lesson(
         "archived_prev": bridge_prev,
         "archive_file": archive_path.as_posix(),
     }
+    if user_ok:
+        record["user_ok"] = user_ok
     if successor is not None:
         record["successor_body_sha"] = successor["body_sha"]
         record["successor_new_prev"] = successor["new_prev"]
@@ -347,6 +356,7 @@ def parse_args() -> argparse.Namespace:
         help="ARCHIVE: hash-chained audit log to record the bridge record in",
     )
     ap.add_argument("--date", help="ARCHIVE: override the archival date (YYYY-MM-DD); default today")
+    ap.add_argument("--user-ok", help="ARCHIVE: the words with which the user agreed; a HIGH lesson needs them")
     return ap.parse_args()
 
 
@@ -362,6 +372,7 @@ def main() -> int:
                 archive_path=Path(args.archive_path),
                 index_jsonl=Path(args.index_jsonl),
                 date=args.date,
+                user_ok=args.user_ok,
             )
         else:
             missing = [

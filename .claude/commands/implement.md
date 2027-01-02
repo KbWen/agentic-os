@@ -1,3 +1,7 @@
+---
+description: "Full flow, step 3: build what the plan says."
+disable-model-invocation: true
+---
 # /implement
 
 Execute the canonical workflow: `.agent/workflows/implement.md`

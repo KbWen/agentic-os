@@ -1,5 +1,5 @@
 ---
-description: Workflow for research
+description: Look into a question and report, without changing code.
 ---
 # /research
 

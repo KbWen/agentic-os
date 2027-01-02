@@ -1,3 +1,7 @@
+---
+description: "Full flow, step 4: look for bugs, security holes and missed rules. Changes no product code."
+disable-model-invocation: true
+---
 # /review
 
 Execute the canonical workflow: `.agent/workflows/review.md`

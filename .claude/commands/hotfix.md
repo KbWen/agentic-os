@@ -1,3 +1,7 @@
+---
+description: "Urgent repair of a production bug: root cause, smallest fix."
+disable-model-invocation: true
+---
 # /hotfix
 
 Execute the canonical workflow: `.agent/workflows/hotfix.md`

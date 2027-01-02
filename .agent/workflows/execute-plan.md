@@ -1,5 +1,5 @@
 ---
-description: Workflow for execute-plan
+description: The same as /implement.
 ---
 # /execute-plan → Redirect
 

@@ -1,5 +1,5 @@
 ---
-description: Workflow for brainstorm
+description: Compare ways to do it before anything is written.
 ---
 # /brainstorm
 

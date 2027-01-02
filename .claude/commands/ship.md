@@ -1,3 +1,7 @@
+---
+description: "Full flow, last step: check the evidence, commit and archive the record."
+disable-model-invocation: true
+---
 # /ship
 
 Execute the canonical workflow: `.agent/workflows/ship.md`

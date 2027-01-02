@@ -1,23 +1,13 @@
-"""Repo-gotchas discoverability guard.
+"""`docs/repo-gotchas.md` is found by whoever works in this repository, and is not installed into other projects.
 
-`.agent/rules/repo-gotchas.md` is only useful if the next AI session finds it
-without a human remembering it exists. Discovery rides on a SINGLE pointer in
-`AGENTS.md §References`, which reaches every platform entry point:
+It is only useful if the next AI session finds it without a human remembering it. One pointer does
+that, in `.agentcortex/context/current_state.md`, which `AGENTS.md` tells every session to read and
+which the installer never copies. It held in `AGENTS.md` until v1.15.0, which every adopter reads
+(backlog #192). That one line is enough only while every platform entry point inherits `AGENTS.md`,
+so both halves are pinned here.
 
-  - `CLAUDE.md`  -> `@AGENTS.md` import
-  - `GEMINI.md`  -> `@AGENTS.md` import
-  - Codex        -> reads `AGENTS.md` directly (no adapter file of its own)
-  - Copilot      -> `.github/copilot-instructions.md` names AGENTS.md as SoT
-
-That one-line design is only sound while those four inheritance paths hold, so
-this guard pins BOTH halves: the pointer itself, and the inheritance that makes
-one pointer sufficient. If an adapter ever stops inheriting `AGENTS.md`, the
-pointer silently stops reaching that platform — this test is what catches it.
-
-It also pins the file's character: gotchas are KNOWLEDGE, not rules. Keeping it
-free of hard-directive keywords is what keeps `engineering_guardrails.md §13`
-ADD-Gate signal tiering inapplicable, so the surface cannot quietly grow into
-unenforced honor-system directives.
+Gotchas are knowledge, not rules: free of hard-directive keywords, the file cannot quietly grow
+into directives that nothing enforces.
 """
 
 from __future__ import annotations
@@ -28,9 +18,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-GOTCHAS_REL = ".agent/rules/repo-gotchas.md"
-GOTCHAS_PATH = ROOT / ".agent" / "rules" / "repo-gotchas.md"
-AGENTS_PATH = ROOT / "AGENTS.md"
+GOTCHAS_REL = "docs/repo-gotchas.md"
+GOTCHAS_PATH = ROOT / GOTCHAS_REL
+STATE_REL = ".agentcortex/context/current_state.md"
 
 # Canonical source: tests/ci/test_directive_count_ratchet.py::DIRECTIVE_PATTERN
 # (and the `pattern` field of .agentcortex/metadata/directive-count-baseline.json).
@@ -53,13 +43,16 @@ def test_gotchas_file_exists() -> None:
     assert GOTCHAS_PATH.is_file(), f"{GOTCHAS_REL} is missing"
 
 
-def test_agents_md_points_at_gotchas() -> None:
-    """The single pointer every platform inherits."""
-    assert GOTCHAS_REL in read("AGENTS.md"), (
-        f"AGENTS.md no longer references {GOTCHAS_REL}. That pointer is the ONLY "
-        "discovery path for all four platform entry points — restore it, or add a "
-        "per-adapter pointer and update PLATFORM_ENTRIES here."
-    )
+def test_the_state_file_points_at_gotchas() -> None:
+    """The single pointer every platform inherits: entry point, AGENTS.md, state file."""
+    assert STATE_REL in read("AGENTS.md")
+    assert GOTCHAS_REL in read(STATE_REL), f"{STATE_REL} no longer names {GOTCHAS_REL}: no session finds it then."
+
+
+def test_adopters_do_not_get_it() -> None:
+    """It names files, pull requests and release steps that only this repository has (#192)."""
+    assert "repo-gotchas" not in read("tests/ci/fixtures/deploy_manifest_golden.txt")
+    assert "repo-gotchas" not in read("AGENTS.md")
 
 
 @pytest.mark.parametrize("entry,token", PLATFORM_ENTRIES)

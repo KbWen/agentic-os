@@ -1,5 +1,5 @@
 ---
-description: Workflow for review
+description: "Full flow, step 4: look for bugs, security holes and missed rules. Changes no product code."
 ---
 # /review
 

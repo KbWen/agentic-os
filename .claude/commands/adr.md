@@ -1,3 +1,7 @@
+---
+description: "Write down one architecture decision: why, and what was turned down."
+disable-model-invocation: true
+---
 # /adr
 
 Execute the canonical workflow: `.agent/workflows/adr.md`

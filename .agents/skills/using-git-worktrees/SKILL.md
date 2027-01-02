@@ -1,6 +1,6 @@
 ---
 name: using-git-worktrees
-description: Use Git worktrees to create parallel working directories safely; avoid branch-switch contamination.
+description: Use when work on two branches must not mix; create, use and remove a git worktree safely.
 ---
 
 # Using Git Worktrees

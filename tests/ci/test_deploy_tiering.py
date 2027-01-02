@@ -1283,12 +1283,24 @@ def test_validators_check_override_step_parity() -> None:
 def test_readme_fork_guidance_parity() -> None:
     """Fork/clone customization guidance (ADR-004/ADR-005) must stay reachable
     from both language entry points. Both READMEs are landing pages; the
-    guidance lives in the install guide (docs/INSTALL.md), which they link."""
+    guidance lives in the install guide of their language, which they link."""
     readme = README.read_text(encoding="utf-8")
     install = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
     assert "Customizing without conflicts" in install
     assert "(docs/INSTALL.md)" in readme
-    assert "(INSTALL.md)" in README_ZH.read_text(encoding="utf-8")
+    assert "(INSTALL_zh-TW.md)" in README_ZH.read_text(encoding="utf-8")
+
+
+def test_the_chinese_install_guide_keeps_step_with_the_english_one() -> None:
+    """Its commands are the English ones, byte for byte, and no section is missing (#244)."""
+    en, zh = ((ROOT / "docs" / name).read_text(encoding="utf-8") for name in ("INSTALL.md", "INSTALL_zh-TW.md"))
+    fences = [re.findall(r"(?ms)^```.*?^```", text) for text in (en, zh)]
+    assert fences[0] == fences[1]
+    prose = [re.sub(r"(?ms)^```.*?^```", "", text) for text in (en, zh)]
+    levels = [re.findall(r"(?m)^#+(?= )", text) for text in prose]
+    assert levels[0] == levels[1]
+    names = [sorted(re.findall(r"`[^`\n]+`", text)) for text in prose]  # commands, files, settings, versions
+    assert names[0] == names[1]
 
 
 def test_framework_ships_no_custom_namespace_skill() -> None:

@@ -1,5 +1,5 @@
 ---
-description: Workflow for write-plan
+description: The same as /plan.
 ---
 # /write-plan → Redirect
 

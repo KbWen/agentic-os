@@ -1,4 +1,5 @@
-﻿param(
+﻿#requires -Version 5.1
+param(
     [Alias('no-python')]
     [switch]$NoPython
 )
@@ -1932,12 +1933,12 @@ else {
     Add-Result -Level 'SKIP' -Message 'guard capability not installed'
 }
 
-$guardReceipt = Join-NormalPath $root '.agentcortex/context/.guard_receipt.json'
-if (Test-Path -Path $guardReceipt -PathType Leaf) {
+# Receipts are gitignored: a fresh install or clone has none, and that is no problem (ADR-002, amendment 2027-01-02).
+if (Get-ChildItem -Path (Join-NormalPath $root '.agentcortex/context/.guard_receipts') -Filter '*.json' -File -ErrorAction SilentlyContinue) {
     Add-Result -Level 'PASS' -Message 'guard receipt present'
 }
 else {
-    Add-Result -Level 'WARN' -Message "no guard receipt found at $guardReceipt; guarded writes remain advisory"
+    Add-Result -Level 'SKIP' -Message 'guard receipt: no guarded write in this clone yet'
 }
 
 if (Test-Path -Path $optionalGuardHook -PathType Leaf) {
@@ -2448,7 +2449,7 @@ $globalLessonsMax = if ($env:GLOBAL_LESSONS_MAX) { [int]$env:GLOBAL_LESSONS_MAX 
 if (Test-Path -Path $currentStatePath -PathType Leaf) {
     $lessonsCount = ([regex]::Matches($csContent, '(?m)^- \[Category:')).Count
     if ($lessonsCount -gt $globalLessonsMax) {
-        Add-Result -Level 'WARN' -Message "Global Lessons exceeds cap ($lessonsCount > $globalLessonsMax); run /retro to archive LOW-severity entries"
+        Add-Result -Level 'WARN' -Message "Global Lessons exceeds cap ($lessonsCount > $globalLessonsMax); run /retro to merge or archive entries"
     }
     elseif ($lessonsCount -gt 0) {
         Add-Result -Level 'PASS' -Message "Global Lessons count within cap ($lessonsCount/$globalLessonsMax)"

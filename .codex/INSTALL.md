@@ -125,5 +125,5 @@ to continue with the next pending feature.
 **Why different from C**: `/bootstrap` on an established project will surface the backlog as a side-effect, but `/spec-intake §8a` is the explicit continuation path — it reads the backlog index, skips decomposition, and feeds the next feature directly into bootstrap. This prevents re-classifying already-decomposed features.
 
 > **Not sure which one?** Default to A for raw ideas, C for concrete single tasks, D when you have a running backlog.
-> The AI's Intent Router will also auto-detect multi-feature input and
-> route to /spec-intake, but explicit beats inferred.
+> Only a document with several features is split by itself; for an idea in a
+> message, type /spec-intake.

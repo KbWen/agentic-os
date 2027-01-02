@@ -1,5 +1,7 @@
 # Install & Usage
 
+English | [繁體中文](INSTALL_zh-TW.md)
+
 Full install, update, and first-task guidance for Agentic OS. The repo
 [README](../README.md) keeps only the short version.
 
@@ -70,7 +72,7 @@ git config core.hooksPath .githooks
 
 > **Framework in a sub-directory (monorepo)?** Git resolves `core.hooksPath` from the repository root, so a bare `.githooks` points at a directory that does not exist there and the hook silently never runs. Use the path from the root instead: `git config core.hooksPath <sub-dir>/.githooks`. The hook finds the framework next to its own `.githooks/` directory.
 
-The hook runs `validate.ps1` from Git Bash on Windows when PowerShell is available, otherwise it runs `validate.sh`. Validator failures block the commit; guarded SSoT receipt warnings remain advisory.
+The hook scans the staged changes for credentials and stops the commit when it finds one. Then it runs `validate.ps1` from Git Bash on Windows when PowerShell is available, otherwise it runs `validate.sh`. Validator failures block the commit; guarded SSoT receipt warnings remain advisory.
 
 An update does not change the copied hook. `validate` and the end of an update tell you when the hook is off or your copy is not the one of this version; copy it again with the first command above. If you do not want the hook, `git config acx.hook off` ends the reminder; `git config acx.hook own` does so for a copy you changed yourself.
 
@@ -205,10 +207,9 @@ or the validator degrades to advisory `WARN`s and won't fail the build (see
 > checks. To make them required: add each job name to the branch-protection required
 > status checks list (Settings → Branches → Branch protection rules → "Require status
 > checks to pass"). Important caveat for `semgrep`: the Semgrep job is gated on the
-> `changes` classifier (`heavy=true`) and is skipped on docs-only PRs. Requiring it as
-> a merge check would block docs-only PRs when the job is skipped (GitHub treats a
-> skipped required check as failing unless you use `if: always()` or rulesets with skip
-> semantics). Evaluate whether that trade-off is acceptable before requiring it.
+> `changes` classifier (`heavy=true`) and is skipped on docs-only PRs. GitHub counts a job
+> skipped by its own `if:` as passed, so requiring it does not block those PRs; it also means
+> that a green check there says nothing was scanned.
 
 ## Customizing without conflicts (fork or clone)
 
@@ -229,6 +230,8 @@ However you adopt Agentic OS — **fork** the repo, or **clone + `deploy_brain.s
 Open your agent in the project and **say what you want, in plain words**. Claude Code, Codex, Gemini CLI / Antigravity and Copilot each get an entry file that points at the rules. If your tool reads none of them, begin with: *"Read `AGENTS.md` and follow it."*
 
 ### Everyday work: just say it
+
+See it first: [one feature from start to end](../.agentcortex/docs/PROJECT_EXAMPLES.md), with the real answers and files.
 
 | You say | What the agent is told to do |
 |---|---|
@@ -322,7 +325,7 @@ Make the order limit 10 instead of 5.
 | Everyday change on an established project | the change, in plain words | spec if it is new for users → code → tests → "ship it" |
 | A task that needs the record | `/bootstrap <task>` | bootstrap → plan → implement → review → test → ship |
 
-> **Why this matters**: a multi-feature raw idea routed straight to `/bootstrap` is classified as a single task, skipping the Feature Inventory and `_product-backlog.md` decomposition. The Intent Router auto-detects this in most cases, but explicit beats inferred.
+> **Why this matters**: a multi-feature raw idea routed straight to `/bootstrap` is classified as a single task, skipping the Feature Inventory and `_product-backlog.md` decomposition. Only a document with several features is split by itself; for an idea in a message, type `/spec-intake`.
 
 With `/bootstrap` the AI classifies your task and follows the required phases automatically:
 

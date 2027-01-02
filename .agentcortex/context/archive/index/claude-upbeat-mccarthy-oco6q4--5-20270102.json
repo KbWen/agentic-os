@@ -1,0 +1,28 @@
+{
+ "branch": "claude/upbeat-mccarthy-oco6q4",
+ "classification": "quick-win",
+ "decisions": [
+  "a host does not start a workflow by itself: only the user starts a command (#241)",
+  "no guard receipt is a SKIP, not a WARN (ADR-002, amendment)",
+  "production_paths is deleted, not wired up (ADR-001, amendment)"
+ ],
+ "log": "claude-upbeat-mccarthy-oco6q4--5-20270102.md",
+ "modules": [
+  ".agent/workflows/govern-audit.md",
+  ".agentcortex/bin/validate.ps1",
+  ".agentcortex/bin/validate.sh",
+  ".agentcortex/tests/test_lesson_chain_archival.py",
+  ".agentcortex/tools/append_lesson.py",
+  ".codex/INSTALL.md",
+  "docs/INSTALL.md",
+  "docs/INSTALL_zh-TW.md",
+  "tests/ci/test_deploy_tiering.py",
+  "tests/guard/test_commands_explain_themselves.py"
+ ],
+ "patterns": [],
+ "prev_sha": "81f08164,f03ef709",
+ "ref": "https://github.com/KbWen/agentic-os/pull/523",
+ "shipped": "2027-01-02",
+ "specs": [],
+ "what": "v1.15.0, second part: a fresh install without a WARN nobody can act on, commands that say what they do and that only the user starts, a worked example and the install guide in Chinese too, lessons that can be merged, and no files that were about this repository only"
+}

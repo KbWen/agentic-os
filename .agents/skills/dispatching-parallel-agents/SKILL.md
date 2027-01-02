@@ -1,6 +1,6 @@
 ---
 name: dispatching-parallel-agents
-description: Evaluate when to dispatch parallel agents; use a 4-step pattern to split, coordinate, and integrate results.
+description: Use when a task has three or more independent parts; split it over parallel agents and bring the results together.
 ---
 
 # Dispatching Parallel Agents

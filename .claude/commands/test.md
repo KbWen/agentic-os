@@ -1,3 +1,7 @@
+---
+description: "Full flow, step 5: run and add tests against the spec."
+disable-model-invocation: true
+---
 # /test
 
 Execute the canonical workflow: `.agent/workflows/test.md`

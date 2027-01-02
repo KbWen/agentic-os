@@ -5,17 +5,14 @@
 >
 > **What this is not**: rules. There is no directive here and nothing to obey — it is a
 > lookup table. Generic AI-assisted-development failure modes live in
-> `ai-development-pitfalls.md`; recurring *behavioural* lessons live in
+> `.agent/rules/ai-development-pitfalls.md`; recurring *behavioural* lessons live in
 > `.agentcortex/context/current_state.md` `## Global Lessons`. Do not duplicate either here.
 >
 > **When to read**: before editing validators, README, deploy tooling, governance surfaces,
 > or before cutting a release. Conditional read — skip it for ordinary code work.
 >
-> **If you deployed the brain into your own project**: these entries describe the agentic-os
-> framework repo, and most of them still bite any fork that runs the same validators, deploy
-> script, and work-log flow. This file is upstream-maintained and sits in the force-update
-> class (ADR-005), so `deploy` overwrites it wholesale — record your own project's traps
-> somewhere `deploy` does not own, not here.
+> **Not installed into other projects** (since v1.15.0, backlog #192): it names files, pull requests
+> and release steps that only this repository has.
 
 ---
 
@@ -108,8 +105,7 @@ An `Edit` whose `old_string` begins with a newline can merge two adjacent rows i
 CRLF-checked-out files, leaving a table that still looks plausible.
 
 After deleting rows from any markdown table, re-count the rows and read `git diff` before
-moving on. This is distinct from the `[cross-platform-eol]` Global Lesson, which covers
-content-comparing validators and shell appends.
+moving on. Content-comparing validators and shell appends: #19.
 
 ## 7. Not every CI check is required — auto-merge can land red
 
@@ -282,6 +278,40 @@ surface is or is not consumed.
 ## 17. Run the local full suite with `--dist worksteal`
 
 `python -m pytest tests/ci/ tests/guard/ .agentcortex/tests/ -n 8 --dist worksteal` — the default `--dist load` leaves workers idle; `worksteal` was about 25% faster (replay of measured test times). CI shards with pytest-split instead.
+
+## 18. `shared-contracts.md` counts nothing in the 355k total, on purpose
+
+`analyze_token_lifecycle.py`'s `PHASE_WORKFLOW_MAP` maps the 8 phase workflow files only; `shared-contracts.md` — loaded once per conversation of a workflow — carries **zero weight** in the 355k aggregate (empirically: a +400-char probe moves the aggregate by 0, while `implement.md` multiplies ×12). This exclusion is **deliberate and recorded** (backlog #163, decided 2026-08-08): folding an every-phase doc into a per-phase-scenario instrument would redefine the aggregate's semantics and force a ~10k-token one-time ceiling rewrite; the real per-task load it would price in is deliberately left un-priced there and bounded here instead. The loophole it would otherwise open — moving governance text into `shared-contracts.md` to dodge the ratchet while still paying its real cost in every task — is closed **mechanically instead**: `tests/ci/test_shared_contracts_size_ratchet.py` caps the file's size at today's baseline + small slack, so any addition there is a visible, deliberate, cap-bumping edit rather than free hosting. When editing `shared-contracts.md`, bump that cap minimally in the same commit and say why — same discipline as the lifecycle ceiling (see the `[enforcement]` Global Lesson: unenforced prose is theatre; this section is the honest label, the test is the enforcement).
+
+`AGENTS.md` and `.agent/rules/workflow-rules.md` are outside the aggregate too. `tests/guard/test_entry_file_stays_light.py` limits both (ADR-013).
+
+## 19. Line ends: a check that compares content, and `cat >>` on Windows
+
+On Windows the working copy has CRLF (git autocrlf) while `git show` gives LF. A check in
+`validate.sh` or `validate.ps1` that compares content (diff, prefix, line match) fails on every line
+unless both sides lose the CR first: `tr -d '\r'` in bash; PowerShell's string arrays have none.
+The witness of the audit chain once failed on a clean tree and passed on a cut one for this reason.
+
+`cat >> file` with a heredoc writes LF into a CRLF file, and the text-integrity check then goes red
+on that machine only. Edit the file, or normalize it afterwards.
+
+## 20. A PowerShell `[switch]` does not know `--flag`
+
+`deploy_brain.ps1 --dry-run <path>` once ran a real install (PR #120): `[switch]$DryRun` binds only
+`-DryRun`, and `--dry-run` became the target path. With a `.ps1` use `-Switch`; the bash and cmd
+wrappers translate `--flag`. Check it by running each entry point, not by reading.
+
+## 21. `validate.sh` and `validate.ps1` count differently: find the line
+
+Compare the two lists of results line by line before calling it a known quirk. In PR #352 one more
+WARN was waved away as an old one; it was a real difference (the sh form matched a heading by its
+beginning, the ps1 form needed the whole of it).
+
+## 22. A pull request on top of an unmerged one
+
+This repository squash-merges, so the commits of the lower one are no longer the ones on `main`, and
+the upper one shows its changes again and conflicts. Merge first, then branch anew from `main`. A new
+base set with `gh pr edit --base` starts no CI; a pushed commit does.
 
 ## Adding to this file
 

@@ -6,7 +6,7 @@
 
 > All UI changes follow **Design → Export → 1:1 Translate → Verify**.
 
-**Scope Exemption (Directory-Based)**: This rule applies **only** to production code directories (e.g., `src/`, `app/`, `lib/`, `packages/`). Files in `tools/`, `scripts/`, `scratch/`, `tests/`, `__tests__/`, `*.test.*`, `*.spec.*`, and `.agentcortex/` are **automatically exempt**.
+**Scope Exemption (Directory-Based)**: This rule applies **only** to production code directories (`src/`, `app/`, `lib/`, `packages/`, or where this project keeps its product code, like `pages/`, `cmd/`). Files in `tools/`, `scripts/`, `scratch/`, `tests/`, `__tests__/`, `*.test.*`, `*.spec.*`, and `.agentcortex/` are **automatically exempt**.
 
 **Design Source of Truth (DSoT)**: The canonical visual specification for UI work. Default tool: **Stitch**. Alternative tools (Figma, Pencil, etc.) are equally valid — and with no design tool, a committed Markdown/ASCII wireframe file (e.g. `docs/design/<screen>.md`, describing layout + component structure + states) is an equally valid artifact. The requirement is a linkable, inspectable artifact (a URL **or a file path**), not a specific tool.
 

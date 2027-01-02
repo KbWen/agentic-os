@@ -1,3 +1,7 @@
+---
+description: Bring docs in line with the code.
+disable-model-invocation: true
+---
 # /sync-docs
 
 Execute the canonical workflow: `.agent/workflows/sync-docs.md`

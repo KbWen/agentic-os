@@ -1,3 +1,7 @@
+---
+description: Say how deep a change has to be tested.
+disable-model-invocation: true
+---
 # /test-classify
 
 Execute the canonical workflow: `.agent/workflows/test-classify.md`

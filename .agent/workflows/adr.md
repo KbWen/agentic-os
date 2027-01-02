@@ -1,5 +1,5 @@
 ---
-description: Workflow for adr - Architecture Decision Record Workflow
+description: "Write down one architecture decision: why, and what was turned down."
 ---
 # /adr - Architecture Decision Record Workflow
 

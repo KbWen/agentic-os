@@ -1,6 +1,6 @@
 version: 1
 display_name: systematic-debugging
-short_description: Skill for systematic debugging workflows.
+short_description: Find the root cause before the fix.
 icon_small: wrench
 agentcortex:
   summary_ref: .agent/skills/systematic-debugging

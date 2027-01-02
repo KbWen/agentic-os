@@ -1,3 +1,7 @@
+---
+description: Audit the Agentic OS rules, checks and docs themselves.
+disable-model-invocation: true
+---
 # /govern-audit
 
 Execute the canonical workflow: `.agent/workflows/govern-audit.md`

@@ -1,5 +1,5 @@
 ---
-description: Workflow for implement
+description: "Full flow, step 3: build what the plan says."
 ---
 # /implement
 

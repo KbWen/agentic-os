@@ -1,5 +1,5 @@
 ---
-description: Workflow for test
+description: "Full flow, step 5: run and add tests against the spec."
 ---
 # /test
 

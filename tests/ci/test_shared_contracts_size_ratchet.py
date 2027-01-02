@@ -7,7 +7,7 @@ real ~6x-per-task runtime load. The 2026-08-08 govern-audit tenth-man pass
 explicitly reached for that hole ("host the sentence in shared-contracts, it's
 free"), and the #158 fix knowingly used it with #163 cited for honest
 accounting. The exclusion from the aggregate is deliberate (recorded in
-`token-governance.md §5.1`); THIS test is what keeps it from being a free-
+`docs/repo-gotchas.md` #18); THIS test is what keeps it from being a free-
 hosting loophole: any growth is a visible, deliberate, cap-bumping edit.
 
 Discipline when this fails after a legitimate edit: bump CAP_CHARS minimally
@@ -40,7 +40,7 @@ def test_shared_contracts_size_within_cap() -> None:
     assert size <= CAP_CHARS, (
         f"shared-contracts.md is {size} chars > cap {CAP_CHARS}. This file is "
         f"loaded at every non-tiny-fix phase entry but is EXCLUDED from the 355k "
-        f"lifecycle aggregate (deliberate — token-governance.md §5.1, backlog "
+        f"lifecycle aggregate (deliberate — docs/repo-gotchas.md #18, backlog "
         f"#163), so growth here is invisible to the lifecycle ratchet. If this "
         f"addition is deliberate, bump CAP_CHARS minimally in the same commit "
         f"and say why; if not, the text belongs in a counted phase doc or a "

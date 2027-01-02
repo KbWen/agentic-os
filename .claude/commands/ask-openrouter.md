@@ -1,3 +1,7 @@
+---
+description: "Optional: give a task to another model through OpenRouter."
+disable-model-invocation: true
+---
 # /ask-openrouter
 
 Execute the canonical workflow: `.agent/workflows/ask-openrouter.md`

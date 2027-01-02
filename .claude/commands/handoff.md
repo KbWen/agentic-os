@@ -1,3 +1,7 @@
+---
+description: Hand unfinished work to another session or person.
+disable-model-invocation: true
+---
 # /handoff
 
 Execute the canonical workflow: `.agent/workflows/handoff.md`

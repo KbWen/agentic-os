@@ -1,6 +1,6 @@
 ---
 name: karpathy-principles
-description: Behavioral guidelines to reduce common LLM coding mistakes — Think Before Coding, Simplicity First, Surgical Changes, Goal-Driven Execution.
+description: Use when writing, changing or reviewing code; state assumptions, keep it simple, touch only what the task needs, work to a checkable goal.
 ---
 
 # Karpathy Coding Principles

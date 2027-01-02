@@ -1,3 +1,7 @@
+---
+description: "Optional: give a small task to a model on your own machine."
+disable-model-invocation: true
+---
 # /ask-local
 
 Execute the canonical workflow: `.agent/workflows/ask-local.md`
