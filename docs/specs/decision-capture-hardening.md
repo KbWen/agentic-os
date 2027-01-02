@@ -118,8 +118,8 @@ key = silent no-op (source-mode/BYO opt-out).
   Shipped; spec status → shipped; §7 Knowledge Consolidation runs on THIS
   spec's Domain Decisions into `docs/architecture/document-governance.log.md`
   (first self-consumer of the channel it hardens).
-- **AC-11 (bullets)** `(added 2027-01-02: backlog #168)`: a decision written as a plain bullet, without a `### D-`
-  title, needs its marker too before `work_record.py ship` archives the log; `- none` is no decision. The check of old
+- **AC-11 (bullets)** `(added 2027-01-02: backlog #168)`: a decision in a list, or under a title other than
+  `### D-`, needs its marker too before `work_record.py ship` archives the log; "none", "no decisions" and the like are no decision. The check of old
   archives (AC-5) goes on reading titles only, so no archive that was fine gets a WARN.
 
 ## Non-goals

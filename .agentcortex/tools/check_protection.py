@@ -31,8 +31,10 @@ MANAGERS = (".husky/pre-commit", ".pre-commit-config.yaml", ".pre-commit-config.
 def git(root: Path, *args: str) -> str:
     if not shutil.which("git"):
         return ""
+    # A hook runs with these set, and they would answer for another folder.
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX")}
     try:
-        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, encoding="utf-8", errors="replace", timeout=20)
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, encoding="utf-8", errors="replace", timeout=20, env=env)
     except (OSError, subprocess.SubprocessError):
         return ""
     return done.stdout.strip() if done.returncode == 0 else ""
@@ -45,30 +47,39 @@ def text(path: Path) -> str:
         return ""
 
 
-def hook_notes(root: Path) -> list[str]:
+def hook_notes(root: Path) -> tuple[str, list[str]]:
+    """(what is known about the hook, advice). The commands hold for the folder of the project, quoted, in every shell of the system."""
+    if os.environ.get("CI"):
+        return "not looked at in CI", []
     top = git(root, "rev-parse", "--show-toplevel")
-    if not top or git(root, "config", "--get", "acx.hook").lower() in ("off", "own", "false", "no"):
-        return []
-    top_dir = Path(top)
-    folder = git(top_dir, "rev-parse", "--git-path", "hooks")  # follows core.hooksPath
-    installed = top_dir / folder / "pre-commit"
-    here = Path(os.path.relpath(root.resolve(), top_dir.resolve())).as_posix()
-    at = "" if here == "." else here + "/"
-    copy, then = f"cp {at}{SAMPLE} {at}.githooks/pre-commit", "; "  # in PowerShell (also 5.1, without `&&`) and in Git Bash
-    if os.name != "nt":
-        copy, then = f"{copy} && chmod +x {at}.githooks/pre-commit", " && "
+    if not top:
+        return "no git repository", []
+    if git(root, "config", "--get", "acx.hook").lower() in ("off", "own", "false", "no"):
+        return "not looked at (git config acx.hook)", []
+    top_dir, here = Path(top), root.resolve()
+    installed = top_dir / git(top_dir, "rev-parse", "--git-path", "hooks") / "pre-commit"  # follows core.hooksPath
+    folder = Path(os.path.relpath(here / ".githooks", top_dir.resolve())).as_posix()
+    target = Path(os.path.relpath(installed, here)).as_posix() if installed.is_relative_to(top_dir) else installed.as_posix()
     quiet = "Not wanted? `git config acx.hook off` ends this message"
-    if not OURS.search(text(installed)) and not any(OURS.search(text(top_dir / name)) for name in MANAGERS):
+    if any(OURS.search(text(top_dir / name)) for name in MANAGERS):
+        return "runs our checks through a hook manager", []
+    if not OURS.search(text(installed)):
         if installed.is_file():
-            return [f"the pre-commit hook of this clone is not ours and runs none of our checks: a credential can be committed. "
-                    f"Add `bash {at}.agentcortex/tools/credential_floor.sh` or the lines of {at}{SAMPLE} to it. {quiet}."]
-        return [f"the pre-commit hook is off in this clone: nothing stops a credential before it is in the history. "
-                f"Turn it on: {copy}{then}git config core.hooksPath {at}.githooks (replaces hooks you have). {quiet}."]
+            return "not ours", [f"the pre-commit hook of this clone is not ours and runs none of our checks: a credential can be committed. "
+                                f"Add this line to {target}: bash \"{folder[:-len('.githooks')]}.agentcortex/tools/credential_floor.sh\" || exit 1   {quiet}."]
+        copy, then = f'cp "{SAMPLE}" .githooks/pre-commit', "; "  # in PowerShell (also 5.1, without `&&`) and in Git Bash
+        if os.name != "nt":
+            copy, then = copy + " && chmod +x .githooks/pre-commit", " && "
+        return "off", [f"the pre-commit hook is off in this clone: nothing stops a credential before it is in the history. Turn it on, in the "
+                       f'folder {here.as_posix()}: {copy}{then}git config core.hooksPath "{folder}" (replaces hooks you have). {quiet}.']
+    if os.name != "nt" and not os.access(installed, os.X_OK):
+        return "ignored by git", [f'git ignores your pre-commit hook, because it may not be run. Repair it: chmod +x "{target}"']
     sample = text(root / SAMPLE)
     if sample and "pre-commit.guard-ssot.sample" in text(installed) and text(installed) != sample:
-        return [f"your pre-commit hook is not the one of this version: an update does not change a copy. Copy it again: {copy}. "
-                "Did you change it yourself? Take over what is new, then `git config acx.hook own` ends this message."]
-    return []
+        return "an old copy", [f"your pre-commit hook is not the one of this version: an update does not change a copy. Copy it again, in the "
+                               f'folder {here.as_posix()}: cp "{SAMPLE}" "{target}"   Did you change it yourself? Take over what is new, '
+                               "then `git config acx.hook own` ends this message."]
+    return "on", []
 
 
 def version_notes(root: Path) -> list[str]:
@@ -91,11 +102,12 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if not (root / ".agentcortex-manifest").is_file():
         return 0
-    notes = version_notes(root) + ([] if os.environ.get("CI") else hook_notes(root))
+    hook, notes = hook_notes(root)
+    notes = version_notes(root) + notes
     for note in notes:
         print("WARN: " + note)
     if not notes:
-        print("protection OK: nothing is off or out of date")
+        print(f"nothing to do; hook: {hook}")
     return 0
 
 

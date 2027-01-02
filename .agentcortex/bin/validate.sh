@@ -1522,7 +1522,7 @@ PYEOF
       # into `head -n 1` closes the pipe after one line, so sed/printf take
       # SIGPIPE (141) on a >64 KB log and pipefail aborts the run before the
       # Summary prints. sed here reads to EOF, so nothing closes the pipe early.
-      _wl_class_all="$(<<< "$wl_content" sed -n 's/^- \(**\)\?Classification\1\?:[[:space:]]*//p' | tr -d '\r\`')"
+      _wl_class_all="$(<<< "$wl_content" sed -nE 's/^- (\*\*)?Classification(\*\*)?:[[:space:]]*//p' | tr -d '\r\`')"
       wl_class="${_wl_class_all%%$'\n'*}"
     fi
     if [[ "$wl_class" == "feature" || "$wl_class" == "architecture-change" ]]; then

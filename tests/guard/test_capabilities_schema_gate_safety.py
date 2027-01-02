@@ -283,6 +283,7 @@ def test_forbidden_token_inside_value_is_not_false_positive(tmp_path, body):
     ("${ACX_KB_PATH}", "index.md", {}, "ACX_KB_PATH is not set"),
     ("${ACX_KB_PATH}", "index.md", {"ACX_KB_PATH": "@kb"}, None),
     ("moved", "index.md", {"CI": "true"}, None),
+    ("x" * 5000, "index.md", {}, "cannot be read"),
 ])
 def test_a_knowledge_base_that_is_not_there_is_named(tmp_path, path, entry, env, needle):
     """Backlog #168: advice beside the verdict. The file is gate-safe either way."""

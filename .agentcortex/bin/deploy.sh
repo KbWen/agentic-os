@@ -737,7 +737,7 @@ if [ -f "$MANIFEST_FILE" ]; then
     _acx_old_version="$(sed -n 's/^version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$MANIFEST_FILE" | head -n 1)"
     echo "Updating Agentic OS v${ACX_VERSION} (${SOURCE_COMMIT}) in $TARGET..."
     if [ -n "$_acx_old_version" ] && [ "$_acx_old_version" != "$ACX_VERSION" ]; then
-        echo "  From v${_acx_old_version}. What is new: https://github.com/KbWen/agentic-os/blob/main/CHANGELOG.md"
+        echo "  Installed until now: v${_acx_old_version}. What changed between versions: https://github.com/KbWen/agentic-os/blob/main/CHANGELOG.md"
     fi
     list_pending_sidecars
 else
@@ -1782,24 +1782,41 @@ echo "         .agentcortex/bin/validate.sh"
 echo "         .agentcortex/bin/validate.sh --no-python   # text-only, no Python"
 echo ""
 # An update does not touch the copied hook, so say here when it is on and when it is old (#142).
+# The same answers as check_protection.py, which needs Python.
 _acx_hook_state=off
+_acx_hook=""
+_acx_ours='guard-ssot|scan_credentials|credential_floor|\.agentcortex/bin/validate'
 _acx_top="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -n "$_acx_top" ]; then
     _acx_hook="$(cd "$_acx_top" && git rev-parse --git-path hooks 2>/dev/null || true)/pre-commit"
     case "$_acx_hook" in /*|[A-Za-z]:*) ;; *) _acx_hook="$_acx_top/$_acx_hook" ;; esac
-    if [ -f "$_acx_hook" ] && grep -q 'pre-commit.guard-ssot.sample' "$_acx_hook"; then
+    if [ -f "$_acx_hook" ] && grep -Eq "$_acx_ours" "$_acx_hook"; then
         _acx_hook_state=on
-        [ "$(tr -d '\r' < "$_acx_hook")" = "$(tr -d '\r' < "$TARGET/.githooks/pre-commit.guard-ssot.sample" 2>/dev/null)" ] || _acx_hook_state=old
+        if [ ! -x "$_acx_hook" ]; then
+            _acx_hook_state=norun
+        elif grep -q 'pre-commit.guard-ssot.sample' "$_acx_hook" &&
+            [ "$(tr -d '\r' < "$_acx_hook")" != "$(tr -d '\r' < "$TARGET/.githooks/pre-commit.guard-ssot.sample" 2>/dev/null)" ]; then
+            _acx_hook_state=old
+        fi
     fi
+    for _acx_f in .husky/pre-commit .pre-commit-config.yaml .pre-commit-config.yml lefthook.yml lefthook.yaml .lefthook.yml lefthook-local.yml .overcommit.yml package.json; do
+        if [ -f "$_acx_top/$_acx_f" ] && grep -Eq "$_acx_ours" "$_acx_top/$_acx_f"; then _acx_hook_state=on; fi
+    done
+    case "$(git -C "$TARGET" config --get acx.hook 2>/dev/null || true)" in off|own|false|no) _acx_hook_state=quiet ;; esac
 fi
 case "$_acx_hook_state" in
-    on)  echo "   2. Pre-commit hook - on, and the one of this version. Nothing to do." ;;
-    old) echo "   2. Pre-commit hook - on, but YOUR COPY IS NOT THE ONE OF THIS VERSION."
-         echo "      An update does not change a copy. Copy it again (same commands as at first):" ;;
-    *)   echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
-         echo "      before they reach git history:" ;;
+    on)    echo "   2. Pre-commit hook - on, nothing to do." ;;
+    quiet) echo "   2. Pre-commit hook - no reminder, as you chose (git config acx.hook)." ;;
+    norun) echo "   2. Pre-commit hook - there, but GIT IGNORES IT, because it may not be run. Repair it:"
+           echo "         chmod +x \"$_acx_hook\"" ;;
+    old)   echo "   2. Pre-commit hook - on, but YOUR COPY IS NOT THE ONE OF THIS VERSION."
+           echo "      An update does not change a copy. Copy it again, in this project's folder:"
+           echo "         cp .githooks/pre-commit.guard-ssot.sample \"$_acx_hook\""
+           echo "      You changed it yourself? Take over what is new, then: git config acx.hook own" ;;
+    *)     echo "   2. Pre-commit hook - blocks leaked secrets & failed validation"
+           echo "      before they reach git history:" ;;
 esac
-if [ "$_acx_hook_state" != on ]; then
+if [ "$_acx_hook_state" = off ]; then
 echo "         # bash / Git Bash / macOS / Linux:"
 echo "         cp .githooks/pre-commit.guard-ssot.sample .githooks/pre-commit"
 echo "         chmod +x .githooks/pre-commit && git config core.hooksPath .githooks"
@@ -1812,7 +1829,7 @@ _acx_repo_prefix="$(git -C "$TARGET" rev-parse --show-prefix 2>/dev/null || true
 if [ -n "$_acx_repo_prefix" ]; then
     echo "      This project is the sub-directory ${_acx_repo_prefix%/} of its git repository;"
     echo "      git resolves core.hooksPath from the repository root, so use instead:"
-    echo "         git config core.hooksPath ${_acx_repo_prefix}.githooks"
+    echo "         git config core.hooksPath \"${_acx_repo_prefix}.githooks\""
 fi
 fi
 echo ""

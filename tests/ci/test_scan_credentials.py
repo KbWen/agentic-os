@@ -227,6 +227,17 @@ def test_a_file_git_calls_binary_is_scanned_too(tmp_path, content, attribute):
     assert r.returncode == 1
 
 
+def test_a_program_that_only_knows_the_header_is_clean_and_a_real_key_is_not(tmp_path):
+    mod, head = _load(), "-----BEGIN " + "RSA PRIVATE KEY-----"
+    assert not mod.scan_text("\0\1" + head + "\0-----END", "lib.so")
+    assert mod.scan_text("\0".join(head + "\r\n" + "MIIE" + "a" * 60), "key16.pem")
+    assert mod.scan_text("doc: " + head, "a.md"), "in a text file the header is enough, as before"
+
+
+def test_a_key_right_after_a_chinese_letter_is_found():
+    assert _load().scan_text("金鑰" + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "在這裡", "a.md")
+
+
 def test_a_path_that_cannot_be_read_is_not_called_clean(tmp_path):
     (tmp_path / "ok.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "bad.py").write_text("k = " + "AKIA" + "IOSFODNN7" + "EXAMPLE" + "\n", encoding="utf-8")

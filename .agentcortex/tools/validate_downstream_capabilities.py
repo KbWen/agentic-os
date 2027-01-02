@@ -367,10 +367,13 @@ def missing_sources(data, root):
             continue
         folder = root / where  # an absolute path stays as it is
         entry = str(ks.get("entrypoint") or "").strip()
-        if not folder.exists():
-            notes.append("knowledge source %r: %s is not there; the AI works without it until the path is right" % (name, where))
-        elif entry and folder.is_dir() and not (folder / entry).exists():
-            notes.append("knowledge source %r: its entrypoint %s is not in %s" % (name, entry, where))
+        try:
+            if not folder.exists():
+                notes.append("knowledge source %r: %s is not there; the AI works without it until the path is right" % (name, where))
+            elif entry and folder.is_dir() and not (folder / entry).exists():
+                notes.append("knowledge source %r: its entrypoint %s is not in %s" % (name, entry, where))
+        except (OSError, ValueError) as exc:
+            notes.append("knowledge source %r: %s cannot be read (%s)" % (name, where, type(exc).__name__))
     return notes
 
 

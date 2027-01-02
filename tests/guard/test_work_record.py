@@ -463,7 +463,10 @@ def test_red_tests_need_no_evidence_to_be_recorded(run, project: Path) -> None:
     ("- seats: 1 to 6, the box office", "seats: 1 to 6"),
     ("- seats: 1 to 6\n  the box office -> local", None),
     ("- seats → consolidated: L2 booking", None),
-    ("- none", None),
+    ("- none", None), ("- none yet", None), ("- None (quick-win)", None), ("No decisions.", None), ("- 無", None),
+    ("1. seats: 1 to 6", "seats: 1 to 6"), ("### Use seats\nby the box office", "Use seats"), ("### Use seats\n- why: x\n→ local", None),
+    ("- seats: 1 to 6\n→ local", None), ("- None of the seats is free", "None of the seats"),
+    ("### D-1: seats\n- Decision: x\n- Reason: y\n→ local", None),
     ("```\n- an example\n```", None),
 ])
 def test_a_decision_without_a_title_needs_its_marker_too(run, project: Path, text: str, open_one: str | None) -> None:

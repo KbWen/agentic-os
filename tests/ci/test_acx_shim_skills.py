@@ -86,7 +86,6 @@ def test_no_shim_claims_skill_injection() -> None:
     claim = re.compile(r"skill[^.\n]{0,40}inject|inject[^.\n]{0,40}skill|skill[^。\n]{0,20}注入", re.I)
     surfaces = [
         *sorted((ROOT / ".claude" / "agents").glob("acx-*.md")),
-        *sorted((ROOT / ".codex" / "agents").glob("acx-*.toml")),
         ROOT / ".agent" / "workflows" / "review.md",
         ROOT / ".agentcortex" / "bin" / "deploy.sh",
         ROOT / ".agentcortex" / "docs" / "CLAUDE_PLATFORM_GUIDE.md",

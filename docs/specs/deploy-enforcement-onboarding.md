@@ -27,9 +27,9 @@ Scope boundary (per user ruling 2026-07-21): #120 is the **surfacing half**. Rea
 
 Added 2027-01-02 (#142), for who does not read the output of an update:
 
-- **AC-9**: `validate` names each of these once, as a `WARN:` line under a PASS, never a FAIL: (a) the pre-commit hook of this clone does not run our checks; (b) it is a copy of our sample and not the one of the installed version (line ends do not count); (c) the version in the manifest, which is written last, is not the one of the installed files, so an update stopped halfway. Each line says how to repair it.
+- **AC-9**: `validate` names each of these once, as a `WARN:` line under a PASS, never a FAIL: (a) the pre-commit hook of this clone does not run our checks, or git ignores it because it is not executable; (b) it is a copy of our sample and not the one of the installed version (line ends do not count); (c) the version in the manifest, which is written last, is not the one of the installed files, so an update stopped halfway. Each line says how to repair it.
 - **AC-10**: (a) and (b) are not said in CI, where there is no hook, and not in a folder without a manifest or without git. Our check inside another hook manager (husky, lefthook, pre-commit, overcommit, `package.json`) counts as on.
-- **AC-11**: who does not want the hook says so once: `git config acx.hook off`; who changed the copied hook: `git config acx.hook own`. Both end (a) and (b) for this clone.
+- **AC-11**: who does not want the hook says so once: `git config acx.hook off`; who changed the copied hook: `git config acx.hook own`. Both end (a) and (b) for this clone, in `validate` and at the end of an update.
 - **AC-12**: the end of an install or update says whether the hook is on, off or an old copy, and gives the commands only when there is something to do. An update names the version it comes from and links to what is new. It asks nothing over the network, so it cannot say that a newer release exists.
 
 ## Non-goals
