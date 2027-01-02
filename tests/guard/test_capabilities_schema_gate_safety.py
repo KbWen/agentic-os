@@ -8,6 +8,7 @@ validator to lower a value instead of rejecting, these exit-1 assertions fail.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import textwrap
@@ -273,3 +274,25 @@ def test_forbidden_token_inside_value_is_not_false_positive(tmp_path, body):
     # scan false-rejected these; the strict parser resolves them correctly -> no FP.
     r = _check(tmp_path, body)
     assert r.returncode == 0, f"forbidden token in a value must NOT false-reject: {r.stderr!r}"
+
+
+@pytest.mark.parametrize("path, entry, env, needle", [
+    ("kb", "index.md", {}, None),
+    ("kb", "gone.md", {}, "its entrypoint gone.md is not in kb"),
+    ("moved", "index.md", {}, "moved is not there"),
+    ("${ACX_KB_PATH}", "index.md", {}, "ACX_KB_PATH is not set"),
+    ("${ACX_KB_PATH}", "index.md", {"ACX_KB_PATH": "@kb"}, None),
+    ("moved", "index.md", {"CI": "true"}, None),
+])
+def test_a_knowledge_base_that_is_not_there_is_named(tmp_path, path, entry, env, needle):
+    """Backlog #168: advice beside the verdict. The file is gate-safe either way."""
+    (tmp_path / "kb").mkdir()
+    (tmp_path / "kb/index.md").write_text("# KB\n", encoding="utf-8")
+    file = tmp_path / _DEFAULT
+    file.parent.mkdir(parents=True)
+    file.write_text(f'version: 1\nknowledge_sources:\n  - id: team\n    path: "{path}"\n    entrypoint: {entry}\n', encoding="utf-8")
+    clean = {k: v for k, v in os.environ.items() if k not in ("CI", "ACX_KB_PATH")}
+    clean.update({k: v.replace("@kb", str(tmp_path / "kb")) for k, v in env.items()})
+    r = subprocess.run([sys.executable, str(VALIDATOR), "--root", str(tmp_path)], capture_output=True, encoding="utf-8", env=clean)
+    assert r.returncode == 0 and "gate-safe" in r.stdout, (r.returncode, r.stderr)
+    assert (needle in r.stdout) if needle else ("WARN" not in r.stdout), r.stdout

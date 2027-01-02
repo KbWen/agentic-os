@@ -719,6 +719,8 @@ fi
 
 # ADR-006: advisory size of the state file, as a Python tool that always exits 0.
 run_python_check "state file size" WARN "$ROOT/.agentcortex/tools/check_ssot_caps.py" --root "$ROOT"
+# Backlog #142: the hook is off or an old copy, or an update stopped halfway. Advisory, always exits 0.
+run_python_check "protection: hook and version checked" WARN "$ROOT/.agentcortex/tools/check_protection.py" --root "$ROOT"
 # ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
 # one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
 run_python_check "condition files (.agent/when) exist and are named" WARN "$ROOT/.agentcortex/tools/check_when_files.py" --root "$ROOT"

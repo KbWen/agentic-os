@@ -459,6 +459,24 @@ def test_red_tests_need_no_evidence_to_be_recorded(run, project: Path) -> None:
     assert code == 0 and "FAIL" in out
 
 
+@pytest.mark.parametrize("text, open_one", [
+    ("- seats: 1 to 6, the box office", "seats: 1 to 6"),
+    ("- seats: 1 to 6\n  the box office -> local", None),
+    ("- seats → consolidated: L2 booking", None),
+    ("- none", None),
+    ("```\n- an example\n```", None),
+])
+def test_a_decision_without_a_title_needs_its_marker_too(run, project: Path, text: str, open_one: str | None) -> None:
+    until_tested(run, project)
+    path = project / LOG
+    path.write_text(log(project) + f"\n## Decisions\n\n{text}\n", encoding="utf-8")
+    if open_one:
+        refuses(run, project, open_one, "ship", "--what", "x")
+    else:
+        code, out = run("ship", "--what", "x")
+        assert code == 0, out
+
+
 def test_a_topic_can_be_taken_out(run, project: Path) -> None:
     start(run)
     (project / SPEC).write_text("---\nstatus: cancelled\ntitle: Seats\n---\n# Seats\n", encoding="utf-8")

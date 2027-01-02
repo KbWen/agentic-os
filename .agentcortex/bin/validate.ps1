@@ -895,6 +895,8 @@ if (Test-Path $safetyNucleusGen) {
 }
 # ADR-006: advisory size of the state file, as a Python tool that always exits 0.
 Invoke-PythonCheck -Label 'state file size' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_ssot_caps.py') -Arguments @('--root', $root)
+# Backlog #142: the hook is off or an old copy, or an update stopped halfway. Advisory, always exits 0.
+Invoke-PythonCheck -Label 'protection: hook and version checked' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_protection.py') -Arguments @('--root', $root)
 # ADR-006: every `.agent/when/<condition>.md` that a rule or phase file names exists, and each
 # one is named somewhere (ADR-014). FAIL: a missing file is a duty nobody can read.
 Invoke-PythonCheck -Label 'condition files (.agent/when) exist and are named' -MissingPythonLevel 'WARN' -ScriptPath (Join-NormalPath $root '.agentcortex/tools/check_when_files.py') -Arguments @('--root', $root)

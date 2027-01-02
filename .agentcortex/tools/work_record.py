@@ -587,6 +587,24 @@ def changed_files(place: Place, base: str) -> list[str]:
     return sorted(names) if len(names) <= 30 else sorted({(n.rsplit("/", 1)[0] + "/") if "/" in n else n for n in names})
 
 
+def loose_decisions(text: list[str]) -> list[str]:
+    """Decisions written as plain bullets, without a `### D-` title: each with the lines that belong to it."""
+    found: list[str] = []
+    fenced = False
+    for t in text:
+        if t.lstrip().startswith("```"):
+            fenced = not fenced
+        elif t.startswith("### "):
+            break
+        elif fenced or not t.strip() or re.fullmatch(r"[-*]\s+(none|n/a)\.?", t.strip(), re.I):
+            continue
+        elif re.match(r"[-*]\s+\S", t):
+            found.append(t)
+        elif found and t[:1] in " \t":
+            found[-1] += "\n" + t
+    return found
+
+
 def finish(args: argparse.Namespace, place: Place, target: Path, lines: list[str], log: Path) -> Path:
     """The entry of an archived log. Running it twice writes it once."""
     index = place.root / ARCHIVE / "INDEX.jsonl"
@@ -635,7 +653,7 @@ def cmd_ship(args: argparse.Namespace, place: Place) -> int:
         at = section(new, "Decisions")
         if at:
             open_ones = [e.splitlines()[0] for e in decisions.parse_decision_entries(["## Decisions", *new[at[0]:at[1]]])
-                         if not decisions.entry_is_disposed(e)]
+                         + loose_decisions(new[at[0]:at[1]]) if not decisions.entry_is_disposed(e)]
             if open_ones:
                 lacks.append("no marker by .agent/when/decisions.md: " + ", ".join(open_ones))
         if lacks:
