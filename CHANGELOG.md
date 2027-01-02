@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **`/handoff` preserves user decisions and gives a ready-to-paste resume line (#262).** A decision the user states in their own words during `/handoff` counts as approval and updates the spec immediately (including `frozen` specs) before committing WIP; AI inferences stay open questions. Layer 1 now includes a one-line `Next prompt` pointing directly to the Work Log `§Resume` so the next session uses `Read Map` / `Skip List` instead of re-reading the repo. `handoff.md §6` also carries the relative-link depth warning for `archive/work/` (#153).
+- **`/ship` defers `Gate: ship | Verdict: PASS` until after post-sync re-test (#265).** An interrupted or re-test-failed `/ship` no longer leaves a `PASS` receipt in `.agentcortex/context/work/` that causes the next session to treat unfinished work as complete.
+- **Deletion-First workflow prose trim (`handoff.md`, `ship.md`).** Removed redundant narrative/boilerplate while preserving every listed duty (H1–H18, S1–S34), lowering aggregate lifecycle token cost.
+
 ## [1.10.0] - 2026-12-23
 
 **Plain requests read less, and `/ship` finishes in one go.** With Opus and Sonnet a request in your own words cost about five times what it costs without the framework, because the entry files sent every task into the full flow. It no longer does. In the full flow, `/bootstrap` to `/ship`, a feature took a second `/ship`; that is over too. Big changes get a second agent as reviewer.

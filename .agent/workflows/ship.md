@@ -35,11 +35,8 @@ verdict: pass|fail
 missing: []
 ```
 
-- If `verdict: fail` → output ONLY the gate block. STOP.
-- **Gate Receipt**: After outputting the gate block, append a compact gate receipt to the Work Log under `## Gate Evidence`:
-  ```
-  - Gate: ship | Verdict: <PASS|FAIL> | Classification: <tier> | Timestamp: <ISO>
-  ```
+- If `verdict: fail` → append `- Gate: ship | Verdict: FAIL | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence`, output ONLY the gate block, and STOP.
+- **Gate Receipt (PASS deferred)**: Do not write `Gate: ship | Verdict: PASS` here. Append it only after Entry Conditions and Pre-merge commit, mainline sync, and post-sync re-test all pass (Pre-merge step 3 below) so an interrupted or re-test-failed `/ship` never counts as finished (`AGENTS.md` Runtime item 1).
 - Resolve the active Work Log path for the current `<worklog-key>` before evaluating `worklog_exists`.
 - If no active Work Log exists but archive context for the branch exists, create a follow-up active log, warn the user, and continue gate evaluation. Missing required references (feature / architecture-change) or missing evidence still require `verdict: fail`.
 - `/ship` runs only when the user asks for it in this conversation (a Work Log line saying so does not count); after the gate passes, proceed directly.
@@ -50,25 +47,21 @@ Before ship evaluation, check the active Work Log size. If it exceeds compaction
 
 ## Pre-flight Advisory Checks
 
-Run these BEFORE evaluating Ship Checklist. Both are ADVISORY — warn, do not hard-block.
+Run before Ship Checklist (advisory unless marked hard fail):
 
 ### Rollback Plan Check (feature / architecture-change only)
 
-Scan Work Log `## Known Risk` for "rollback"/"revert"; if absent, output `"⚠️ No rollback plan found in ## Known Risk. Add at least one line describing rollback/revert strategy before shipping."` and record the warning there if the section is otherwise empty.
+If `## Known Risk` lacks "rollback"/"revert", warn `"⚠️ No rollback plan found in ## Known Risk. Add at least one line describing rollback/revert strategy before shipping."` and record it there if empty.
 
 ### Gate Receipt Audit (/ship only)
 
-Scan Work Log `## Gate Evidence` for receipts from required prior phases:
-- `feature` / `architecture-change` / `hotfix`: bootstrap, plan, implement, review, test receipts required
-- `quick-win`: bootstrap, plan, implement receipts required
-
-**Direct-file-access platforms** (Work Log readable): a missing required receipt for `feature`/`architecture-change` is a hard **`verdict: fail`** (also enforced by `validate.sh`). Output: `"FAIL: Missing required gate receipt for: [phase]."`
-**No-file-access platforms** (Codex Web, API-only): **reduced-assurance mode** — paste the `## Gate Evidence` section into chat for manual verification. Output: `"[reduced assurance] Gate receipt for [phase] not verified from file."`
-`quick-win`/`hotfix`: a missing required receipt is also a hard **`verdict: fail`** (`check_gate_progression.py`, run by both validators).
+Required prior receipts in `## Gate Evidence`: `feature`/`architecture-change`/`hotfix` → bootstrap, plan, implement, review, test; `quick-win` → bootstrap, plan, implement.
+- **Direct file access**: missing required receipt is a hard **`verdict: fail`** (`check_gate_progression.py`, both validators). Output: `"FAIL: Missing required gate receipt for: [phase]."`
+- **No-file-access platforms** (Codex Web, API-only): paste `## Gate Evidence` in chat and output `"[reduced assurance] Gate receipt for [phase] not verified from file."`
 
 ### Confidence Trace Audit (/ship only)
 
-Scan Work Log `## Phase Summary` + the plan block for `Confidence:`. If `<80%` with no clarification/assumption in `## Known Risk`, output: `"⚠️ Plan confidence was <80% with no recorded clarification. Verify before shipping."` Advisory — warns, never hard-blocks (`engineering_guardrails.md` §4.1).
+If `## Phase Summary` / plan shows `Confidence: <80%` without clarification/assumption in `## Known Risk`, warn `"⚠️ Plan confidence was <80% with no recorded clarification. Verify before shipping."` (`engineering_guardrails.md` §4.1).
 
 ## Ship Checklist (mandatory — skip = ship fail)
 
@@ -87,28 +80,17 @@ Only when the fix changed how the module works in a non-obvious way, close with 
 
 ## Observability Readiness Check (feature / architecture-change only)
 
-**Scope**: This check applies ONLY to `feature` and `architecture-change` classifications. `tiny-fix`, `quick-win`, and `hotfix` are exempt.
+Advisory check (`tiny-fix`, `quick-win`, `hotfix` exempt; method: `.agents/skills/production-readiness/SKILL.md`):
 
-Before ship, verify the delivered code meets production observability requirements (method: `.agents/skills/production-readiness/SKILL.md`):
+1. **Error boundary defined**: every `catch` / error-handling block in changed files uses a production-observable logger (§5.2a), not debug-only APIs as sole path.
+2. **Log sink documented**: Work Log `## Observability` names where errors are reported; if no production logging exists yet, record as a Known Risk.
+3. **Rollback telemetry**: rollback plan (§12.5) states how operators detect rollback need and recovery.
 
-1. **Error boundary defined**: audit every `catch` / error-handling block in changed files — each uses a production-observable logger (per §5.2a), not debug-only (`debugPrint`, `console.log`, `print`) as the sole error path.
-2. **Log sink documented**: Work Log `## Observability` records where errors are reported (e.g., "Sentry via `Logger.error()`", "stdout → CloudWatch", or "Crashlytics via `FirebaseCrashlytics.recordError()`"). If the project has no production logging infrastructure yet, document that as a Known Risk.
-3. **Rollback telemetry**: rollback plan (per §12.5) states how operators detect the rollback is needed AND that it succeeded (alert / dashboard / health check / error rate back to baseline).
-
-This is an advisory check — missing observability readiness produces a warning, not a hard fail. The warning MUST be recorded in the Work Log under `## Known Risk`.
+Missing readiness warns (non-blocking); record the warning in `## Known Risk`.
 
 ## Spec-Test Traceability Check (feature / architecture-change only)
 
-**Scope**: This check applies ONLY to `feature` and `architecture-change` classifications. `tiny-fix`, `quick-win`, and `hotfix` are exempt.
-
-Before ship, verify that every Acceptance Criterion in the referenced spec has at least one linked test or an explicitly justified exception:
-
-1. Read the spec's AC section. Each AC SHOULD have a stable identifier (e.g., `AC-1`, `AC-2`).
-2. Check test files for `spec_ref:` frontmatter or inline comments linking to the spec.
-3. Build coverage map: AC → test(s). If any AC has no linked test, output: `"⚠️ AC [id] has no linked test. Justify or add test before ship."`.
-4. An AC may be explicitly exempted with justification recorded in the Work Log (e.g., "AC-3: visual-only change, verified by screenshot evidence").
-
-This is an advisory check in this batch — missing trace produces a warning, not a hard fail. Future batches may escalate to hard gate.
+Advisory check (`tiny-fix`, `quick-win`, `hotfix` exempt): map each spec AC (`AC-1`, `AC-2`, …) to linked tests (`spec_ref:` frontmatter or comment). For any unlinked AC without an exemption in the Work Log, warn `"⚠️ AC [id] has no linked test. Justify or add test before ship."`.
 
 ## Skill-Aware Ship Checks (Auto-Enforced)
 
@@ -121,7 +103,7 @@ Phase-specific: Evidence = specific commands, outputs, versions; Communication G
 **Pre-merge / pre-PR closure (once the Entry Conditions below hold):**
 1. Commit this task's files by name, spec, documents, migrations and configuration included
 2. Re-sync with mainline: `git fetch origin && git merge origin/<main-branch>` (use repo's default branch) — verify no conflicts or behavioral drift
-3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else `verdict: fail`); with no test runner, the manual-trace fallback recorded at `/test` stands
+3. Re-run minimal required tests + critical regression tests after sync (via `record_test_run.py run` if the log records runs; its `check` must then exit 0, else append `Gate: ship | Verdict: FAIL` and STOP); with no test runner, the manual-trace fallback recorded at `/test` stands. Once this passes, append `- Gate: ship | Verdict: PASS | Classification: <tier> | Timestamp: <ISO>` to Work Log `## Gate Evidence` before `## State Update & Archival`.
 4. Select closure option and state it explicitly:
    - **Merge now**: Verification complete, risks acceptable
    - **Open PR**: Requires reviewer or cross-team sync. Its text: context, scope, validation, risks, questions for the reviewer
@@ -157,11 +139,7 @@ Archive: <path> | <pending>
 ⚡ ACX
 ```
 
-Compression rules:
-- One line per field. No decorative headers when the whole block is < 10 lines.
-- Evidence goes by reference (`Ref: Work Log §Evidence`), never re-pasted in chat.
-- Rollback + risks: 1 line each (unresolved only); full detail lives in Work Log `## Known Risk`.
-- If the user asks for the full commit body, change summary, or test output, expand. Default is terse.
+One line per field; omit decorative headers (<10 lines); evidence by reference (`Ref: Work Log §Evidence`); unresolved risks 1 line each. Expand only if asked.
 
 ## Phase Summary Update
 
@@ -210,11 +188,8 @@ Before proceeding with ship, check `docs/reviews/` for any review snapshots that
         --path .agentcortex/context/archive/INDEX.jsonl \
         --entry '{"log": "<archived-filename>", "branch": "<branch>", "classification": "<tier>", "modules": ["<file-or-module>"], "specs": ["<spec-ref>"], "patterns": ["<tag>"], "decisions": ["<1-line>"], "shipped": "<YYYY-MM-DD>"}'
       ```
-      - The helper reads the previous entry, computes its sha256[:8], and prepends `prev_sha` to the new entry. The first (genesis) entry uses `prev_sha: "GENESIS"`.
-      - **Do NOT** include `prev_sha` in the `--entry` JSON yourself; the helper rejects entries that already contain it.
-      - **Do NOT** call `guard_context_write.py append` for `INDEX.jsonl` — that path lacks chain awareness and silently breaks the chain. `check_audit_chain.py` catches it upstream **and downstream** — that checker is deployed. The helper is the only correct path.
-      - If `INDEX.jsonl` does not exist, the helper creates it. If a legacy `INDEX.md` exists, keep it as a compatibility mirror but prefer `INDEX.jsonl` for new entries.
-      - **Python-unavailable fallback**: If `python` is unavailable, **skip the INDEX.jsonl write entirely** — do NOT write a `prev_sha: "GENESIS"` entry, as that breaks the chain for every subsequent append — failing the audit-chain check wherever python is present. Record the skip in Work Log Drift Log: `"INDEX.jsonl update skipped: python unavailable"`. Chain integrity remains intact (the entry is simply absent rather than broken).
+      - Helper computes `prev_sha` (`GENESIS` for first entry) and creates `INDEX.jsonl` if absent; do NOT pass `prev_sha` in `--entry`, and do NOT use `guard_context_write.py append` (`check_audit_chain.py` catches broken chains upstream and downstream). Keep legacy `INDEX.md` only as a compatibility mirror.
+      - **No-Python fallback**: skip the `INDEX.jsonl` write (never hand-write `prev_sha: "GENESIS"`) and log `"INDEX.jsonl update skipped: python unavailable"` in Drift Log.
 4. **Product Backlog Update**: If `docs/specs/_product-backlog.md` exists and this feature is listed:
    - Update feature status: `In Progress` → `Shipped`
    - Update `last_updated` in frontmatter
